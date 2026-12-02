@@ -2,34 +2,39 @@ from __future__ import annotations
 
 import re
 from pathlib import PurePosixPath
-from typing import Annotated
+from typing import Annotated, ClassVar, cast
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
 
 class StrictModel(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config: ClassVar[ConfigDict] = ConfigDict(extra="forbid")
 
 
 class Formatting(StrictModel):
     indent_spaces: int = Field(ge=2, le=4)
 
 
-def validate_repo_relative_path(value: str) -> str:
+def validate_repo_relative_path(value: object) -> str:
     if not isinstance(value, str):
-        raise TypeError("path reference must be a string")
+        msg = "path reference must be a string"
+        raise TypeError(msg)
 
     normalized = value.strip().replace("\\", "/")
     if not normalized:
-        raise ValueError("path reference must be a non-empty string")
+        msg = "path reference must be a non-empty string"
+        raise ValueError(msg)
     if normalized.startswith("/"):
-        raise ValueError("path reference must be relative, not absolute")
+        msg = "path reference must be relative, not absolute"
+        raise ValueError(msg)
     if re.match(r"^[A-Za-z]:[\\/]", value):
-        raise ValueError("path reference must be relative, not absolute")
+        msg = "path reference must be relative, not absolute"
+        raise ValueError(msg)
 
     path = PurePosixPath(normalized)
     if ".." in path.parts:
-        raise ValueError("path reference must stay inside the repository")
+        msg = "path reference must stay inside the repository"
+        raise ValueError(msg)
 
     return normalized
 
@@ -38,15 +43,17 @@ RepoRelativePath = Annotated[str, AfterValidator(validate_repo_relative_path)]
 
 
 class References(StrictModel):
-    model_config = ConfigDict(extra="allow")
+    model_config: ClassVar[ConfigDict] = ConfigDict(extra="allow")
 
     @model_validator(mode="after")
-    def validate_reference_paths(self) -> "References":
-        for key, value in (self.model_extra or {}).items():
+    def validate_reference_paths(self) -> References:
+        extras = cast("dict[str, object] | None", self.model_extra)
+        for key, value in (extras or {}).items():
             try:
-                validate_repo_relative_path(value)
+                _ = validate_repo_relative_path(value)
             except (TypeError, ValueError) as exc:
-                raise ValueError(f"references.{key} {exc}") from exc
+                msg = f"references.{key} {exc}"
+                raise ValueError(msg) from exc
         return self
 
 

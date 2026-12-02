@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
-from typing import Any, Dict
+from typing import TYPE_CHECKING
 
 from pydantic import ValidationError
 
@@ -11,13 +11,17 @@ from validation.core.checks import ValidationIssue, cross_file_checks
 from validation.core.loader import load_yaml
 from validation.models import MODEL_REGISTRY
 
+if TYPE_CHECKING:
+    from validation.models.common import StrictModel
+
 
 def _validate_with_registry(
-    path_mapping: Dict[str, str],
+    path_mapping: dict[str, str],
     label: str,
+    *,
     with_cross_checks: bool,
-) -> tuple[Dict[str, Any], list[ValidationIssue]]:
-    validated_docs: Dict[str, Any] = {}
+) -> list[ValidationIssue]:
+    validated_docs: dict[str, StrictModel] = {}
     issues: list[ValidationIssue] = []
 
     print(f"\nValidating {label}:")
@@ -36,11 +40,11 @@ def _validate_with_registry(
     if with_cross_checks:
         issues.extend(cross_file_checks(validated_docs))
 
-    return validated_docs, issues
+    return issues
 
 
-def _example_path_mapping() -> Dict[str, str]:
-    mapping: Dict[str, str] = {}
+def _example_path_mapping() -> dict[str, str]:
+    mapping: dict[str, str] = {}
     for model_key in MODEL_REGISTRY:
         relative = Path(model_key).relative_to("specs")
         mapping[model_key] = (Path("validation/examples") / relative).as_posix()
@@ -48,12 +52,12 @@ def _example_path_mapping() -> Dict[str, str]:
 
 
 def validate_files() -> int:
-    _, doc_issues = _validate_with_registry(
+    doc_issues = _validate_with_registry(
         path_mapping={k: k for k in MODEL_REGISTRY},
         label="project documents",
         with_cross_checks=True,
     )
-    _, example_issues = _validate_with_registry(
+    example_issues = _validate_with_registry(
         path_mapping=_example_path_mapping(),
         label="example documents",
         with_cross_checks=False,
@@ -78,7 +82,7 @@ def validate_files() -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate design and strategy YAML documents")
-    parser.parse_args()
+    _ = parser.parse_args()
     return validate_files()
 
 

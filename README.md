@@ -48,8 +48,8 @@ mise run setup
 mise exec -- please sync --yes
 ```
 
-`mise run format` rewrites Rust, Python and shell sources; the hooks enforce them without
-rewriting through the separate rules `format-rust` and `format-python` and the imported `format-shell`; `mise run verify` runs the deterministic
+`mise run format` rewrites Rust, Python and shell sources. The hooks check formatting
+with `format-rust`, `python-format` and `format-shell`. `mise run verify` runs the deterministic
 checks and stops at the first blocker. Use `mise exec -- make check` for the full manual run and `mise exec -- git commit` /
 `mise exec -- git push` so hooks inherit the same configured tools without shell
 activation. Plain commands require mise shell activation or equivalent PATH

@@ -1,40 +1,38 @@
 from __future__ import annotations
 
-from typing import List, Literal
-
-from pydantic import Field
+from typing import Literal
 
 from .common import Formatting, StrictModel
 
 
 class Authority(StrictModel):
-    applies_to: List[str]
+    applies_to: list[str]
 
 
 class TestCategory(StrictModel):
-    required: List[str]
-    optional_future: List[str]
+    required: list[str]
+    optional_future: list[str]
 
 
 class PurposeRulesBoundaries(StrictModel):
-    purpose: List[str]
-    rules: List[str]
-    boundaries: List[str]
+    purpose: list[str]
+    rules: list[str]
+    boundaries: list[str]
 
 
 class PurposeRules(StrictModel):
-    purpose: List[str]
-    rules: List[str]
+    purpose: list[str]
+    rules: list[str]
 
 
 class ExpectedTools(StrictModel):
-    unit_and_integration: List[str]
-    end_to_end: List[str]
+    unit_and_integration: list[str]
+    end_to_end: list[str]
 
 
 class Infrastructure(StrictModel):
     expected_tools: ExpectedTools
-    rules: List[str]
+    rules: list[str]
 
 
 class TestStrategyDoc(StrictModel):
@@ -47,6 +45,6 @@ class TestStrategyDoc(StrictModel):
     integration_testing: PurposeRulesBoundaries
     end_to_end_testing: PurposeRules
     infrastructure: Infrastructure
-    when_tests_required: List[str]
-    when_tests_may_be_omitted: List[str]
-    review_expectations: List[str]
+    when_tests_required: list[str]
+    when_tests_may_be_omitted: list[str]
+    review_expectations: list[str]

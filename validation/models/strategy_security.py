@@ -1,8 +1,6 @@
 from __future__ import annotations
 
-from typing import Dict, List, Literal, Optional
-
-from pydantic import Field
+from typing import Literal
 
 from .common import ApprovedException, Formatting, StrictModel
 
@@ -13,17 +11,17 @@ class Scope(StrictModel):
 
 
 class RuntimeTopology(StrictModel):
-    public: List[str]
-    internal: List[str]
-    privileged_local: Optional[List[str]] = None
-    constraints: Optional[List[str]] = None
+    public: list[str]
+    internal: list[str]
+    privileged_local: list[str] | None = None
+    constraints: list[str] | None = None
 
 
 class BoundaryRule(StrictModel):
-    reachable_components: Optional[List[str]] = None
-    allowed_paths: Optional[List[str]] = None
-    maintenance_execution: Optional[List[str]] = None
-    constraints: List[str]
+    reachable_components: list[str] | None = None
+    allowed_paths: list[str] | None = None
+    maintenance_execution: list[str] | None = None
+    constraints: list[str]
 
 
 class TrustBoundaries(StrictModel):
@@ -35,13 +33,13 @@ class TrustBoundaries(StrictModel):
 class AuthenticationAccessModel(StrictModel):
     authentication_type: str
     token_storage: str
-    required_access_paths: List[str]
-    constraints: List[str]
+    required_access_paths: list[str]
+    constraints: list[str]
 
 
 class TokenModel(StrictModel):
-    required_token_purposes: List[str]
-    constraints: List[str]
+    required_token_purposes: list[str]
+    constraints: list[str]
 
 
 class SecurityDoc(StrictModel):
@@ -51,11 +49,11 @@ class SecurityDoc(StrictModel):
     scope: Scope
     runtime_topology: RuntimeTopology
     trust_boundaries: TrustBoundaries
-    approved_exceptions: Optional[List[ApprovedException]] = None
+    approved_exceptions: list[ApprovedException] | None = None
     authentication_access_model: AuthenticationAccessModel
     token_model: TokenModel
-    secret_handling_rules: List[str]
-    service_exposure_rules: Dict[str, str]
-    security_invariants: List[str]
-    review_security_focus: List[str]
-    out_of_scope_by_default: List[str]
+    secret_handling_rules: list[str]
+    service_exposure_rules: dict[str, str]
+    security_invariants: list[str]
+    review_security_focus: list[str]
+    out_of_scope_by_default: list[str]

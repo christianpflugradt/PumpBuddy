@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import List, Literal, Optional
+from typing import Literal
 
 from pydantic import Field, model_validator
 
@@ -11,15 +11,15 @@ class Capability(StrictModel):
     id: str
     name: str
     description: str
-    modes: List[Literal["configured_gym", "free"]] = Field(min_length=1)
-    includes: List[str] = Field(min_length=1)
-    guarantees: List[str] = Field(min_length=1)
-    notes: Optional[List[str]] = None
+    modes: list[Literal["configured_gym", "free"]] = Field(min_length=1)
+    includes: list[str] = Field(min_length=1)
+    guarantees: list[str] = Field(min_length=1)
+    notes: list[str] | None = None
 
 
 class Boundaries(StrictModel):
-    in_scope: List[str]
-    out_of_scope: List[str]
+    in_scope: list[str]
+    out_of_scope: list[str]
 
 
 class WorkoutCapabilitiesDoc(StrictModel):
@@ -28,15 +28,16 @@ class WorkoutCapabilitiesDoc(StrictModel):
     source_of_truth: Literal["capabilities"]
     references: References
     formatting: Formatting
-    capabilities: List[Capability] = Field(min_length=1)
-    principles: List[str] = Field(min_length=1)
-    non_goals: List[str] = Field(min_length=1)
-    referenced_domain_rules: List[str] = Field(min_length=1)
+    capabilities: list[Capability] = Field(min_length=1)
+    principles: list[str] = Field(min_length=1)
+    non_goals: list[str] = Field(min_length=1)
+    referenced_domain_rules: list[str] = Field(min_length=1)
     boundaries: Boundaries
 
     @model_validator(mode="after")
-    def ensure_unique_capability_ids(self) -> "WorkoutCapabilitiesDoc":
+    def ensure_unique_capability_ids(self) -> WorkoutCapabilitiesDoc:
         ids = [capability.id for capability in self.capabilities]
         if len(ids) != len(set(ids)):
-            raise ValueError("capability ids must be unique")
+            msg = "capability ids must be unique"
+            raise ValueError(msg)
         return self

@@ -1,23 +1,29 @@
 from __future__ import annotations
 
-from pathlib import Path
-from typing import Any, Dict, Type
+from typing import TYPE_CHECKING, cast
 
 import yaml
 
 from validation.models import MODEL_REGISTRY
 
+if TYPE_CHECKING:
+    from pathlib import Path
 
-def load_yaml(path: Path) -> Dict[str, Any]:
+    from validation.models.common import StrictModel
+
+
+def load_yaml(path: Path) -> dict[object, object]:
     with path.open("r", encoding="utf-8") as handle:
-        data = yaml.safe_load(handle)
+        data = cast("object", yaml.safe_load(handle))
     if not isinstance(data, dict):
-        raise ValueError(f"{path} must contain a YAML object at root")
-    return data
+        message = f"{path} must contain a YAML object at root"
+        raise TypeError(message)
+    return cast("dict[object, object]", data)
 
 
-def resolve_model(path: Path) -> Type[Any]:
+def resolve_model(path: Path) -> type[StrictModel]:
     normalized = path.as_posix()
     if normalized not in MODEL_REGISTRY:
-        raise KeyError(f"No model registered for {normalized}")
+        message = f"No model registered for {normalized}"
+        raise KeyError(message)
     return MODEL_REGISTRY[normalized]

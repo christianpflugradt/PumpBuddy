@@ -33,7 +33,7 @@ check:
 
 check-framework:
 	python3 -B -m unittest discover -s tools/governance -p 'test_*.py'
-	@PATH="$(CURDIR)/.tools/validation-venv/bin:$(PATH)" tools/check/validate-docs.sh
+	@PATH="$(CURDIR)/.venv/bin:$(PATH)" tools/check/validate-docs.sh
 
 check-bootstrap-secret-handoff:
 	tools/check/check-bootstrap-secret-handoff.sh

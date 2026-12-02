@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Dict, List, Literal, Optional
+from typing import Literal
 
 from pydantic import Field, model_validator
 
@@ -8,21 +8,21 @@ from .common import Formatting, References, StrictModel
 
 
 class PersistenceImpact(StrictModel):
-    read: Optional[List[Any]] = None
-    create: Optional[List[Any]] = None
-    update: Optional[List[Any]] = None
-    delete: Optional[List[Any]] = None
-    keep: Optional[List[Any]] = None
+    read: list[object] | None = None
+    create: list[object] | None = None
+    update: list[object] | None = None
+    delete: list[object] | None = None
+    keep: list[object] | None = None
 
 
 class UseCaseDomainMappingItem(StrictModel):
     use_case_id: str
     use_case_name: str
     mode: Literal["configured_gym", "free", "configured_gym_and_free"]
-    primary_entities: List[str] = Field(min_length=1)
-    supporting_entities: List[str]
-    key_rules: List[str] = Field(min_length=1)
-    state_changes: List[str] = Field(min_length=1)
+    primary_entities: list[str] = Field(min_length=1)
+    supporting_entities: list[str]
+    key_rules: list[str] = Field(min_length=1)
+    state_changes: list[str] = Field(min_length=1)
     persistence_impact: PersistenceImpact
 
 
@@ -32,13 +32,14 @@ class WorkoutInsightsUseCasesToDomainModelDoc(StrictModel):
     source_of_truth: Literal["use_case_domain_mapping"]
     references: References
     formatting: Formatting
-    mapping_conventions: Dict[str, str]
-    mappings: List[UseCaseDomainMappingItem] = Field(min_length=1)
-    summary: List[str] = Field(min_length=1)
+    mapping_conventions: dict[str, str]
+    mappings: list[UseCaseDomainMappingItem] = Field(min_length=1)
+    summary: list[str] = Field(min_length=1)
 
     @model_validator(mode="after")
-    def ensure_unique_mapping_ids(self) -> "WorkoutInsightsUseCasesToDomainModelDoc":
+    def ensure_unique_mapping_ids(self) -> WorkoutInsightsUseCasesToDomainModelDoc:
         ids = [mapping.use_case_id for mapping in self.mappings]
         if len(ids) != len(set(ids)):
-            raise ValueError("mapping use_case_id values must be unique")
+            msg = "mapping use_case_id values must be unique"
+            raise ValueError(msg)
         return self

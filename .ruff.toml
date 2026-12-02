@@ -1,1 +1,21 @@
 line-length = 140
+
+[lint]
+select = ["ALL"]
+ignore = [
+  "D",      # Require docstrings where they convey information the code cannot express.
+  "COM812", # Ruff's formatter owns trailing comma placement.
+  "ISC001", # Ruff's formatter can join string literals when it collapses lines.
+  "CPY001", # The root LICENSE covers the repository's source files.
+]
+
+[lint.per-file-ignores]
+"tools/governance/test_rust_toolchain.py" = [ # The host compiler prerequisite is exercised through unittest and a shell subprocess.
+  "INP001", # unittest discovers this standalone test without a package.
+  "PT009",  # The suite uses unittest assertions and subtests.
+  "S603",   # The test runs a repository script with a local synthetic compiler.
+  "S607",   # The test invokes the system shell through PATH.
+]
+"tools/write-*-metric.py" = ["T201"] # Usage messages are part of the CLI.
+"validation/core/validate.py" = ["T201"] # The validation report is the CLI output.
+"validation/**/*.py" = ["TRY003"] # Validation errors carry contextual messages to the CLI.

@@ -7,9 +7,11 @@ import json
 import sys
 from pathlib import Path
 
+ARGUMENT_COUNT = 5
+
 
 def main() -> int:
-    if len(sys.argv) != 5:
+    if len(sys.argv) != ARGUMENT_COUNT:
         print("Usage: tools/write-count-metric.py <output-path> <label> <count> <kind>", file=sys.stderr)
         return 2
 
@@ -17,7 +19,7 @@ def main() -> int:
     payload = {"id": output_path.stem, "label": sys.argv[2], "value": int(sys.argv[3]), "kind": sys.argv[4], "badge": True}
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    _ = output_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     return 0
 
 

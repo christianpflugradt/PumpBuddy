@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import List, Literal, Optional
+from typing import Literal
 
 from pydantic import Field, model_validator
 
@@ -9,7 +9,7 @@ from .common import Formatting, References, StrictModel
 
 class ValueSet(StrictModel):
     id: str
-    values: List[str] = Field(min_length=1)
+    values: list[str] = Field(min_length=1)
 
 
 class Relationship(StrictModel):
@@ -20,10 +20,10 @@ class Relationship(StrictModel):
 class DomainEntity(StrictModel):
     name: str
     description: str
-    attributes: List[str] = Field(min_length=1)
-    relationships: List[Relationship] = Field(min_length=1)
+    attributes: list[str] = Field(min_length=1)
+    relationships: list[Relationship] = Field(min_length=1)
     lifecycle_policy: str
-    states: Optional[List[str]] = None
+    states: list[str] | None = None
 
 
 class LifecyclePolicy(StrictModel):
@@ -42,14 +42,15 @@ class DomainModelDoc(StrictModel):
     source_of_truth: Literal["domain-structure"]
     references: References
     formatting: Formatting
-    value_sets: List[ValueSet] = Field(min_length=1)
-    lifecycle_policies: List[LifecyclePolicy] = Field(min_length=1)
-    entities: List[DomainEntity] = Field(min_length=1)
-    invariants: List[Invariant] = Field(min_length=1)
+    value_sets: list[ValueSet] = Field(min_length=1)
+    lifecycle_policies: list[LifecyclePolicy] = Field(min_length=1)
+    entities: list[DomainEntity] = Field(min_length=1)
+    invariants: list[Invariant] = Field(min_length=1)
 
     @model_validator(mode="after")
-    def ensure_unique_entity_names(self) -> "DomainModelDoc":
+    def ensure_unique_entity_names(self) -> DomainModelDoc:
         names = [entity.name for entity in self.entities]
         if len(names) != len(set(names)):
-            raise ValueError("entity names must be unique")
+            msg = "entity names must be unique"
+            raise ValueError(msg)
         return self

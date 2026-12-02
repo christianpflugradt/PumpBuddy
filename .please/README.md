@@ -24,7 +24,7 @@ The toolchain pinning policy is in the README.
 
 Run `mise run setup` (which delegates to `make prepare`) explicitly to install
 locked npm dependencies, prepare the
-repository-local Python environment, fetch Cargo dependencies, cache the OpenAPI
+repository-local Python environment (`.venv`), fetch Cargo dependencies, cache the OpenAPI
 generator and PostgreSQL test image, generate models and prepare browsers.
 This downloads dependencies but does not install machine-wide tools. CI prepares
 Chromium, Firefox and WebKit; local preparation uses Chromium. Repeat preparation
@@ -58,7 +58,6 @@ Pre-commit rules must stay fast (a total of about two seconds): slower rules run
 | Rule | Execution points |
 | --- | --- |
 | format-rust | pre-commit, pre-push, check |
-| format-python | pre-commit, pre-push, check |
 | framework | pre-push, check |
 | backend-quality | pre-push, check |
 | renderer-quality | pre-push, check |
@@ -79,6 +78,9 @@ artificial categories.
 
 Framework retains Pydantic project/example contracts and cross-file consistency.
 Shell scripts are linted by the imported `shell-scripts` Rule.
+The imported Python ruleset uses Ruff for lint and formatting and basedpyright
+for type checks. It also checks that Python dependencies are declared in
+`pyproject.toml` and locked in `uv.lock`.
 
 API generation is a prerequisite of backend, renderer and Docker builds.
 Preparation generates the models before quality checks. Backend and Docker
@@ -90,8 +92,8 @@ Cargo tests and Clippy select locked offline mode. npm fallback execution is
 offline. PostgreSQL runs locally with synthetic credentials; browser APIs are
 mocked. Preparation caches test dependencies. Docker release builds may download
 build dependencies. Dependency vulnerabilities are not checked in CI: the daily
-`dependency-audit.yml` workflow audits `package-lock.json`, `renderer/package-lock.json` and
-`backend/Cargo.lock` and `validation/core/requirements.txt`, and fails from the severity in its `AUDIT_FAIL_ON` variable (initially `medium`).
+`dependency-audit.yml` workflow audits the npm, Cargo and uv lockfiles and fails
+from the severity in its `AUDIT_FAIL_ON` variable (initially `medium`).
 Releases neither wait for nor are blocked by it; the shared Security Rule Set only verifies that the workflow exists.
 Release helper tests also build a tiny scratch image without network access and
 verify its Docker save/load identity. Tests never call a real model or paid service.

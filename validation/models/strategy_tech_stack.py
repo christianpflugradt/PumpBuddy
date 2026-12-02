@@ -1,8 +1,6 @@
 from __future__ import annotations
 
-from typing import List, Literal
-
-from pydantic import Field
+from typing import Literal
 
 from .common import Formatting, StrictModel
 
@@ -10,17 +8,17 @@ from .common import Formatting, StrictModel
 class Status(StrictModel):
     lifecycle: str
     owner: str
-    applies_to: List[str]
+    applies_to: list[str]
 
 
 class ArchitectureIntent(StrictModel):
-    goals: List[str]
+    goals: list[str]
 
 
 class RuntimeTopology(StrictModel):
-    public: List[str]
-    internal: List[str]
-    constraints: List[str]
+    public: list[str]
+    internal: list[str]
+    constraints: list[str]
 
 
 class Contract(StrictModel):
@@ -29,38 +27,38 @@ class Contract(StrictModel):
 
 
 class TechnologyBaseline(StrictModel):
-    languages: List[str]
-    frontend: List[str]
-    backend: List[str]
-    data: List[str]
+    languages: list[str]
+    frontend: list[str]
+    backend: list[str]
+    data: list[str]
     contract: Contract
-    infrastructure: List[str]
+    infrastructure: list[str]
 
 
 class RuleSet(StrictModel):
-    forbidden: List[str]
-    required: List[str]
+    forbidden: list[str]
+    required: list[str]
 
 
 class AccessModel(StrictModel):
     auth_direction: str
-    expected_access_paths: List[str]
-    constraints: List[str]
+    expected_access_paths: list[str]
+    constraints: list[str]
 
 
 class TestingBaseline(StrictModel):
-    unit_and_integration: List[str]
-    end_to_end: List[str]
-    strategy_constraints: List[str]
+    unit_and_integration: list[str]
+    end_to_end: list[str]
+    strategy_constraints: list[str]
 
 
 class VersionPolicy(StrictModel):
-    rules: List[str]
+    rules: list[str]
 
 
 class AgentUsageRules(StrictModel):
-    must: List[str]
-    may_skip_for: List[str]
+    must: list[str]
+    may_skip_for: list[str]
 
 
 class TechStackDoc(StrictModel):

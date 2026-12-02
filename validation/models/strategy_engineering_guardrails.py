@@ -1,21 +1,19 @@
 from __future__ import annotations
 
-from typing import List, Literal, Optional
-
-from pydantic import Field
+from typing import Literal
 
 from .common import ApprovedException, Formatting, StrictModel
 
 
 class Authority(StrictModel):
-    applies_to: List[str]
+    applies_to: list[str]
 
 
 class SectionRules(StrictModel):
-    required: Optional[List[str]] = None
-    forbidden: Optional[List[str]] = None
-    flexible: Optional[List[str]] = None
-    allowed_scopes: Optional[List[str]] = None
+    required: list[str] | None = None
+    forbidden: list[str] | None = None
+    flexible: list[str] | None = None
+    allowed_scopes: list[str] | None = None
 
 
 class EngineeringGuardrailsDoc(StrictModel):
@@ -33,5 +31,5 @@ class EngineeringGuardrailsDoc(StrictModel):
     persistence_rules: SectionRules
     api_rules: SectionRules
     runtime_container_rules: SectionRules
-    approved_exceptions: Optional[List[ApprovedException]] = None
+    approved_exceptions: list[ApprovedException] | None = None
     commit_versioning_rules: SectionRules

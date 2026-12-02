@@ -7,9 +7,11 @@ import json
 import sys
 from pathlib import Path
 
+MIN_ARGUMENT_COUNT = 4
+
 
 def main() -> int:
-    if len(sys.argv) < 4:
+    if len(sys.argv) < MIN_ARGUMENT_COUNT:
         print(
             "Usage: tools/write-coverage-metric.py <output-path> <label> <percent> [metric] [scope]",
             file=sys.stderr,
@@ -27,7 +29,7 @@ def main() -> int:
     payload = {"id": output_path.stem, "label": label, "value": value, "kind": "percent", "badge": True}
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    _ = output_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     return 0
 
 
