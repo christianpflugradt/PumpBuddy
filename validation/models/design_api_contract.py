@@ -21,13 +21,11 @@ class ApiContractDoc(StrictModel):
     @classmethod
     def validate_openapi_version(cls, value: str) -> str:
         if not value.startswith("3."):
-            msg = "openapi version must be 3.x"
-            raise ValueError(msg)
+            raise ValueError("openapi version must be 3.x")
         return value
 
     @model_validator(mode="after")
     def ensure_non_empty_paths(self) -> ApiContractDoc:
         if not self.paths:
-            msg = "paths must not be empty"
-            raise ValueError(msg)
+            raise ValueError("paths must not be empty")
         return self

@@ -51,6 +51,5 @@ class DomainModelDoc(StrictModel):
     def ensure_unique_entity_names(self) -> DomainModelDoc:
         names = [entity.name for entity in self.entities]
         if len(names) != len(set(names)):
-            msg = "entity names must be unique"
-            raise ValueError(msg)
+            raise ValueError("entity names must be unique")
         return self

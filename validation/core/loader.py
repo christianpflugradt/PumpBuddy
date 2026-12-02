@@ -16,14 +16,12 @@ def load_yaml(path: Path) -> dict[object, object]:
     with path.open("r", encoding="utf-8") as handle:
         data = cast("object", yaml.safe_load(handle))
     if not isinstance(data, dict):
-        message = f"{path} must contain a YAML object at root"
-        raise TypeError(message)
+        raise TypeError(f"{path} must contain a YAML object at root")
     return cast("dict[object, object]", data)
 
 
 def resolve_model(path: Path) -> type[StrictModel]:
     normalized = path.as_posix()
     if normalized not in MODEL_REGISTRY:
-        message = f"No model registered for {normalized}"
-        raise KeyError(message)
+        raise KeyError(f"No model registered for {normalized}")
     return MODEL_REGISTRY[normalized]

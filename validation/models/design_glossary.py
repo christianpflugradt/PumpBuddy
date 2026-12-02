@@ -19,12 +19,10 @@ class GlossaryTokenSets(StrictModel):
     def validate_ids(self) -> GlossaryTokenSets:
         for capability in self.capability_id:
             if "." not in capability:
-                msg = f"invalid capability id '{capability}': expected dotted format"
-                raise ValueError(msg)
+                raise ValueError(f"invalid capability id '{capability}': expected dotted format")
         for use_case in self.use_case_id:
             if not use_case.startswith("UC-"):
-                msg = f"invalid use case id '{use_case}': expected UC-* format"
-                raise ValueError(msg)
+                raise ValueError(f"invalid use case id '{use_case}': expected UC-* format")
         return self
 
 

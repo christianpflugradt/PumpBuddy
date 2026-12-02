@@ -17,24 +17,19 @@ class Formatting(StrictModel):
 
 def validate_repo_relative_path(value: object) -> str:
     if not isinstance(value, str):
-        msg = "path reference must be a string"
-        raise TypeError(msg)
+        raise TypeError("path reference must be a string")
 
     normalized = value.strip().replace("\\", "/")
     if not normalized:
-        msg = "path reference must be a non-empty string"
-        raise ValueError(msg)
+        raise ValueError("path reference must be a non-empty string")
     if normalized.startswith("/"):
-        msg = "path reference must be relative, not absolute"
-        raise ValueError(msg)
+        raise ValueError("path reference must be relative, not absolute")
     if re.match(r"^[A-Za-z]:[\\/]", value):
-        msg = "path reference must be relative, not absolute"
-        raise ValueError(msg)
+        raise ValueError("path reference must be relative, not absolute")
 
     path = PurePosixPath(normalized)
     if ".." in path.parts:
-        msg = "path reference must stay inside the repository"
-        raise ValueError(msg)
+        raise ValueError("path reference must stay inside the repository")
 
     return normalized
 
@@ -52,8 +47,7 @@ class References(StrictModel):
             try:
                 _ = validate_repo_relative_path(value)
             except (TypeError, ValueError) as exc:
-                msg = f"references.{key} {exc}"
-                raise ValueError(msg) from exc
+                raise ValueError(f"references.{key} {exc}") from exc
         return self
 
 

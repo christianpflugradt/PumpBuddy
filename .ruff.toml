@@ -3,19 +3,19 @@ line-length = 140
 [lint]
 select = ["ALL"]
 ignore = [
-  "D",      # Require docstrings where they convey information the code cannot express.
-  "COM812", # Ruff's formatter owns trailing comma placement.
-  "ISC001", # Ruff's formatter can join string literals when it collapses lines.
-  "CPY001", # The root LICENSE covers the repository's source files.
+  # Always: every repository carries these.
+  "D",       # Require docstrings where they convey information the code cannot express.
+  "COM812",  # Ruff's formatter owns trailing comma placement.
+  "ISC001",  # Ruff's formatter can join string literals when it collapses lines.
+  "CPY001",  # The root LICENSE covers the repository's source files.
+  # Scripts: standalone programs that print their result and call trusted tools.
+  "INP001",  # Tool and test directories are standalone scripts, not importable packages.
+  "T201",    # Scripts report their result on stdout by design.
+  "S603",    # Scripts invoke tools with controlled arguments on purpose.
+  "S607",    # Scripts resolve trusted tools from PATH on purpose.
+  "PT009",   # Tests use unittest assertions; converting them to bare asserts adds churn without value.
+  "PT027",   # Tests use unittest's assertRaises; the repository declares no pytest dependency.
+  "TRY003",  # Failure messages are written where the failure occurs; exception subclasses per message add no value.
+  "EM101",   # Same as TRY003: inline literal messages keep the failure and its reason together.
+  "EM102",   # Same as TRY003: inline f-string messages keep the failure and its reason together.
 ]
-
-[lint.per-file-ignores]
-"tools/governance/test_rust_toolchain.py" = [ # The host compiler prerequisite is exercised through unittest and a shell subprocess.
-  "INP001", # unittest discovers this standalone test without a package.
-  "PT009",  # The suite uses unittest assertions and subtests.
-  "S603",   # The test runs a repository script with a local synthetic compiler.
-  "S607",   # The test invokes the system shell through PATH.
-]
-"tools/write-*-metric.py" = ["T201"] # Usage messages are part of the CLI.
-"validation/core/validate.py" = ["T201"] # The validation report is the CLI output.
-"validation/**/*.py" = ["TRY003"] # Validation errors carry contextual messages to the CLI.

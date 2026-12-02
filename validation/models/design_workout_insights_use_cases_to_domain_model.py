@@ -40,6 +40,5 @@ class WorkoutInsightsUseCasesToDomainModelDoc(StrictModel):
     def ensure_unique_mapping_ids(self) -> WorkoutInsightsUseCasesToDomainModelDoc:
         ids = [mapping.use_case_id for mapping in self.mappings]
         if len(ids) != len(set(ids)):
-            msg = "mapping use_case_id values must be unique"
-            raise ValueError(msg)
+            raise ValueError("mapping use_case_id values must be unique")
         return self

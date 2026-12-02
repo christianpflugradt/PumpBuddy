@@ -42,6 +42,5 @@ class WorkoutUseCasesDoc(StrictModel):
     def ensure_unique_use_case_ids(self) -> WorkoutUseCasesDoc:
         ids = [use_case.id for use_case in self.use_cases]
         if len(ids) != len(set(ids)):
-            msg = "use case ids must be unique"
-            raise ValueError(msg)
+            raise ValueError("use case ids must be unique")
         return self

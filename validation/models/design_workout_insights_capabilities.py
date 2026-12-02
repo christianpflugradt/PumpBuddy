@@ -38,6 +38,5 @@ class WorkoutInsightsCapabilitiesDoc(StrictModel):
     def ensure_unique_capability_ids(self) -> WorkoutInsightsCapabilitiesDoc:
         ids = [capability.id for capability in self.capabilities]
         if len(ids) != len(set(ids)):
-            msg = "capability ids must be unique"
-            raise ValueError(msg)
+            raise ValueError("capability ids must be unique")
         return self

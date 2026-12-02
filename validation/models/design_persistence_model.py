@@ -66,6 +66,5 @@ class PersistenceModelDoc(StrictModel):
     def ensure_unique_table_names(self) -> PersistenceModelDoc:
         names = [table.name for table in self.tables]
         if len(names) != len(set(names)):
-            msg = "table names must be unique"
-            raise ValueError(msg)
+            raise ValueError("table names must be unique")
         return self
