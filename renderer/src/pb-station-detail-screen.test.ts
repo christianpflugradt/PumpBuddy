@@ -1,3 +1,4 @@
+import { requireFixtureValue } from '../test-support/fixtures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   pbStationDetailScreenTag,
@@ -158,10 +159,10 @@ describe('pb-station-detail-screen', () => {
     variantButton.click()
 
     expect(handler).toHaveBeenCalledTimes(2)
-    expect(handler.mock.calls[0][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail).toEqual({
       action: 'open-station-load-profile',
     })
-    expect(handler.mock.calls[1][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[1])[0].detail).toEqual({
       action: 'open-station-variant-detail',
       payload: { variantId: 'variant-a' },
     })
@@ -248,7 +249,7 @@ describe('pb-station-detail-screen', () => {
     ) as HTMLButtonElement
     closeButton.click()
     expect(handler).toHaveBeenCalledTimes(1)
-    expect(handler.mock.calls[0][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail).toEqual({
       action: 'dismiss-station-load-profile',
     })
   })

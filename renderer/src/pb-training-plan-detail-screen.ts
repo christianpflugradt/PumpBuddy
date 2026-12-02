@@ -193,14 +193,14 @@ class PbTrainingPlanDetailScreenElement extends HTMLElement {
     )
   }
 
-  #onClick = (event: Event): void => {
+  readonly #onClick = (event: Event): void => {
     const target = event.target
     if (!(target instanceof Element)) {
       return
     }
 
     const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!actionElement || !this.contains(actionElement)) {
+    if (!(actionElement && this.contains(actionElement))) {
       return
     }
 
@@ -222,9 +222,9 @@ class PbTrainingPlanDetailScreenElement extends HTMLElement {
     this.#emitUiAction(action)
   }
 
-  #onChange = (event: Event): void => {
+  readonly #onChange = (event: Event): void => {
     const target = event.target
-    if (!(target instanceof HTMLSelectElement) || !this.contains(target)) {
+    if (!(target instanceof HTMLSelectElement && this.contains(target))) {
       return
     }
 
@@ -335,7 +335,7 @@ class PbTrainingPlanDetailScreenElement extends HTMLElement {
   }
 
   #renderPlanExecution(detail: TrainingPlanDetailResponse): string {
-    if (!this.#isCurrentVersion(detail) || !this.#state.selectedGymId) {
+    if (!(this.#isCurrentVersion(detail) && this.#state.selectedGymId)) {
       return ''
     }
 

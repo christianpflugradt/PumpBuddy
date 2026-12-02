@@ -104,7 +104,7 @@ describe('pb-configurator-exercises-screen', () => {
     el.state = {
       ...createState(),
       mode: 'detail',
-      selectedExercise: createState().exercises[1],
+      selectedExercise: createState().exercises[1] ?? null,
     }
     ;(
       el.querySelector(

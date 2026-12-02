@@ -1,3 +1,4 @@
+import { requireFixtureValue } from '../test-support/fixtures'
 import { describe, expect, it, vi } from 'vitest'
 import {
   RequestError,
@@ -147,7 +148,7 @@ describe('workout-api credentials', () => {
       fetchMock as unknown as typeof fetch,
     )
 
-    expect(fetchMock.mock.calls[0][1].body).toBe(
+    expect(requireFixtureValue(fetchMock.mock.calls[0])[1].body).toBe(
       JSON.stringify({
         name: 'Plan',
         exercises: [
@@ -205,14 +206,12 @@ describe('workout-api credentials', () => {
   })
 
   it('loads Variant compatibility through the generated response boundary', async () => {
-    const fetchJson = vi
-      .fn()
-      .mockResolvedValue({
-        exercise_id: 'exercise-1',
-        variant_id: 'variant-1',
-        enabled_stations: [],
-        eligible_stations: [],
-      })
+    const fetchJson = vi.fn().mockResolvedValue({
+      exercise_id: 'exercise-1',
+      variant_id: 'variant-1',
+      enabled_stations: [],
+      eligible_stations: [],
+    })
     await loadConfiguratorExerciseVariantCompatibilities(
       fetchJson,
       'exercise-1',
@@ -224,18 +223,16 @@ describe('workout-api credentials', () => {
   })
 
   it('reconciles a complete Variant Station selection in one PUT request', async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: async () => ({
-          exercise_id: 'exercise-1',
-          variant_id: 'variant-1',
-          enabled_stations: [],
-          eligible_stations: [],
-        }),
-      })
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        exercise_id: 'exercise-1',
+        variant_id: 'variant-1',
+        enabled_stations: [],
+        eligible_stations: [],
+      }),
+    })
     await reconcileConfiguratorExerciseVariantCompatibilities(
       'exercise-1',
       'variant-1',
@@ -415,9 +412,7 @@ describe('workout-api credentials', () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: false,
       status: 500,
-      json: async () => {
-        throw new Error('invalid-json')
-      },
+      json: () => Promise.reject(new Error('invalid-json')),
     })
 
     const fetchJson = createFetchJson(fetchMock as unknown as typeof fetch)

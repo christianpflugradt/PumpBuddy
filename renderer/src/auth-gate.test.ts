@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import createAuthGate from './auth-gate'
+import { createAuthGate } from './auth-gate'
 
 describe('auth-gate', () => {
   beforeEach(() => {
@@ -32,7 +32,7 @@ describe('auth-gate', () => {
             favorite_gym_id: 'gym-1',
           },
         }),
-      }) as any,
+      }),
     )
 
     await gate.init()
@@ -53,7 +53,7 @@ describe('auth-gate', () => {
     const gate = createAuthGate(
       app,
       initApp,
-      vi.fn().mockResolvedValue({ ok: false, status: 401 }) as any,
+      vi.fn().mockResolvedValue({ ok: false, status: 401 }),
     )
 
     await gate.init()
@@ -69,7 +69,7 @@ describe('auth-gate', () => {
     const gate = createAuthGate(
       app,
       vi.fn(),
-      vi.fn().mockResolvedValue({ ok: false, status: 500 }) as any,
+      vi.fn().mockResolvedValue({ ok: false, status: 500 }),
     )
 
     await gate.init()
@@ -85,7 +85,7 @@ describe('auth-gate', () => {
     const gate = createAuthGate(
       app,
       vi.fn(),
-      vi.fn().mockRejectedValue(new Error('offline')) as any,
+      vi.fn().mockRejectedValue(new Error('offline')),
     )
 
     await gate.init()
@@ -118,7 +118,7 @@ describe('auth-gate', () => {
         }),
       })
 
-    const gate = createAuthGate(app, initApp, fetchMock as any)
+    const gate = createAuthGate(app, initApp, fetchMock)
     await gate.init()
 
     const loginEl = app.querySelector('pb-login') as HTMLElement
@@ -158,7 +158,7 @@ describe('auth-gate', () => {
       .mockResolvedValueOnce({ ok: false, status: 401 })
       .mockResolvedValueOnce({ ok: false, status: 401 })
 
-    const gate = createAuthGate(app, vi.fn(), fetchMock as any)
+    const gate = createAuthGate(app, vi.fn(), fetchMock)
     await gate.init()
 
     const loginEl = app.querySelector('pb-login') as HTMLElement
@@ -183,7 +183,7 @@ describe('auth-gate', () => {
 
     const fetchMock = vi.fn().mockResolvedValueOnce({ ok: false, status: 401 })
 
-    const gate = createAuthGate(app, vi.fn(), fetchMock as any)
+    const gate = createAuthGate(app, vi.fn(), fetchMock)
     await gate.init()
 
     const loginEl = app.querySelector('pb-login') as HTMLElement
@@ -212,7 +212,7 @@ describe('auth-gate', () => {
       .mockResolvedValueOnce({ ok: false, status: 401 })
       .mockResolvedValueOnce({ ok: false, status: 500 })
 
-    const gate = createAuthGate(app, vi.fn(), fetchMock as any)
+    const gate = createAuthGate(app, vi.fn(), fetchMock)
     await gate.init()
 
     const loginEl = app.querySelector('pb-login') as HTMLElement
@@ -240,7 +240,7 @@ describe('auth-gate', () => {
       .mockResolvedValueOnce({ ok: false, status: 401 })
       .mockRejectedValueOnce(new Error('offline'))
 
-    const gate = createAuthGate(app, vi.fn(), fetchMock as any)
+    const gate = createAuthGate(app, vi.fn(), fetchMock)
     await gate.init()
 
     const loginEl = app.querySelector('pb-login') as HTMLElement
@@ -264,7 +264,7 @@ describe('auth-gate', () => {
     const app = document.createElement('div')
 
     const fetchMock = vi.fn().mockResolvedValue({ ok: false, status: 401 })
-    const gate = createAuthGate(app, vi.fn(), fetchMock as any)
+    const gate = createAuthGate(app, vi.fn(), fetchMock)
 
     await gate.init()
 
@@ -287,7 +287,7 @@ describe('auth-gate', () => {
     const initApp = vi.fn()
     const fetchMock = vi.fn().mockResolvedValue({ ok: false, status: 401 })
 
-    const gate = createAuthGate(app, initApp, fetchMock as any)
+    const gate = createAuthGate(app, initApp, fetchMock)
     await gate.init()
 
     expect(fetchMock).toHaveBeenCalledWith('/auth/session', {
@@ -300,7 +300,7 @@ describe('auth-gate', () => {
     const app = document.createElement('div')
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 204 })
 
-    const gate = createAuthGate(app, vi.fn(), fetchMock as any)
+    const gate = createAuthGate(app, vi.fn(), fetchMock)
     await gate.logout()
 
     expect(fetchMock).toHaveBeenCalledWith('/auth/logout', {

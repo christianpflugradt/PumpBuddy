@@ -24,7 +24,7 @@ try {
       stdio: 'inherit',
     })
   }
-} catch (err) {
+} catch {
   result = spawnSync('npx', ['vitest', ...forwardedArgs], {
     cwd: process.cwd(),
     stdio: 'inherit',

@@ -103,8 +103,7 @@ class PbConfirmDialogElement extends HTMLElement {
     const invoker = this.#invoker
     this.#invoker = null
     if (
-      !invoker ||
-      !invoker.isConnected ||
+      !invoker?.isConnected ||
       invoker.matches(':disabled') ||
       invoker.hidden ||
       invoker.closest('[hidden], [aria-hidden="true"], [inert]')
@@ -119,7 +118,7 @@ class PbConfirmDialogElement extends HTMLElement {
     this.addEventListener('keydown', this.#onKeyDown)
   }
 
-  #onKeyDown = (event: KeyboardEvent): void => {
+  readonly #onKeyDown = (event: KeyboardEvent): void => {
     const state = this.#state
     if (!state || state.controlsDisabled) {
       return

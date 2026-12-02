@@ -1,9 +1,19 @@
+import { requireFixtureValue } from '../test-support/fixtures'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   pbConfiguratorExerciseVariantEditorScreenTag,
   registerPbConfiguratorExerciseVariantEditorScreen,
   type ConfiguratorExerciseVariantEditorScreenState,
 } from './pb-configurator-exercise-variant-editor-screen'
+
+type CompatibilityAction = {
+  action: string
+  payload?: unknown
+  respond: (result: { ok: boolean; errorMessage?: string }) => void
+}
+
+const getCompatibilityAction = (event: Event): CompatibilityAction =>
+  (event as CustomEvent<CompatibilityAction>).detail
 
 const state = (
   status: 'new' | 'active' | 'inactive' = 'new',
@@ -387,7 +397,7 @@ describe('pb-configurator-exercise-variant-editor-screen', () => {
     el.state = {
       ...state(),
       variant: { ...state().variant!, requires_station: false },
-      compatibility: el.state.compatibility,
+      compatibility: el.state.compatibility ?? null,
     }
     expect(el.textContent).not.toContain('Compatible Stations')
   })
@@ -525,11 +535,13 @@ describe('pb-configurator-exercise-variant-editor-screen', () => {
       '.configurator-exercise-variant-compatibility-picker-gym-heading',
     )
     expect(headings).toHaveLength(2)
-    expect(headings[1].textContent).toBe(
+    expect(requireFixtureValue(headings[1]).textContent).toBe(
       'South Gym with a deliberately long name',
     )
     expect(
-      headings[1].nextElementSibling?.getAttribute('data-station-id'),
+      requireFixtureValue(headings[1]).nextElementSibling?.getAttribute(
+        'data-station-id',
+      ),
     ).toBe('station-2')
   })
 
@@ -586,11 +598,12 @@ describe('pb-configurator-exercise-variant-editor-screen', () => {
       | ((result: { ok: boolean; errorMessage?: string }) => void)
       | undefined
     el.addEventListener('pb-ui-action', (event) => {
-      const detail = (event as CustomEvent<any>).detail
+      const detail = getCompatibilityAction(event)
       if (
         detail.action === 'save-configurator-exercise-variant-compatibilities'
-      )
+      ) {
         respond = detail.respond
+      }
     })
     const trigger = el.querySelector<HTMLButtonElement>(
       '[data-ui-action="open-configurator-exercise-variant-compatibility-picker"]',
@@ -677,11 +690,12 @@ describe('pb-configurator-exercise-variant-editor-screen', () => {
         | ((result: { ok: boolean; errorMessage?: string }) => void)
         | undefined
       const handler = vi.fn((event: Event) => {
-        const detail = (event as CustomEvent<any>).detail
+        const detail = getCompatibilityAction(event)
         if (
           detail.action === 'save-configurator-exercise-variant-compatibilities'
-        )
+        ) {
           respond = detail.respond
+        }
       })
       el.addEventListener('pb-ui-action', handler)
       ;(
@@ -710,13 +724,14 @@ describe('pb-configurator-exercise-variant-editor-screen', () => {
       expect(
         handler.mock.calls.filter(
           (call) =>
-            call[0].detail.action ===
+            getCompatibilityAction(call[0]).action ===
             'save-configurator-exercise-variant-compatibilities',
         ),
       ).toHaveLength(1)
       respond!({ ok, errorMessage: 'Station is no longer eligible.' })
-      if (ok) expect(el.querySelector('[role="dialog"]')).toBeNull()
-      else {
+      if (ok) {
+        expect(el.querySelector('[role="dialog"]')).toBeNull()
+      } else {
         expect(el.textContent).toContain('Station is no longer eligible.')
         expect(
           el.querySelector(

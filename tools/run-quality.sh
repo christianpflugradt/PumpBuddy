@@ -9,7 +9,8 @@ verify_toolchain() {
 
 require_models() {
   if [ ! -d backend/target/generated/openapi/rust/src/models ] ||
-    [ ! -f renderer/generated/openapi/typescript/runtime.ts ]; then
+    [ ! -f renderer/generated/openapi/typescript/runtime.js ] ||
+    [ ! -f renderer/generated/openapi/typescript/runtime.d.ts ]; then
     echo "Generated API models missing; run make prepare before targeted checks." >&2
     exit 1
   fi

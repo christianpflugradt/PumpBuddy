@@ -1,4 +1,4 @@
-const { Page } = require('@playwright/test')
+'use strict'
 
 class SummaryPage {
   /**
@@ -10,19 +10,19 @@ class SummaryPage {
 
   async finishWorkout() {
     await this.page
-      .getByRole('button', { name: /complete|finish|abschlie/i })
+      .getByRole('button', { name: /complete|finish|abschlie/iu })
       .click()
   }
 
-  async expectSummaryDetails({ deadliftText, splitSquatText, plankText }) {
+  expectSummaryDetails({ deadliftText, splitSquatText, plankText }) {
     // Assertion logic moved out; this Page Object is now generic—assert in the test spec instead!
     return [deadliftText, splitSquatText, plankText]
   }
 
-  async expectWorkoutFinalized() {
+  expectWorkoutFinalized() {
     // This is a UI assertion placeholder for the test; not asserted directly here
     return true
   }
 }
 
-module.exports = { SummaryPage }
+exports.SummaryPage = SummaryPage

@@ -136,7 +136,9 @@ export const findRoundedCanonicalProfileLoad = (
   currentLoadKg: number,
   tolerance: number,
 ): number | null => {
-  if (!isValidProfileLoads(profileLoadsKg) || !Number.isFinite(currentLoadKg)) {
+  if (
+    !(isValidProfileLoads(profileLoadsKg) && Number.isFinite(currentLoadKg))
+  ) {
     return null
   }
 
@@ -186,23 +188,26 @@ export const stepWithinProfileLoads = (
   currentLoadKg: number,
   direction: LoadStepDirection,
 ): number | null => {
-  if (!isValidProfileLoads(profileLoadsKg) || !Number.isFinite(currentLoadKg)) {
+  if (
+    !(isValidProfileLoads(profileLoadsKg) && Number.isFinite(currentLoadKg))
+  ) {
     return null
   }
 
-  const min = profileLoadsKg[0]!
-  const max = profileLoadsKg[profileLoadsKg.length - 1]!
+  const min = profileLoadsKg[0]
+  const max = profileLoadsKg.at(-1)
+  if (min === undefined || max === undefined) {
+    return null
+  }
   const exactIndex = profileLoadsKg.findIndex((load) =>
     approxEq(load, currentLoadKg),
   )
 
   if (exactIndex >= 0) {
     if (direction === 'decrease') {
-      return exactIndex === 0 ? min : profileLoadsKg[exactIndex - 1]!
+      return profileLoadsKg[exactIndex - 1] ?? min
     }
-    return exactIndex + 1 >= profileLoadsKg.length
-      ? max
-      : profileLoadsKg[exactIndex + 1]!
+    return profileLoadsKg[exactIndex + 1] ?? max
   }
 
   if (currentLoadKg <= min) {
@@ -219,8 +224,8 @@ export const stepWithinProfileLoads = (
   }
 
   return direction === 'decrease'
-    ? profileLoadsKg[upperIndex - 1]!
-    : profileLoadsKg[upperIndex]!
+    ? (profileLoadsKg[upperIndex - 1] ?? min)
+    : (profileLoadsKg[upperIndex] ?? max)
 }
 
 export const stepWithinProfileLoadsForInputMode = (

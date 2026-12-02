@@ -1,3 +1,4 @@
+import { createAppStateFixture } from '../test-support/fixtures'
 import { describe, it, expect, beforeEach } from 'vitest'
 import { registerPbAppRoot, pbAppRootTag } from './pb-app-root'
 import type { AppState } from './workout-types'
@@ -7,108 +8,13 @@ describe('pb-app-root', () => {
     registerPbAppRoot()
   })
 
-  const createState = (): AppState => ({
-    configuratorLoadProfilesScreen: {
-      loadProfiles: [],
-      isLoading: false,
-      errorMessage: null,
-      hasLoaded: false,
-    },
-    configuratorLoadProfileDetailScreen: {
-      loadProfileId: null,
-      detail: null,
-      isLoading: false,
-      errorMessage: null,
-    },
-    historyScreen: {
-      workouts: [],
-      isLoading: false,
-      errorMessage: null,
-      hasLoaded: false,
-      restoreWorkoutId: null,
-    },
-    progressScreen: {
-      workouts: [],
-      isLoading: false,
-      errorMessage: null,
-      hasLoaded: false,
-      selectedWorkoutId: null,
-    },
-    exercisesScreen: {
-      groups: [],
-      isLoading: false,
-      errorMessage: null,
-      hasLoaded: false,
-      restoreScrollY: null,
-    },
-    gymsScreen: {
-      gyms: [],
-      isLoading: false,
-      errorMessage: null,
-      hasLoaded: false,
-    },
-    trainingPlansScreen: {
-      trainingPlans: [],
-      isLoading: false,
-      errorMessage: null,
-      hasLoaded: false,
-      selectedTrainingPlanId: null,
-      selectedGymId: null,
-    },
-    trainingPlanDetailScreen: {
-      trainingPlanId: null,
-      selectedGymId: null,
-      detail: null,
-      isLoading: false,
-      errorMessage: null,
-    },
-    gymDetailScreen: {
-      gymId: null,
-      detail: null,
-      activeSheet: 'stations',
-      isLoading: false,
-      errorMessage: null,
-      stationChooser: null,
-    },
-    stationDetailScreen: {
-      gymId: null,
-      stationId: null,
-      detail: null,
-      isLoading: false,
-      errorMessage: null,
-      loadProfilePopupOpen: false,
-    },
-    startScreen: {
-      isLoading: false,
-      isStarting: false,
-      errorMessage: null,
-      blockedStartModal: null,
-      trainingPlans: [],
-      gyms: [],
-      selectedTrainingPlanId: '',
-      selectedGymId: '',
-      selectedWorkoutMode: 'configured-gym',
-    },
-    workoutPlan: null,
-    viewState: { screen: 'start' },
-    completion: { startedAt: null, completedAt: null },
-    confirmDialog: { message: null, confirmActionLabel: null, onConfirm: null },
-    activeWorkout: { id: null, startedAt: null, persistedExerciseCount: 0 },
-    workoutSave: { isSaving: false, errorMessage: null },
-    uiFeedback: {
-      completedSetPulseToken: 0,
-      loadTickToken: 0,
-      repsTickToken: 0,
-    },
-  })
-
   it('renders start screen', () => {
     const el = document.createElement(pbAppRootTag) as HTMLElement & {
       state: AppState
     }
     document.body.append(el)
 
-    el.state = createState()
+    el.state = createAppStateFixture()
 
     expect(el.innerHTML).toContain('pb-app-root')
   })
@@ -118,7 +24,7 @@ describe('pb-app-root', () => {
       state: AppState
     }
     document.body.append(el)
-    const state = createState()
+    const state = createAppStateFixture()
     state.viewState = { screen: 'configurator-exercises' }
     state.configuratorExercisesScreen = {
       exercises: [],
@@ -160,7 +66,7 @@ describe('pb-app-root', () => {
     }
     document.body.append(el)
 
-    const state = createState()
+    const state = createAppStateFixture()
     state.sessionUser = {
       id: '2f6f7ad5-488f-46cd-b763-f5ef9f878f3f',
       displayName: 'Casey',
@@ -182,7 +88,7 @@ describe('pb-app-root', () => {
     }
     document.body.append(el)
 
-    const state = createState()
+    const state = createAppStateFixture()
     state.viewState = { screen: 'completion' }
     state.workoutPlan = {
       id: 'p1',
@@ -202,7 +108,7 @@ describe('pb-app-root', () => {
     }
     document.body.append(el)
 
-    const state = createState()
+    const state = createAppStateFixture()
     state.viewState = { screen: 'exercise', exerciseIndex: 0 }
 
     el.state = state
@@ -220,13 +126,15 @@ describe('pb-app-root', () => {
     }
     document.body.append(el)
 
-    const state = createState()
+    const state = createAppStateFixture()
     state.viewState = { screen: 'exercise', exerciseIndex: 0 }
     state.workoutPlan = {
       id: 'plan-1',
       name: 'Plan',
       exercises: [
         {
+          repetitionKind: 'REPS',
+          isSecsTimerRunning: false,
           trainingPlanExerciseId: 'ex-1',
           name: 'Bench',
           fallbackOptions: [],
@@ -261,7 +169,7 @@ describe('pb-app-root', () => {
     }
     document.body.append(el)
 
-    const state = createState()
+    const state = createAppStateFixture()
     state.viewState = { screen: 'settings' }
     state.sessionUser = {
       id: '2f6f7ad5-488f-46cd-b763-f5ef9f878f3f',
@@ -288,7 +196,7 @@ describe('pb-app-root', () => {
     }
     document.body.append(el)
 
-    const state = createState()
+    const state = createAppStateFixture()
     state.viewState = { screen: 'configurator-load-profiles' }
 
     el.state = state
@@ -306,7 +214,7 @@ describe('pb-app-root', () => {
     }
     document.body.append(el)
 
-    const state = createState()
+    const state = createAppStateFixture()
     state.configuratorLoadProfilesScreen = {
       loadProfiles: [
         {
@@ -361,7 +269,7 @@ describe('pb-app-root', () => {
     }
     document.body.append(el)
 
-    const state = createState()
+    const state = createAppStateFixture()
     state.viewState = { screen: 'about' }
 
     el.state = state
@@ -377,7 +285,7 @@ describe('pb-app-root', () => {
     }
     document.body.append(el)
 
-    const state = createState()
+    const state = createAppStateFixture()
     state.viewState = { screen: 'history' }
     state.historyScreen.workouts = [
       {
@@ -404,7 +312,7 @@ describe('pb-app-root', () => {
     }
     document.body.append(el)
 
-    const state = createState()
+    const state = createAppStateFixture()
     state.viewState = { screen: 'progress' }
     state.progressScreen.workouts = [
       {
@@ -430,7 +338,7 @@ describe('pb-app-root', () => {
     }
     document.body.append(el)
 
-    const state = createState()
+    const state = createAppStateFixture()
     state.viewState = { screen: 'progress' }
     state.progressScreen = {
       workouts: [
@@ -463,13 +371,14 @@ describe('pb-app-root', () => {
     }
     document.body.append(el)
 
-    const state = createState()
+    const state = createAppStateFixture()
     state.viewState = { screen: 'exercises' }
     state.exercisesScreen.groups = [
       {
         tone: 'GREEN',
         rows: [
           {
+            exercise_name: 'Squat',
             variant_id: 'v1',
             variant_name: 'Barbell Squat',
             last_performed_at: '2026-04-17T10:45:00.000Z',
@@ -498,7 +407,7 @@ describe('pb-app-root', () => {
     }
     document.body.append(el)
 
-    const state = createState()
+    const state = createAppStateFixture()
     state.viewState = { screen: 'gyms' }
     state.gymsScreen.gyms = [
       {
@@ -524,7 +433,7 @@ describe('pb-app-root', () => {
     }
     document.body.append(el)
 
-    const state = createState()
+    const state = createAppStateFixture()
     state.viewState = { screen: 'training-plans' }
     state.trainingPlansScreen.trainingPlans = [
       {
@@ -550,7 +459,7 @@ describe('pb-app-root', () => {
     }
     document.body.append(el)
 
-    const state = createState()
+    const state = createAppStateFixture()
     state.viewState = {
       screen: 'training-plan-detail',
       trainingPlanId: 'plan-1',
@@ -575,6 +484,11 @@ describe('pb-app-root', () => {
         execution_summary: null,
         exercises: [
           {
+            default_guidance: {
+              rep_min: null,
+              rep_max: null,
+              target_sets: null,
+            },
             training_plan_exercise_id: 'exercise-1',
             exercise_name: 'Squat',
             exercise_position: 1,
@@ -602,7 +516,7 @@ describe('pb-app-root', () => {
     }
     document.body.append(el)
 
-    const state = createState()
+    const state = createAppStateFixture()
     state.viewState = {
       screen: 'training-plan-exercise-detail',
       trainingPlanId: 'plan-1',
@@ -628,6 +542,11 @@ describe('pb-app-root', () => {
         execution_summary: null,
         exercises: [
           {
+            default_guidance: {
+              rep_min: null,
+              rep_max: null,
+              target_sets: null,
+            },
             training_plan_exercise_id: 'exercise-1',
             exercise_name: 'Squat',
             exercise_position: 1,
@@ -636,6 +555,12 @@ describe('pb-app-root', () => {
             execution_status: 'GREEN',
             variants: [
               {
+                guidance_override: null,
+                effective_guidance: {
+                  rep_min: null,
+                  rep_max: null,
+                  target_sets: null,
+                },
                 id: 'tpv-1',
                 training_plan_exercise_id: 'exercise-1',
                 variant_id: 'variant-1',
@@ -675,7 +600,7 @@ describe('pb-app-root', () => {
     }
     document.body.append(el)
 
-    const state = createState()
+    const state = createAppStateFixture()
     state.viewState = { screen: 'gym-detail', gymId: 'gym-1' }
     state.gymDetailScreen = {
       gymId: 'gym-1',
@@ -684,6 +609,7 @@ describe('pb-app-root', () => {
       errorMessage: null,
       stationChooser: null,
       detail: {
+        status: 'active',
         id: 'gym-1',
         name: 'Downtown',
         station_count: 1,
@@ -717,13 +643,14 @@ describe('pb-app-root', () => {
     }
     document.body.append(el)
 
-    const state = createState()
+    const state = createAppStateFixture()
     state.viewState = {
       screen: 'station-detail',
       gymId: 'gym-1',
       stationId: 'station-1',
     }
     state.gymDetailScreen.detail = {
+      status: 'active',
       id: 'gym-1',
       name: 'Downtown',
       station_count: 1,
@@ -779,7 +706,7 @@ describe('pb-app-root', () => {
     }
     document.body.append(el)
 
-    const state = createState()
+    const state = createAppStateFixture()
     state.viewState = {
       screen: 'exercise-variant-detail',
       variantId: 'variant-1',
@@ -837,13 +764,14 @@ describe('pb-app-root', () => {
     }
     document.body.append(el)
 
-    const state = createState()
+    const state = createAppStateFixture()
     state.viewState = { screen: 'exercise-variant-detail', variantId: 'v1' }
     state.exercisesScreen.groups = [
       {
         tone: 'GREEN',
         rows: [
           {
+            exercise_name: 'Squat',
             variant_id: 'v1',
             variant_name: 'Barbell Squat',
             last_performed_at: '2026-04-17T10:45:00.000Z',
@@ -872,7 +800,7 @@ describe('pb-app-root', () => {
     }
     document.body.append(el)
 
-    const state = createState()
+    const state = createAppStateFixture()
     state.viewState = {
       screen: 'exercise-variant-detail',
       variantId: 'missing-variant',
@@ -891,7 +819,7 @@ describe('pb-app-root', () => {
     }
     document.body.append(el)
 
-    const state = createState()
+    const state = createAppStateFixture()
     state.viewState = {
       screen: 'workout-detail',
       workoutId: 'workout-1',

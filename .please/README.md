@@ -60,7 +60,7 @@ Pre-commit rules must stay fast (a total of about two seconds): slower rules run
 | format-rust | pre-commit, pre-push, check |
 | framework | pre-push, check |
 | backend-quality | pre-push, check |
-| renderer-quality | pre-push, check |
+| renderer-tests | pre-push, check |
 | api-contract | pre-push, check |
 | bootstrap-secret-handoff | pre-push, check |
 | release-artifacts | pre-push, check |
@@ -71,16 +71,19 @@ The shared open-source-software rules `workflow-syntax` and `shell-scripts` comp
 these local rules; Local Rules contain only PumpBuddy-specific requirements.
 
 Backend runs Clippy for all targets/features and the complete native suite,
-including Testcontainers PostgreSQL integration tests. Renderer retains its
-complete native check: editor-input architecture, TypeScript, unit coverage,
-instrumented build, browser smoke and merged coverage. Tests are not split into
-artificial categories.
+including Testcontainers PostgreSQL integration tests. The renderer rule checks
+the editor-input architecture, unit coverage, instrumented build, browser smoke
+and merged coverage. The architecture check recognizes both quote styles in imports
+and direct listener registrations.
 
 Framework retains Pydantic project/example contracts and cross-file consistency.
 Shell scripts are linted by the imported `shell-scripts` Rule.
 The imported Python ruleset uses Ruff for lint and formatting and basedpyright
 for type checks. It also checks that Python dependencies are declared in
-`pyproject.toml` and locked in `uv.lock`.
+`pyproject.toml` and locked in `uv.lock`. The imported TypeScript ruleset
+checks the npm stack, lint, format, inline suppressions and compiler settings.
+It installs Biome through mise and discovers the renderer's tracked
+`tsconfig.json` without configuration in the ruleset import.
 
 API generation is a prerequisite of backend, renderer and Docker builds.
 Preparation generates the models before quality checks. Backend and Docker
@@ -137,7 +140,8 @@ Git hooks. Release policies live under .github.
 Mise installs the pinned Rust toolchain with rustfmt, Clippy and LLVM tools; CI jobs, including
 Statistics, install it through mise as well. Docker base-image versions remain independent.
 `prepare` retains dependency and browser preparation. The focused
-setup:candidate task only caches the API generator and regenerates model inputs.
+setup:candidate task installs the locked renderer dependencies, caches the API
+generator and regenerates model inputs for both builds.
 Model generation is explicit preparation, without a setup-only governance Rule.
 Refresh preparation after API contract or dependency changes. Docker image build
 validation remains a meaningful Check; packaging and integrity run directly in Actions.

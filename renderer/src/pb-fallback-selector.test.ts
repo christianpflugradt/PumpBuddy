@@ -1,3 +1,4 @@
+import { requireFixtureValue } from '../test-support/fixtures'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import {
   registerPbFallbackSelector,
@@ -71,7 +72,7 @@ describe('pb-fallback-selector', () => {
     btn?.click()
 
     expect(handler).toHaveBeenCalled()
-    expect(handler.mock.calls[0][0].detail.action).toBe(
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail.action).toBe(
       'confirm-fallback-option',
     )
   })
@@ -94,7 +95,7 @@ describe('pb-fallback-selector', () => {
     select.dispatchEvent(new Event('change', { bubbles: true }))
 
     expect(handler).toHaveBeenCalledTimes(1)
-    expect(handler.mock.calls[0][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail).toEqual({
       action: 'switch-fallback-option',
       value: 'opt-2::s2',
     })
@@ -178,7 +179,7 @@ describe('pb-fallback-selector', () => {
     )
 
     expect(handler).toHaveBeenCalledTimes(1)
-    expect(handler.mock.calls[0][0].detail.action).toBe(
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail.action).toBe(
       'confirm-fallback-option',
     )
   })

@@ -62,9 +62,6 @@ const escapeHtml = (value: string): string =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;')
 
-const escapeAttribute = (value: string): string =>
-  escapeHtml(value).replaceAll('`', '&#96;')
-
 const formatValues = (values: number[], weightUnit: WeightUnit): string =>
   values.length === 0
     ? 'No values'
@@ -80,13 +77,12 @@ const pluralize = (
   }`
 
 const formatLoadRange = (loads: number[], weightUnit: WeightUnit): string => {
-  if (loads.length === 0) {
+  const sortedLoads = [...loads].sort((left, right) => left - right)
+  const first = sortedLoads[0]
+  const last = sortedLoads.at(-1)
+  if (first === undefined || last === undefined) {
     return ''
   }
-
-  const sortedLoads = [...loads].sort((left, right) => left - right)
-  const first = sortedLoads[0]!
-  const last = sortedLoads[sortedLoads.length - 1]!
   if (first === last) {
     return `${first} ${weightUnit}`
   }
@@ -148,9 +144,9 @@ class PbConfiguratorLoadProfileEditorScreenElement extends HTMLElement {
   #isSaving = false
   #isDeleting = false
   #renameWarningOpen = false
-  #touchedFields = new Set<string>()
+  readonly #touchedFields = new Set<string>()
   #saveAttempted = false
-  #textInput = new TextInputBinding(this, ({ field, value }) =>
+  readonly #textInput = new TextInputBinding(this, ({ field, value }) =>
     this.#onTextInput(field, value),
   )
 
@@ -278,7 +274,7 @@ class PbConfiguratorLoadProfileEditorScreenElement extends HTMLElement {
   }
 
   #hasHistoricalRenameChange(): boolean {
-    if (!this.#isHistoricalProfile() || !this.#state.detail) {
+    if (!(this.#isHistoricalProfile() && this.#state.detail)) {
       return false
     }
 
@@ -348,17 +344,20 @@ class PbConfiguratorLoadProfileEditorScreenElement extends HTMLElement {
       return null
     }
 
-    const definition =
-      this.#definitionKindDraft === 'fixed_list'
-        ? {
-            kind: 'fixed_list' as const,
-            values: parseFixedListDraft(this.#fixedListDraft).values,
-          }
-        : {
-            kind: 'formula' as const,
-            min: parseNumericDraft(this.#formulaMinDraft) ?? undefined,
-            step: parseNumericDraft(this.#formulaStepDraft) ?? undefined,
-          }
+    let definition: LoadProfileCreateRequest['definition']
+    if (this.#definitionKindDraft === 'fixed_list') {
+      definition = {
+        kind: 'fixed_list',
+        values: parseFixedListDraft(this.#fixedListDraft).values,
+      }
+    } else {
+      const min = parseNumericDraft(this.#formulaMinDraft)
+      const step = parseNumericDraft(this.#formulaStepDraft)
+      if (min === null || step === null) {
+        return null
+      }
+      definition = { kind: 'formula', min, step }
+    }
 
     if (this.#state.mode === 'create') {
       return {
@@ -379,14 +378,14 @@ class PbConfiguratorLoadProfileEditorScreenElement extends HTMLElement {
     }
   }
 
-  #onClick = (event: Event): void => {
+  readonly #onClick = (event: Event): void => {
     const target = event.target
     if (!(target instanceof Element)) {
       return
     }
 
     const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!actionElement || !this.contains(actionElement)) {
+    if (!(actionElement && this.contains(actionElement))) {
       return
     }
 
@@ -481,7 +480,7 @@ class PbConfiguratorLoadProfileEditorScreenElement extends HTMLElement {
     this.#emitUiAction(action as UiAction)
   }
 
-  #onTextInput = (field: string, value: string): void => {
+  readonly #onTextInput = (field: string, value: string): void => {
     if (field === 'name') {
       this.#nameDraft = value
       this.#touchedFields.add('name')
@@ -503,7 +502,7 @@ class PbConfiguratorLoadProfileEditorScreenElement extends HTMLElement {
     this.#render()
   }
 
-  #onChange = (event: Event): void => {
+  readonly #onChange = (event: Event): void => {
     const target = event.target
     if (!(target instanceof HTMLSelectElement)) {
       return
@@ -549,8 +548,8 @@ class PbConfiguratorLoadProfileEditorScreenElement extends HTMLElement {
     const isHistoricalProfile = this.#isHistoricalProfile()
     const historicalRenameChanged = this.#hasHistoricalRenameChange()
     const saveDisabled =
-      !!nameError ||
-      !!definitionError ||
+      Boolean(nameError) ||
+      Boolean(definitionError) ||
       this.#isSaving ||
       this.#isDeleting ||
       (isHistoricalProfile && !historicalRenameChanged) ||
@@ -723,7 +722,7 @@ class PbConfiguratorLoadProfileEditorScreenElement extends HTMLElement {
   }
 
   #renderHistoricalRenameWarning(): string {
-    if (!this.#renameWarningOpen || !this.#isHistoricalProfile()) {
+    if (!(this.#renameWarningOpen && this.#isHistoricalProfile())) {
       return ''
     }
 
@@ -759,7 +758,7 @@ class PbConfiguratorLoadProfileEditorScreenElement extends HTMLElement {
           state: import('./pb-confirm-dialog').ConfirmDialogState
         })
       | null
-    if (dialog)
+    if (dialog) {
       dialog.state = {
         accessibleName: 'Historical rename warning',
         message:
@@ -769,6 +768,7 @@ class PbConfiguratorLoadProfileEditorScreenElement extends HTMLElement {
         confirmAction: 'save-load-profile',
         confirmLabel: 'Save Name',
       }
+    }
   }
 }
 

@@ -110,6 +110,7 @@ describe('workout-state (core utils)', () => {
         gymName: 'Gym',
         missingExercises: [
           {
+            training_plan_exercise_id: 'exercise-1',
             exercise_position: 1,
             exercise_name: 'Squat',
             reason: 'no_realizable_option_in_selected_gym',
@@ -184,7 +185,7 @@ describe('workout-state (core utils)', () => {
   it('hasCompletedSets detects sets', () => {
     const step = {
       completedSets: [{ setIndex: 1, loadValue: 10, reps: 10 }],
-    } as any
+    }
     expect(hasCompletedSets(step)).toBe(true)
   })
 
@@ -192,7 +193,7 @@ describe('workout-state (core utils)', () => {
     const step = {
       activeSet: { loadValue: 20, reps: 10 },
       suggestedSet: { loadValue: 10, reps: 10 },
-    } as any
+    }
     expect(isDraftModified(step)).toBe(true)
   })
 
@@ -468,7 +469,7 @@ describe('workout-state (core utils)', () => {
           ],
         },
       ),
-    ).toThrow(/workout start is blocked/i)
+    ).toThrow(/workout start is blocked/iu)
   })
 
   it('builds option selection keys with empty station fallback', () => {

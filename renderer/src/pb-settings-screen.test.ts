@@ -1,3 +1,4 @@
+import { requireFixtureValue } from '../test-support/fixtures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   pbSettingsScreenTag,
@@ -157,7 +158,9 @@ describe('pb-settings-screen', () => {
     workoutEntry.click()
 
     expect(handler).toHaveBeenCalledTimes(1)
-    expect(handler.mock.calls[0][0].detail.action).toBe('navigate-workout')
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail.action).toBe(
+      'navigate-workout',
+    )
   })
 
   it('emits gyms and history navigation from side menu entries in menu order', () => {
@@ -219,8 +222,12 @@ describe('pb-settings-screen', () => {
     historyEntry.click()
 
     expect(handler).toHaveBeenCalledTimes(2)
-    expect(handler.mock.calls[0][0].detail.action).toBe('navigate-gyms')
-    expect(handler.mock.calls[1][0].detail.action).toBe('navigate-history')
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail.action).toBe(
+      'navigate-gyms',
+    )
+    expect(requireFixtureValue(handler.mock.calls[1])[0].detail.action).toBe(
+      'navigate-history',
+    )
   })
 
   it('emits logout action from side menu entry', () => {
@@ -239,7 +246,9 @@ describe('pb-settings-screen', () => {
     logoutEntry.click()
 
     expect(handler).toHaveBeenCalledTimes(1)
-    expect(handler.mock.calls[0][0].detail.action).toBe('logout')
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail.action).toBe(
+      'logout',
+    )
   })
 
   it('emits navigate-about action from side menu entry and keeps About above logout', () => {
@@ -268,7 +277,9 @@ describe('pb-settings-screen', () => {
     aboutEntry.click()
 
     expect(handler).toHaveBeenCalledTimes(1)
-    expect(handler.mock.calls[0][0].detail.action).toBe('navigate-about')
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail.action).toBe(
+      'navigate-about',
+    )
   })
 
   it('closes side menu when clicking settings entry while already on settings screen', () => {
@@ -597,7 +608,7 @@ describe('pb-settings-screen', () => {
       customEvent.detail.respond?.({ ok: true })
     })
 
-    let saveButton = el.querySelector(
+    const saveButton = el.querySelector(
       '[data-ui-action="save-max-load-edit"]',
     ) as HTMLButtonElement
     expect(saveButton.disabled).toBe(false)

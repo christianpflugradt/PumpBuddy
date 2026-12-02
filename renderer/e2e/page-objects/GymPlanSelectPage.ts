@@ -1,4 +1,4 @@
-import { Page, expect } from '@playwright/test'
+import { type Page, expect } from '@playwright/test'
 
 export class GymPlanSelectPage {
   readonly page: Page
@@ -9,38 +9,38 @@ export class GymPlanSelectPage {
 
   async selectGymMode() {
     // Select the Gym Mode radio button
-    const gymModeRadio = this.page.getByRole('radio', { name: /gym mode/i })
-    await expect(gymModeRadio).toBeVisible({ timeout: 10000 })
+    const gymModeRadio = this.page.getByRole('radio', { name: /gym mode/iu })
+    await expect(gymModeRadio).toBeVisible({ timeout: 10_000 })
     await gymModeRadio.check()
   }
 
   async selectGym(gymName: string) {
     // Wait for #gym-select to exist, be visible, and enabled
     await expect(this.page.locator('#gym-select')).toBeVisible({
-      timeout: 10000,
+      timeout: 10_000,
     })
     await expect(this.page.locator('#gym-select')).toBeEnabled({
-      timeout: 10000,
+      timeout: 10_000,
     })
     await this.page.locator('#gym-select').selectOption({ label: gymName })
   }
 
   async selectPlan(planName: string) {
-    const planSelect = this.page.getByLabel(/plan/i)
-    await expect(planSelect).toBeVisible({ timeout: 10000 })
-    await expect(planSelect).toBeEnabled({ timeout: 10000 })
+    const planSelect = this.page.getByLabel(/plan/iu)
+    await expect(planSelect).toBeVisible({ timeout: 10_000 })
+    await expect(planSelect).toBeEnabled({ timeout: 10_000 })
     await planSelect.selectOption({ label: planName })
   }
 
   async startWorkout() {
     await this.page
-      .getByRole('button', { name: /start workout|workout.*begin/i })
+      .getByRole('button', { name: /start workout|workout.*begin/iu })
       .click()
   }
 
   async expectStartScreenVisible() {
     await this.page
-      .getByRole('region', { name: /workout start screen|workout summary/i })
+      .getByRole('region', { name: /workout start screen|workout summary/iu })
       .isVisible()
   }
 }

@@ -1,3 +1,4 @@
+import { requireFixtureValue } from '../test-support/fixtures'
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   pbConfiguratorTrainingPlanEditorScreenTag,
@@ -205,8 +206,9 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     const drafts: unknown[] = []
     el.addEventListener('pb-ui-action', (event) => {
       const detail = (event as CustomEvent).detail
-      if (detail.action === 'configurator-draft-state-changed')
+      if (detail.action === 'configurator-draft-state-changed') {
         drafts.push(detail.payload)
+      }
     })
     const name = el.querySelector<HTMLInputElement>('[data-field="plan-name"]')!
     name.value = 'Renamed'
@@ -340,8 +342,9 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     const saves: unknown[] = []
     el.addEventListener('pb-ui-action', (event) => {
       const detail = (event as CustomEvent).detail
-      if (detail.action === 'save-configurator-training-plan')
+      if (detail.action === 'save-configurator-training-plan') {
         saves.push(detail.payload.request)
+      }
     })
     ;(
       el.querySelector(
@@ -396,8 +399,9 @@ describe('pb-configurator-training-plan-editor-screen', () => {
       []
     el.addEventListener('pb-ui-action', (event) => {
       const detail = (event as CustomEvent).detail
-      if (detail.action === 'save-configurator-training-plan')
+      if (detail.action === 'save-configurator-training-plan') {
         actions.push(detail)
+      }
     })
     ;(
       el.querySelector(
@@ -436,7 +440,7 @@ describe('pb-configurator-training-plan-editor-screen', () => {
         '[data-ui-action="save-configurator-training-plan"]',
       ) as HTMLButtonElement
     ).click()
-    expect(actions[0].payload?.request).toMatchObject({
+    expect(requireFixtureValue(actions[0]).payload?.request).toMatchObject({
       guidance: {
         exercises: [
           {
@@ -455,7 +459,9 @@ describe('pb-configurator-training-plan-editor-screen', () => {
       pbConfiguratorTrainingPlanEditorScreenTag,
     ) as HTMLElement & { state: ConfiguratorTrainingPlanEditorScreenState }
     const editorState = state()
-    editorState.detail!.exercises[0].variants[0].guidance_override = {
+    requireFixtureValue(
+      requireFixtureValue(editorState.detail!.exercises[0]).variants[0],
+    ).guidance_override = {
       target_sets: 4,
       rep_min: 5,
       rep_max: 7,
@@ -469,8 +475,9 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     }> = []
     el.addEventListener('pb-ui-action', (event) => {
       const detail = (event as CustomEvent).detail
-      if (detail.action === 'save-configurator-training-plan')
+      if (detail.action === 'save-configurator-training-plan') {
         saves.push({ request: detail.payload.request, respond: detail.respond })
+      }
     })
 
     ;(
@@ -499,12 +506,15 @@ describe('pb-configurator-training-plan-editor-screen', () => {
         '[data-ui-action="confirm-training-plan-save"]',
       ) as HTMLButtonElement
     ).click()
-    expect(saves[0].request).toMatchObject({
+    expect(requireFixtureValue(saves[0]).request).toMatchObject({
       guidance: {
         exercises: [{ defaults: { target_sets: 3, rep_min: 6, rep_max: 10 } }],
       },
     })
-    saves[0].respond({ ok: false, errorMessage: 'Save failed.' })
+    requireFixtureValue(saves[0]).respond({
+      ok: false,
+      errorMessage: 'Save failed.',
+    })
     expect(el.querySelector('[role="alert"]')?.textContent).toContain(
       'Save failed.',
     )
@@ -520,12 +530,12 @@ describe('pb-configurator-training-plan-editor-screen', () => {
         '[data-ui-action="confirm-training-plan-save"]',
       ) as HTMLButtonElement
     ).click()
-    expect(saves[1].request).toMatchObject({
+    expect(requireFixtureValue(saves[1]).request).toMatchObject({
       guidance: {
         exercises: [{ defaults: { target_sets: 3, rep_min: 6, rep_max: 10 } }],
       },
     })
-    saves[1].respond({ ok: true })
+    requireFixtureValue(saves[1]).respond({ ok: true })
 
     ;(
       el.querySelector(
@@ -533,7 +543,7 @@ describe('pb-configurator-training-plan-editor-screen', () => {
       ) as HTMLButtonElement
     ).click()
     expect(el.textContent).not.toContain('replace 1 existing variant exception')
-    expect(saves[2].request).toEqual({
+    expect(requireFixtureValue(saves[2]).request).toEqual({
       name: 'Upper',
       exercises: [
         { exercise_id: 'exercise-1', allowed_variant_ids: ['variant-1'] },
@@ -547,7 +557,9 @@ describe('pb-configurator-training-plan-editor-screen', () => {
       pbConfiguratorTrainingPlanEditorScreenTag,
     ) as HTMLElement & { state: ConfiguratorTrainingPlanEditorScreenState }
     const editorState = state()
-    editorState.detail!.exercises[0].variants[0].guidance_override = {
+    requireFixtureValue(
+      requireFixtureValue(editorState.detail!.exercises[0]).variants[0],
+    ).guidance_override = {
       target_sets: 4,
       rep_min: 5,
       rep_max: 7,
@@ -719,15 +731,17 @@ describe('pb-configurator-training-plan-editor-screen', () => {
       pbConfiguratorTrainingPlanEditorScreenTag,
     ) as HTMLElement & { state: ConfiguratorTrainingPlanEditorScreenState }
     const editorState = state()
-    const originalExercise = editorState.detail!.exercises[0]
+    const originalExercise = requireFixtureValue(
+      editorState.detail?.exercises[0],
+    )
     editorState.detail!.exercises.push({
       ...originalExercise,
-      id: 'plan-exercise-2',
+      training_plan_exercise_id: 'plan-exercise-2',
       exercise_name: 'Bench',
       exercise_position: 2,
       variants: [
         {
-          ...originalExercise.variants[0],
+          ...requireFixtureValue(originalExercise.variants[0]),
           id: 'configured-3',
           training_plan_exercise_id: 'plan-exercise-2',
           variant_id: 'variant-3',
@@ -788,15 +802,17 @@ describe('pb-configurator-training-plan-editor-screen', () => {
       pbConfiguratorTrainingPlanEditorScreenTag,
     ) as HTMLElement & { state: ConfiguratorTrainingPlanEditorScreenState }
     const editorState = state()
-    const originalExercise = editorState.detail!.exercises[0]
+    const originalExercise = requireFixtureValue(
+      editorState.detail?.exercises[0],
+    )
     editorState.detail!.exercises.push({
       ...originalExercise,
-      id: 'plan-exercise-2',
+      training_plan_exercise_id: 'plan-exercise-2',
       exercise_name: 'Bench',
       exercise_position: 2,
       variants: [
         {
-          ...originalExercise.variants[0],
+          ...requireFixtureValue(originalExercise.variants[0]),
           id: 'configured-3',
           training_plan_exercise_id: 'plan-exercise-2',
           variant_id: 'variant-3',
@@ -823,15 +839,17 @@ describe('pb-configurator-training-plan-editor-screen', () => {
         '.configurator-training-plan-reorder-row',
       ),
     ]
-    rows()[0].getBoundingClientRect = () => new DOMRect(0, 0, 300, 48)
-    rows()[1].getBoundingClientRect = () => new DOMRect(0, 48, 300, 48)
+    requireFixtureValue(rows()[0]).getBoundingClientRect = () =>
+      new DOMRect(0, 0, 300, 48)
+    requireFixtureValue(rows()[1]).getBoundingClientRect = () =>
+      new DOMRect(0, 48, 300, 48)
     ;(
       el.querySelector(
         '.configurator-training-plan-reorder-list',
       ) as HTMLElement
     ).getBoundingClientRect = () => new DOMRect(0, 0, 300, 96)
 
-    rows()[0].dispatchEvent(pointer('pointerdown', 10))
+    requireFixtureValue(rows()[0]).dispatchEvent(pointer('pointerdown', 10))
     document.dispatchEvent(pointer('pointermove', 80))
     expect(rows().map((row) => row.dataset.exerciseId)).toEqual([
       'exercise-1',
@@ -883,8 +901,9 @@ describe('pb-configurator-training-plan-editor-screen', () => {
         actions.push(detail)
         detail.respond({ ok: true, createsNewVersion: true })
       }
-      if (detail.action === 'save-configurator-training-plan')
+      if (detail.action === 'save-configurator-training-plan') {
         actions.push(detail)
+      }
     })
     ;(
       el.querySelector(
@@ -937,7 +956,9 @@ describe('pb-configurator-training-plan-editor-screen', () => {
       pbConfiguratorTrainingPlanEditorScreenTag,
     ) as HTMLElement & { state: ConfiguratorTrainingPlanEditorScreenState }
     const editorState = state()
-    const originalExercise = editorState.detail!.exercises[0]
+    const originalExercise = requireFixtureValue(
+      editorState.detail?.exercises[0],
+    )
     editorState.exercises.push(
       {
         id: 'exercise-3',
@@ -946,7 +967,9 @@ describe('pb-configurator-training-plan-editor-screen', () => {
         variant_count: 1,
         variants: [
           {
-            ...editorState.exercises[0].variants[0],
+            ...requireFixtureValue(
+              requireFixtureValue(editorState.exercises[0]).variants[0],
+            ),
             id: 'variant-4',
             exercise_id: 'exercise-3',
             name: 'Conventional deadlift',
@@ -960,7 +983,9 @@ describe('pb-configurator-training-plan-editor-screen', () => {
         variant_count: 1,
         variants: [
           {
-            ...editorState.exercises[0].variants[0],
+            ...requireFixtureValue(
+              requireFixtureValue(editorState.exercises[0]).variants[0],
+            ),
             id: 'variant-5',
             exercise_id: 'exercise-4',
             name: 'Barbell row',
@@ -971,12 +996,12 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     editorState.detail!.exercises.push(
       {
         ...originalExercise,
-        id: 'plan-exercise-2',
+        training_plan_exercise_id: 'plan-exercise-2',
         exercise_name: 'Bench',
         exercise_position: 2,
         variants: [
           {
-            ...originalExercise.variants[0],
+            ...requireFixtureValue(originalExercise.variants[0]),
             id: 'configured-3',
             training_plan_exercise_id: 'plan-exercise-2',
             variant_id: 'variant-3',
@@ -986,12 +1011,12 @@ describe('pb-configurator-training-plan-editor-screen', () => {
       },
       {
         ...originalExercise,
-        id: 'plan-exercise-3',
+        training_plan_exercise_id: 'plan-exercise-3',
         exercise_name: 'Deadlift',
         exercise_position: 3,
         variants: [
           {
-            ...originalExercise.variants[0],
+            ...requireFixtureValue(originalExercise.variants[0]),
             id: 'configured-4',
             training_plan_exercise_id: 'plan-exercise-3',
             variant_id: 'variant-4',
@@ -1001,12 +1026,12 @@ describe('pb-configurator-training-plan-editor-screen', () => {
       },
       {
         ...originalExercise,
-        id: 'plan-exercise-4',
+        training_plan_exercise_id: 'plan-exercise-4',
         exercise_name: 'Row',
         exercise_position: 4,
         variants: [
           {
-            ...originalExercise.variants[0],
+            ...requireFixtureValue(originalExercise.variants[0]),
             id: 'configured-5',
             training_plan_exercise_id: 'plan-exercise-4',
             variant_id: 'variant-5',
@@ -1095,8 +1120,9 @@ describe('pb-configurator-training-plan-editor-screen', () => {
       []
     el.addEventListener('pb-ui-action', (event) => {
       const detail = (event as CustomEvent).detail
-      if (detail.action === 'save-configurator-training-plan')
+      if (detail.action === 'save-configurator-training-plan') {
         actions.push(detail)
+      }
     })
 
     ;(
@@ -1144,8 +1170,9 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     const saved: unknown[] = []
     el.addEventListener('pb-ui-action', (event) => {
       const detail = (event as CustomEvent).detail
-      if (detail.action === 'save-configurator-training-plan')
+      if (detail.action === 'save-configurator-training-plan') {
         saved.push(detail.payload.request)
+      }
     })
     const name = el.querySelector(
       '[data-field="plan-name"]',
@@ -1185,8 +1212,9 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     const saved: unknown[] = []
     el.addEventListener('pb-ui-action', (event) => {
       const detail = (event as CustomEvent).detail
-      if (detail.action === 'save-configurator-training-plan')
+      if (detail.action === 'save-configurator-training-plan') {
         saved.push(detail.payload.request)
+      }
     })
     const name = el.querySelector(
       '[data-field="plan-name"]',
@@ -1264,8 +1292,9 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     const saved: unknown[] = []
     el.addEventListener('pb-ui-action', (event) => {
       const detail = (event as CustomEvent).detail
-      if (detail.action === 'save-configurator-training-plan')
+      if (detail.action === 'save-configurator-training-plan') {
         saved.push(detail.payload.request)
+      }
     })
 
     ;(
@@ -1318,15 +1347,17 @@ describe('pb-configurator-training-plan-editor-screen', () => {
       pbConfiguratorTrainingPlanEditorScreenTag,
     ) as HTMLElement & { state: ConfiguratorTrainingPlanEditorScreenState }
     const editorState = state()
-    const originalExercise = editorState.detail!.exercises[0]
+    const originalExercise = requireFixtureValue(
+      editorState.detail?.exercises[0],
+    )
     editorState.detail!.exercises.push({
       ...originalExercise,
-      id: 'plan-exercise-2',
+      training_plan_exercise_id: 'plan-exercise-2',
       exercise_name: 'Bench',
       exercise_position: 2,
       variants: [
         {
-          ...originalExercise.variants[0],
+          ...requireFixtureValue(originalExercise.variants[0]),
           id: 'configured-3',
           training_plan_exercise_id: 'plan-exercise-2',
           variant_id: 'variant-3',
@@ -1340,8 +1371,9 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     const saved: unknown[] = []
     el.addEventListener('pb-ui-action', (event) => {
       const detail = (event as CustomEvent).detail
-      if (detail.action === 'save-configurator-training-plan')
+      if (detail.action === 'save-configurator-training-plan') {
         saved.push(detail.payload.request)
+      }
     })
     ;(
       el.querySelector(
@@ -1375,8 +1407,10 @@ describe('pb-configurator-training-plan-editor-screen', () => {
       pbConfiguratorTrainingPlanEditorScreenTag,
     ) as HTMLElement & { state: ConfiguratorTrainingPlanEditorScreenState }
     const editorState = state()
-    editorState.detail!.exercises[0].variants.push({
-      ...editorState.detail!.exercises[0].variants[0],
+    requireFixtureValue(editorState.detail!.exercises[0]).variants.push({
+      ...requireFixtureValue(
+        requireFixtureValue(editorState.detail!.exercises[0]).variants[0],
+      ),
       id: 'configured-2',
       variant_id: 'variant-2',
       variant_name: 'Front squat',
@@ -1387,8 +1421,9 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     const saved: unknown[] = []
     el.addEventListener('pb-ui-action', (event) => {
       const detail = (event as CustomEvent).detail
-      if (detail.action === 'save-configurator-training-plan')
+      if (detail.action === 'save-configurator-training-plan') {
         saved.push(detail.payload.request)
+      }
     })
 
     ;(
@@ -1436,8 +1471,10 @@ describe('pb-configurator-training-plan-editor-screen', () => {
       pbConfiguratorTrainingPlanEditorScreenTag,
     ) as HTMLElement & { state: ConfiguratorTrainingPlanEditorScreenState }
     const editorState = state()
-    editorState.detail!.exercises[0].variants.push({
-      ...editorState.detail!.exercises[0].variants[0],
+    requireFixtureValue(editorState.detail!.exercises[0]).variants.push({
+      ...requireFixtureValue(
+        requireFixtureValue(editorState.detail!.exercises[0]).variants[0],
+      ),
       id: 'configured-2',
       variant_id: 'variant-2',
       variant_name: 'Front squat',
@@ -1450,8 +1487,9 @@ describe('pb-configurator-training-plan-editor-screen', () => {
       | undefined
     el.addEventListener('pb-ui-action', (event) => {
       const detail = (event as CustomEvent).detail
-      if (detail.action === 'save-configurator-training-plan')
+      if (detail.action === 'save-configurator-training-plan') {
         response = detail.respond
+      }
     })
     const name = el.querySelector(
       '[data-field="plan-name"]',

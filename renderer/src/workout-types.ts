@@ -62,7 +62,7 @@ export type ExerciseStep = {
   loadInputMode?: LoadInputMode | null
   repetitionKind: RepetitionKind
   setTrackingMode?: SetTrackingMode | null
-  effectiveGuidance?: TrainingPlanGuidanceValues
+  effectiveGuidance?: TrainingPlanGuidanceValues | undefined
   isFallbackOptionConfirmed: boolean
   skippedAt?: string | null
   suggestedSet: WorkoutSetDraft
@@ -96,7 +96,7 @@ export type ViewState =
       gymId: string
       stationId: string | null
       returnExerciseId?: string
-      returnVariantId?: string
+      returnVariantId?: string | undefined
     }
   | { screen: 'history' }
   | { screen: 'progress' }
@@ -125,7 +125,7 @@ export type ViewState =
         | 'gym-detail'
         | 'station-detail'
         | 'training-plan-exercise-detail'
-      returnWorkoutId?: string
+      returnWorkoutId?: string | undefined
       returnWorkoutSourceScreen?: 'progress'
       returnGymId?: string
       returnStationId?: string
@@ -156,11 +156,11 @@ export type ViewState =
 export type SessionUser = {
   id: string
   displayName: string
-  maxLoadKg?: number
-  login?: string
-  registrationDate?: string
-  favoriteGymId?: string | null
-  sideMenuMiddleClickCounts?: SideMenuMiddleClickCounts
+  maxLoadKg?: number | undefined
+  login?: string | undefined
+  registrationDate?: string | undefined
+  favoriteGymId?: string | null | undefined
+  sideMenuMiddleClickCounts?: SideMenuMiddleClickCounts | undefined
 }
 
 export type StartScreenState = {
@@ -227,12 +227,14 @@ export type AppState = {
     errorMessage: string | null
     hasLoaded: boolean
   }
-  configuratorExercisesScreen?: {
-    exercises: ExerciseSummary[]
-    isLoading: boolean
-    errorMessage: string | null
-    hasLoaded: boolean
-  }
+  configuratorExercisesScreen?:
+    | {
+        exercises: ExerciseSummary[]
+        isLoading: boolean
+        errorMessage: string | null
+        hasLoaded: boolean
+      }
+    | undefined
   configuratorTrainingPlansScreen?: {
     trainingPlans: TrainingPlanSummary[]
     exercises: Array<
@@ -244,19 +246,23 @@ export type AppState = {
     errorMessage: string | null
     hasLoaded: boolean
   }
-  configuratorExerciseDetailScreen?: {
-    exerciseId: string
-    variants: import('./workout-contract').ConfiguratorExerciseVariant[]
-    isLoading: boolean
-    errorMessage: string | null
-  }
-  configuratorGymDetailScreen?: {
-    gymId: string | null
-    detail: GymDetailResponse | null
-    stations?: ConfiguratorStation[]
-    isLoading: boolean
-    errorMessage: string | null
-  }
+  configuratorExerciseDetailScreen?:
+    | {
+        exerciseId: string
+        variants: import('./workout-contract').ConfiguratorExerciseVariant[]
+        isLoading: boolean
+        errorMessage: string | null
+      }
+    | undefined
+  configuratorGymDetailScreen?:
+    | {
+        gymId: string | null
+        detail: GymDetailResponse | null
+        stations?: ConfiguratorStation[] | undefined
+        isLoading: boolean
+        errorMessage: string | null
+      }
+    | undefined
   configuratorStationCompatibilityScreen?: {
     gymId: string | null
     stationId: string | null

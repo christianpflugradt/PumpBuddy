@@ -66,6 +66,7 @@ code_generation_rules:
     - openapi_yaml_is_canonical_contract
     - generated_code_reproducible_from_authoritative_source
     - generated_artifacts_regenerated_in_build_or_ci
+    - emit_renderer_openapi_modules_and_declarations_together
   forbidden:
     - manual_edits_in_generated_files
     - treating_generated_code_as_primary_design_authority

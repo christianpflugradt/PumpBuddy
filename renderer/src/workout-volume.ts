@@ -86,7 +86,7 @@ const sumVolume = (
 
   let volume = 0
   for (const grouped of rowsByIndex.values()) {
-    if (!grouped.left || !grouped.right) {
+    if (!(grouped.left && grouped.right)) {
       continue
     }
 
@@ -98,8 +98,8 @@ const sumVolume = (
   return volume
 }
 
-export const sumWorkoutPlanVolumeKg = (plan: WorkoutPlan): number => {
-  return plan.exercises.reduce((sum, exercise) => {
+export const sumWorkoutPlanVolumeKg = (plan: WorkoutPlan): number =>
+  plan.exercises.reduce((sum, exercise) => {
     const rows: VolumeSetRow[] = exercise.completedSets.map(
       (set): VolumeSetRow => ({
         setIndex: set.setIndex,
@@ -111,7 +111,6 @@ export const sumWorkoutPlanVolumeKg = (plan: WorkoutPlan): number => {
     )
     return sum + sumVolume(rows, exercise.setTrackingMode)
   }, 0)
-}
 
 export const sumWorkoutDetailVolumeKg = (
   exercises: Array<{
@@ -119,8 +118,8 @@ export const sumWorkoutDetailVolumeKg = (
     repetition_kind: RepetitionKind | null
     sets: WorkoutDetailSetLine[]
   }>,
-): number => {
-  return exercises.reduce((sum, exercise) => {
+): number =>
+  exercises.reduce((sum, exercise) => {
     const defaultRepetitionKind = exercise.repetition_kind ?? 'REPS'
     const rows: VolumeSetRow[] = exercise.sets.map(
       (set): VolumeSetRow => ({
@@ -133,7 +132,6 @@ export const sumWorkoutDetailVolumeKg = (
     )
     return sum + sumVolume(rows, exercise.set_tracking_mode)
   }, 0)
-}
 
 export const sumExerciseSetsVolumeKg = (
   completedSets: CompletedExerciseSet[],

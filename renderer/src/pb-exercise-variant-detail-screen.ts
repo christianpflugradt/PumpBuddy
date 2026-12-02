@@ -131,7 +131,7 @@ const renderScoreTrend = (
   row: WorkoutExercisesPerformanceRow | null,
   trendToneClass: TrendHeroToneClass,
 ): ScoreTrendRenderable | null => {
-  if (!row || row.performance_status !== 'AVAILABLE') {
+  if (row?.performance_status !== 'AVAILABLE') {
     return null
   }
 
@@ -250,9 +250,10 @@ const renderScoreTrendSection = (
           .join('')}
         <path d="${trend.path}" class="progress-trend-line"></path>
         ${trend.points
-          .map((point) => {
-            return `<circle cx="${point.x}" cy="${point.y}" r="5.5" class="progress-trend-dot progress-trend-dot--${point.tone}"></circle>`
-          })
+          .map(
+            (point) =>
+              `<circle cx="${point.x}" cy="${point.y}" r="5.5" class="progress-trend-dot progress-trend-dot--${point.tone}"></circle>`,
+          )
           .join('')}
       </svg>
     </section>
@@ -314,8 +315,10 @@ const normalizeStrengthProgressionData = (
               ? Number(new Date(point.occurred_at).getTime())
               : Number.NaN
           if (
-            !Number.isFinite(timestampMs) ||
-            !clampToLast12Months(timestampMs, nowMs)
+            !(
+              Number.isFinite(timestampMs) &&
+              clampToLast12Months(timestampMs, nowMs)
+            )
           ) {
             return null
           }
@@ -404,7 +407,9 @@ const formatStrengthDateLabel = (timestampMs: number): string =>
     timestampMs,
   )
 
-const resolveTickStepCandidates = (family: StrengthMetricFamily): number[] => {
+const resolveTickStepCandidates = (
+  family: StrengthMetricFamily,
+): [number, ...number[]] => {
   if (family === 'kg') {
     return [2.5, 5, 10, 20, 25, 50]
   }
@@ -414,13 +419,13 @@ const resolveTickStepCandidates = (family: StrengthMetricFamily): number[] => {
   return [15, 30, 60, 120, 300, 600]
 }
 
-const resolveYAxisTicks = (
+const resolveVerticalAxisTicks = (
   values: number[],
   family: StrengthMetricFamily,
 ): { ticks: number[]; axisMin: number; axisMax: number } => {
   const candidates = resolveTickStepCandidates(family)
   if (values.length === 0) {
-    const step = candidates[0]!
+    const step = candidates[0]
     return {
       ticks: [0, step, step * 2],
       axisMin: 0,
@@ -431,9 +436,9 @@ const resolveYAxisTicks = (
   let min = Math.min(...values)
   let max = Math.max(...values)
   if (Math.abs(max - min) < Number.EPSILON) {
-    const step = candidates[0]!
-    min = min - step
-    max = max + step
+    const step = candidates[0]
+    min -= step
+    max += step
   }
 
   for (const step of candidates) {
@@ -527,7 +532,7 @@ const renderStrengthProgression = (
           ]
         : [minTimestamp, maxTimestamp]
     const yValues = pointsForStation.map((point) => point.value)
-    const yAxis = resolveYAxisTicks(yValues, mode.family)
+    const yAxis = resolveVerticalAxisTicks(yValues, mode.family)
     const yRange = Math.max(1e-9, yAxis.axisMax - yAxis.axisMin)
     const xRange = Math.max(1, domainEnd - domainStart)
 
@@ -545,13 +550,15 @@ const renderStrengthProgression = (
     >()
     for (const point of pointsForStation) {
       const stationKey = point.stationId ?? STRENGTH_PRIMARY_STATION_ID
-      if (!byStation.has(stationKey)) {
+      const station = byStation.get(stationKey)
+      if (station) {
+        station.points.push(point)
+      } else {
         byStation.set(stationKey, {
           stationLabel: point.stationLabel,
-          points: [],
+          points: [point],
         })
       }
-      byStation.get(stationKey)!.points.push(point)
     }
 
     const segments = Array.from(byStation.values())
@@ -566,18 +573,18 @@ const renderStrengthProgression = (
     const sortedUniqueTimestamps = Array.from(new Set(allTimestamps)).sort(
       (left, right) => left - right,
     )
-    const desiredXLabelCount = Math.min(
+    const desiredHorizontalLabelCount = Math.min(
       4,
       Math.max(2, sortedUniqueTimestamps.length),
     )
     const xLabelIndexes = Array.from(
-      { length: desiredXLabelCount },
+      { length: desiredHorizontalLabelCount },
       (_, index) =>
-        desiredXLabelCount === 1
+        desiredHorizontalLabelCount === 1
           ? 0
           : Math.round(
               (index * (sortedUniqueTimestamps.length - 1)) /
-                (desiredXLabelCount - 1),
+                (desiredHorizontalLabelCount - 1),
             ),
     )
     const xLabels = Array.from(new Set(xLabelIndexes))
@@ -663,8 +670,7 @@ const renderStrengthProgressionSection = (
         ${chart.charts
           .map((metricChart) => {
             const yAxisMin = metricChart.yTicks[0] ?? 0
-            const yAxisMax =
-              metricChart.yTicks[metricChart.yTicks.length - 1] ?? 1
+            const yAxisMax = metricChart.yTicks.at(-1) ?? 1
             const yAxisRange = Math.max(1e-9, yAxisMax - yAxisMin)
 
             if (!metricChart.hasData) {
@@ -858,19 +864,14 @@ const resolveExerciseAndVariantTitle = (
     }
   }
 
-  const segmentedMatch = normalized.match(/^(.+?)\s+(?:-|–|—)\s+(.+)$/)
-  if (segmentedMatch) {
+  const parsed =
+    normalized.match(/^(?<exercise>.+?)\s+(?:-|–|—)\s+(?<variant>.+)$/u) ??
+    normalized.match(/^(?<exercise>.+?)\s+\((?<variant>.+)\)$/u)
+  const { exercise, variant } = parsed?.groups ?? {}
+  if (exercise !== undefined && variant !== undefined) {
     return {
-      exerciseTitle: segmentedMatch[1]!.trim(),
-      variantSubtitle: segmentedMatch[2]!.trim(),
-    }
-  }
-
-  const parentheticalMatch = normalized.match(/^(.+?)\s+\((.+)\)$/)
-  if (parentheticalMatch) {
-    return {
-      exerciseTitle: parentheticalMatch[1]!.trim(),
-      variantSubtitle: parentheticalMatch[2]!.trim(),
+      exerciseTitle: exercise.trim(),
+      variantSubtitle: variant.trim(),
     }
   }
 
@@ -960,7 +961,7 @@ class PbExerciseVariantDetailScreenElement extends HTMLElement {
     )
   }
 
-  #onClick = (event: Event): void => {
+  readonly #onClick = (event: Event): void => {
     const target = event.target
     if (!(target instanceof Element)) {
       return
@@ -979,7 +980,7 @@ class PbExerciseVariantDetailScreenElement extends HTMLElement {
     }
 
     const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!actionElement || !this.contains(actionElement)) {
+    if (!(actionElement && this.contains(actionElement))) {
       return
     }
 
@@ -1050,9 +1051,9 @@ class PbExerciseVariantDetailScreenElement extends HTMLElement {
             </div>
           </section>
           ${
-            !row && !hasFallbackContext
-              ? '<p class="start-copy" role="status" aria-live="polite">Variant context unavailable.</p>'
-              : ''
+            row || hasFallbackContext
+              ? ''
+              : '<p class="start-copy" role="status" aria-live="polite">Variant context unavailable.</p>'
           }
           ${renderScoreTrendSection(scoreTrend)}
           ${renderStrengthProgressionSection(strengthProgression)}

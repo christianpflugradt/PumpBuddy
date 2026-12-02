@@ -1,5 +1,5 @@
 import { registerPbAppRoot, pbAppRootTag } from './pb-app-root'
-import createAuthGate from './auth-gate'
+import { createAuthGate } from './auth-gate'
 import { createApp } from './workout-controller'
 import type { SessionUser } from './workout-types'
 
@@ -11,7 +11,9 @@ class PumpbuddyAppElement extends HTMLElement {
   #onLogout: EventListener | null = null
 
   connectedCallback(): void {
-    if (this.#bootstrapped) return
+    if (this.#bootstrapped) {
+      return
+    }
     this.#bootstrapped = true
 
     registerPbAppRoot()

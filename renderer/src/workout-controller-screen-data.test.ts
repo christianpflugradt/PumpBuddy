@@ -34,6 +34,7 @@ const createTrainingPlanDetail = (
   execution_summary: null,
   exercises: [
     {
+      default_guidance: { rep_min: null, rep_max: null, target_sets: null },
       training_plan_exercise_id: 'exercise-1',
       exercise_name: 'Squat',
       exercise_position: 1,
@@ -42,6 +43,12 @@ const createTrainingPlanDetail = (
       execution_status: null,
       variants: [
         {
+          guidance_override: null,
+          effective_guidance: {
+            rep_min: null,
+            rep_max: null,
+            target_sets: null,
+          },
           id: 'option-1',
           training_plan_exercise_id: 'exercise-1',
           variant_id: 'variant-1',
@@ -111,6 +118,7 @@ const createState = (): AppState => ({
     selectedGymId: null,
   },
   trainingPlanDetailScreen: {
+    selectedVersionNumber: null,
     trainingPlanId: null,
     selectedGymId: null,
     detail: null,
@@ -154,6 +162,8 @@ const createState = (): AppState => ({
   viewState: { screen: 'start' },
   completion: { startedAt: null, completedAt: null },
   confirmDialog: { message: null, confirmActionLabel: null, onConfirm: null },
+  configuratorDraft: { source: null, isDirty: false },
+  configuratorExitGuard: null,
   activeWorkout: { id: null, startedAt: null, persistedExerciseCount: 0 },
   workoutSave: { isSaving: false, errorMessage: null },
   uiFeedback: { completedSetPulseToken: 0, loadTickToken: 0, repsTickToken: 0 },
@@ -319,6 +329,8 @@ describe('workout-controller-screen-data plan browsing', () => {
     expect(
       getState().trainingPlanDetailScreen.detail?.exercises[0]?.variants[0],
     ).toEqual({
+      guidance_override: null,
+      effective_guidance: { rep_min: null, rep_max: null, target_sets: null },
       id: 'option-1',
       training_plan_exercise_id: 'exercise-1',
       variant_id: 'variant-1',

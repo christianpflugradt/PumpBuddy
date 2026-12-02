@@ -17,7 +17,7 @@ const escapeHtml = (value: string): string =>
 
 class PbWorkoutHeaderElement extends HTMLElement {
   #state: WorkoutHeaderState | null = null
-  #shadow = this.attachShadow({ mode: 'open' })
+  readonly #shadow = this.attachShadow({ mode: 'open' })
 
   connectedCallback(): void {
     this.#render()

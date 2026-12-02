@@ -154,7 +154,7 @@ describe('pb-side-menu', () => {
     const el = document.createElement(pbSideMenuTag)
     document.body.append(el)
 
-    let toggle = el.querySelector(
+    const toggle = el.querySelector(
       '[data-ui-action="toggle-side-menu"]',
     ) as HTMLButtonElement | null
     toggle?.click()

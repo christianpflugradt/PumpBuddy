@@ -4,7 +4,9 @@ class PbCreateButtonElement extends HTMLElement {
   connectedCallback(): void {
     const action = this.getAttribute('action')
     const label = this.getAttribute('label')
-    if (!action || !label) return
+    if (!(action && label)) {
+      return
+    }
     const button = document.createElement('button')
     button.type = 'button'
     button.className =

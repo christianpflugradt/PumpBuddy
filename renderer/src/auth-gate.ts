@@ -65,10 +65,10 @@ export const createAuthGate = (
       const payload = customEvent.detail.payload as
         | { login?: unknown; password?: unknown }
         | undefined
-      const login = typeof payload?.login === 'string' ? payload.login : ''
+      const loginValue = typeof payload?.login === 'string' ? payload.login : ''
       const password =
         typeof payload?.password === 'string' ? payload.password : ''
-      void submitCredentials(login, password)
+      void submitCredentials(loginValue, password)
     })
 
     app.replaceChildren(login)
@@ -163,5 +163,3 @@ export const createAuthGate = (
 
   return { init, submitCredentials, logout }
 }
-
-export default createAuthGate

@@ -298,7 +298,7 @@ class PbSettingsScreenElement extends HTMLElement {
       return null
     }
 
-    if (!/^\d+$/.test(trimmed)) {
+    if (!/^\d+$/u.test(trimmed)) {
       return null
     }
 
@@ -317,14 +317,14 @@ class PbSettingsScreenElement extends HTMLElement {
     return parsed
   }
 
-  #onClick = (event: Event): void => {
+  readonly #onClick = (event: Event): void => {
     const target = event.target
     if (!(target instanceof Element)) {
       return
     }
 
     const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!actionElement || !this.contains(actionElement)) {
+    if (!(actionElement && this.contains(actionElement))) {
       return
     }
 
@@ -454,7 +454,7 @@ class PbSettingsScreenElement extends HTMLElement {
     this.#emitUiAction(action)
   }
 
-  #onInput = (event: Event): void => {
+  readonly #onInput = (event: Event): void => {
     const target = event.target
     if (!(target instanceof HTMLInputElement)) {
       return
@@ -555,7 +555,7 @@ class PbSettingsScreenElement extends HTMLElement {
       return null
     }
 
-    if (!/^\d+$/.test(trimmed)) {
+    if (!/^\d+$/u.test(trimmed)) {
       return MAX_LOAD_INTEGER_ONLY_ERROR
     }
 
@@ -605,7 +605,7 @@ class PbSettingsScreenElement extends HTMLElement {
     }
   }
 
-  #onChange = (event: Event): void => {
+  readonly #onChange = (event: Event): void => {
     const target = event.target
     if (
       !(target instanceof HTMLSelectElement) ||

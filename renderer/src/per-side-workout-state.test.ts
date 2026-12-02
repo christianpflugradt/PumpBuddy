@@ -13,6 +13,8 @@ const buildPerSidePlan = (): WorkoutPlan => ({
   name: 'Per-Side Plan',
   exercises: [
     {
+      repetitionKind: 'REPS',
+      isSecsTimerRunning: false,
       trainingPlanExerciseId: 'tpe-1',
       name: 'Dumbbell Press',
       fallbackOptions: [],

@@ -1,5 +1,4 @@
-export const renderLoginMarkup = (errorMessage = ''): string => {
-  return `
+export const renderLoginMarkup = (errorMessage = ''): string => `
     <section class="screen-panel login-shell" aria-label="Sign in">
       <header class="app-header">
         <p class="app-kicker">Welcome back</p>
@@ -26,7 +25,6 @@ export const renderLoginMarkup = (errorMessage = ''): string => {
       </form>
     </section>
   `
-}
 
 export const attachLoginHandlers = (
   app: HTMLElement,
@@ -50,7 +48,9 @@ export const attachLoginHandlers = (
       // prefer autofocus in real browsers
       try {
         loginInput.focus?.()
-      } catch {}
+      } catch {
+        // Focus is best effort in browsers that do not support it here.
+      }
     }
 
     if (toggle && passwordInput) {
@@ -75,7 +75,9 @@ export const attachLoginHandlers = (
           }
           try {
             loginInput?.focus?.()
-          } catch {}
+          } catch {
+            // Focus is best effort in browsers that do not support it here.
+          }
           return
         }
         if (errorNode) {
@@ -87,9 +89,7 @@ export const attachLoginHandlers = (
         })
       })
     }
-  } catch (err) {
+  } catch {
     // testing environment may not support full DOM — handlers best-effort
   }
 }
-
-export default { renderLoginMarkup, attachLoginHandlers }

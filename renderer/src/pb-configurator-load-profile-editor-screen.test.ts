@@ -190,9 +190,6 @@ describe('pb-configurator-load-profile-editor-screen', () => {
     ) as HTMLTextAreaElement
     textarea.value = '20\n25'
     textarea.dispatchEvent(new Event('input', { bubbles: true }))
-    const saveButton = el.querySelector(
-      '[data-ui-action="save-load-profile"]',
-    ) as HTMLButtonElement
     const reopenedSaveButton = el.querySelector(
       '[data-ui-action="save-load-profile"]',
     ) as HTMLButtonElement | null

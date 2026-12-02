@@ -1,3 +1,4 @@
+'use strict'
 const { test, expect } = require('@playwright/test')
 
 test('Training Plan creation keeps keyboard focus and caret through name and picker searches', async ({

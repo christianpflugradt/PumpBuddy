@@ -1,4 +1,4 @@
-const { Page } = require('@playwright/test')
+'use strict'
 
 class LoginPage {
   /**
@@ -13,19 +13,19 @@ class LoginPage {
   }
 
   async enterApiKeyAndContinue(apiKey) {
-    await this.page.getByLabel(/access key/i).fill(apiKey)
+    await this.page.getByLabel(/access key/iu).fill(apiKey)
     await this.page
-      .getByRole('button', { name: /continue|submit|sign in|weiter|next/i })
+      .getByRole('button', { name: /continue|submit|sign in|weiter|next/iu })
       .click()
   }
 
   async expectGymPlanSelectVisible() {
     await this.page
       .getByRole('region', {
-        name: /gym.*plan.*auswahl|gym.*selection|plan.*selection/i,
+        name: /gym.*plan.*auswahl|gym.*selection|plan.*selection/iu,
       })
       .isVisible()
   }
 }
 
-module.exports = { LoginPage }
+exports.LoginPage = LoginPage

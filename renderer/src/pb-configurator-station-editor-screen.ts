@@ -78,8 +78,8 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
   #compatibilitySelectionDraft = new Set<string>()
   #isCompatibilitySaving = false
   #compatibilitySubmitError: string | null = null
-  #modalFocus = new ModalFocus(this)
-  #textInput = new TextInputBinding(this, ({ field, value }) =>
+  readonly #modalFocus = new ModalFocus(this)
+  readonly #textInput = new TextInputBinding(this, ({ field, value }) =>
     this.#onTextInput(field, value),
   )
 
@@ -156,15 +156,17 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
   }
   #hasChanges(): boolean {
     const station = this.#state.station
-    return !station
-      ? normalizeName(this.#nameDraft) !== '' ||
-          this.#loadProfileIdDraft !== this.#initialLoadProfileId
-      : normalizeName(this.#nameDraft) !== normalizeName(station.name) ||
+    return station
+      ? normalizeName(this.#nameDraft) !== normalizeName(station.name) ||
           (!this.#isHistorical() &&
             this.#loadProfileIdDraft !== station.load_profile.id)
+      : normalizeName(this.#nameDraft) !== '' ||
+          this.#loadProfileIdDraft !== this.#initialLoadProfileId
   }
   #hasCompatibilityChanges(): boolean {
-    if (!this.#compatibilityPickerOpen) return false
+    if (!this.#compatibilityPickerOpen) {
+      return false
+    }
     const enabled = new Set(
       (this.#state.compatibility?.enabled_variants ?? []).map(
         (variant) => variant.variant_id,
@@ -201,7 +203,7 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
       }),
     )
   }
-  #onTextInput = (field: string, value: string): void => {
+  readonly #onTextInput = (field: string, value: string): void => {
     if (field === 'load-profile-search') {
       this.#loadProfileSearch = value
       this.#render()
@@ -212,18 +214,23 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
       this.#render()
       return
     }
-    if (field !== 'name') return
+    if (field !== 'name') {
+      return
+    }
     this.#nameDraft = value
     this.#touched = true
     this.#submitError = null
     this.#emitDraftState()
     this.#render()
   }
-  #onKeyDown = (event: KeyboardEvent): void => {
+  readonly #onKeyDown = (event: KeyboardEvent): void => {
     const dialog = this.querySelector<HTMLElement>('[role=dialog]')
     this.#modalFocus.handleKeyDown(event, dialog, () => {
-      if (this.#compatibilityPickerOpen) this.#dismissCompatibilityPicker()
-      else if (this.#loadProfilePickerOpen) this.#dismissLoadProfilePicker()
+      if (this.#compatibilityPickerOpen) {
+        this.#dismissCompatibilityPicker()
+      } else if (this.#loadProfilePickerOpen) {
+        this.#dismissLoadProfilePicker()
+      }
     })
   }
   #openCompatibilityPicker(invoker: HTMLElement): void {
@@ -238,7 +245,9 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
     this.#modalFocus.open(invoker, '[data-field="compatibility-search"]')
   }
   #dismissCompatibilityPicker(): void {
-    if (this.#isCompatibilitySaving) return
+    if (this.#isCompatibilitySaving) {
+      return
+    }
     this.#compatibilityPickerOpen = false
     this.#compatibilitySearch = ''
     this.#compatibilitySubmitError = null
@@ -267,23 +276,29 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
     const options = this.querySelector<HTMLElement>(
       '.configurator-station-compatibility-picker-options',
     )
-    if (options) options.scrollTop = scrollTop
-    if (focusSelector) this.#modalFocus.focusInitial(focusSelector)
+    if (options) {
+      options.scrollTop = scrollTop
+    }
+    if (focusSelector) {
+      this.#modalFocus.focusInitial(focusSelector)
+    }
   }
-  #onClick = (event: Event): void => {
+  readonly #onClick = (event: Event): void => {
     const target = event.target
-    if (!(target instanceof Element)) return
-    const action =
-      target.closest<HTMLElement>('[data-ui-action]')?.dataset.uiAction
-    if (!action) return
+    if (!(target instanceof Element)) {
+      return
+    }
+    const actionTarget = target.closest<HTMLElement>('[data-ui-action]')
+    const action = actionTarget?.dataset.uiAction
+    if (!(actionTarget && action)) {
+      return
+    }
     if (action === 'navigate-back-from-configurator-station-detail') {
       this.#emit(action)
       return
     }
     if (action === 'open-configurator-station-compatibility-picker') {
-      this.#openCompatibilityPicker(
-        target.closest<HTMLElement>('[data-ui-action]')!,
-      )
+      this.#openCompatibilityPicker(actionTarget)
       return
     }
     if (action === 'dismiss-configurator-station-compatibility-picker') {
@@ -291,19 +306,26 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
       return
     }
     if (action === 'toggle-configurator-station-compatibility') {
-      if (this.#isCompatibilitySaving) return
+      if (this.#isCompatibilitySaving) {
+        return
+      }
       const variantId =
         target.closest<HTMLElement>('[data-variant-id]')?.dataset.variantId
       if (
-        !variantId ||
-        !(this.#state.compatibility?.eligible_variants ?? []).some(
-          (variant) => variant.variant_id === variantId,
+        !(
+          variantId &&
+          (this.#state.compatibility?.eligible_variants ?? []).some(
+            (variant) => variant.variant_id === variantId,
+          )
         )
-      )
+      ) {
         return
-      if (this.#compatibilitySelectionDraft.has(variantId))
+      }
+      if (this.#compatibilitySelectionDraft.has(variantId)) {
         this.#compatibilitySelectionDraft.delete(variantId)
-      else this.#compatibilitySelectionDraft.add(variantId)
+      } else {
+        this.#compatibilitySelectionDraft.add(variantId)
+      }
       this.#compatibilitySubmitError = null
       this.#emitDraftState()
       this.#rerenderCompatibilityPickerPreservingScroll(
@@ -313,7 +335,9 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
     }
     if (action === 'save-configurator-station-compatibilities') {
       const stationId = this.#state.station?.id
-      if (!stationId || this.#isCompatibilitySaving) return
+      if (!stationId || this.#isCompatibilitySaving) {
+        return
+      }
       this.#isCompatibilitySaving = true
       this.#compatibilitySubmitError = null
       this.#render()
@@ -331,8 +355,9 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
             },
             respond: (result) => {
               this.#isCompatibilitySaving = false
-              if (result.ok) this.#dismissCompatibilityPicker()
-              else {
+              if (result.ok) {
+                this.#dismissCompatibilityPicker()
+              } else {
                 this.#compatibilitySubmitError =
                   result.errorMessage ??
                   'Unable to save compatible Exercise Variants right now.'
@@ -353,9 +378,7 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
       return
     }
     if (action === 'open-load-profile-picker') {
-      this.#openLoadProfilePicker(
-        target.closest<HTMLElement>('[data-ui-action]')!,
-      )
+      this.#openLoadProfilePicker(actionTarget)
       return
     }
     if (action === 'dismiss-load-profile-picker') {
@@ -366,10 +389,13 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
       const profileId =
         target.closest<HTMLElement>('[data-profile-id]')?.dataset.profileId
       if (
-        !profileId ||
-        !this.#availableProfiles().some((profile) => profile.id === profileId)
-      )
+        !(
+          profileId &&
+          this.#availableProfiles().some((profile) => profile.id === profileId)
+        )
+      ) {
         return
+      }
       this.#loadProfileIdDraft = profileId
       this.#touched = true
       this.#submitError = null
@@ -381,9 +407,9 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
     }
     if (action === 'save-configurator-station') {
       const nameError = this.#nameError()
-      const loadProfileError = !this.#isHistorical()
-        ? this.#loadProfileError()
-        : null
+      const loadProfileError = this.#isHistorical()
+        ? null
+        : this.#loadProfileError()
       if (nameError || loadProfileError) {
         this.#touched = true
         this.#submitError = nameError ?? loadProfileError
@@ -399,7 +425,9 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
         this.#render()
         return
       }
-      if (this.#isSaving || this.#isDeleting) return
+      if (this.#isSaving || this.#isDeleting) {
+        return
+      }
       const request = this.#state.station
         ? this.#isHistorical()
           ? { name: this.#nameDraft.trim() }
@@ -440,13 +468,9 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
     }
     if (action === 'delete-configurator-station') {
       const station = this.#state.station
-      if (
-        !station ||
-        station.status !== 'new' ||
-        this.#isSaving ||
-        this.#isDeleting
-      )
+      if (station?.status !== 'new' || this.#isSaving || this.#isDeleting) {
         return
+      }
       this.#isDeleting = true
       this.#submitError = null
       this.#render()
@@ -470,7 +494,9 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
     }
   }
   #renderLoadProfilePicker(profiles: LoadProfileSummary[]): string {
-    if (!this.#loadProfilePickerOpen) return ''
+    if (!this.#loadProfilePickerOpen) {
+      return ''
+    }
     const query = this.#loadProfileSearch.trim().toLocaleLowerCase('en-US')
     const matches = profiles.filter((profile) =>
       profile.name.toLocaleLowerCase('en-US').includes(query),
@@ -479,11 +505,15 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
   }
   #renderCompatibilitySummary(): string {
     const station = this.#state.station
-    if (!station) return ''
-    if (this.#state.isCompatibilityLoading)
+    if (!station) {
+      return ''
+    }
+    if (this.#state.isCompatibilityLoading) {
       return `<section class="configurator-station-compatibility" aria-labelledby="compatible-exercise-variants-title"><div class="configurator-station-compatibility-header"><h2 id="compatible-exercise-variants-title">Compatible Exercise Variants</h2></div><p class="start-copy" role="status">Loading compatible Exercise Variants…</p></section>`
-    if (this.#state.compatibilityError)
+    }
+    if (this.#state.compatibilityError) {
       return `<section class="configurator-station-compatibility" aria-labelledby="compatible-exercise-variants-title"><div class="configurator-station-compatibility-header"><h2 id="compatible-exercise-variants-title">Compatible Exercise Variants</h2></div><p class="start-error" role="alert">${escapeHtml(this.#state.compatibilityError)}</p></section>`
+    }
     const variants = this.#state.compatibility?.enabled_variants ?? []
     const edit = `<button type="button" class="configurator-action-secondary configurator-station-compatibility-edit" data-ui-action="open-configurator-station-compatibility-picker">Edit</button>`
     const content =
@@ -493,7 +523,9 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
     return `<section class="configurator-station-compatibility" aria-labelledby="compatible-exercise-variants-title"><div class="configurator-station-compatibility-header"><div><h2 id="compatible-exercise-variants-title">Compatible Exercise Variants</h2><p>${variants.length} enabled</p></div>${edit}</div>${content}</section>`
   }
   #renderCompatibilityPicker(): string {
-    if (!this.#compatibilityPickerOpen) return ''
+    if (!this.#compatibilityPickerOpen) {
+      return ''
+    }
     const variants = this.#state.compatibility?.eligible_variants ?? []
     const query = this.#compatibilitySearch.trim().toLocaleLowerCase('en-US')
     const matches = variants.filter((variant) =>
@@ -519,13 +551,13 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
     const historical = this.#isHistorical()
     const profiles = this.#availableProfiles()
     const nameError = this.#nameError()
-    const loadProfileError = !historical ? this.#loadProfileError() : null
+    const loadProfileError = historical ? null : this.#loadProfileError()
     const disabled =
       this.#isSaving ||
       this.#isDeleting ||
-      !!nameError ||
-      !!loadProfileError ||
-      (!!station && !this.#hasChanges())
+      Boolean(nameError) ||
+      Boolean(loadProfileError) ||
+      (Boolean(station) && !this.#hasChanges())
     const metadata =
       station && historical
         ? `<dl class="configurator-metadata"><div><dt>Gym</dt><dd>${escapeHtml(this.#state.gymName ?? this.#state.gymId)}</dd></div><div><dt>Load Profile</dt><dd>${escapeHtml(station.load_profile.name)}</dd></div><div><dt>Status</dt><dd>${formatConfiguratorLifecycleStatus(station.status)}</dd></div></dl>`
@@ -545,7 +577,7 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
           state: import('./pb-confirm-dialog').ConfirmDialogState
         })
       | null
-    if (dialog)
+    if (dialog) {
       dialog.state = {
         accessibleName: 'Historical rename warning',
         message:
@@ -555,6 +587,7 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
         confirmAction: 'save-configurator-station',
         confirmLabel: 'Save Name',
       }
+    }
   }
 }
 
@@ -562,10 +595,11 @@ export const registerPbConfiguratorStationEditorScreen = (): void => {
   if (
     typeof customElements !== 'undefined' &&
     !customElements.get(pbConfiguratorStationEditorScreenTag)
-  )
+  ) {
     customElements.define(
       pbConfiguratorStationEditorScreenTag,
       PbConfiguratorStationEditorScreenElement,
     )
+  }
 }
 registerPbConfiguratorStationEditorScreen()

@@ -1,3 +1,4 @@
+import { requireFixtureValue } from '../test-support/fixtures'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import {
   formatElapsedTime,
@@ -113,8 +114,8 @@ describe('pb-exercise-screen', () => {
   it('formats elapsed time as unbounded, two-digit minutes and seconds', () => {
     expect(formatElapsedTime(5)).toBe('00:05')
     expect(formatElapsedTime(65)).toBe('01:05')
-    expect(formatElapsedTime(3_600)).toBe('60:00')
-    expect(formatElapsedTime(7_542)).toBe('125:42')
+    expect(formatElapsedTime(3600)).toBe('60:00')
+    expect(formatElapsedTime(7542)).toBe('125:42')
   })
 
   it('emits next-set action on button click', () => {
@@ -135,7 +136,9 @@ describe('pb-exercise-screen', () => {
     button?.click()
 
     expect(handler).toHaveBeenCalled()
-    expect(handler.mock.calls[0][0].detail.action).toBe('next-set')
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail.action).toBe(
+      'next-set',
+    )
   })
 
   it('disables controls when saving', () => {
@@ -525,7 +528,7 @@ describe('pb-exercise-screen', () => {
 
     document.body.append(el)
     const state = createState()
-    state.startScreen.selectedWorkoutMode = 'free'
+    state.startScreen.selectedWorkoutMode = 'free-mode'
     state.plan.exercises[0]!.effectiveGuidance = {
       rep_min: 6,
       rep_max: 10,
@@ -857,7 +860,7 @@ describe('pb-exercise-screen', () => {
     latestDelete.click()
 
     expect(handler).toHaveBeenCalledTimes(1)
-    expect(handler.mock.calls[0][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail).toEqual({
       action: 'delete-latest-set',
     })
   })
@@ -1068,11 +1071,11 @@ describe('pb-exercise-screen', () => {
       apply.click()
 
       expect(handler).toHaveBeenCalledTimes(2)
-      expect(handler.mock.calls[0][0].detail).toEqual({
+      expect(requireFixtureValue(handler.mock.calls[0])[0].detail).toEqual({
         action: 'load-input',
         value: '55',
       })
-      expect(handler.mock.calls[1][0].detail).toEqual({
+      expect(requireFixtureValue(handler.mock.calls[1])[0].detail).toEqual({
         action: 'reps-input',
         value: '12',
       })
@@ -1290,7 +1293,7 @@ describe('pb-exercise-screen', () => {
     ) as HTMLButtonElement
     backButton.click()
 
-    expect(handler.mock.calls[0][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail).toEqual({
       action: 'return-to-fallback-selection',
     })
   })
@@ -1446,7 +1449,7 @@ describe('pb-exercise-screen', () => {
     apply.click()
 
     expect(handler).toHaveBeenCalledTimes(1)
-    expect(handler.mock.calls[0][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail).toEqual({
       action: 'secs-input',
       value: '2:30',
     })
@@ -1617,6 +1620,8 @@ describe('pb-exercise-screen', () => {
     pauseIcon.dispatchEvent(new MouseEvent('click', { bubbles: true }))
 
     expect(handler).toHaveBeenCalled()
-    expect(handler.mock.calls[0][0].detail.action).toBe('increment-reps')
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail.action).toBe(
+      'increment-reps',
+    )
   })
 })

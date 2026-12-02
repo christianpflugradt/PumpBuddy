@@ -1,3 +1,4 @@
+import { requireFixtureValue } from '../test-support/fixtures'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { registerPbStartScreen, pbStartScreenTag } from './pb-start-screen'
 import type { StartScreenState } from './workout-types'
@@ -73,7 +74,9 @@ describe('pb-start-screen', () => {
     button?.click()
 
     expect(handler).toHaveBeenCalled()
-    expect(handler.mock.calls[0][0].detail.action).toBe('start-workout')
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail.action).toBe(
+      'start-workout',
+    )
   })
 
   it('disables start button when loading', () => {
@@ -116,11 +119,11 @@ describe('pb-start-screen', () => {
     gymSelect.dispatchEvent(new Event('change', { bubbles: true }))
 
     expect(handler).toHaveBeenCalledTimes(2)
-    expect(handler.mock.calls[0][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail).toEqual({
       action: 'select-training-plan',
       value: 'p1',
     })
-    expect(handler.mock.calls[1][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[1])[0].detail).toEqual({
       action: 'select-gym',
       value: 'g1',
     })
@@ -147,7 +150,7 @@ describe('pb-start-screen', () => {
     gymModeRadio.dispatchEvent(new Event('change', { bubbles: true }))
 
     expect(handler).toHaveBeenCalledTimes(1)
-    expect(handler.mock.calls[0][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail).toEqual({
       action: 'select-workout-mode',
       value: 'configured-gym',
     })
@@ -181,6 +184,7 @@ describe('pb-start-screen', () => {
       gymName: 'Gym A',
       missingExercises: [
         {
+          training_plan_exercise_id: 'exercise-1',
           exercise_position: 1,
           exercise_name: 'Chest Press',
           reason: 'no_realizable_option_in_selected_gym',
@@ -201,7 +205,7 @@ describe('pb-start-screen', () => {
     expect(text).toContain('Chest Press is unavailable at Gym A')
     expect(text).toContain('No realizable option is configured in this gym')
     expect(handler).toHaveBeenCalledTimes(1)
-    expect(handler.mock.calls[0][0].detail.action).toBe(
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail.action).toBe(
       'dismiss-start-blocked-modal',
     )
   })
@@ -304,7 +308,9 @@ describe('pb-start-screen', () => {
     child.dispatchEvent(new MouseEvent('click', { bubbles: true }))
 
     expect(handler).toHaveBeenCalledTimes(1)
-    expect(handler.mock.calls[0][0].detail.action).toBe('start-workout')
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail.action).toBe(
+      'start-workout',
+    )
   })
 
   it('emits navigate-settings action from side menu entry', () => {
@@ -323,7 +329,9 @@ describe('pb-start-screen', () => {
     settingsEntry.click()
 
     expect(handler).toHaveBeenCalledTimes(1)
-    expect(handler.mock.calls[0][0].detail.action).toBe('navigate-settings')
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail.action).toBe(
+      'navigate-settings',
+    )
   })
 
   it('emits browsing navigation from side menu entries in menu order', () => {
@@ -393,11 +401,15 @@ describe('pb-start-screen', () => {
     gymsEntry.click()
     historyEntry.click()
     expect(handler).toHaveBeenCalledTimes(3)
-    expect(handler.mock.calls[0][0].detail.action).toBe(
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail.action).toBe(
       'navigate-training-plans',
     )
-    expect(handler.mock.calls[1][0].detail.action).toBe('navigate-gyms')
-    expect(handler.mock.calls[2][0].detail.action).toBe('navigate-history')
+    expect(requireFixtureValue(handler.mock.calls[1])[0].detail.action).toBe(
+      'navigate-gyms',
+    )
+    expect(requireFixtureValue(handler.mock.calls[2])[0].detail.action).toBe(
+      'navigate-history',
+    )
   })
 
   it('emits navigate-about action from side menu entry and keeps About above logout', () => {
@@ -426,7 +438,9 @@ describe('pb-start-screen', () => {
     aboutEntry.click()
 
     expect(handler).toHaveBeenCalledTimes(1)
-    expect(handler.mock.calls[0][0].detail.action).toBe('navigate-about')
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail.action).toBe(
+      'navigate-about',
+    )
   })
 
   it('emits logout action from side menu entry', () => {
@@ -445,7 +459,9 @@ describe('pb-start-screen', () => {
     logoutEntry.click()
 
     expect(handler).toHaveBeenCalledTimes(1)
-    expect(handler.mock.calls[0][0].detail.action).toBe('logout')
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail.action).toBe(
+      'logout',
+    )
   })
 
   it('closes side menu when clicking workout entry while already on workout screen', () => {

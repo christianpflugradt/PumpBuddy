@@ -30,7 +30,7 @@ const deleteIconSvg = `
 
 class PbSetHistoryElement extends HTMLElement {
   #state: SetHistoryState | null = null
-  #shadow = this.attachShadow({ mode: 'open' })
+  readonly #shadow = this.attachShadow({ mode: 'open' })
 
   connectedCallback(): void {
     this.#render()

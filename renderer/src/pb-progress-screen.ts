@@ -266,9 +266,10 @@ const renderTrendChart = (workouts: WorkoutProgressEntry[]): string => {
         .join('')}
       <path d="${path}" class="progress-trend-line"></path>
       ${points
-        .map((point) => {
-          return `<circle cx="${point.x}" cy="${point.y}" r="5.5" class="progress-trend-dot progress-trend-dot--${point.tone}"></circle>`
-        })
+        .map(
+          (point) =>
+            `<circle cx="${point.x}" cy="${point.y}" r="5.5" class="progress-trend-dot progress-trend-dot--${point.tone}"></circle>`,
+        )
         .join('')}
     </svg>
   `
@@ -353,11 +354,11 @@ const buildHeatMapCells = (workouts: WorkoutProgressEntry[]): HeatMapCell[] => {
     day.setDate(day.getDate() - offset)
     const tone = tonesByDate.get(toLocalDayKey(day))
     const label =
-      tone !== undefined
-        ? { kind: 'date' as const, text: formatHeatMapDateLabel(day) }
-        : offset === 0
+      tone === undefined
+        ? offset === 0
           ? { kind: 'today' as const, text: 'Today' }
           : null
+        : { kind: 'date' as const, text: formatHeatMapDateLabel(day) }
     cells.push({
       variant: tone?.variant ?? 'none',
       workoutId: tone?.workoutId ?? null,
@@ -463,11 +464,11 @@ const computeConsistencySummary = (
 
   const gaps: number[] = []
   const firstTrainingDay = trainingDays[0] ?? windowEndDay
-  const lastTrainingDay = trainingDays[trainingDays.length - 1] ?? windowEndDay
+  const lastTrainingDay = trainingDays.at(-1) ?? windowEndDay
   gaps.push(Math.round((firstTrainingDay - windowStartDay) / DAY_MS))
   for (let index = 1; index < trainingDays.length; index += 1) {
-    const previous = trainingDays[index - 1] ?? trainingDays[index]
-    const current = trainingDays[index] ?? trainingDays[index - 1]
+    const previous = trainingDays[index - 1] ?? firstTrainingDay
+    const current = trainingDays[index] ?? previous
     gaps.push(Math.round((current - previous) / DAY_MS))
   }
   gaps.push(Math.round((windowEndDay - lastTrainingDay) / DAY_MS))
@@ -493,8 +494,8 @@ const computeConsistencySummary = (
   let maxConsecutiveTrainingDays = trainingDays.length > 0 ? 1 : 0
   let currentStreak = trainingDays.length > 0 ? 1 : 0
   for (let index = 1; index < trainingDays.length; index += 1) {
-    const previous = trainingDays[index - 1] ?? trainingDays[index]
-    const current = trainingDays[index] ?? trainingDays[index - 1]
+    const previous = trainingDays[index - 1] ?? firstTrainingDay
+    const current = trainingDays[index] ?? previous
     const gapDays = Math.round((current - previous) / DAY_MS)
     if (gapDays === 1) {
       currentStreak += 1
@@ -632,14 +633,14 @@ class PbProgressScreenElement extends HTMLElement {
     }, HEATMAP_DRILL_DELAY_MS)
   }
 
-  #onClick = (event: Event): void => {
+  readonly #onClick = (event: Event): void => {
     const target = event.target
     if (!(target instanceof Element)) {
       return
     }
 
     const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!actionElement || !this.contains(actionElement)) {
+    if (!(actionElement && this.contains(actionElement))) {
       return
     }
 

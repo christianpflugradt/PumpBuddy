@@ -1,3 +1,4 @@
+import { requireFixtureValue } from '../test-support/fixtures'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { pbAboutScreenTag, registerPbAboutScreen } from './pb-about-screen'
 
@@ -129,12 +130,26 @@ describe('pb-about-screen', () => {
     logoutEntry.click()
 
     expect(handler).toHaveBeenCalledTimes(7)
-    expect(handler.mock.calls[0][0].detail.action).toBe('navigate-workout')
-    expect(handler.mock.calls[1][0].detail.action).toBe('navigate-progress')
-    expect(handler.mock.calls[2][0].detail.action).toBe('navigate-exercises')
-    expect(handler.mock.calls[3][0].detail.action).toBe('navigate-gyms')
-    expect(handler.mock.calls[4][0].detail.action).toBe('navigate-history')
-    expect(handler.mock.calls[5][0].detail.action).toBe('navigate-settings')
-    expect(handler.mock.calls[6][0].detail.action).toBe('logout')
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail.action).toBe(
+      'navigate-workout',
+    )
+    expect(requireFixtureValue(handler.mock.calls[1])[0].detail.action).toBe(
+      'navigate-progress',
+    )
+    expect(requireFixtureValue(handler.mock.calls[2])[0].detail.action).toBe(
+      'navigate-exercises',
+    )
+    expect(requireFixtureValue(handler.mock.calls[3])[0].detail.action).toBe(
+      'navigate-gyms',
+    )
+    expect(requireFixtureValue(handler.mock.calls[4])[0].detail.action).toBe(
+      'navigate-history',
+    )
+    expect(requireFixtureValue(handler.mock.calls[5])[0].detail.action).toBe(
+      'navigate-settings',
+    )
+    expect(requireFixtureValue(handler.mock.calls[6])[0].detail.action).toBe(
+      'logout',
+    )
   })
 })

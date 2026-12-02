@@ -91,7 +91,7 @@ const formatDaysAgo = (completedAt: string, fallbackDays: number): string => {
 }
 
 const roundDisplayDecimals = (value: string): string =>
-  value.replace(/-?\d+\.\d+/g, (numericPart) => {
+  value.replace(/-?\d+\.\d+/gu, (numericPart) => {
     const parsed = Number(numericPart)
     if (!Number.isFinite(parsed)) {
       return numericPart
@@ -102,12 +102,12 @@ const roundDisplayDecimals = (value: string): string =>
 
 const stripRepsLabelWhenLoadShown = (value: string): string =>
   value.replace(
-    /(-?\d+(?:\.\d+)?)\s*(kg|kgs|lb|lbs)\s*x\s*(-?\d+(?:\.\d+)?)\s*reps?\b/gi,
+    /(-?\d+(?:\.\d+)?)\s*(kg|kgs|lb|lbs)\s*x\s*(-?\d+(?:\.\d+)?)\s*reps?\b/giu,
     (_match, load, unit, reps) => `${load} ${unit} x ${reps}`,
   )
 
 const formatSecondsLabel = (value: string): string =>
-  value.replace(/(\d+)\s*secs?\b/gi, (_match, secondsText) => {
+  value.replace(/(\d+)\s*secs?\b/giu, (_match, secondsText) => {
     const seconds = Number.parseInt(secondsText, 10)
     if (!Number.isFinite(seconds) || seconds < 0) {
       return _match
@@ -279,7 +279,7 @@ class PbExercisesScreenElement extends HTMLElement {
     }
   }
 
-  #onClick = (event: Event): void => {
+  readonly #onClick = (event: Event): void => {
     const target = event.target
     if (!(target instanceof Element)) {
       return
@@ -322,7 +322,7 @@ class PbExercisesScreenElement extends HTMLElement {
     this.#emitUiAction(action)
   }
 
-  #onInput = (event: Event): void => {
+  readonly #onInput = (event: Event): void => {
     const target = event.target
     if (!(target instanceof HTMLInputElement)) {
       return
@@ -353,8 +353,8 @@ class PbExercisesScreenElement extends HTMLElement {
     return `
       <div class="exercises-groups" aria-label="Exercises performance groups">
         ${filteredGroups
-          .map((group) => {
-            return `
+          .map(
+            (group) => `
               <section class="exercises-group exercises-group--${toneClass(group.tone)}" aria-label="${escapeHtml(toneLabel[group.tone])} group">
                 <header class="exercises-group-header">
                   <h3 class="exercises-group-title">${escapeHtml(toneLabel[group.tone])}</h3>
@@ -366,8 +366,8 @@ class PbExercisesScreenElement extends HTMLElement {
                   ${group.rows.map(renderRow).join('')}
                 </ul>
               </section>
-            `
-          })
+            `,
+          )
           .join('')}
       </div>
     `

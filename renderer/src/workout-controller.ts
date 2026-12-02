@@ -440,13 +440,11 @@ export const createApp = (
     secsTimerController?.stopOnCurrentExercise()
   }
 
-  const hasRunningSecsTimerOnCurrentExercise = (): boolean => {
-    return secsTimerController?.hasRunningOnCurrentExercise() ?? false
-  }
+  const hasRunningSecsTimerOnCurrentExercise = (): boolean =>
+    secsTimerController?.hasRunningOnCurrentExercise() ?? false
 
-  const hasZeroSecsOnCurrentExercise = (): boolean => {
-    return secsTimerController?.hasZeroOnCurrentExercise() ?? false
-  }
+  const hasZeroSecsOnCurrentExercise = (): boolean =>
+    secsTimerController?.hasZeroOnCurrentExercise() ?? false
 
   const pulseUiFeedback = (key: keyof AppState['uiFeedback']): void => {
     const nextToken = state.uiFeedback[key] + 1
@@ -476,7 +474,7 @@ export const createApp = (
   }
 
   const closeConfirmDialog = (): void => {
-    if (!state.confirmDialog.message && !state.confirmDialog.onConfirm) {
+    if (!(state.confirmDialog.message || state.confirmDialog.onConfirm)) {
       return
     }
 
@@ -791,8 +789,9 @@ export const createApp = (
 
     switch (action) {
       case 'assess-configurator-training-plan-save': {
-        if (state.viewState.screen !== 'configurator-training-plan-detail')
+        if (state.viewState.screen !== 'configurator-training-plan-detail') {
           return
+        }
         const detail = customEvent.detail as {
           payload?: { trainingPlanId?: unknown; request?: unknown }
           respond?: (result: {
@@ -806,14 +805,15 @@ export const createApp = (
           typeof detail.payload?.trainingPlanId !== 'string' ||
           !detail.payload?.request ||
           typeof detail.payload.request !== 'object'
-        )
+        ) {
           return
-        const trainingPlanId = detail.payload.trainingPlanId
+        }
+        const { trainingPlanId, request } = detail.payload
         void (async () => {
           try {
             const impact = await assessTrainingPlanSave(
               trainingPlanId,
-              detail.payload!.request as never,
+              request as never,
             )
             detail.respond?.({
               ok: true,
@@ -835,18 +835,20 @@ export const createApp = (
         if (
           state.viewState.screen !== 'configurator-training-plans' &&
           state.viewState.screen !== 'configurator-training-plan-detail'
-        )
+        ) {
           return
+        }
         const detail = customEvent.detail as {
           payload?: { request?: unknown }
           respond?: (result: { ok: boolean; errorMessage?: string }) => void
         }
         if (
-          !detail.respond ||
-          !detail.payload?.request ||
+          !(detail.respond && detail.payload?.request) ||
           typeof detail.payload.request !== 'object'
-        )
+        ) {
           return
+        }
+        const { request } = detail.payload
         void (async () => {
           try {
             const existingId =
@@ -854,11 +856,8 @@ export const createApp = (
                 ? state.viewState.trainingPlanId
                 : null
             const saved = existingId
-              ? await updateTrainingPlan(
-                  existingId,
-                  detail.payload!.request as never,
-                )
-              : await createTrainingPlan(detail.payload!.request as never)
+              ? await updateTrainingPlan(existingId, request as never)
+              : await createTrainingPlan(request as never)
             state = {
               ...state,
               viewState: {
@@ -908,8 +907,7 @@ export const createApp = (
         const respond = detail.respond
         const payload = detail.payload
         if (
-          !respond ||
-          !payload ||
+          !(respond && payload) ||
           (payload.mode !== 'create' && payload.mode !== 'edit') ||
           !payload.request ||
           typeof payload.request !== 'object'
@@ -1020,20 +1018,22 @@ export const createApp = (
         return
       }
       case 'save-configurator-gym': {
-        if (state.viewState.screen !== 'configurator-gym-detail') return
+        if (state.viewState.screen !== 'configurator-gym-detail') {
+          return
+        }
         const detail = customEvent.detail as {
           payload?: { mode?: unknown; gymId?: unknown; request?: unknown }
           respond?: (result: { ok: boolean; errorMessage?: string }) => void
         }
         const payload = detail.payload
         if (
-          !detail.respond ||
-          !payload ||
+          !(detail.respond && payload) ||
           (payload.mode !== 'create' && payload.mode !== 'edit') ||
           !payload.request ||
           typeof payload.request !== 'object'
-        )
+        ) {
           return
+        }
         void (async () => {
           try {
             const summary =
@@ -1082,14 +1082,18 @@ export const createApp = (
         return
       }
       case 'delete-configurator-gym': {
-        if (state.viewState.screen !== 'configurator-gym-detail') return
+        if (state.viewState.screen !== 'configurator-gym-detail') {
+          return
+        }
         const detail = customEvent.detail as {
           payload?: { gymId?: unknown }
           respond?: (result: { ok: boolean; errorMessage?: string }) => void
         }
         const gymId =
           typeof detail.payload?.gymId === 'string' ? detail.payload.gymId : ''
-        if (!detail.respond || !gymId.trim()) return
+        if (!(detail.respond && gymId.trim())) {
+          return
+        }
         void (async () => {
           try {
             await deleteGym(gymId)
@@ -1124,7 +1128,9 @@ export const createApp = (
         return
       }
       case 'save-configurator-exercise': {
-        if (state.viewState.screen !== 'configurator-exercise-detail') return
+        if (state.viewState.screen !== 'configurator-exercise-detail') {
+          return
+        }
         const detail = customEvent.detail as {
           payload?: { mode?: unknown; exerciseId?: unknown; request?: unknown }
           respond?: (result: { ok: boolean; errorMessage?: string }) => void
@@ -1132,13 +1138,13 @@ export const createApp = (
         const payload = detail.payload
         const respond = detail.respond
         if (
-          !respond ||
-          !payload ||
+          !(respond && payload) ||
           (payload.mode !== 'create' && payload.mode !== 'edit') ||
           !payload.request ||
           typeof payload.request !== 'object'
-        )
+        ) {
           return
+        }
         void (async () => {
           try {
             const summary =
@@ -1194,7 +1200,9 @@ export const createApp = (
         return
       }
       case 'delete-configurator-exercise': {
-        if (state.viewState.screen !== 'configurator-exercise-detail') return
+        if (state.viewState.screen !== 'configurator-exercise-detail') {
+          return
+        }
         const detail = customEvent.detail as {
           payload?: { exerciseId?: unknown }
           respond?: (result: { ok: boolean; errorMessage?: string }) => void
@@ -1204,7 +1212,9 @@ export const createApp = (
             ? detail.payload.exerciseId.trim()
             : ''
         const respond = detail.respond
-        if (!respond || !exerciseId) return
+        if (!(respond && exerciseId)) {
+          return
+        }
         void (async () => {
           try {
             await deleteExercise(exerciseId)
@@ -1250,12 +1260,11 @@ export const createApp = (
         const payload = detail.payload
         const gymId = payload?.gymId
         if (
-          !detail.respond ||
-          !gymId ||
-          !payload?.request ||
+          !(detail.respond && gymId && payload?.request) ||
           state.viewState.screen !== 'configurator-station-detail'
-        )
+        ) {
           return
+        }
         void (async () => {
           try {
             const station = payload.stationId
@@ -1310,14 +1319,17 @@ export const createApp = (
         const stationId = detail.payload?.stationId
         const exerciseVariantIds = detail.payload?.exerciseVariantIds
         if (
-          !detail.respond ||
-          !gymId ||
-          !stationId ||
-          !Array.isArray(exerciseVariantIds) ||
-          !exerciseVariantIds.every((id) => typeof id === 'string') ||
+          !(
+            detail.respond &&
+            gymId &&
+            stationId &&
+            Array.isArray(exerciseVariantIds) &&
+            exerciseVariantIds.every((id) => typeof id === 'string')
+          ) ||
           state.viewState.screen !== 'configurator-station-detail'
-        )
+        ) {
           return
+        }
         void (async () => {
           try {
             const compatibility =
@@ -1355,8 +1367,9 @@ export const createApp = (
         return
       }
       case 'save-configurator-exercise-variant': {
-        if (state.viewState.screen !== 'configurator-exercise-variant-detail')
+        if (state.viewState.screen !== 'configurator-exercise-variant-detail') {
           return
+        }
         const detail = customEvent.detail as {
           payload?: {
             exerciseId?: string
@@ -1366,7 +1379,9 @@ export const createApp = (
           respond?: (result: { ok: boolean; errorMessage?: string }) => void
         }
         const payload = detail.payload
-        if (!detail.respond || !payload?.exerciseId || !payload.request) return
+        if (!(detail.respond && payload?.exerciseId && payload.request)) {
+          return
+        }
         const exerciseId = payload.exerciseId
         void (async () => {
           try {
@@ -1437,14 +1452,17 @@ export const createApp = (
         const variantId = detail.payload?.variantId?.trim()
         const stationIds = detail.payload?.stationIds
         if (
-          !detail.respond ||
-          !exerciseId ||
-          !variantId ||
-          !Array.isArray(stationIds) ||
-          !stationIds.every((id) => typeof id === 'string') ||
+          !(
+            detail.respond &&
+            exerciseId &&
+            variantId &&
+            Array.isArray(stationIds) &&
+            stationIds.every((id) => typeof id === 'string')
+          ) ||
           state.viewState.screen !== 'configurator-exercise-variant-detail'
-        )
+        ) {
           return
+        }
         void (async () => {
           try {
             const compatibility =
@@ -1482,15 +1500,18 @@ export const createApp = (
         return
       }
       case 'delete-configurator-exercise-variant': {
-        if (state.viewState.screen !== 'configurator-exercise-variant-detail')
+        if (state.viewState.screen !== 'configurator-exercise-variant-detail') {
           return
+        }
         const detail = customEvent.detail as {
           payload?: { exerciseId?: string; variantId?: string }
           respond?: (result: { ok: boolean; errorMessage?: string }) => void
         }
         const exerciseId = detail.payload?.exerciseId
         const variantId = detail.payload?.variantId
-        if (!detail.respond || !exerciseId || !variantId) return
+        if (!(detail.respond && exerciseId && variantId)) {
+          return
+        }
         void (async () => {
           try {
             await deleteConfiguratorExerciseVariant(exerciseId, variantId)
@@ -1548,12 +1569,11 @@ export const createApp = (
         const gymId = payload?.gymId
         const stationId = payload?.stationId
         if (
-          !detail.respond ||
-          !gymId ||
-          !stationId ||
+          !(detail.respond && gymId && stationId) ||
           state.viewState.screen !== 'configurator-station-detail'
-        )
+        ) {
           return
+        }
         void (async () => {
           try {
             await deleteConfiguratorStation(gymId, stationId)
@@ -1841,7 +1861,7 @@ export const createApp = (
           const current =
             state.workoutPlan.exercises[state.viewState.exerciseIndex]
           const selectedOptionKey =
-            current?.selectedTrainingPlanExerciseVariantId === null
+            !current || current.selectedTrainingPlanExerciseVariantId === null
               ? null
               : `${current.selectedTrainingPlanExerciseVariantId}::${current.selectedStationId ?? ''}`
           void orchestrator.persistFallbackSelection(selectedOptionKey)

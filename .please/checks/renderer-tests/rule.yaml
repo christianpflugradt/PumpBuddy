@@ -1,0 +1,16 @@
+purpose: Validate PumpBuddy renderer behavior and coverage.
+problem: A regression in editor inputs, unit-tested logic or browser workflows reaches main.
+value: One local check exercises the renderer and verifies merged coverage.
+conditions:
+  - statement: The editor-input architecture, unit tests, instrumented build, browser smoke tests and coverage checks pass.
+    rationale: These steps validate the renderer's behavior and exercise its critical user workflows.
+  - statement: The check runs offline.
+    rationale: Checks use installed tools and synthetic API responses.
+success_criteria:
+  - A failing step of the suite fails the rule.
+  - Missing generated API models fail with a hint to prepare them.
+out_of_scope:
+  - description: The shared TypeScript ruleset owns stack, lint, formatting, suppressions and type checks.
+limitations:
+  - Needs prepared npm dependencies, generated models and browsers, because checks never install anything.
+placement: Local, because the suite exercises PumpBuddy behavior and its editor-input architecture.

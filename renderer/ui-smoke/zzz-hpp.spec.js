@@ -1,3 +1,4 @@
+'use strict'
 const { test, expect } = require('@playwright/test')
 const fs = require('node:fs/promises')
 const path = require('node:path')
@@ -9,7 +10,7 @@ const uiSmokeCoverageEnabled = process.env.UI_SMOKE_COVERAGE === '1'
 const uiSmokeCoverageDir = path.resolve(__dirname, '..', 'coverage', 'ui-smoke')
 const UI_INTERACTION_TIMEOUT_MS = 10_000
 
-const sanitizeName = (name) => name.replace(/[^a-z0-9_-]/gi, '-').toLowerCase()
+const sanitizeName = (name) => name.replace(/[^a-z0-9_-]/giu, '-').toLowerCase()
 
 test.afterEach(async ({ page }, testInfo) => {
   if (!uiSmokeCoverageEnabled) {
@@ -17,9 +18,7 @@ test.afterEach(async ({ page }, testInfo) => {
   }
 
   const browserCoverage = await page
-    .evaluate(() => {
-      return globalThis.__coverage__ ?? null
-    })
+    .evaluate(() => globalThis.__coverage__ ?? null)
     .catch(() => null)
 
   if (!browserCoverage || typeof browserCoverage !== 'object') {
@@ -867,10 +866,10 @@ test('UI smoke happy path > login, select plan/gym, complete workout and view su
     const url = request.url()
     const pathname = new URL(url).pathname
     const setCommandMatch = pathname.match(
-      /\/api\/active-workout\/[^/]+\/exercises\/(\d+)\/sets(?:\/latest)?$/,
+      /\/api\/active-workout\/[^/]+\/exercises\/(\d+)\/sets(?:\/latest)?$/u,
     )
     const optionCommandMatch = pathname.match(
-      /\/api\/active-workout\/[^/]+\/exercises\/(\d+)\/option$/,
+      /\/api\/active-workout\/[^/]+\/exercises\/(\d+)\/option$/u,
     )
 
     if (request.method() === 'PUT') {
@@ -1119,11 +1118,11 @@ test('UI smoke happy path > login, select plan/gym, complete workout and view su
   await expect(completedSetHistory.locator('.completed-set-row')).toHaveCount(1)
   await expect(unilateralHistoryRow).toHaveAttribute(
     'aria-label',
-    /left .* kg for 8 reps/,
+    /left .* kg for 8 reps/u,
   )
   await expect(unilateralHistoryRow).toHaveAttribute(
     'aria-label',
-    /right .* kg for 8 reps/,
+    /right .* kg for 8 reps/u,
   )
   await clickWithMouse(page, page.getByRole('button', { name: 'Next' }))
 
@@ -1142,8 +1141,8 @@ test('UI smoke happy path > login, select plan/gym, complete workout and view su
     'populated',
   )
   await expect(completedSetHistory.locator('.completed-set-row')).toHaveCount(1)
-  await expect(secsHistoryRow).toHaveAttribute('aria-label', /0:45/)
-  await expect(secsHistoryRow).not.toHaveAttribute('aria-label', /reps/)
+  await expect(secsHistoryRow).toHaveAttribute('aria-label', /0:45/u)
+  await expect(secsHistoryRow).not.toHaveAttribute('aria-label', /reps/u)
   await expect(secsHistoryRow).toContainText('0:45')
 
   await clickWithMouse(
@@ -1298,8 +1297,8 @@ test('UI smoke guidance edits stay local until save and appear as advisory worko
     }),
   )
   await page.route('**/api/training-plans/guided-plan**', async (route) => {
-    const path = new URL(route.request().url()).pathname
-    if (path.endsWith('/save-impact')) {
+    const { pathname } = new URL(route.request().url())
+    if (pathname.endsWith('/save-impact')) {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -1307,7 +1306,7 @@ test('UI smoke guidance edits stay local until save and appear as advisory worko
       })
       return
     }
-    if (path.endsWith('/options')) {
+    if (pathname.endsWith('/options')) {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -1369,12 +1368,13 @@ test('UI smoke guidance edits stay local until save and appear as advisory worko
     })
   })
   await page.route('**/api/active-workout', async (route) => {
-    if (route.request().method() === 'GET')
+    if (route.request().method() === 'GET') {
       return route.fulfill({
         status: 404,
         contentType: 'application/json',
         body: JSON.stringify({ message: 'No active workout' }),
       })
+    }
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -1726,10 +1726,11 @@ test('UI smoke configurator Variant compatibility opens its Station and saves st
   await page.route(
     '**/api/gyms/gym-1/configurator-stations/station-1/compatibilities',
     async (route) => {
-      if (route.request().method() === 'PUT')
+      if (route.request().method() === 'PUT') {
         enabledVariantIds = JSON.parse(
           route.request().postData() ?? '{}',
         ).exercise_variant_ids
+      }
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -1845,7 +1846,9 @@ test('UI smoke configurator Variant compatibility opens its Station and saves st
     .fill('cable')
   await expect(picker).toContainText('Cable Press')
   await expect(picker).not.toContainText('Machine Press')
-  await picker.getByRole('checkbox', { name: /Cable Fly.*Cable Press/ }).click()
+  await picker
+    .getByRole('checkbox', { name: /Cable Fly.*Cable Press/u })
+    .click()
   await picker.getByRole('button', { name: 'Cancel' }).click()
 
   await stationScreen.getByRole('button', { name: 'Edit' }).click()
@@ -1856,7 +1859,7 @@ test('UI smoke configurator Variant compatibility opens its Station and saves st
     name: 'Compatible Exercise Variants',
   })
   await savedPicker
-    .getByRole('checkbox', { name: /Cable Fly.*Cable Press/ })
+    .getByRole('checkbox', { name: /Cable Fly.*Cable Press/u })
     .click()
   await savedPicker.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(stationScreen).toContainText('2 enabled')

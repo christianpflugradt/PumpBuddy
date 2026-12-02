@@ -23,6 +23,11 @@
         "useQwikValidLexicalScope": "off"
       },
       "style": {
+        // Renderer models use type aliases consistently, including closed object shapes.
+        "useConsistentTypeDefinitions": {
+          "level": "on",
+          "options": { "style": "type" }
+        },
         // Domain constants deserve names where the name adds meaning to the number.
         "noMagicNumbers": "off",
         // Node.js entry points read configuration through process.env.
@@ -37,5 +42,752 @@
         "noMisusedPromises": "error"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "renderer/src/exercise-performance-derivation.ts",
+        "renderer/src/openapi-contract.ts",
+        "renderer/src/pb-configurator-exercise-variant-editor-screen.ts",
+        "renderer/src/pb-configurator-load-profile-editor-screen.ts",
+        "renderer/src/pb-configurator-load-profiles-screen.ts",
+        "renderer/src/pb-configurator-station-editor-screen.ts",
+        "renderer/src/pb-configurator-training-plan-editor-screen.ts",
+        "renderer/src/pb-configurator-training-plans-screen.ts",
+        "renderer/src/pb-exercise-screen.ts",
+        "renderer/src/pb-exercise-variant-detail-screen.ts",
+        "renderer/src/pb-exercises-screen.ts",
+        "renderer/src/pb-fallback-selector.ts",
+        "renderer/src/pb-progress-screen.ts",
+        "renderer/src/workflow-orchestrator.ts",
+        "renderer/src/workout-contract-state.ts",
+        "renderer/src/workout-contract.ts",
+        "renderer/src/workout-controller-settings.ts",
+        "renderer/src/workout-controller.ts",
+        "renderer/src/workout-plan-core.ts",
+        "renderer/src/workout-volume.ts",
+        "renderer/src/**/*.test.ts",
+        "renderer/ui-smoke/zzz-hpp.spec.js"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "useNamingConvention": {
+              "level": "on",
+              "options": {
+                "conventions": [
+                  {
+                    // API payloads and the test objects that emulate them preserve wire keys.
+                    "selector": { "kind": "objectLiteralProperty" },
+                    "match": "[a-z][a-z0-9]*(?:_[a-z0-9]+)+|(.+)"
+                  },
+                  {
+                    // Wire types also preserve the field names in the serialized API.
+                    "selector": { "kind": "typeProperty" },
+                    "match": "[a-z][a-z0-9]*(?:_[a-z0-9]+)+|(.+)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "renderer/src/pb-exercises-screen.ts",
+        "renderer/src/pb-progress-screen.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "useNamingConvention": {
+              "level": "on",
+              "options": {
+                "conventions": [
+                  {
+                    // Label tables use exact API enum values and display labels as keys.
+                    "selector": { "kind": "objectLiteralProperty" },
+                    "match": "GREEN|YELLOW|RED|GRAY|Irregular|[a-z][a-z0-9]*(?:_[a-z0-9]+)+|(.+)"
+                  },
+                  {
+                    // Wire types preserve serialized names in these files as well.
+                    "selector": { "kind": "typeProperty" },
+                    "match": "[a-z][a-z0-9]*(?:_[a-z0-9]+)+|(.+)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["renderer/playwright.config.js"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useNamingConvention": {
+              "level": "on",
+              "options": {
+                "conventions": [
+                  {
+                    // Playwright's configuration API specifies this exact option.
+                    "selector": { "kind": "objectLiteralProperty" },
+                    "match": "baseURL|(.+)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["renderer/src/**/*.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            // Explicit access keeps the source visible when building render state and API payloads.
+            "useDestructuring": "off",
+            // Export declarations sit with the component or value they expose.
+            "useExportsLast": "off",
+            // Window names the browser realm used by the renderer and its tests.
+            "useGlobalThis": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["renderer/src/pb-*.ts", "!renderer/src/**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            // Web components place lifecycle wiring between state setters and read accessors.
+            "useGroupedAccessorPairs": "off",
+            // Keep pure rendering helpers with the component that owns the markup.
+            "useThisInClassMethods": "off",
+            // Templates choose among mutually exclusive UI states locally.
+            "noNestedTernary": "off",
+            // Keep each component and its event handling together.
+            "noExcessiveLinesPerFile": {"level": "on", "options": {"maxLines": 1600}}
+          },
+          "complexity": {
+            // Render methods include markup for a complete component.
+            "noExcessiveLinesPerFunction": {"level": "on", "options": {"maxLines": 250}}
+          }
+        }
+      }
+    },
+    {
+      "includes": ["renderer/src/**/*.test.ts", "renderer/ui-smoke/*.spec.js"],
+      "linter": {
+        "rules": {
+          "style": {
+            // DOM lookups in these tests fail at the interaction if the expected fixture is absent.
+            "noNonNullAssertion": "off",
+            // A component suite and its fixtures live in the same file.
+            "noExcessiveLinesPerFile": "off"
+          },
+          "complexity": {
+            // Tests keep each walkthrough and its input fixtures together.
+            "noExcessiveLinesPerFunction": "off"
+          },
+          "suspicious": {
+            // DOM order assertions check flags from compareDocumentPosition.
+            "noBitwiseOperators": "off",
+            // Mocks use empty callbacks for callbacks irrelevant to the test.
+            "noEmptyBlockStatements": "off",
+            // The same walkthrough exercises success and failure branches with separate assertions.
+            "noConditionalExpect": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "renderer/src/auth-gate.ts",
+        "renderer/src/pb-settings-screen.ts",
+        "renderer/src/pumpbuddy-app.ts",
+        "renderer/src/workout-controller-navigation.ts",
+        "renderer/src/workout-controller-settings.ts",
+        "renderer/src/workout-controller.ts"
+      ],
+      "linter": {
+        "rules": {
+          "complexity": {
+            // Synchronous event callbacks explicitly discard promises for actions that handle errors internally.
+            "noVoid": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "renderer/src/openapi-contract.ts",
+        "renderer/src/pb-configurator-exercise-editor-screen.ts",
+        "renderer/src/pb-configurator-exercise-variant-editor-screen.ts",
+        "renderer/src/pb-configurator-gym-editor-screen.ts",
+        "renderer/src/pb-configurator-load-profile-editor-screen.ts",
+        "renderer/src/pb-configurator-station-editor-screen.ts",
+        "renderer/src/pb-configurator-training-plan-editor-screen.ts",
+        "renderer/src/pb-configurator-training-plans-screen.ts",
+        "renderer/src/pb-exercise-screen.ts",
+        "renderer/src/pb-gym-detail-screen.ts",
+        "renderer/src/pb-settings-screen.ts",
+        "renderer/src/pb-side-menu.ts",
+        "renderer/src/pumpbuddy-app.ts",
+        "renderer/src/workflow-orchestrator.ts",
+        "renderer/src/workout-contract-state.ts",
+        "renderer/src/workout-controller.ts",
+        "renderer/ui-smoke/zzz-hpp.spec.js",
+        "renderer/vite.config.mjs"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            // Biome misreads mutable component state and runtime input guards at these boundaries.
+            "noUnnecessaryConditions": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "renderer/src/modal-focus.ts",
+        "renderer/src/pb-about-screen.test.ts",
+        "renderer/src/pb-configurator-exercise-editor-screen.ts",
+        "renderer/src/pb-configurator-exercise-variant-editor-screen.test.ts",
+        "renderer/src/pb-configurator-exercise-variant-editor-screen.ts",
+        "renderer/src/pb-configurator-exercises-screen.ts",
+        "renderer/src/pb-configurator-gym-editor-screen.ts",
+        "renderer/src/pb-configurator-gyms-screen.ts",
+        "renderer/src/pb-configurator-header.ts",
+        "renderer/src/pb-configurator-load-profile-editor-screen.test.ts",
+        "renderer/src/pb-configurator-overview-screen.ts",
+        "renderer/src/pb-configurator-station-editor-screen.test.ts",
+        "renderer/src/pb-configurator-training-plan-editor-screen.test.ts",
+        "renderer/src/pb-configurator-training-plan-editor-screen.ts",
+        "renderer/src/pb-configurator-training-plans-screen.test.ts",
+        "renderer/src/pb-configurator-training-plans-screen.ts",
+        "renderer/src/pb-confirm-dialog.test.ts",
+        "renderer/src/pb-confirm-dialog.ts",
+        "renderer/src/pb-exercise-screen.ts",
+        "renderer/src/pb-login.test.ts",
+        "renderer/src/pb-start-screen.test.ts",
+        "renderer/src/pb-start-screen.ts",
+        "renderer/src/pb-station-detail-screen.test.ts",
+        "renderer/src/workout-api.test.ts",
+        "renderer/src/workout-controller-screen-data.test.ts",
+        "renderer/src/workout-state.test.ts",
+        "renderer/ui-smoke/zzz-hpp.spec.js"
+      ],
+      "linter": {
+        "rules": {
+          "security": {
+            // DOM selectors and synthetic fixture strings trigger the entropy heuristic.
+            "noSecrets": {"level": "on", "options": {"entropyThreshold": 50}}
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "renderer/e2e/page-objects/*.js",
+        "renderer/playwright.config.js",
+        "renderer/ui-smoke/*.js"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            // These Playwright scripts use the renderer package’s CommonJS module format.
+            "noCommonJs": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["renderer/e2e/page-objects/*.{js,ts}"],
+      "linter": {
+        "rules": {
+          "style": {
+            // Page object filenames mirror their class names across JavaScript and TypeScript.
+            "useFilenamingConvention": "off"
+          },
+          "performance": {
+            // Playwright page objects read visible text with Locator.innerText.
+            "useDomNodeTextContent": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["renderer/vite.config.mjs", "renderer/vitest.config.mts"],
+      "linter": {
+        "rules": {
+          "style": {
+            // Vite and Vitest load their configuration from a default export.
+            "noDefaultExport": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["renderer/test-support/fixtures.ts", "renderer/src/pb-training-plan-exercise-detail-screen.test.ts"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            // These helpers assert invariants when called from a test.
+            "noMisplacedAssertion": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["renderer/src/workflow-orchestrator.test.ts"],
+      "linter": {
+        "rules": {
+          "performance": {
+            // Vitest spies on the imported module’s exports.
+            "noNamespaceImport": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["renderer/scripts/run-coverage.mjs", "renderer/scripts/merge-ui-smoke-coverage.mjs"],
+      "linter": {
+        "rules": {
+          "style": {
+            // Keep the existing compact coverage traversal during ruleset adoption.
+            "useBlockStatements": "off",
+            // Coverage readers use explicit paths into Istanbul reports.
+            "useDestructuring": "off"
+          },
+          "complexity": {
+            // The coverage parser spells out required fields when validating report shapes.
+            "useOptionalChain": "off",
+            // Keep distinct missing-field checks readable in the coverage parser.
+            "useSimplifiedLogicExpression": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["renderer/scripts/run-coverage.mjs"],
+      "linter": {
+        "rules": {
+          "style": {
+            // The coverage reader uses NaN as its missing-measurement marker.
+            "useNumberNamespace": "off"
+          },
+          "complexity": {
+            // Keep the existing fallback catch in the coverage runner.
+            "noUselessCatchBinding": "off"
+          },
+          "correctness": {
+            // The coverage fallback ignores the parse error while checking the runner exit status.
+            "noUnusedVariables": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["renderer/scripts/merge-ui-smoke-coverage.mjs"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            // The merge command reports missing inputs and coverage results to the terminal.
+            "noConsole": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "renderer/scripts/merge-ui-smoke-coverage.mjs",
+        "renderer/scripts/prepare-node-tests.mjs",
+        "renderer/scripts/run-coverage.mjs",
+        "renderer/src/exercise-performance-derivation.ts",
+        "renderer/src/pb-exercise-screen.ts",
+        "renderer/src/pb-history-screen.ts",
+        "renderer/src/pb-progress-screen.ts",
+        "renderer/src/workout-volume.ts",
+        "renderer/ui-smoke/zzz-hpp.spec.js"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            // Validation loops skip ineligible rows before processing the rest of the iteration.
+            "noContinue": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "renderer/scripts/prepare-node-tests.mjs",
+        "renderer/src/pb-exercise-variant-detail-screen.ts",
+        "renderer/src/pb-exercises-screen.ts",
+        "renderer/ui-smoke/zzz-hpp.spec.js"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            // Short parsing patterns use positional captures adjacent to their consumers.
+            "useNamedCaptureGroup": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "renderer/e2e/page-objects/GymPlanSelectPage.js",
+        "renderer/e2e/page-objects/GymPlanSelectPage.ts",
+        "renderer/e2e/page-objects/LoginPage.js",
+        "renderer/e2e/page-objects/LoginPage.ts",
+        "renderer/e2e/page-objects/SummaryPage.js",
+        "renderer/e2e/page-objects/SummaryPage.ts",
+        "renderer/e2e/page-objects/WorkoutStepPage.js",
+        "renderer/e2e/page-objects/WorkoutStepPage.ts",
+        "renderer/scripts/prepare-node-tests.mjs",
+        "renderer/src/pb-configurator-load-profile-editor-screen.ts",
+        "renderer/src/pb-exercise-variant-detail-screen.ts",
+        "renderer/src/pb-history-screen.test.ts",
+        "renderer/src/pb-settings-screen.ts",
+        "renderer/src/workout-controller-secs-timer.ts",
+        "renderer/src/workout-load-display.ts",
+        "renderer/src/workout-state.test.ts",
+        "renderer/src/workout-state.ts",
+        "renderer/ui-smoke/zzz-hpp.spec.js"
+      ],
+      "linter": {
+        "rules": {
+          "performance": {
+            // Keep expressions near their validation or locator use outside hot paths.
+            "useTopLevelRegex": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "renderer/scripts/merge-ui-smoke-coverage.mjs",
+        "renderer/scripts/prepare-node-tests.mjs",
+        "renderer/ui-smoke/zzz-hpp.spec.js"
+      ],
+      "linter": {
+        "rules": {
+          "performance": {
+            // File walkers and Playwright interactions perform dependent operations in sequence.
+            "noAwaitInLoops": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["renderer/ui-smoke/zzz-hpp.spec.js"],
+      "linter": {
+        "rules": {
+          "style": {
+            // The window object identifies the browser realm in page instrumentation.
+            "useGlobalThis": "off",
+            // Direct field reads keep the event and the synthetic fixture source visible.
+            "useDestructuring": "off"
+          },
+          "suspicious": {
+            // Mouse retries back off after a detached target while the application rerenders.
+            "noPlaywrightWaitForTimeout": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "renderer/e2e/page-objects/SummaryPage.{js,ts}",
+        "renderer/src/modal-focus.ts",
+        "renderer/src/text-input-binding.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            // Keep pure helpers with the page or interaction that owns them.
+            "useThisInClassMethods": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["renderer/src/workout-state.ts"],
+      "linter": {
+        "rules": {
+          "performance": {
+            // Retain the public workout-state entry point for helpers implemented in workout-plan-core.
+            "noBarrelFile": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["renderer/src/workout-api.test.ts"],
+      "linter": {
+        "rules": {
+          "security": {
+            // The URL-encoding test asserts an exact synthetic URL with escaped path and query values.
+            "noSecrets": {"level": "on", "options": {"entropyThreshold": 60}}
+          }
+        }
+      }
+    },
+    {
+      "includes": ["renderer/src/workout-controller.ts"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            // The browser reports recoverable preference persistence errors as warnings.
+            "noConsole": {"level": "on", "options": {"allow": ["warn"]}}
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "renderer/src/workflow-orchestrator.ts",
+        "renderer/src/workout-controller-navigation.ts",
+        "renderer/src/workout-controller.ts",
+        "renderer/src/workout-plan-core.ts",
+        "renderer/src/workout-state.ts",
+        "renderer/ui-smoke/zzz-hpp.spec.js"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            // Adjacent alternatives express bounded state and fixture choices.
+            "noNestedTernary": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "renderer/src/pb-current-set-panel.ts",
+        "renderer/src/pb-exercise-screen.ts",
+        "renderer/src/workout-api.ts",
+        "renderer/src/workout-controller.ts"
+      ],
+      "linter": {
+        "rules": {
+          "complexity": {
+            // Preserve established entry points and local markup helper signatures.
+            "useMaxParams": {"level": "on", "options": {"max": 12}}
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "renderer/src/auth-gate.ts",
+        "renderer/src/exercise-performance-derivation.ts",
+        "renderer/src/text-input-binding.ts",
+        "renderer/src/workout-contract-state.ts",
+        "renderer/src/workout-controller-secs-timer.ts",
+        "renderer/src/workout-state.ts",
+        "renderer/test-support/fixtures.ts"
+      ],
+      "linter": {
+        "rules": {
+          "complexity": {
+            // Allow existing cohesive setup and dispatch bodies within a file-specific size limit.
+            "noExcessiveLinesPerFunction": {"level": "on", "options": {"maxLines": 120}}
+          }
+        }
+      }
+    },
+    {
+      "includes": ["renderer/src/workout-api.ts"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            // Allow existing cohesive setup and dispatch bodies within a file-specific size limit.
+            "noExcessiveLinesPerFunction": {"level": "on", "options": {"maxLines": 250}}
+          }
+        }
+      }
+    },
+    {
+      "includes": ["renderer/src/pb-app-root.ts", "renderer/src/workout-controller-settings.ts"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            // Allow existing cohesive setup and dispatch bodies within a file-specific size limit.
+            "noExcessiveLinesPerFunction": {"level": "on", "options": {"maxLines": 600}}
+          }
+        }
+      }
+    },
+    {
+      "includes": ["renderer/src/workflow-orchestrator.ts", "renderer/src/workout-controller-screen-data.ts"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            // Allow existing cohesive setup and dispatch bodies within a file-specific size limit.
+            "noExcessiveLinesPerFunction": {"level": "on", "options": {"maxLines": 1000}}
+          }
+        }
+      }
+    },
+    {
+      "includes": ["renderer/src/workout-controller-navigation.ts", "renderer/src/workout-controller.ts"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            // Allow existing cohesive setup and dispatch bodies within a file-specific size limit.
+            "noExcessiveLinesPerFunction": {"level": "on", "options": {"maxLines": 1700}}
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "renderer/src/exercise-performance-derivation.ts",
+        "renderer/src/openapi-contract.ts",
+        "renderer/src/workout-controller-settings.ts",
+        "renderer/src/workout-state.ts",
+        "renderer/src/workout-types.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            // Preserve existing contract and controller module boundaries.
+            "noExcessiveLinesPerFile": {"level": "on", "options": {"maxLines": 600}}
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "renderer/src/workflow-orchestrator.ts",
+        "renderer/src/workout-api.ts",
+        "renderer/src/workout-contract-state.ts",
+        "renderer/src/workout-contract.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            // Preserve existing contract and controller module boundaries.
+            "noExcessiveLinesPerFile": {"level": "on", "options": {"maxLines": 1200}}
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "renderer/src/workout-controller-navigation.ts",
+        "renderer/src/workout-controller-screen-data.ts",
+        "renderer/src/workout-controller.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            // Preserve existing contract and controller module boundaries.
+            "noExcessiveLinesPerFile": {"level": "on", "options": {"maxLines": 2200}}
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "renderer/src/exercise-performance-derivation.ts",
+        "renderer/src/login-component.ts",
+        "renderer/src/pb-exercise-variant-detail-screen.ts",
+        "renderer/src/pb-gym-detail-screen.ts",
+        "renderer/src/pb-start-screen.ts",
+        "renderer/src/pb-workout-navigation.ts",
+        "renderer/src/workflow-orchestrator.ts",
+        "renderer/src/workout-contract-state.ts",
+        "renderer/src/workout-controller-screen-data.ts",
+        "renderer/src/workout-controller-secs-timer.ts",
+        "renderer/src/workout-plan-core.ts"
+      ],
+      "linter": {
+        "rules": {
+          "complexity": {
+            // Keep a complexity limit sized for the existing rendering or dispatch flow.
+            "noExcessiveCognitiveComplexity": {"level": "on", "options": {"maxAllowedComplexity": 25}}
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "renderer/scripts/merge-ui-smoke-coverage.mjs",
+        "renderer/src/pb-progress-screen.ts",
+        "renderer/src/workout-controller-settings.ts",
+        "renderer/ui-smoke/zzz-hpp.spec.js"
+      ],
+      "linter": {
+        "rules": {
+          "complexity": {
+            // Keep a complexity limit sized for the existing rendering or dispatch flow.
+            "noExcessiveCognitiveComplexity": {"level": "on", "options": {"maxAllowedComplexity": 35}}
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "renderer/src/pb-configurator-exercise-variant-editor-screen.ts",
+        "renderer/src/pb-configurator-station-editor-screen.ts",
+        "renderer/src/pb-configurator-training-plans-screen.ts"
+      ],
+      "linter": {
+        "rules": {
+          "complexity": {
+            // Keep a complexity limit sized for the existing rendering or dispatch flow.
+            "noExcessiveCognitiveComplexity": {"level": "on", "options": {"maxAllowedComplexity": 50}}
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "renderer/src/pb-configurator-exercise-editor-screen.ts",
+        "renderer/src/pb-configurator-gym-editor-screen.ts",
+        "renderer/src/pb-configurator-load-profile-editor-screen.ts",
+        "renderer/src/pb-configurator-training-plan-editor-screen.ts",
+        "renderer/src/pb-exercise-screen.ts",
+        "renderer/src/pb-settings-screen.ts"
+      ],
+      "linter": {
+        "rules": {
+          "complexity": {
+            // Keep a complexity limit sized for the existing rendering or dispatch flow.
+            "noExcessiveCognitiveComplexity": {"level": "on", "options": {"maxAllowedComplexity": 100}}
+          }
+        }
+      }
+    },
+    {
+      "includes": ["renderer/src/pb-app-root.ts"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            // Keep a complexity limit sized for the existing rendering or dispatch flow.
+            "noExcessiveCognitiveComplexity": {"level": "on", "options": {"maxAllowedComplexity": 175}}
+          }
+        }
+      }
+    },
+    {
+      "includes": ["renderer/src/workout-controller-navigation.ts", "renderer/src/workout-controller.ts"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            // Keep a complexity limit sized for the existing rendering or dispatch flow.
+            "noExcessiveCognitiveComplexity": {"level": "on", "options": {"maxAllowedComplexity": 255}}
+          }
+        }
+      }
+    }
+  ]
 }

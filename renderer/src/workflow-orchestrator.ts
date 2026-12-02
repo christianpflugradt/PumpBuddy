@@ -28,7 +28,7 @@ import {
 type GetState = () => AppState
 type SetState = (next: AppState) => void
 
-export const createWorkflowOrchestrator = (exercise_variants: {
+export const createWorkflowOrchestrator = (dependencies: {
   getState: GetState
   setState: SetState
   render: () => void
@@ -63,10 +63,9 @@ export const createWorkflowOrchestrator = (exercise_variants: {
     fetchJson,
     activeWorkoutApi,
     now,
-    openConfirmDialog,
     closeConfirmDialog,
     pulseUiFeedback,
-  } = exercise_variants
+  } = dependencies
   const workoutModeFromApiGymId = (gymId: string | null): WorkoutMode =>
     gymId === null ? 'free-mode' : 'configured-gym'
   const gymIdForApiWorkoutMode = (
@@ -559,15 +558,16 @@ export const createWorkflowOrchestrator = (exercise_variants: {
       })
 
       const latestState = getState()
-      const latestExercise = latestState.workoutPlan?.exercises[exerciseIndex]
-      if (shouldResetSecsDraft && latestExercise) {
+      const latestPlan = latestState.workoutPlan
+      const latestExercise = latestPlan?.exercises[exerciseIndex]
+      if (shouldResetSecsDraft && latestPlan && latestExercise) {
         latestExercise.activeSet.reps = 0
         latestExercise.activeSetInput.reps = '0'
         setState({
           ...latestState,
           workoutPlan: {
-            ...latestState.workoutPlan!,
-            exercises: [...latestState.workoutPlan!.exercises],
+            ...latestPlan,
+            exercises: [...latestPlan.exercises],
           },
         })
       }
@@ -616,7 +616,7 @@ export const createWorkflowOrchestrator = (exercise_variants: {
     const currentExercise = state.workoutPlan.exercises[exerciseIndex]
     const nextExercise = confirmedPlan.exercises[exerciseIndex]
 
-    if (!currentExercise || !nextExercise) {
+    if (!(currentExercise && nextExercise)) {
       return
     }
 
@@ -636,8 +636,10 @@ export const createWorkflowOrchestrator = (exercise_variants: {
     }
 
     if (
-      !state.activeWorkout.id ||
-      !nextExercise.selectedTrainingPlanExerciseVariantId
+      !(
+        state.activeWorkout.id &&
+        nextExercise.selectedTrainingPlanExerciseVariantId
+      )
     ) {
       return
     }
@@ -795,8 +797,10 @@ export const createWorkflowOrchestrator = (exercise_variants: {
 
     const exerciseIndex = state.viewState.exerciseIndex
     if (
-      !state.activeWorkout.id ||
-      !canReopenPreviousExercise(state.workoutPlan, exerciseIndex)
+      !(
+        state.activeWorkout.id &&
+        canReopenPreviousExercise(state.workoutPlan, exerciseIndex)
+      )
     ) {
       return false
     }
@@ -956,7 +960,7 @@ export const createWorkflowOrchestrator = (exercise_variants: {
     const exerciseIndex = state.viewState.exerciseIndex
     const currentExercisePosition = exerciseIndex + 1
     const currentExercise = state.workoutPlan.exercises[exerciseIndex]
-    if (!currentExercise || !shouldConfirmForwardNavigation(currentExercise)) {
+    if (!(currentExercise && shouldConfirmForwardNavigation(currentExercise))) {
       return false
     }
 

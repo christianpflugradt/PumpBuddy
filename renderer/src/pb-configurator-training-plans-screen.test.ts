@@ -135,8 +135,9 @@ describe('pb-configurator-training-plans-screen', () => {
     const drafts: unknown[] = []
     el.addEventListener('pb-ui-action', (event) => {
       const detail = (event as CustomEvent).detail
-      if (detail.action === 'configurator-draft-state-changed')
+      if (detail.action === 'configurator-draft-state-changed') {
         drafts.push(detail.payload)
+      }
     })
     ;(
       el.querySelector(
@@ -268,8 +269,9 @@ describe('pb-configurator-training-plans-screen', () => {
       | undefined
     el.addEventListener('pb-ui-action', (event) => {
       const detail = (event as CustomEvent).detail
-      if (detail.action === 'save-configurator-training-plan')
+      if (detail.action === 'save-configurator-training-plan') {
         response = detail.respond
+      }
     })
     ;(
       el.querySelector(

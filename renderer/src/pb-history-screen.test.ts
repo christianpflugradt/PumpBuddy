@@ -1,3 +1,4 @@
+import { requireFixtureValue } from '../test-support/fixtures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -67,18 +68,18 @@ describe('pb-history-screen', () => {
       el.querySelectorAll(
         '.history-month-section:first-of-type .history-workout-row-title',
       ),
-    ).map((node) => node.textContent?.replace(/\s+/g, ' ').trim() ?? '')
+    ).map((node) => node.textContent?.replace(/\s+/gu, ' ').trim() ?? '')
     expect(aprilRows).toEqual(['Leg Day · 45 min', 'Mobility · 35 min'])
 
     const firstTitle = el
       .querySelector('.history-workout-row-title')
-      ?.textContent?.replace(/\s+/g, ' ')
+      ?.textContent?.replace(/\s+/gu, ' ')
       .trim()
     expect(firstTitle).toBe('Leg Day · 45 min')
 
     const firstMetadata = el
       .querySelector('.history-workout-row-meta')
-      ?.textContent?.replace(/\s+/g, ' ')
+      ?.textContent?.replace(/\s+/gu, ' ')
       .trim()
     expect(firstMetadata).toBe('Fri, Apr 17 · Downtown')
 
@@ -122,7 +123,7 @@ describe('pb-history-screen', () => {
 
     const firstMetadata = el
       .querySelector('.history-workout-row-meta')
-      ?.textContent?.replace(/\s+/g, ' ')
+      ?.textContent?.replace(/\s+/gu, ' ')
       .trim()
     expect(firstMetadata).toBe('Fri, May 1 · Downtown')
   })
@@ -225,11 +226,21 @@ describe('pb-history-screen', () => {
     aboutEntry.click()
 
     expect(handler).toHaveBeenCalledTimes(5)
-    expect(handler.mock.calls[0][0].detail.action).toBe('navigate-workout')
-    expect(handler.mock.calls[1][0].detail.action).toBe('navigate-progress')
-    expect(handler.mock.calls[2][0].detail.action).toBe('navigate-gyms')
-    expect(handler.mock.calls[3][0].detail.action).toBe('navigate-settings')
-    expect(handler.mock.calls[4][0].detail.action).toBe('navigate-about')
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail.action).toBe(
+      'navigate-workout',
+    )
+    expect(requireFixtureValue(handler.mock.calls[1])[0].detail.action).toBe(
+      'navigate-progress',
+    )
+    expect(requireFixtureValue(handler.mock.calls[2])[0].detail.action).toBe(
+      'navigate-gyms',
+    )
+    expect(requireFixtureValue(handler.mock.calls[3])[0].detail.action).toBe(
+      'navigate-settings',
+    )
+    expect(requireFixtureValue(handler.mock.calls[4])[0].detail.action).toBe(
+      'navigate-about',
+    )
   })
 
   it('emits row-open action with selected workout id when a history row is clicked', () => {
@@ -249,7 +260,7 @@ describe('pb-history-screen', () => {
 
     historyRow.click()
     expect(handler).toHaveBeenCalledTimes(1)
-    expect(handler.mock.calls[0][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail).toEqual({
       action: 'open-workout-detail',
       payload: { workoutId: 'workout-1' },
     })
@@ -310,19 +321,19 @@ describe('pb-history-screen', () => {
     const styles = readFileSync(stylesPath as string, 'utf8')
 
     expect(styles).toMatch(
-      /\.history-workout-row-title\s*\{[\s\S]*?font-size:\s*calc\(var\(--font-size-body\) \+ 0\.03rem\);/,
+      /\.history-workout-row-title\s*\{[\s\S]*?font-size:\s*calc\(var\(--font-size-body\) \+ 0\.03rem\);/u,
     )
     expect(styles).toMatch(
-      /\.history-workout-row-title\s*\{[\s\S]*?font-weight:\s*730;/,
+      /\.history-workout-row-title\s*\{[\s\S]*?font-weight:\s*730;/u,
     )
     expect(styles).toMatch(
-      /\.history-workout-row-meta\s*\{[\s\S]*?color:\s*color-mix\(in srgb, var\(--text-secondary\) 90%, var\(--text-muted\) 10%\);/,
+      /\.history-workout-row-meta\s*\{[\s\S]*?color:\s*color-mix\(in srgb, var\(--text-secondary\) 90%, var\(--text-muted\) 10%\);/u,
     )
     expect(styles).toMatch(
-      /\.history-workout-row-meta\s*\{[\s\S]*?font-size:\s*calc\(var\(--font-size-body\) - 0\.1rem\);/,
+      /\.history-workout-row-meta\s*\{[\s\S]*?font-size:\s*calc\(var\(--font-size-body\) - 0\.1rem\);/u,
     )
     expect(styles).toMatch(
-      /\.history-workout-row-meta\s*\{[\s\S]*?font-weight:\s*500;/,
+      /\.history-workout-row-meta\s*\{[\s\S]*?font-weight:\s*500;/u,
     )
   })
 })

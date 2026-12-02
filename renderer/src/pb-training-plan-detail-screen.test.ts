@@ -1,3 +1,4 @@
+import { requireFixtureValue } from '../test-support/fixtures'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   pbTrainingPlanDetailScreenTag,
@@ -19,6 +20,7 @@ const createDetail = (
   execution_summary: null,
   exercises: [
     {
+      default_guidance: { rep_min: null, rep_max: null, target_sets: null },
       training_plan_exercise_id: 'exercise-2',
       exercise_name: 'Lunge',
       exercise_position: 2,
@@ -28,6 +30,7 @@ const createDetail = (
       variants: [],
     },
     {
+      default_guidance: { rep_min: null, rep_max: null, target_sets: null },
       training_plan_exercise_id: 'exercise-1',
       exercise_name: 'Squat',
       exercise_position: 1,
@@ -50,6 +53,7 @@ describe('pb-training-plan-detail-screen', () => {
   ): TrainingPlanDetailScreenState => ({
     trainingPlanId: 'plan-1',
     selectedGymId: null,
+    selectedVersionNumber: null,
     detail: createDetail(),
     gyms: [
       { id: 'gym-1', name: 'Downtown' },
@@ -75,6 +79,11 @@ describe('pb-training-plan-detail-screen', () => {
         execution_summary: 'Ready in selected gym.',
         exercises: [
           {
+            default_guidance: {
+              rep_min: null,
+              rep_max: null,
+              target_sets: null,
+            },
             training_plan_exercise_id: 'exercise-2',
             exercise_name: 'Lunge',
             exercise_position: 2,
@@ -84,6 +93,11 @@ describe('pb-training-plan-detail-screen', () => {
             variants: [],
           },
           {
+            default_guidance: {
+              rep_min: null,
+              rep_max: null,
+              target_sets: null,
+            },
             training_plan_exercise_id: 'exercise-1',
             exercise_name: 'Squat',
             exercise_position: 1,
@@ -129,6 +143,11 @@ describe('pb-training-plan-detail-screen', () => {
         execution_summary: '1 of 3 exercises has no executable variant.',
         exercises: [
           {
+            default_guidance: {
+              rep_min: null,
+              rep_max: null,
+              target_sets: null,
+            },
             training_plan_exercise_id: 'exercise-1',
             exercise_name: 'Squat',
             exercise_position: 1,
@@ -138,6 +157,11 @@ describe('pb-training-plan-detail-screen', () => {
             variants: [],
           },
           {
+            default_guidance: {
+              rep_min: null,
+              rep_max: null,
+              target_sets: null,
+            },
             training_plan_exercise_id: 'exercise-2',
             exercise_name: 'Lunge',
             exercise_position: 2,
@@ -147,6 +171,11 @@ describe('pb-training-plan-detail-screen', () => {
             variants: [],
           },
           {
+            default_guidance: {
+              rep_min: null,
+              rep_max: null,
+              target_sets: null,
+            },
             training_plan_exercise_id: 'exercise-3',
             exercise_name: 'Calf Raise',
             exercise_position: 3,
@@ -205,14 +234,14 @@ describe('pb-training-plan-detail-screen', () => {
     select.dispatchEvent(new Event('change', { bubbles: true }))
 
     expect(handler).toHaveBeenCalledTimes(1)
-    expect(handler.mock.calls[0][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail).toEqual({
       action: 'select-training-plan-detail-gym',
       payload: { selectedGymId: 'gym-2' },
     })
 
     select.value = ''
     select.dispatchEvent(new Event('change', { bubbles: true }))
-    expect(handler.mock.calls[1][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[1])[0].detail).toEqual({
       action: 'select-training-plan-detail-gym',
       payload: { selectedGymId: null },
     })
@@ -258,6 +287,11 @@ describe('pb-training-plan-detail-screen', () => {
         execution_summary: null,
         exercises: [
           {
+            default_guidance: {
+              rep_min: null,
+              rep_max: null,
+              target_sets: null,
+            },
             training_plan_exercise_id: 'historical-exercise',
             exercise_name: 'Wide Lat Pulldown',
             exercise_position: 1,
@@ -310,7 +344,7 @@ describe('pb-training-plan-detail-screen', () => {
     select.value = '1'
     select.dispatchEvent(new Event('change', { bubbles: true }))
 
-    expect(handler.mock.calls[0][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail).toEqual({
       action: 'select-training-plan-detail-version',
       payload: { selectedVersionNumber: 1 },
     })
@@ -339,11 +373,11 @@ describe('pb-training-plan-detail-screen', () => {
     back.click()
 
     expect(handler).toHaveBeenCalledTimes(2)
-    expect(handler.mock.calls[0][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail).toEqual({
       action: 'open-training-plan-exercise-detail',
       payload: { trainingPlanExerciseId: 'exercise-1' },
     })
-    expect(handler.mock.calls[1][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[1])[0].detail).toEqual({
       action: 'navigate-back-from-training-plan-detail',
     })
   })

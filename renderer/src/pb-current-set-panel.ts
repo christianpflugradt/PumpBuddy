@@ -56,7 +56,7 @@ const renderEditableSetField = (
 
 class PbCurrentSetPanelElement extends HTMLElement {
   #state: CurrentSetState | null = null
-  #shadow = this.attachShadow({ mode: 'open' })
+  readonly #shadow = this.attachShadow({ mode: 'open' })
 
   connectedCallback(): void {
     this.#render()
@@ -98,14 +98,14 @@ class PbCurrentSetPanelElement extends HTMLElement {
     )
   }
 
-  #onClick = (event: Event): void => {
+  readonly #onClick = (event: Event): void => {
     const target = event.target
     if (!(target instanceof Element)) {
       return
     }
 
     const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!actionElement || !this.#shadow.contains(actionElement)) {
+    if (!(actionElement && this.#shadow.contains(actionElement))) {
       return
     }
 
@@ -117,7 +117,7 @@ class PbCurrentSetPanelElement extends HTMLElement {
     this.#emitUiAction(action)
   }
 
-  #onInput = (event: Event): void => {
+  readonly #onInput = (event: Event): void => {
     const target = event.target
     if (!(target instanceof HTMLInputElement)) {
       return

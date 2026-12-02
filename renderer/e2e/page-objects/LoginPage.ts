@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 export class LoginPage {
   readonly page: Page
@@ -12,16 +12,16 @@ export class LoginPage {
   }
 
   async enterApiKeyAndContinue(apiKey: string) {
-    await this.page.getByLabel(/access key/i).fill(apiKey)
+    await this.page.getByLabel(/access key/iu).fill(apiKey)
     await this.page
-      .getByRole('button', { name: /continue|submit|sign in|weiter|next/i })
+      .getByRole('button', { name: /continue|submit|sign in|weiter|next/iu })
       .click()
   }
 
   async expectGymPlanSelectVisible() {
     await this.page
       .getByRole('region', {
-        name: /gym.*plan.*auswahl|gym.*selection|plan.*selection/i,
+        name: /gym.*plan.*auswahl|gym.*selection|plan.*selection/iu,
       })
       .isVisible()
   }

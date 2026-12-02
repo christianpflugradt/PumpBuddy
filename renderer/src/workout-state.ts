@@ -18,8 +18,6 @@ import {
   normalizeRepetitionKind,
   normalizeSetTrackingMode,
   optionSelectionKey,
-  stepWithinProfileLoads,
-  stepWithinProfileLoadsForInputMode,
   suggestStartSetForOption,
   toCanonicalTotalLoadValue,
   toDraftSetInput,
@@ -30,7 +28,7 @@ export {
   optionSelectionKey,
   stepWithinProfileLoads,
   stepWithinProfileLoadsForInputMode,
-}
+} from './workout-plan-core'
 
 const selectedOptionSelectionKey = (
   selectedTrainingPlanExerciseVariantId: string | null,
@@ -40,7 +38,7 @@ const selectedOptionSelectionKey = (
     ? null
     : `${selectedTrainingPlanExerciseVariantId}::${selectedStationId ?? ''}`
 
-export const isDigitsOnly = (value: string): boolean => /^[0-9]+$/.test(value)
+export const isDigitsOnly = (value: string): boolean => /^[0-9]+$/u.test(value)
 
 const parseNormalizedNumber = (value: string, fallback: number): number => {
   const trimmedValue = value.trim()
@@ -78,8 +76,7 @@ export const createInitialStartScreenState = (): StartScreenState => ({
 })
 
 export const canStartWorkout = (startScreen: StartScreenState): boolean =>
-  !startScreen.isLoading &&
-  !startScreen.isStarting &&
+  !(startScreen.isLoading || startScreen.isStarting) &&
   startScreen.selectedTrainingPlanId.length > 0 &&
   (startScreen.selectedWorkoutMode === 'free-mode' ||
     startScreen.selectedGymId.length > 0) &&
@@ -194,7 +191,7 @@ export const withFallbackOptionSelectionReopened = (
   const nextPlan = cloneWorkoutPlan(workoutPlan)
   const exercise = nextPlan.exercises[exerciseIndex]
 
-  if (!exercise || !canReopenFallbackOptionSelection(exercise)) {
+  if (!(exercise && canReopenFallbackOptionSelection(exercise))) {
     return nextPlan
   }
 
@@ -214,18 +211,16 @@ export const canReopenPreviousExercise = (
 
   const currentExercise = workoutPlan.exercises[exerciseIndex]
   const previousExercise = workoutPlan.exercises[exerciseIndex - 1]
-  const previousExerciseHasPersistedProgress =
-    !!previousExercise &&
-    (previousExercise.completedSets.length > 0 ||
-      previousExercise.skippedAt !== null)
+  if (!(currentExercise && previousExercise)) {
+    return false
+  }
 
   return (
-    !!currentExercise &&
-    !!previousExercise &&
     !currentExercise.isReadOnly &&
     currentExercise.completedSets.length === 0 &&
-    currentExercise.skippedAt == null &&
-    previousExerciseHasPersistedProgress
+    (currentExercise.skippedAt ?? null) === null &&
+    (previousExercise.completedSets.length > 0 ||
+      previousExercise.skippedAt !== null)
   )
 }
 
@@ -360,8 +355,7 @@ export const withLatestCompletedSetRemoved = (
     }
   } else {
     exercise.completedSets = exercise.completedSets.slice(0, -1)
-    const latestRemainingSet =
-      exercise.completedSets[exercise.completedSets.length - 1]
+    const latestRemainingSet = exercise.completedSets.at(-1)
     exercise.currentSetIndex = latestRemainingSet
       ? latestRemainingSet.setIndex + 1
       : 1
@@ -428,8 +422,9 @@ export const normalizeExerciseActiveSet = (
   exerciseStep.activeSetInput.reps = String(normalizedRepsValue)
 }
 
-export const hasCompletedSets = (exerciseStep: ExerciseStep): boolean =>
-  exerciseStep.completedSets.length > 0
+export const hasCompletedSets = (
+  exerciseStep: Pick<ExerciseStep, 'completedSets'>,
+): boolean => exerciseStep.completedSets.length > 0
 
 export const hasPendingUnilateralRightSide = (
   exerciseStep: ExerciseStep,
@@ -466,7 +461,9 @@ export const hasPendingUnilateralRightSide = (
   return hasLeft && !hasRight
 }
 
-export const isDraftModified = (exerciseStep: ExerciseStep): boolean =>
+export const isDraftModified = (
+  exerciseStep: Pick<ExerciseStep, 'activeSet' | 'suggestedSet'>,
+): boolean =>
   exerciseStep.activeSet.loadValue !== exerciseStep.suggestedSet.loadValue ||
   exerciseStep.activeSet.reps !== exerciseStep.suggestedSet.reps
 

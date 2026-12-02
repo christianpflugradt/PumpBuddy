@@ -1,36 +1,15 @@
+import {
+  createAppStateFixture,
+  requireFixtureValue,
+} from '../test-support/fixtures'
 import { describe, it, expect, vi } from 'vitest'
 import { createWorkflowOrchestrator } from './workflow-orchestrator'
 import { canReopenPreviousExercise } from './workout-state'
 import * as workoutApi from './workout-api'
 
 describe('workflow-orchestrator', () => {
-  const baseState = {
-    startScreen: {
-      isLoading: false,
-      isStarting: false,
-      errorMessage: null,
-      blockedStartModal: null,
-      trainingPlans: [],
-      gyms: [],
-      selectedTrainingPlanId: '',
-      selectedGymId: '',
-      selectedWorkoutMode: 'configured-gym',
-    },
-    workoutPlan: null,
-    viewState: { screen: 'start' },
-    completion: { startedAt: null, completedAt: null },
-    confirmDialog: { message: null, confirmActionLabel: null, onConfirm: null },
-    activeWorkout: { id: null, startedAt: null, persistedExerciseCount: 0 },
-    workoutSave: { isSaving: false, errorMessage: null },
-    uiFeedback: {
-      completedSetPulseToken: 0,
-      loadTickToken: 0,
-      repsTickToken: 0,
-    },
-  }
-
   const setup = () => {
-    let state = structuredClone(baseState)
+    let state = createAppStateFixture()
     const fetchJson = vi.fn()
     const activeWorkoutApi = {
       createActiveWorkout: vi.fn(),
@@ -140,7 +119,7 @@ describe('workflow-orchestrator', () => {
   })
 
   it('completeWorkout stores workout progress from completion summary', async () => {
-    const { orchestrator, getState, fetchJson, activeWorkoutApi } = setup()
+    const { orchestrator, getState, activeWorkoutApi } = setup()
     const state = getState()
     state.viewState = { screen: 'exercise', exerciseIndex: 0 }
     state.startScreen.selectedWorkoutMode = 'configured-gym'
@@ -262,7 +241,9 @@ describe('workflow-orchestrator', () => {
     await orchestrator.startWorkout()
 
     expect(activeWorkoutApi.createActiveWorkout).toHaveBeenCalledTimes(1)
-    const payload = activeWorkoutApi.createActiveWorkout.mock.calls[0][0]
+    const payload = requireFixtureValue(
+      activeWorkoutApi.createActiveWorkout.mock.calls[0],
+    )[0]
     expect(payload).toEqual({
       training_plan_id: 'plan-1',
       gym_id: 'gym-1',
@@ -370,6 +351,8 @@ describe('workflow-orchestrator', () => {
       name: 'Leg Day',
       exercises: [
         {
+          repetitionKind: 'REPS',
+          isSecsTimerRunning: false,
           trainingPlanExerciseId: 'tpe-1',
           name: 'Deadlift',
           fallbackOptions: [
@@ -399,6 +382,8 @@ describe('workflow-orchestrator', () => {
           isReadOnly: false,
         },
         {
+          repetitionKind: 'REPS',
+          isSecsTimerRunning: false,
           trainingPlanExerciseId: 'tpe-2',
           name: 'Bulgarian Split Squat',
           fallbackOptions: [
@@ -1015,7 +1000,9 @@ describe('workflow-orchestrator', () => {
     await orchestrator.startWorkout()
 
     expect(activeWorkoutApi.createActiveWorkout).toHaveBeenCalledTimes(1)
-    const payload = activeWorkoutApi.createActiveWorkout.mock.calls[0][0]
+    const payload = requireFixtureValue(
+      activeWorkoutApi.createActiveWorkout.mock.calls[0],
+    )[0]
     expect(payload).toEqual({
       training_plan_id: 'plan-1',
       gym_id: null,
@@ -1100,6 +1087,7 @@ describe('workflow-orchestrator', () => {
       name: 'Leg Day',
       exercises: [
         {
+          repetitionKind: 'REPS',
           trainingPlanExerciseId: 'tpe-1',
           name: 'Deadlift',
           fallbackOptions: [],
@@ -1183,6 +1171,7 @@ describe('workflow-orchestrator', () => {
       name: 'Leg Day',
       exercises: [
         {
+          repetitionKind: 'REPS',
           trainingPlanExerciseId: 'tpe-1',
           name: 'Deadlift',
           fallbackOptions: [],
@@ -1520,6 +1509,8 @@ describe('workflow-orchestrator', () => {
       name: 'Leg Day',
       exercises: [
         {
+          repetitionKind: 'REPS',
+          isSecsTimerRunning: false,
           trainingPlanExerciseId: 'tpe-1',
           name: 'Deadlift',
           fallbackOptions: [],
@@ -1536,6 +1527,8 @@ describe('workflow-orchestrator', () => {
           isReadOnly: false,
         },
         {
+          repetitionKind: 'REPS',
+          isSecsTimerRunning: false,
           trainingPlanExerciseId: 'tpe-2',
           name: 'Squat',
           fallbackOptions: [],
@@ -1626,6 +1619,8 @@ describe('workflow-orchestrator', () => {
       name: 'Leg Day',
       exercises: [
         {
+          repetitionKind: 'REPS',
+          isSecsTimerRunning: false,
           trainingPlanExerciseId: 'tpe-1',
           name: 'Deadlift',
           fallbackOptions: [],
@@ -1644,6 +1639,8 @@ describe('workflow-orchestrator', () => {
           isReadOnly: false,
         },
         {
+          repetitionKind: 'REPS',
+          isSecsTimerRunning: false,
           trainingPlanExerciseId: 'tpe-2',
           name: 'Squat',
           fallbackOptions: [],
@@ -1716,7 +1713,9 @@ describe('workflow-orchestrator', () => {
 
     expect(persisted).toBe(true)
     expect(activeWorkoutApi.updateActiveWorkout).toHaveBeenCalledTimes(1)
-    const payload = activeWorkoutApi.updateActiveWorkout.mock.calls[0][1]
+    const payload = requireFixtureValue(
+      activeWorkoutApi.updateActiveWorkout.mock.calls[0],
+    )[1]
     expect(payload.current_exercise_position).toBe(2)
     expect(getState().viewState).toEqual({
       screen: 'exercise',
@@ -2009,7 +2008,11 @@ describe('workflow-orchestrator', () => {
 
     expect(persisted).toBe(true)
     expect(activeWorkoutApi.updateActiveWorkout).toHaveBeenCalledTimes(1)
-    expect(activeWorkoutApi.updateActiveWorkout.mock.calls[0][1]).toEqual({
+    expect(
+      requireFixtureValue(
+        activeWorkoutApi.updateActiveWorkout.mock.calls[0],
+      )[1],
+    ).toEqual({
       current_exercise_position: 2,
     })
     expect(getState().viewState).toEqual({

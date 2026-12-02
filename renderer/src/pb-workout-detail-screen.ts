@@ -16,7 +16,7 @@ export type WorkoutDetailScreenState = {
   isLoading: boolean
   errorMessage: string | null
   enableVariantRowNavigation?: boolean
-  returnScreen?: 'progress'
+  returnScreen?: 'progress' | undefined
 }
 
 type UiAction = 'navigate-history' | 'open-exercise-variant-detail'
@@ -79,16 +79,16 @@ const formatTimeRange = (
 ): string => {
   const started = parseDate(startedAt)
   const completed = parseDate(completedAt)
-  if (!started || !completed) {
+  if (!(started && completed)) {
     return 'Time unavailable'
   }
 
   return `${formatTime(started)} - ${formatTime(completed)}`
 }
 
-const sumTotalReps = (detail: WorkoutDetailResponse): number => {
-  return detail.exercises.reduce((exerciseTotal, exercise) => {
-    return (
+const sumTotalReps = (detail: WorkoutDetailResponse): number =>
+  detail.exercises.reduce(
+    (exerciseTotal, exercise) =>
       exerciseTotal +
       exercise.sets.reduce((setTotal, setLine) => {
         if (
@@ -100,10 +100,9 @@ const sumTotalReps = (detail: WorkoutDetailResponse): number => {
         }
 
         return setTotal + Math.max(0, Math.floor(setLine.repetition_value))
-      }, 0)
-    )
-  }, 0)
-}
+      }, 0),
+    0,
+  )
 
 const formatInteger = (value: number): string =>
   new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(
@@ -337,8 +336,8 @@ const renderExerciseSections = (
       <h3 class="workout-detail-exercises-title">Exercises</h3>
       <div class="workout-detail-exercise-list">
         ${detail.exercises
-          .map((exercise, index) => {
-            return `
+          .map(
+            (exercise, index) => `
               <section class="workout-detail-exercise-section">
                 <div class="workout-detail-exercise-header">
                   <h4 class="workout-detail-exercise-name">${escapeHtml(exercise.exercise_name)}</h4>
@@ -347,8 +346,8 @@ const renderExerciseSections = (
                 ${renderExerciseSubtitle(exercise, options)}
                 ${renderSetLines(exercise)}
               </section>
-            `
-          })
+            `,
+          )
           .join('')}
       </div>
     </section>
@@ -424,14 +423,14 @@ class PbWorkoutDetailScreenElement extends HTMLElement {
     )
   }
 
-  #onClick = (event: Event): void => {
+  readonly #onClick = (event: Event): void => {
     const target = event.target
     if (!(target instanceof Element)) {
       return
     }
 
     const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!actionElement || !this.contains(actionElement)) {
+    if (!(actionElement && this.contains(actionElement))) {
       return
     }
 

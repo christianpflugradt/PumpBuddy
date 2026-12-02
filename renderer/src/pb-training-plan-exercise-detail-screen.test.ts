@@ -1,3 +1,4 @@
+import { requireFixtureValue } from '../test-support/fixtures'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   pbTrainingPlanExerciseDetailScreenTag,
@@ -25,6 +26,8 @@ const createVariant = (
   set_tracking_mode: 'BILATERAL',
   availability: null,
   compatible_stations: [],
+  guidance_override: null,
+  effective_guidance: { rep_min: null, rep_max: null, target_sets: null },
   ...overrides,
 })
 
@@ -39,6 +42,7 @@ const createExercise = (
   executable_variant_count: null,
   execution_status: null,
   variants,
+  default_guidance: { rep_min: null, rep_max: null, target_sets: null },
   ...overrides,
 })
 
@@ -313,15 +317,15 @@ describe('pb-training-plan-exercise-detail-screen', () => {
     ) as HTMLButtonElement
     backButton.click()
 
-    expect(handler.mock.calls[0][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail).toEqual({
       action: 'open-training-plan-exercise-variant-detail',
       payload: { variantId: 'variant-multi' },
     })
-    expect(handler.mock.calls[1][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[1])[0].detail).toEqual({
       action: 'open-training-plan-exercise-station-detail',
       payload: { stationId: 'station-1' },
     })
-    expect(handler.mock.calls[2][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[2])[0].detail).toEqual({
       action: 'navigate-back-from-training-plan-exercise-detail',
     })
   })

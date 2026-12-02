@@ -22,9 +22,9 @@ class PbLoginElement extends HTMLElement {
 
   connectedCallback(): void {
     // Preserve state assigned before the custom element was upgraded.
-    if (Object.prototype.hasOwnProperty.call(this, 'state')) {
+    if (Object.hasOwn(this, 'state')) {
       const preUpgradeState = (this as unknown as { state?: LoginState }).state
-      delete (this as unknown as { state?: LoginState }).state
+      Reflect.deleteProperty(this, 'state')
       if (preUpgradeState) {
         this.#state = preUpgradeState
       }
@@ -60,37 +60,46 @@ class PbLoginElement extends HTMLElement {
     )
   }
 
-  #onClick = (event: Event): void => {
+  readonly #onClick = (event: Event): void => {
     const target = event.target
-    if (!(target instanceof Element)) return
+    if (!(target instanceof Element)) {
+      return
+    }
 
     const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!actionElement || !this.contains(actionElement)) return
+    if (!(actionElement && this.contains(actionElement))) {
+      return
+    }
 
     const action = actionElement.dataset.uiAction as UiAction | undefined
-    if (!action) return
+    if (!action) {
+      return
+    }
 
     if (action === 'toggle-password') {
       const input = this.#query('#password') as HTMLInputElement | null
       const toggleButton =
         actionElement instanceof HTMLButtonElement ? actionElement : null
-      if (!input) return
+      if (!input) {
+        return
+      }
 
       const isPasswordVisible = input.type === 'password'
       input.type = isPasswordVisible ? 'text' : 'password'
       if (toggleButton) {
         this.#setPasswordToggleState(toggleButton, isPasswordVisible)
       }
-      return
     }
   }
 
-  #onSubmit = (event: Event): void => {
+  readonly #onSubmit = (event: Event): void => {
     event.preventDefault()
 
     const loginInput = this.#query('#login') as HTMLInputElement | null
     const passwordInput = this.#query('#password') as HTMLInputElement | null
-    if (!loginInput || !passwordInput) return
+    if (!(loginInput && passwordInput)) {
+      return
+    }
     const normalizedLogin = loginInput.value.trim()
     if (normalizedLogin.length === 0) {
       this.#setInlineError('Login is required.')
@@ -136,7 +145,7 @@ class PbLoginElement extends HTMLElement {
                 class="weight-input"
                 autocomplete="username"
                 required
-                ${!isLoading ? 'autofocus' : ''}
+                ${isLoading ? '' : 'autofocus'}
                 ${isLoading ? 'disabled' : ''}
               />
             </div>
@@ -233,10 +242,14 @@ class PbLoginElement extends HTMLElement {
   }
 
   #focusAccessKeyInput(): void {
-    if (this.#state.isLoading) return
+    if (this.#state.isLoading) {
+      return
+    }
 
     const input = this.#query('#login')
-    if (!(input instanceof HTMLInputElement)) return
+    if (!(input instanceof HTMLInputElement)) {
+      return
+    }
 
     if (
       document.activeElement instanceof HTMLElement &&
@@ -254,7 +267,9 @@ class PbLoginElement extends HTMLElement {
 
   #setInlineError(message: string | null): void {
     const errorNode = this.#query('#login-error')
-    if (!(errorNode instanceof HTMLElement)) return
+    if (!(errorNode instanceof HTMLElement)) {
+      return
+    }
     errorNode.textContent = message ?? ''
   }
 }

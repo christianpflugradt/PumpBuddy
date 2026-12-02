@@ -20,7 +20,7 @@ type UiAction =
 
 class PbWorkoutNavigationElement extends HTMLElement {
   #state: WorkoutNavigationState | null = null
-  #shadow = this.attachShadow({ mode: 'open' })
+  readonly #shadow = this.attachShadow({ mode: 'open' })
 
   connectedCallback(): void {
     this.#render()
@@ -50,14 +50,14 @@ class PbWorkoutNavigationElement extends HTMLElement {
     )
   }
 
-  #onClick = (event: Event): void => {
+  readonly #onClick = (event: Event): void => {
     const target = event.target
     if (!(target instanceof Element)) {
       return
     }
 
     const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!actionElement || !this.#shadow.contains(actionElement)) {
+    if (!(actionElement && this.#shadow.contains(actionElement))) {
       return
     }
 
@@ -130,8 +130,9 @@ class PbWorkoutNavigationElement extends HTMLElement {
                   ${state.isSaving ? 'Saving...' : 'Finish Workout'}
                 </button>
               `
-              : !state.requiresFallbackConfirmation
-                ? `
+              : state.requiresFallbackConfirmation
+                ? ''
+                : `
                   <button
                     type="button"
                     class="nav-button nav-button-secondary action-button action-button-secondary"
@@ -141,7 +142,6 @@ class PbWorkoutNavigationElement extends HTMLElement {
                     ${state.isSaving ? 'Saving...' : 'Next'}
                   </button>
                 `
-                : ''
           }
         </div>
       </div>

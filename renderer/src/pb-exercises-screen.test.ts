@@ -1,3 +1,4 @@
+import { requireFixtureValue } from '../test-support/fixtures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   pbExercisesScreenTag,
@@ -26,6 +27,7 @@ describe('pb-exercises-screen', () => {
         tone: 'GREEN',
         rows: [
           {
+            exercise_name: 'Squat',
             variant_id: 'variant-1',
             variant_name: 'Barbell Squat',
             last_performed_at: '2026-04-18T10:45:00.000Z',
@@ -52,6 +54,7 @@ describe('pb-exercises-screen', () => {
         tone: 'GRAY',
         rows: [
           {
+            exercise_name: 'Cable Row',
             variant_id: 'variant-2',
             variant_name: 'Cable Row',
             last_performed_at: '2026-04-17T10:45:00.000Z',
@@ -135,7 +138,7 @@ describe('pb-exercises-screen', () => {
     rowButton.click()
 
     expect(handler).toHaveBeenCalledTimes(1)
-    expect(handler.mock.calls[0][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail).toEqual({
       action: 'open-exercise-variant-detail',
       payload: { variantId: 'variant-1', scrollY: 128 },
     })
@@ -306,9 +309,17 @@ describe('pb-exercises-screen', () => {
     gymsEntry.click()
 
     expect(handler).toHaveBeenCalledTimes(4)
-    expect(handler.mock.calls[0][0].detail.action).toBe('navigate-workout')
-    expect(handler.mock.calls[1][0].detail.action).toBe('navigate-progress')
-    expect(handler.mock.calls[2][0].detail.action).toBe('navigate-history')
-    expect(handler.mock.calls[3][0].detail.action).toBe('navigate-gyms')
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail.action).toBe(
+      'navigate-workout',
+    )
+    expect(requireFixtureValue(handler.mock.calls[1])[0].detail.action).toBe(
+      'navigate-progress',
+    )
+    expect(requireFixtureValue(handler.mock.calls[2])[0].detail.action).toBe(
+      'navigate-history',
+    )
+    expect(requireFixtureValue(handler.mock.calls[3])[0].detail.action).toBe(
+      'navigate-gyms',
+    )
   })
 })

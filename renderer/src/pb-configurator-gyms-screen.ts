@@ -67,28 +67,39 @@ class PbConfiguratorGymsScreenElement extends HTMLElement {
     )
   }
 
-  #onClick = (event: Event): void => {
+  readonly #onClick = (event: Event): void => {
     const target = event.target
-    if (!(target instanceof Element)) return
+    if (!(target instanceof Element)) {
+      return
+    }
     const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!actionElement || !this.contains(actionElement)) return
+    if (!(actionElement && this.contains(actionElement))) {
+      return
+    }
     const action = actionElement.dataset.uiAction as UiAction | undefined
-    if (!action) return
+    if (!action) {
+      return
+    }
     if (action === 'open-configurator-gym-detail') {
       const gymId = actionElement.dataset.gymId?.trim() ?? ''
-      if (gymId) this.#emitUiAction(action, { gymId })
+      if (gymId) {
+        this.#emitUiAction(action, { gymId })
+      }
       return
     }
     this.#emitUiAction(action)
   }
 
   #renderListBody(): string {
-    if (this.#state.isLoading)
+    if (this.#state.isLoading) {
       return '<p class="start-status" role="status">Loading gyms...</p>'
-    if (this.#state.errorMessage)
+    }
+    if (this.#state.errorMessage) {
       return `<p class="start-error" role="alert">${escapeHtml(this.#state.errorMessage)}</p>`
-    if (this.#state.gyms.length === 0)
+    }
+    if (this.#state.gyms.length === 0) {
       return '<p class="start-copy">No gyms available yet.</p>'
+    }
 
     return `<div class="configurator-entity-list" aria-label="Gyms">
       ${this.#state.gyms

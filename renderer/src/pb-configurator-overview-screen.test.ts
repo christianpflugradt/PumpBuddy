@@ -1,3 +1,4 @@
+import { requireFixtureValue } from '../test-support/fixtures'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   pbConfiguratorOverviewScreenTag,
@@ -67,9 +68,10 @@ describe('pb-configurator-overview-screen', () => {
     el.addEventListener('pb-ui-action', handler)
     document.body.append(el)
 
-    el.querySelectorAll<HTMLButtonElement>(
+    const rows = el.querySelectorAll<HTMLButtonElement>(
       '.configurator-overview-row',
-    )[3].click()
+    )
+    requireFixtureValue(rows[3]).click()
 
     expect(handler).toHaveBeenCalledWith(
       expect.objectContaining({

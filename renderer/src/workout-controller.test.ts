@@ -1,5 +1,10 @@
+import {
+  createActiveWorkoutApiFixture,
+  requireFixtureValue,
+} from '../test-support/fixtures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp } from './workout-controller'
+import type { AppState } from './workout-types'
 import { registerPbAppRoot } from './pb-app-root'
 import {
   createTrainingPlan,
@@ -37,6 +42,7 @@ import {
 import type {
   ActiveWorkoutResponse,
   GymDetailResponse,
+  WorkoutHistorySummary,
   GymStationDetailResponse,
   TrainingPlanDetailResponse,
   TrainingPlanExerciseVariantDetail,
@@ -209,6 +215,7 @@ const dispatchSideMenuAction = (app: HTMLElement, action: string): void => {
 }
 
 const createGymDetail = (): GymDetailResponse => ({
+  status: 'active',
   id: 'gym-1',
   name: 'Downtown',
   station_count: 2,
@@ -327,6 +334,7 @@ const createTrainingPlanDetail = (
   execution_summary: null,
   exercises: [
     {
+      default_guidance: { rep_min: null, rep_max: null, target_sets: null },
       training_plan_exercise_id: 'exercise-1',
       exercise_name: 'Squat',
       exercise_position: 1,
@@ -355,8 +363,15 @@ const createTrainingPlanExerciseVariant = (
   set_tracking_mode: 'BILATERAL',
   availability: null,
   compatible_stations: [],
+  guidance_override: null,
+  effective_guidance: { rep_min: null, rep_max: null, target_sets: null },
   ...overrides,
 })
+
+const getFixtureExercise = (app: { state?: AppState }, index = 0) =>
+  requireFixtureValue(
+    requireFixtureValue(app.state?.workoutPlan).exercises[index],
+  )
 
 const createSecsModeActiveWorkout = (
   currentExercisePosition: number,
@@ -600,20 +615,10 @@ describe('workout-controller (createApp)', () => {
 
   it('updates start screen selections through input events', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
 
@@ -629,25 +634,14 @@ describe('workout-controller (createApp)', () => {
 
   it('preselects favorite gym on start screen when favorite is available', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-      {
-        id: 'user-1',
-        displayName: 'Casey',
-        favoriteGymId: 'gym-2',
-      },
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now', {
+      id: 'user-1',
+      displayName: 'Casey',
+      favoriteGymId: 'gym-2',
+    })
 
     await flush()
 
@@ -656,25 +650,14 @@ describe('workout-controller (createApp)', () => {
 
   it('falls back to first gym when favorite gym is unavailable', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-      {
-        id: 'user-1',
-        displayName: 'Casey',
-        favoriteGymId: 'gym-9',
-      },
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now', {
+      id: 'user-1',
+      displayName: 'Casey',
+      favoriteGymId: 'gym-9',
+    })
 
     await flush()
 
@@ -684,17 +667,7 @@ describe('workout-controller (createApp)', () => {
   it('dispatches start-workout to orchestrator', async () => {
     const app = document.createElement('pb-app-root')
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
 
@@ -705,20 +678,10 @@ describe('workout-controller (createApp)', () => {
 
   it('switches between workout, progress, exercises, training plans, gyms, history, settings, and about views from side-menu navigation actions', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     expect(app.state?.viewState).toEqual({ screen: 'start' })
@@ -766,7 +729,7 @@ describe('workout-controller (createApp)', () => {
 
   it('switches into configurator mode from navigation and back to workout browsing', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: { viewState?: unknown } | null
+      state?: AppState | null
     }
     document.body.append(app)
 
@@ -825,7 +788,7 @@ describe('workout-controller (createApp)', () => {
 
   it('navigates from the configurator list into create and existing detail routes without leaving configurator mode', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     document.body.append(app)
 
@@ -876,7 +839,7 @@ describe('workout-controller (createApp)', () => {
 
   it('guards a meaningful Configurator draft until it is discarded', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     document.body.append(app)
     createApp(app)
@@ -917,7 +880,7 @@ describe('workout-controller (createApp)', () => {
 
   it('allows a clean or reverted Configurator draft to exit immediately', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     document.body.append(app)
     createApp(app)
@@ -949,7 +912,7 @@ describe('workout-controller (createApp)', () => {
 
   it('guards Exercise, Gym, and Training Plan creation drafts until each is continued or discarded', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     document.body.append(app)
     createApp(app)
@@ -1003,7 +966,7 @@ describe('workout-controller (createApp)', () => {
 
   it('returns from a Variant-compatible Station to that Variant without retaining the origin for later Gym visits', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     document.body.append(app)
     loadExerciseSummariesMock.mockResolvedValue([
@@ -1095,7 +1058,7 @@ describe('workout-controller (createApp)', () => {
 
   it('keeps a successfully created training plan in the Configurator detail flow', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     document.body.append(app)
 
@@ -1153,7 +1116,7 @@ describe('workout-controller (createApp)', () => {
 
   it('navigates through the configurator Gym list and only opens visible Gym routes', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     document.body.append(app)
     loadGymSummariesMock.mockResolvedValue([
@@ -1190,7 +1153,7 @@ describe('workout-controller (createApp)', () => {
 
   it('saves, refreshes, and deletes Draft Gyms from the configurator', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     document.body.append(app)
     loadGymSummariesMock.mockResolvedValue([
@@ -1272,7 +1235,7 @@ describe('workout-controller (createApp)', () => {
 
   it('opens a newly created Exercise detail and keeps edits on the list', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     document.body.append(app)
     createApp(app)
@@ -1327,7 +1290,7 @@ describe('workout-controller (createApp)', () => {
 
   it('keeps failed Exercise and Gym creates on their editable forms', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     document.body.append(app)
     createGymMock.mockRejectedValueOnce(
@@ -1386,7 +1349,7 @@ describe('workout-controller (createApp)', () => {
 
   it('saves a draft load profile and returns to the configurator list', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     document.body.append(app)
 
@@ -1433,7 +1396,7 @@ describe('workout-controller (createApp)', () => {
 
   it('keeps editor state in place when draft save fails', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     document.body.append(app)
 
@@ -1493,7 +1456,7 @@ describe('workout-controller (createApp)', () => {
 
   it('deletes a draft load profile and returns to the configurator list', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     document.body.append(app)
 
@@ -1536,7 +1499,7 @@ describe('workout-controller (createApp)', () => {
 
   it('persists successful side-menu middle navigation counts through authenticated session preferences', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     fetchMock.mockResolvedValueOnce({
       ok: true,
@@ -1557,28 +1520,17 @@ describe('workout-controller (createApp)', () => {
       }),
     })
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-      {
-        id: 'user-a',
-        displayName: 'Casey',
-        sideMenuMiddleClickCounts: {
-          progress: 0,
-          history: 0,
-          exercises: 0,
-          'training-plans': 0,
-          gyms: 0,
-        },
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now', {
+      id: 'user-a',
+      displayName: 'Casey',
+      sideMenuMiddleClickCounts: {
+        progress: 0,
+        history: 0,
+        exercises: 0,
+        'training-plans': 0,
+        gyms: 0,
       },
-    )
+    })
 
     await flush()
 
@@ -1605,7 +1557,7 @@ describe('workout-controller (createApp)', () => {
 
   it('does not count non-menu, current-screen, or cross-user middle navigation', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     fetchMock.mockResolvedValueOnce({
       ok: true,
@@ -1644,28 +1596,17 @@ describe('workout-controller (createApp)', () => {
       }),
     })
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-      {
-        id: 'user-a',
-        displayName: 'Casey',
-        sideMenuMiddleClickCounts: {
-          progress: 0,
-          history: 0,
-          exercises: 0,
-          'training-plans': 0,
-          gyms: 0,
-        },
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now', {
+      id: 'user-a',
+      displayName: 'Casey',
+      sideMenuMiddleClickCounts: {
+        progress: 0,
+        history: 0,
+        exercises: 0,
+        'training-plans': 0,
+        gyms: 0,
       },
-    )
+    })
 
     await flush()
 
@@ -1681,17 +1622,12 @@ describe('workout-controller (createApp)', () => {
     expect(app.state?.sessionUser?.sideMenuMiddleClickCounts?.gyms).toBe(1)
 
     const secondApp = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     createApp(
       secondApp,
       vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
+      createActiveWorkoutApiFixture(),
       () => 'now',
       {
         id: 'user-b',
@@ -1719,7 +1655,7 @@ describe('workout-controller (createApp)', () => {
 
   it('loads exercises performance data when entering exercises screen and stores results', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     loadWorkoutExercisesPerformanceMock.mockResolvedValueOnce({
       groups: [
@@ -1727,6 +1663,7 @@ describe('workout-controller (createApp)', () => {
           tone: 'GREEN',
           rows: [
             {
+              exercise_name: 'Squat',
               variant_id: 'variant-1',
               variant_name: 'Barbell Squat',
               last_performed_at: '2026-04-18T10:45:00.000Z',
@@ -1742,17 +1679,7 @@ describe('workout-controller (createApp)', () => {
       ],
     })
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-exercises')
@@ -1769,7 +1696,7 @@ describe('workout-controller (createApp)', () => {
 
   it('loads gyms data when entering gyms screen and stores results', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     loadGymSummariesMock.mockResolvedValueOnce([
       {
@@ -1780,17 +1707,7 @@ describe('workout-controller (createApp)', () => {
       },
     ])
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-gyms')
@@ -1805,7 +1722,7 @@ describe('workout-controller (createApp)', () => {
 
   it('opens training plan detail browsing without changing workout start selections', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     loadTrainingPlanSummariesMock.mockResolvedValueOnce([
       {
@@ -1821,6 +1738,11 @@ describe('workout-controller (createApp)', () => {
         name: 'Upper Body',
         exercises: [
           {
+            default_guidance: {
+              rep_min: null,
+              rep_max: null,
+              target_sets: null,
+            },
             training_plan_exercise_id: 'exercise-1',
             exercise_name: 'Bench Press',
             exercise_position: 1,
@@ -1843,17 +1765,7 @@ describe('workout-controller (createApp)', () => {
       }),
     )
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     const startTrainingPlanId = app.state?.startScreen.selectedTrainingPlanId
@@ -1919,13 +1831,18 @@ describe('workout-controller (createApp)', () => {
 
   it('browses training plan exercise details without a gym and guards station navigation', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     loadTrainingPlanDetailMock.mockResolvedValueOnce(
       createTrainingPlanDetail({
         selected_gym_id: null,
         exercises: [
           {
+            default_guidance: {
+              rep_min: null,
+              rep_max: null,
+              target_sets: null,
+            },
             training_plan_exercise_id: 'exercise-1',
             exercise_name: 'Squat',
             exercise_position: 1,
@@ -1952,17 +1869,7 @@ describe('workout-controller (createApp)', () => {
       }),
     )
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-training-plans')
@@ -1982,9 +1889,6 @@ describe('workout-controller (createApp)', () => {
       trainingPlanId: 'plan-1',
       trainingPlanExerciseId: 'exercise-1',
       selectedGymId: null,
-      selectedVersionNumber: null,
-      selectedVersionNumber: null,
-      selectedVersionNumber: null,
       selectedVersionNumber: null,
     })
     expect(
@@ -2037,7 +1941,7 @@ describe('workout-controller (createApp)', () => {
 
   it('opens training plan exercise child detail routes with return context', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     loadTrainingPlanDetailMock.mockResolvedValueOnce(
       createTrainingPlanDetail({
@@ -2047,6 +1951,11 @@ describe('workout-controller (createApp)', () => {
         execution_summary: null,
         exercises: [
           {
+            default_guidance: {
+              rep_min: null,
+              rep_max: null,
+              target_sets: null,
+            },
             training_plan_exercise_id: 'exercise-1',
             exercise_name: 'Squat',
             exercise_position: 1,
@@ -2073,17 +1982,7 @@ describe('workout-controller (createApp)', () => {
       }),
     )
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-training-plans')
@@ -2103,7 +2002,6 @@ describe('workout-controller (createApp)', () => {
       trainingPlanId: 'plan-1',
       trainingPlanExerciseId: 'exercise-1',
       selectedGymId: 'gym-1',
-      selectedVersionNumber: null,
       selectedVersionNumber: null,
     })
     expect(
@@ -2188,7 +2086,7 @@ describe('workout-controller (createApp)', () => {
 
   it('opens gym detail from gyms screen while preserving selected gym id', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     loadGymSummariesMock.mockResolvedValueOnce([
       {
@@ -2205,17 +2103,7 @@ describe('workout-controller (createApp)', () => {
       name: 'North',
     })
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-gyms')
@@ -2248,20 +2136,10 @@ describe('workout-controller (createApp)', () => {
 
   it('switches gym detail sheets without losing gym context', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-gyms')
@@ -2286,20 +2164,10 @@ describe('workout-controller (createApp)', () => {
 
   it('opens station detail from gym detail station rows and returns to the gym', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-gyms')
@@ -2348,20 +2216,10 @@ describe('workout-controller (createApp)', () => {
 
   it('opens variant detail from station detail and returns to the same station', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-gyms')
@@ -2403,20 +2261,10 @@ describe('workout-controller (createApp)', () => {
 
   it('toggles the station load profile popup only from station detail actions', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-gyms')
@@ -2445,20 +2293,10 @@ describe('workout-controller (createApp)', () => {
 
   it('routes stationless gym variants to variant detail with gym fallback context', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-gyms')
@@ -2493,20 +2331,10 @@ describe('workout-controller (createApp)', () => {
 
   it('routes one-station gym variants directly to station detail', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-gyms')
@@ -2531,20 +2359,10 @@ describe('workout-controller (createApp)', () => {
 
   it('routes multi-station gym variants through a compact station chooser', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-gyms')
@@ -2589,20 +2407,10 @@ describe('workout-controller (createApp)', () => {
 
   it('dismisses the gym variant station chooser without leaving gym detail', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-gyms')
@@ -2628,7 +2436,7 @@ describe('workout-controller (createApp)', () => {
 
   it('opens exercise variant detail from exercises and restores saved scroll on back', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     loadWorkoutExercisesPerformanceMock.mockResolvedValueOnce({
       groups: [
@@ -2636,6 +2444,7 @@ describe('workout-controller (createApp)', () => {
           tone: 'GREEN',
           rows: [
             {
+              exercise_name: 'Squat',
               variant_id: 'variant-1',
               variant_name: 'Barbell Squat',
               last_performed_at: '2026-04-18T10:45:00.000Z',
@@ -2651,17 +2460,7 @@ describe('workout-controller (createApp)', () => {
       ],
     })
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-exercises')
@@ -2694,7 +2493,7 @@ describe('workout-controller (createApp)', () => {
 
   it('opens exercise variant detail from workout detail and keeps non-exercises guard behavior', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     loadWorkoutHistoryMock.mockResolvedValueOnce([
       {
@@ -2742,6 +2541,7 @@ describe('workout-controller (createApp)', () => {
           tone: 'GREEN',
           rows: [
             {
+              exercise_name: 'Squat',
               variant_id: 'variant-1',
               variant_name: 'Barbell',
               last_performed_at: '2026-04-18T10:45:00.000Z',
@@ -2757,17 +2557,7 @@ describe('workout-controller (createApp)', () => {
       ],
     })
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-history')
@@ -2807,7 +2597,7 @@ describe('workout-controller (createApp)', () => {
 
   it('loads history data when entering history screen and stores results', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     loadWorkoutHistoryMock.mockResolvedValueOnce([
       {
@@ -2820,17 +2610,7 @@ describe('workout-controller (createApp)', () => {
       },
     ])
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-history')
@@ -2845,7 +2625,7 @@ describe('workout-controller (createApp)', () => {
 
   it('refreshes history data on every sidebar re-entry and shows latest results', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     loadWorkoutHistoryMock
       .mockResolvedValueOnce([
@@ -2869,17 +2649,7 @@ describe('workout-controller (createApp)', () => {
         },
       ])
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-history')
@@ -2898,27 +2668,19 @@ describe('workout-controller (createApp)', () => {
 
   it('avoids duplicate concurrent history fetches during rapid route switching', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
-    let resolveHistoryFetch: ((value: any) => void) | null = null
-    const inFlightHistoryFetch = new Promise((resolve) => {
-      resolveHistoryFetch = resolve
-    })
-    loadWorkoutHistoryMock.mockReturnValueOnce(
-      inFlightHistoryFetch as Promise<any>,
+    let resolveHistoryFetch: (value: WorkoutHistorySummary[]) => void = () => {
+      throw new Error('Expected history fixture to be pending')
+    }
+    const inFlightHistoryFetch = new Promise<WorkoutHistorySummary[]>(
+      (resolve) => {
+        resolveHistoryFetch = resolve
+      },
     )
+    loadWorkoutHistoryMock.mockReturnValueOnce(inFlightHistoryFetch)
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-history')
@@ -2928,7 +2690,7 @@ describe('workout-controller (createApp)', () => {
 
     expect(loadWorkoutHistoryMock).toHaveBeenCalledTimes(1)
 
-    resolveHistoryFetch?.([
+    resolveHistoryFetch([
       {
         id: 'workout-1',
         training_plan_name: 'Leg Day',
@@ -2945,21 +2707,11 @@ describe('workout-controller (createApp)', () => {
 
   it('captures history load errors and keeps state retriable', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     loadWorkoutHistoryMock.mockRejectedValueOnce(new Error('network'))
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-history')
@@ -2974,7 +2726,7 @@ describe('workout-controller (createApp)', () => {
 
   it('opens workout detail from history row action and stores restore anchor', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     loadWorkoutHistoryMock.mockResolvedValueOnce([
       {
@@ -2987,17 +2739,7 @@ describe('workout-controller (createApp)', () => {
       },
     ])
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-history')
@@ -3023,7 +2765,7 @@ describe('workout-controller (createApp)', () => {
 
   it('opens workout detail from progress day action without changing history restore anchor', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     loadWorkoutProgressMock.mockResolvedValueOnce({
       workouts: [
@@ -3038,17 +2780,7 @@ describe('workout-controller (createApp)', () => {
       ],
     })
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-progress')
@@ -3076,7 +2808,7 @@ describe('workout-controller (createApp)', () => {
 
   it('returns from progress-origin workout detail to progress', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     loadWorkoutProgressMock.mockResolvedValueOnce({
       workouts: [
@@ -3091,17 +2823,7 @@ describe('workout-controller (createApp)', () => {
       ],
     })
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-progress')
@@ -3127,7 +2849,7 @@ describe('workout-controller (createApp)', () => {
 
   it('clears the progress heatmap selection after leaving progress', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     loadWorkoutProgressMock.mockResolvedValueOnce({
       workouts: [
@@ -3142,17 +2864,7 @@ describe('workout-controller (createApp)', () => {
       ],
     })
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-progress')
@@ -3176,7 +2888,7 @@ describe('workout-controller (createApp)', () => {
 
   it('keeps mixed detail payload and restore anchor stable across detail back-navigation', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     loadWorkoutHistoryMock.mockResolvedValueOnce([
       {
@@ -3251,17 +2963,7 @@ describe('workout-controller (createApp)', () => {
       ],
     })
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-history')
@@ -3317,7 +3019,7 @@ describe('workout-controller (createApp)', () => {
 
   it('returns from workout detail to history without forcing a history reload', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     loadWorkoutHistoryMock.mockResolvedValueOnce([
       {
@@ -3330,17 +3032,7 @@ describe('workout-controller (createApp)', () => {
       },
     ])
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-history')
@@ -3364,7 +3056,7 @@ describe('workout-controller (createApp)', () => {
 
   it('clears history restore anchor after restoration completion signal', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     loadWorkoutHistoryMock.mockResolvedValueOnce([
       {
@@ -3377,17 +3069,7 @@ describe('workout-controller (createApp)', () => {
       },
     ])
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
     dispatchAction(app, 'navigate-history')
@@ -3410,26 +3092,15 @@ describe('workout-controller (createApp)', () => {
 
   it('persists display-name save in app state across settings navigation', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-      {
-        id: 'user-1',
-        displayName: 'Casey',
-        maxLoadKg: 200,
-        favoriteGymId: 'gym-1',
-      },
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now', {
+      id: 'user-1',
+      displayName: 'Casey',
+      maxLoadKg: 200,
+      favoriteGymId: 'gym-1',
+    })
 
     await flush()
     expect(app.state?.sessionUser?.displayName).toBe('Casey')
@@ -3460,7 +3131,7 @@ describe('workout-controller (createApp)', () => {
 
   it('persists favorite-gym save in app state across settings navigation', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     fetchMock.mockResolvedValueOnce({
       ok: true,
@@ -3475,23 +3146,12 @@ describe('workout-controller (createApp)', () => {
       }),
     })
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-      {
-        id: 'user-1',
-        displayName: 'Casey',
-        maxLoadKg: 200,
-        favoriteGymId: 'gym-1',
-      },
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now', {
+      id: 'user-1',
+      displayName: 'Casey',
+      maxLoadKg: 200,
+      favoriteGymId: 'gym-1',
+    })
 
     await flush()
     expect(app.state?.sessionUser?.favoriteGymId).toBe('gym-1')
@@ -3525,7 +3185,7 @@ describe('workout-controller (createApp)', () => {
 
   it('persists max-load save in app state across settings navigation', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     fetchMock.mockResolvedValueOnce({
       ok: true,
@@ -3541,23 +3201,12 @@ describe('workout-controller (createApp)', () => {
       }),
     })
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-      {
-        id: 'user-1',
-        displayName: 'Casey',
-        maxLoadKg: 200,
-        favoriteGymId: 'gym-1',
-      },
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now', {
+      id: 'user-1',
+      displayName: 'Casey',
+      maxLoadKg: 200,
+      favoriteGymId: 'gym-1',
+    })
 
     await flush()
     expect(app.state?.sessionUser?.maxLoadKg).toBe(200)
@@ -3590,26 +3239,15 @@ describe('workout-controller (createApp)', () => {
 
   it('rejects out-of-bounds max-load saves without calling auth session patch', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-      {
-        id: 'user-1',
-        displayName: 'Casey',
-        maxLoadKg: 200,
-        favoriteGymId: 'gym-1',
-      },
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now', {
+      id: 'user-1',
+      displayName: 'Casey',
+      maxLoadKg: 200,
+      favoriteGymId: 'gym-1',
+    })
 
     await flush()
     dispatchAction(app, 'navigate-settings')
@@ -3635,7 +3273,7 @@ describe('workout-controller (createApp)', () => {
 
   it('submits password changes through the auth password endpoint', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     const unauthorizedListener = vi.fn()
     window.addEventListener(
@@ -3644,23 +3282,12 @@ describe('workout-controller (createApp)', () => {
     )
 
     try {
-      createApp(
-        app,
-        vi.fn(),
-        {
-          createActiveWorkout: vi.fn(),
-          updateActiveWorkout: vi.fn(),
-          cancelActiveWorkout: vi.fn(),
-          completeActiveWorkout: vi.fn(),
-        } as any,
-        () => 'now',
-        {
-          id: 'user-1',
-          displayName: 'Casey',
-          maxLoadKg: 200,
-          favoriteGymId: 'gym-1',
-        },
-      )
+      createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now', {
+        id: 'user-1',
+        displayName: 'Casey',
+        maxLoadKg: 200,
+        favoriteGymId: 'gym-1',
+      })
 
       await flush()
       dispatchAction(app, 'navigate-settings')
@@ -3700,7 +3327,7 @@ describe('workout-controller (createApp)', () => {
 
   it('returns password endpoint errors to the settings save responder', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     fetchMock.mockResolvedValueOnce({
       ok: false,
@@ -3710,23 +3337,12 @@ describe('workout-controller (createApp)', () => {
       }),
     })
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-      {
-        id: 'user-1',
-        displayName: 'Casey',
-        maxLoadKg: 200,
-        favoriteGymId: 'gym-1',
-      },
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now', {
+      id: 'user-1',
+      displayName: 'Casey',
+      maxLoadKg: 200,
+      favoriteGymId: 'gym-1',
+    })
 
     await flush()
     dispatchAction(app, 'navigate-settings')
@@ -3751,23 +3367,13 @@ describe('workout-controller (createApp)', () => {
 
   it('dispatches global logout event from side-menu logout action', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     const logoutListener = vi.fn()
     window.addEventListener('pb-logout', logoutListener as EventListener)
 
     try {
-      createApp(
-        app,
-        vi.fn(),
-        {
-          createActiveWorkout: vi.fn(),
-          updateActiveWorkout: vi.fn(),
-          cancelActiveWorkout: vi.fn(),
-          completeActiveWorkout: vi.fn(),
-        } as any,
-        () => 'now',
-      )
+      createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
       await flush()
 
@@ -3780,20 +3386,10 @@ describe('workout-controller (createApp)', () => {
 
   it('opens and confirms cancel-workout dialog', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
 
-    createApp(
-      app,
-      vi.fn(),
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
 
@@ -3809,24 +3405,14 @@ describe('workout-controller (createApp)', () => {
 
   it('opens and confirms delete-latest-set dialog', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     const fetchJson = vi.fn(
       async () => secsTrainingPlanOptions,
     ) as unknown as FetchJson
     loadActiveWorkoutMock.mockResolvedValue(createSecsModeActiveWorkout(1))
 
-    createApp(
-      app,
-      fetchJson,
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, fetchJson, createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
 
@@ -3845,40 +3431,30 @@ describe('workout-controller (createApp)', () => {
 
   it('returns a confirmed multi-option exercise to selection without persisting immediately', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     const fetchJson = vi.fn(async () => ({
       ...secsTrainingPlanOptions,
       exercise_variants: [
-        secsTrainingPlanOptions.exercise_variants[0],
+        requireFixtureValue(secsTrainingPlanOptions.exercise_variants)[0],
         {
-          ...secsTrainingPlanOptions.exercise_variants[0],
+          ...requireFixtureValue(secsTrainingPlanOptions.exercise_variants)[0],
           id: 'opt-secs-unilateral-alt',
           variant_id: 'variant-secs-unilateral-alt',
           variant_name: 'Timed Split Squat Alt',
           station_id: 'station-2',
           station_name: 'Rack 2',
         },
-        secsTrainingPlanOptions.exercise_variants[1],
+        requireFixtureValue(secsTrainingPlanOptions.exercise_variants)[1],
       ],
     })) as unknown as FetchJson
     loadActiveWorkoutMock.mockResolvedValue(createSecsModeActiveWorkout(1))
 
-    createApp(
-      app,
-      fetchJson,
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, fetchJson, createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
 
-    app.state.workoutPlan.exercises[0].fallbackOptions = [
+    getFixtureExercise(app).fallbackOptions = [
       {
         id: 'opt-secs-unilateral',
         training_plan_exercise_id: 'tpe-1',
@@ -3908,141 +3484,111 @@ describe('workout-controller (createApp)', () => {
         load_input_mode: 'PER_SIDE',
       },
     ]
-    app.state.workoutPlan.exercises[0].completedSets = []
-    app.state.workoutPlan.exercises[0].isFallbackOptionConfirmed = true
-    app.state.workoutPlan.exercises[0].isSecsTimerRunning = true
+    getFixtureExercise(app).completedSets = []
+    getFixtureExercise(app).isFallbackOptionConfirmed = true
+    getFixtureExercise(app).isSecsTimerRunning = true
 
     dispatchAction(app, 'return-to-fallback-selection')
 
-    expect(app.state?.workoutPlan.exercises[0]?.isFallbackOptionConfirmed).toBe(
-      false,
-    )
-    expect(app.state?.workoutPlan.exercises[0]?.isSecsTimerRunning).toBe(false)
+    expect(
+      app.state?.workoutPlan?.exercises[0]?.isFallbackOptionConfirmed,
+    ).toBe(false)
+    expect(app.state?.workoutPlan?.exercises[0]?.isSecsTimerRunning).toBe(false)
     expect(orchestratorSpies.persistFallbackSelection).not.toHaveBeenCalled()
   })
 
   it('enforces reps spinner bounds between 1 and 99', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     const fetchJson = vi.fn(async () => ({
       ...secsTrainingPlanOptions,
-      exercise_variants: secsTrainingPlanOptions.exercise_variants.map(
-        (variant) => ({
-          ...variant,
-          repetition_kind: 'REPS',
-        }),
-      ),
+      exercise_variants: requireFixtureValue(
+        secsTrainingPlanOptions.exercise_variants,
+      ).map((variant) => ({
+        ...variant,
+        repetition_kind: 'REPS',
+      })),
     })) as unknown as FetchJson
     loadActiveWorkoutMock.mockResolvedValue(createSecsModeActiveWorkout(1))
 
-    createApp(
-      app,
-      fetchJson,
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, fetchJson, createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
 
-    app.state.workoutPlan.exercises[0].activeSet.reps = 99
-    app.state.workoutPlan.exercises[0].activeSetInput.reps = '99'
+    getFixtureExercise(app).activeSet.reps = 99
+    getFixtureExercise(app).activeSetInput.reps = '99'
     dispatchAction(app, 'increment-reps')
-    expect(app.state?.workoutPlan.exercises[0]?.activeSet.reps).toBe(99)
-    expect(app.state?.workoutPlan.exercises[0]?.activeSetInput.reps).toBe('99')
+    expect(app.state?.workoutPlan?.exercises[0]?.activeSet.reps).toBe(99)
+    expect(app.state?.workoutPlan?.exercises[0]?.activeSetInput.reps).toBe('99')
 
-    app.state.workoutPlan.exercises[0].activeSet.reps = 1
-    app.state.workoutPlan.exercises[0].activeSetInput.reps = '1'
+    getFixtureExercise(app).activeSet.reps = 1
+    getFixtureExercise(app).activeSetInput.reps = '1'
     dispatchAction(app, 'decrement-reps')
-    expect(app.state?.workoutPlan.exercises[0]?.activeSet.reps).toBe(1)
-    expect(app.state?.workoutPlan.exercises[0]?.activeSetInput.reps).toBe('1')
+    expect(app.state?.workoutPlan?.exercises[0]?.activeSet.reps).toBe(1)
+    expect(app.state?.workoutPlan?.exercises[0]?.activeSetInput.reps).toBe('1')
 
     dispatchInput(app, 'reps-input', '145')
-    expect(app.state?.workoutPlan.exercises[0]?.activeSet.reps).toBe(99)
-    expect(app.state?.workoutPlan.exercises[0]?.activeSetInput.reps).toBe('99')
+    expect(app.state?.workoutPlan?.exercises[0]?.activeSet.reps).toBe(99)
+    expect(app.state?.workoutPlan?.exercises[0]?.activeSetInput.reps).toBe('99')
 
     dispatchInput(app, 'reps-input', '0')
-    expect(app.state?.workoutPlan.exercises[0]?.activeSet.reps).toBe(1)
-    expect(app.state?.workoutPlan.exercises[0]?.activeSetInput.reps).toBe('1')
+    expect(app.state?.workoutPlan?.exercises[0]?.activeSet.reps).toBe(1)
+    expect(app.state?.workoutPlan?.exercises[0]?.activeSetInput.reps).toBe('1')
   })
 
   it('applies load picker input to active set state for stable reopen selection', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     const fetchJson = vi.fn(async () => ({
       ...secsTrainingPlanOptions,
-      exercise_variants: secsTrainingPlanOptions.exercise_variants.map(
-        (variant) => ({
-          ...variant,
-          repetition_kind: 'REPS',
-        }),
-      ),
+      exercise_variants: requireFixtureValue(
+        secsTrainingPlanOptions.exercise_variants,
+      ).map((variant) => ({
+        ...variant,
+        repetition_kind: 'REPS',
+      })),
     })) as unknown as FetchJson
     loadActiveWorkoutMock.mockResolvedValue(createSecsModeActiveWorkout(1))
 
-    createApp(
-      app,
-      fetchJson,
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, fetchJson, createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
 
-    app.state.workoutPlan.exercises[0].activeSet.loadValue = 50
-    app.state.workoutPlan.exercises[0].activeSetInput.loadValue = '50'
+    getFixtureExercise(app).activeSet.loadValue = 50
+    getFixtureExercise(app).activeSetInput.loadValue = '50'
     dispatchInput(app, 'load-input', '55')
-    expect(app.state?.workoutPlan.exercises[0]?.activeSet.loadValue).toBe(55)
-    expect(app.state?.workoutPlan.exercises[0]?.activeSetInput.loadValue).toBe(
+    expect(app.state?.workoutPlan?.exercises[0]?.activeSet.loadValue).toBe(55)
+    expect(app.state?.workoutPlan?.exercises[0]?.activeSetInput.loadValue).toBe(
       '55',
     )
   })
 
   it('blocks next-set and next navigation while SECS timer runs, then allows actions after pause', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     const fetchJson = vi.fn(
       async () => secsTrainingPlanOptions,
     ) as unknown as FetchJson
     loadActiveWorkoutMock.mockResolvedValue(createSecsModeActiveWorkout(1))
 
-    createApp(
-      app,
-      fetchJson,
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, fetchJson, createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
 
-    app.state.workoutPlan.exercises[0].completedSets.push({
+    getFixtureExercise(app).completedSets.push({
       setIndex: 1,
       setSide: 'RIGHT',
       loadValue: 30,
       reps: 20,
     })
-    app.state.workoutPlan.exercises[0].currentSetIndex = 2
-    app.state.workoutPlan.exercises[0].currentSetSide = 'LEFT'
+    getFixtureExercise(app).currentSetIndex = 2
+    getFixtureExercise(app).currentSetSide = 'LEFT'
 
     dispatchAction(app, 'increment-reps')
-    expect(app.state?.workoutPlan.exercises[0]?.isSecsTimerRunning).toBe(true)
+    expect(app.state?.workoutPlan?.exercises[0]?.isSecsTimerRunning).toBe(true)
 
     dispatchAction(app, 'next-set')
     dispatchAction(app, 'next-exercise')
@@ -4057,7 +3603,7 @@ describe('workout-controller (createApp)', () => {
     })
 
     dispatchAction(app, 'increment-reps')
-    expect(app.state?.workoutPlan.exercises[0]?.isSecsTimerRunning).toBe(false)
+    expect(app.state?.workoutPlan?.exercises[0]?.isSecsTimerRunning).toBe(false)
 
     dispatchAction(app, 'next-set')
     dispatchAction(app, 'next-exercise')
@@ -4074,24 +3620,14 @@ describe('workout-controller (createApp)', () => {
 
   it('blocks generic next and finish actions while unilateral right side is pending', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     const fetchJson = vi.fn(
       async () => secsTrainingPlanOptions,
     ) as unknown as FetchJson
     loadActiveWorkoutMock.mockResolvedValue(createSecsModeActiveWorkout(1))
 
-    createApp(
-      app,
-      fetchJson,
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, fetchJson, createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
 
@@ -4100,11 +3636,12 @@ describe('workout-controller (createApp)', () => {
       orchestratorSpies.persistNextExerciseTransition,
     ).not.toHaveBeenCalled()
 
+    const state = requireFixtureValue(app.state)
     app.state = {
-      ...app.state,
+      ...state,
       workoutPlan: {
-        ...app.state.workoutPlan,
-        exercises: [app.state.workoutPlan.exercises[0]],
+        ...requireFixtureValue(state.workoutPlan),
+        exercises: [getFixtureExercise(app)],
       },
     }
 
@@ -4114,29 +3651,19 @@ describe('workout-controller (createApp)', () => {
 
   it('blocks previous navigation while SECS timer runs and resumes safely after pause', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     const fetchJson = vi.fn(
       async () => secsTrainingPlanOptions,
     ) as unknown as FetchJson
     loadActiveWorkoutMock.mockResolvedValue(createSecsModeActiveWorkout(2))
 
-    createApp(
-      app,
-      fetchJson,
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, fetchJson, createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
 
     dispatchAction(app, 'increment-reps')
-    expect(app.state?.workoutPlan.exercises[1]?.isSecsTimerRunning).toBe(true)
+    expect(app.state?.workoutPlan?.exercises[1]?.isSecsTimerRunning).toBe(true)
 
     dispatchAction(app, 'previous-exercise')
     expect(app.state?.viewState).toEqual({
@@ -4145,7 +3672,7 @@ describe('workout-controller (createApp)', () => {
     })
 
     dispatchAction(app, 'increment-reps')
-    expect(app.state?.workoutPlan.exercises[1]?.isSecsTimerRunning).toBe(false)
+    expect(app.state?.workoutPlan?.exercises[1]?.isSecsTimerRunning).toBe(false)
 
     dispatchAction(app, 'previous-exercise')
     expect(
@@ -4155,24 +3682,14 @@ describe('workout-controller (createApp)', () => {
 
   it('uses persisted reopen transition when moving back from an untouched exercise', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     const fetchJson = vi.fn(
       async () => secsTrainingPlanOptions,
     ) as unknown as FetchJson
     loadActiveWorkoutMock.mockResolvedValue(createSecsModeActiveWorkout(2))
 
-    createApp(
-      app,
-      fetchJson,
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, fetchJson, createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
 
@@ -4185,28 +3702,18 @@ describe('workout-controller (createApp)', () => {
 
   it('uses persisted reopen transition when the current untouched exercise has skippedAt omitted', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     const fetchJson = vi.fn(
       async () => secsTrainingPlanOptions,
     ) as unknown as FetchJson
     loadActiveWorkoutMock.mockResolvedValue(createSecsModeActiveWorkout(2))
 
-    createApp(
-      app,
-      fetchJson,
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, fetchJson, createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
 
-    app.state.workoutPlan.exercises[1].skippedAt = undefined
+    Reflect.deleteProperty(getFixtureExercise(app, 1), 'skippedAt')
 
     dispatchAction(app, 'previous-exercise')
 
@@ -4217,29 +3724,19 @@ describe('workout-controller (createApp)', () => {
 
   it('uses persisted reopen transition when the previous untouched exercise was skipped', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     const fetchJson = vi.fn(
       async () => secsTrainingPlanOptions,
     ) as unknown as FetchJson
     loadActiveWorkoutMock.mockResolvedValue(createSecsModeActiveWorkout(2))
 
-    createApp(
-      app,
-      fetchJson,
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, fetchJson, createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
 
-    app.state.workoutPlan.exercises[0].completedSets = []
-    app.state.workoutPlan.exercises[0].skippedAt = '2026-02-01T09:10:00Z'
+    getFixtureExercise(app).completedSets = []
+    getFixtureExercise(app).skippedAt = '2026-02-01T09:10:00Z'
 
     dispatchAction(app, 'previous-exercise')
 
@@ -4250,69 +3747,53 @@ describe('workout-controller (createApp)', () => {
 
   it('parses m:ss input from single SECS field', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     const fetchJson = vi.fn(
       async () => secsTrainingPlanOptions,
     ) as unknown as FetchJson
     loadActiveWorkoutMock.mockResolvedValue(createSecsModeActiveWorkout(1))
 
-    createApp(
-      app,
-      fetchJson,
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, fetchJson, createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
 
     dispatchInput(app, 'secs-input', '0:01')
-    expect(app.state?.workoutPlan.exercises[0]?.activeSet.reps).toBe(1)
+    expect(app.state?.workoutPlan?.exercises[0]?.activeSet.reps).toBe(1)
 
     dispatchInput(app, 'secs-input', '2:05')
-    expect(app.state?.workoutPlan.exercises[0]?.activeSet.reps).toBe(125)
+    expect(app.state?.workoutPlan?.exercises[0]?.activeSet.reps).toBe(125)
   })
 
   it('increments SECS value from 0:00 to 0:01 after one second while running', async () => {
     vi.useFakeTimers()
     try {
       const app = document.createElement('pb-app-root') as HTMLElement & {
-        state?: any
+        state?: AppState
       }
       const fetchJson = vi.fn(
         async () => secsTrainingPlanOptions,
       ) as unknown as FetchJson
       loadActiveWorkoutMock.mockResolvedValue(createSecsModeActiveWorkout(1))
 
-      createApp(
-        app,
-        fetchJson,
-        {
-          createActiveWorkout: vi.fn(),
-          updateActiveWorkout: vi.fn(),
-          cancelActiveWorkout: vi.fn(),
-          completeActiveWorkout: vi.fn(),
-        } as any,
-        () => 'now',
-      )
+      createApp(app, fetchJson, createActiveWorkoutApiFixture(), () => 'now')
 
       await flush()
 
       dispatchInput(app, 'secs-input', '0:00')
-      expect(app.state?.workoutPlan.exercises[0]?.activeSet.reps).toBe(0)
+      expect(app.state?.workoutPlan?.exercises[0]?.activeSet.reps).toBe(0)
 
       dispatchAction(app, 'increment-reps')
-      expect(app.state?.workoutPlan.exercises[0]?.isSecsTimerRunning).toBe(true)
+      expect(app.state?.workoutPlan?.exercises[0]?.isSecsTimerRunning).toBe(
+        true,
+      )
 
       vi.advanceTimersByTime(1000)
 
-      expect(app.state?.workoutPlan.exercises[0]?.activeSet.reps).toBe(1)
-      expect(app.state?.workoutPlan.exercises[0]?.activeSetInput.reps).toBe('1')
+      expect(app.state?.workoutPlan?.exercises[0]?.activeSet.reps).toBe(1)
+      expect(app.state?.workoutPlan?.exercises[0]?.activeSetInput.reps).toBe(
+        '1',
+      )
     } finally {
       vi.useRealTimers()
     }
@@ -4320,24 +3801,14 @@ describe('workout-controller (createApp)', () => {
 
   it('blocks next-set when SECS value is zero and allows once above zero', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     const fetchJson = vi.fn(
       async () => secsTrainingPlanOptions,
     ) as unknown as FetchJson
     loadActiveWorkoutMock.mockResolvedValue(createSecsModeActiveWorkout(1))
 
-    createApp(
-      app,
-      fetchJson,
-      {
-        createActiveWorkout: vi.fn(),
-        updateActiveWorkout: vi.fn(),
-        cancelActiveWorkout: vi.fn(),
-        completeActiveWorkout: vi.fn(),
-      } as any,
-      () => 'now',
-    )
+    createApp(app, fetchJson, createActiveWorkoutApiFixture(), () => 'now')
 
     await flush()
 
@@ -4354,7 +3825,7 @@ describe('workout-controller (createApp)', () => {
     async (dismiss) => {
       registerPbAppRoot()
       const app = document.createElement('pb-app-root') as HTMLElement & {
-        state?: any
+        state?: AppState
       }
       document.body.append(app)
       loadExerciseSummariesMock.mockResolvedValue([
@@ -4446,16 +3917,17 @@ describe('workout-controller (createApp)', () => {
             '[data-station-id="station-1"]',
           ) as HTMLButtonElement
         ).click()
-        if (dismiss === 'Cancel')
-          (
+        if (dismiss === 'Cancel') {
+          ;(
             editor().querySelector(
               '[data-ui-action="dismiss-configurator-exercise-variant-compatibility-picker"]',
             ) as HTMLButtonElement
           ).click()
-        else
+        } else {
           editor().dispatchEvent(
             new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
           )
+        }
       }
       stageAndDismiss()
       ;(
@@ -4538,7 +4010,7 @@ describe('workout-controller (createApp)', () => {
     async (dismiss) => {
       registerPbAppRoot()
       const app = document.createElement('pb-app-root') as HTMLElement & {
-        state?: any
+        state?: AppState
       }
       document.body.append(app)
       loadGymSummariesMock.mockResolvedValue([
@@ -4639,16 +4111,17 @@ describe('workout-controller (createApp)', () => {
             '[data-variant-id="variant-1"]',
           ) as HTMLButtonElement
         ).click()
-        if (dismiss === 'Cancel')
-          (
+        if (dismiss === 'Cancel') {
+          ;(
             editor().querySelector(
               '[data-ui-action="dismiss-configurator-station-compatibility-picker"]',
             ) as HTMLButtonElement
           ).click()
-        else
+        } else {
           editor().dispatchEvent(
             new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
           )
+        }
       }
       stageAndDismiss()
       ;(
@@ -4724,7 +4197,7 @@ describe('workout-controller (createApp)', () => {
   it('clears a saved Variant draft when another Variant editor mounts', async () => {
     registerPbAppRoot()
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     document.body.append(app)
     const variant = {
@@ -4794,7 +4267,7 @@ describe('workout-controller (createApp)', () => {
   it('clears a saved Station draft when another Station editor mounts', async () => {
     registerPbAppRoot()
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     document.body.append(app)
     const station = {
@@ -4864,7 +4337,7 @@ describe('workout-controller (createApp)', () => {
   it('clears a saved Load Profile draft when another Load Profile editor mounts', async () => {
     registerPbAppRoot()
     const app = document.createElement('pb-app-root') as HTMLElement & {
-      state?: any
+      state?: AppState
     }
     document.body.append(app)
     loadLoadProfileSummariesMock.mockResolvedValue([

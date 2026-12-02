@@ -298,7 +298,7 @@ export const handleSettingsAction = (
         typeof nextMaxLoadKgRaw === 'number' &&
         Number.isFinite(nextMaxLoadKgRaw)
           ? Math.floor(nextMaxLoadKgRaw)
-          : NaN
+          : Number.NaN
       event.preventDefault()
 
       const state = getState()

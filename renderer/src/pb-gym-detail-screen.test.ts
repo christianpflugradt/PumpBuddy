@@ -1,3 +1,4 @@
+import { requireFixtureValue } from '../test-support/fixtures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   pbGymDetailScreenTag,
@@ -21,6 +22,7 @@ describe('pb-gym-detail-screen', () => {
     errorMessage: null,
     stationChooser: null,
     detail: {
+      status: 'active',
       id: 'gym-1',
       name: 'Downtown',
       station_count: 2,
@@ -142,11 +144,11 @@ describe('pb-gym-detail-screen', () => {
     stationRow.click()
 
     expect(handler).toHaveBeenCalledTimes(2)
-    expect(handler.mock.calls[0][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail).toEqual({
       action: 'switch-gym-detail-sheet',
       payload: { sheet: 'exercises' },
     })
-    expect(handler.mock.calls[1][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[1])[0].detail).toEqual({
       action: 'open-station-detail',
       payload: { stationId: 'station-a' },
     })
@@ -190,7 +192,7 @@ describe('pb-gym-detail-screen', () => {
     stationlessRow.click()
 
     expect(handler).toHaveBeenCalledTimes(1)
-    expect(handler.mock.calls[0][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail).toEqual({
       action: 'open-gym-variant',
       payload: { variantId: 'variant-stationless' },
     })
@@ -236,7 +238,7 @@ describe('pb-gym-detail-screen', () => {
     options[0]!.click()
 
     expect(handler).toHaveBeenCalledTimes(1)
-    expect(handler.mock.calls[0][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail).toEqual({
       action: 'choose-gym-variant-station',
       payload: { stationId: 'station-a' },
     })
@@ -269,7 +271,7 @@ describe('pb-gym-detail-screen', () => {
     )
 
     expect(handler).toHaveBeenCalledTimes(1)
-    expect(handler.mock.calls[0][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail).toEqual({
       action: 'dismiss-gym-station-chooser',
     })
   })

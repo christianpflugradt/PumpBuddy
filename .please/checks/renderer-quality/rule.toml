@@ -1,9 +1,0 @@
-id = "renderer-quality"
-version = "1.0"
-name = "Renderer quality"
-description = "The renderer passes its complete quality suite"
-run_at = ["pre-push", "check"]
-
-[check]
-command = "make check-renderer"
-timeout_seconds = 1200

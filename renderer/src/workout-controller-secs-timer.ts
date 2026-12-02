@@ -11,7 +11,7 @@ export const parseSecsInputValue = (value: string): number => {
     return 0
   }
 
-  if (/^\d{2}:\d{2}:\d{2}$/.test(trimmed)) {
+  if (/^\d{2}:\d{2}:\d{2}$/u.test(trimmed)) {
     const [hoursText, minutesText, secondsText] = trimmed.split(':')
     const parsedHours = Number.parseInt(hoursText ?? '', 10)
     const parsedMinutes = Number.parseInt(minutesText ?? '', 10)
@@ -130,8 +130,7 @@ export const createSecsTimerController = (params: {
 
     const current = state.workoutPlan.exercises[state.viewState.exerciseIndex]
     if (
-      !current ||
-      current.repetitionKind !== 'SECS' ||
+      current?.repetitionKind !== 'SECS' ||
       !current.isSecsTimerRunning ||
       current.isReadOnly
     ) {
@@ -157,8 +156,7 @@ export const createSecsTimerController = (params: {
       const activeExercise =
         nextState.workoutPlan.exercises[nextState.viewState.exerciseIndex]
       if (
-        !activeExercise ||
-        activeExercise.repetitionKind !== 'SECS' ||
+        activeExercise?.repetitionKind !== 'SECS' ||
         !activeExercise.isSecsTimerRunning ||
         activeExercise.isReadOnly
       ) {

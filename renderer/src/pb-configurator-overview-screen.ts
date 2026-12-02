@@ -46,6 +46,8 @@ const inventoryRows = (
           { label, count: counts.gyms, action },
           { label: 'Stations', count: counts.stations, action },
         ]
+      default:
+        return []
     }
   })
 
@@ -81,9 +83,11 @@ class PbConfiguratorOverviewScreenElement extends HTMLElement {
     this.removeEventListener('click', this.#onClick)
   }
 
-  #onClick = (event: Event): void => {
+  readonly #onClick = (event: Event): void => {
     const target = event.target
-    if (!(target instanceof Element)) return
+    if (!(target instanceof Element)) {
+      return
+    }
 
     if (target.closest('[data-configurator-navigation-toggle]')) {
       this.querySelector<HTMLButtonElement>(
@@ -93,11 +97,15 @@ class PbConfiguratorOverviewScreenElement extends HTMLElement {
     }
 
     const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!actionElement || !this.contains(actionElement)) return
+    if (!(actionElement && this.contains(actionElement))) {
+      return
+    }
     const action = actionElement.dataset.uiAction as
       | ConfiguratorNavigationAction
       | undefined
-    if (!action) return
+    if (!action) {
+      return
+    }
     this.dispatchEvent(
       new CustomEvent('pb-ui-action', {
         bubbles: true,

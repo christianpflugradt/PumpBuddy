@@ -1,9 +1,19 @@
+import { requireFixtureValue } from '../test-support/fixtures'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   pbConfiguratorStationEditorScreenTag,
   registerPbConfiguratorStationEditorScreen,
   type ConfiguratorStationEditorScreenState,
 } from './pb-configurator-station-editor-screen'
+
+type CompatibilityAction = {
+  action: string
+  payload?: unknown
+  respond: (result: { ok: boolean; errorMessage?: string }) => void
+}
+
+const getCompatibilityAction = (event: Event): CompatibilityAction =>
+  (event as CustomEvent<CompatibilityAction>).detail
 
 const createState = (
   status: 'new' | 'active' | 'inactive' = 'new',
@@ -166,8 +176,9 @@ describe('pb-configurator-station-editor-screen', () => {
           respond?: (result: { ok: boolean; errorMessage?: string }) => void
         }>
       ).detail
-      if (detail.action === 'save-configurator-station')
+      if (detail.action === 'save-configurator-station') {
         detail.respond?.({ ok: false, errorMessage: 'Name must be unique.' })
+      }
     })
     const input = el.querySelector<HTMLInputElement>('[data-field="name"]')!
     input.value = 'Updated Tower'
@@ -511,7 +522,8 @@ describe('pb-configurator-station-editor-screen', () => {
     expect(
       handler.mock.calls.some(
         (call) =>
-          call[0].detail.action === 'save-configurator-station-compatibilities',
+          getCompatibilityAction(call[0]).action ===
+          'save-configurator-station-compatibilities',
       ),
     ).toBe(false)
     expect(
@@ -563,9 +575,10 @@ describe('pb-configurator-station-editor-screen', () => {
       },
     }
     const handler = vi.fn((event: Event) => {
-      const detail = (event as CustomEvent<any>).detail
-      if (detail.action === 'save-configurator-station-compatibilities')
+      const detail = getCompatibilityAction(event)
+      if (detail.action === 'save-configurator-station-compatibilities') {
         detail.respond({ ok: true })
+      }
     })
     el.addEventListener('pb-ui-action', handler)
     ;(
@@ -584,7 +597,8 @@ describe('pb-configurator-station-editor-screen', () => {
     expect(
       handler.mock.calls.some(
         (call) =>
-          call[0].detail.action === 'save-configurator-station-compatibilities',
+          getCompatibilityAction(call[0]).action ===
+          'save-configurator-station-compatibilities',
       ),
     ).toBe(false)
     ;(
@@ -599,7 +613,8 @@ describe('pb-configurator-station-editor-screen', () => {
     expect(
       handler.mock.calls.some(
         (call) =>
-          call[0].detail.action === 'save-configurator-station-compatibilities',
+          getCompatibilityAction(call[0]).action ===
+          'save-configurator-station-compatibilities',
       ),
     ).toBe(false)
     ;(
@@ -615,11 +630,13 @@ describe('pb-configurator-station-editor-screen', () => {
         '[data-ui-action="save-configurator-station-compatibilities"]',
       ) as HTMLButtonElement
     ).click()
+    const saveCall = handler.mock.calls.find(
+      (call) =>
+        getCompatibilityAction(call[0]).action ===
+        'save-configurator-station-compatibilities',
+    )
     expect(
-      handler.mock.calls.find(
-        (call) =>
-          call[0].detail.action === 'save-configurator-station-compatibilities',
-      )?.[0].detail.payload,
+      getCompatibilityAction(requireFixtureValue(saveCall)[0]).payload,
     ).toEqual({
       gymId: 'gym-1',
       stationId: 'station-1',
@@ -653,12 +670,13 @@ describe('pb-configurator-station-editor-screen', () => {
       },
     }
     el.addEventListener('pb-ui-action', (event) => {
-      const detail = (event as CustomEvent<any>).detail
-      if (detail.action === 'save-configurator-station-compatibilities')
+      const detail = getCompatibilityAction(event)
+      if (detail.action === 'save-configurator-station-compatibilities') {
         detail.respond({
           ok: false,
           errorMessage: 'Selection is no longer eligible.',
         })
+      }
     })
     ;(
       el.querySelector(
@@ -710,9 +728,10 @@ describe('pb-configurator-station-editor-screen', () => {
       | ((result: { ok: boolean; errorMessage?: string }) => void)
       | undefined
     el.addEventListener('pb-ui-action', (event) => {
-      const detail = (event as CustomEvent<any>).detail
-      if (detail.action === 'save-configurator-station-compatibilities')
+      const detail = getCompatibilityAction(event)
+      if (detail.action === 'save-configurator-station-compatibilities') {
         respond = detail.respond
+      }
     })
     const trigger = el.querySelector<HTMLButtonElement>(
       '[data-ui-action="open-configurator-station-compatibility-picker"]',
@@ -802,9 +821,10 @@ describe('pb-configurator-station-editor-screen', () => {
         | ((result: { ok: boolean; errorMessage?: string }) => void)
         | undefined
       const handler = vi.fn((event: Event) => {
-        const detail = (event as CustomEvent<any>).detail
-        if (detail.action === 'save-configurator-station-compatibilities')
+        const detail = getCompatibilityAction(event)
+        if (detail.action === 'save-configurator-station-compatibilities') {
           respond = detail.respond
+        }
       })
       el.addEventListener('pb-ui-action', handler)
       ;(
@@ -838,13 +858,14 @@ describe('pb-configurator-station-editor-screen', () => {
       expect(
         handler.mock.calls.filter(
           (call) =>
-            call[0].detail.action ===
+            getCompatibilityAction(call[0]).action ===
             'save-configurator-station-compatibilities',
         ),
       ).toHaveLength(1)
       respond!({ ok, errorMessage: 'Selection is no longer eligible.' })
-      if (ok) expect(el.querySelector('[role="dialog"]')).toBeNull()
-      else {
+      if (ok) {
+        expect(el.querySelector('[role="dialog"]')).toBeNull()
+      } else {
         expect(el.textContent).toContain('Selection is no longer eligible.')
         expect(
           el.querySelector(

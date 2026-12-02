@@ -1,3 +1,4 @@
+'use strict'
 const { defineConfig, devices } = require('@playwright/test')
 
 const slowMoMs = Number.parseInt(process.env.PW_SLOWMO ?? '', 10)
@@ -5,14 +6,14 @@ const launchOptions =
   Number.isFinite(slowMoMs) && slowMoMs > 0 ? { slowMo: slowMoMs } : undefined
 const playwrightPort = process.env.PLAYWRIGHT_PORT ?? '41733'
 const playwrightBaseUrl = `http://localhost:${playwrightPort}`
-const isCI = Boolean(process.env.CI)
+const isCi = Boolean(process.env.CI)
 
 module.exports = defineConfig({
   testDir: './ui-smoke',
   timeout: 45 * 1000,
-  retries: isCI ? 1 : 0,
+  retries: isCi ? 1 : 0,
   fullyParallel: false,
-  workers: isCI ? 1 : undefined,
+  workers: isCi ? 1 : undefined,
   reporter: 'list',
   expect: {
     timeout: 10 * 1000,
@@ -39,7 +40,7 @@ module.exports = defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
     // Keep local quality feedback deterministic; CI remains the cross-browser gate.
-    ...(isCI
+    ...(isCi
       ? [
           {
             name: 'firefox',

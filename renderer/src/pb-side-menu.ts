@@ -264,7 +264,7 @@ class PbSideMenuElement extends HTMLElement {
     this.#syncOutsideClickListener()
   }
 
-  #onGlobalPointerDown = (event: Event): void => {
+  readonly #onGlobalPointerDown = (event: Event): void => {
     if (!this.#isOpen) {
       return
     }
@@ -294,14 +294,14 @@ class PbSideMenuElement extends HTMLElement {
     window.removeEventListener('pointerdown', this.#onGlobalPointerDown, true)
   }
 
-  #onClick = (event: Event): void => {
+  readonly #onClick = (event: Event): void => {
     const target = event.target
     if (!(target instanceof Element)) {
       return
     }
 
     const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!actionElement || !this.contains(actionElement)) {
+    if (!(actionElement && this.contains(actionElement))) {
       return
     }
 
@@ -331,7 +331,7 @@ class PbSideMenuElement extends HTMLElement {
     )
   }
 
-  #onKeyDown = (event: KeyboardEvent): void => {
+  readonly #onKeyDown = (event: KeyboardEvent): void => {
     if (event.key !== 'Escape' || !this.#isOpen) {
       return
     }

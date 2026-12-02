@@ -2,29 +2,28 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import ts from 'typescript'
+import { stripTypeScriptTypes } from 'node:module'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rendererRoot = path.resolve(__dirname, '..')
-const srcRoot = path.join(rendererRoot, 'src')
 
 const importPattern =
-  /((?:import|export)\s+(?:type\s+)?(?:[^"']*?\s+from\s+)?|import\s*\(\s*)["'](\.[^"']+)["'](\s*\)?)/g
+  /((?:import|export)\s+(?:type\s+)?(?:[^"']*?\s+from\s+)?|import\s*\(\s*)["'](\.[^"']+)["'](\s*\)?)/gu
 
 const toPosixPath = (value) => value.split(path.sep).join('/')
 
-const resolveTypeScriptImportPath = (specifier, fromRelativePath) => {
+const resolveModulePath = (specifier, fromRelativePath) => {
   if (!specifier.startsWith('.')) {
     return null
   }
 
-  if (specifier.endsWith('.ts')) {
-    return path.resolve(srcRoot, path.dirname(fromRelativePath), specifier)
+  if (specifier.endsWith('.ts') || specifier.endsWith('.js')) {
+    return path.resolve(rendererRoot, path.dirname(fromRelativePath), specifier)
   }
 
   if (path.extname(specifier) === '') {
     return path.resolve(
-      srcRoot,
+      rendererRoot,
       path.dirname(fromRelativePath),
       `${specifier}.ts`,
     )
@@ -35,17 +34,14 @@ const resolveTypeScriptImportPath = (specifier, fromRelativePath) => {
 
 const rewriteRelativeTypeScriptImports = (sourceText, fromRelativePath) =>
   sourceText.replace(importPattern, (fullMatch, prefix, specifier, suffix) => {
-    const resolvedImportPath = resolveTypeScriptImportPath(
-      specifier,
-      fromRelativePath,
-    )
+    const resolvedImportPath = resolveModulePath(specifier, fromRelativePath)
     if (!resolvedImportPath) {
       return fullMatch
     }
 
-    const emittedImportPath = resolvedImportPath.replace(/\.ts$/, '.js')
+    const emittedImportPath = resolvedImportPath.replace(/\.ts$/u, '.js')
     const relativeImportPath = path.relative(
-      path.resolve(srcRoot, path.dirname(fromRelativePath)),
+      path.resolve(rendererRoot, path.dirname(fromRelativePath)),
       emittedImportPath,
     )
     const normalizedImportPath = toPosixPath(
@@ -64,7 +60,7 @@ const collectRelativeTypeScriptImports = (sourceText) =>
         return false
       }
 
-      if (specifier.endsWith('.ts')) {
+      if (specifier.endsWith('.ts') || specifier.endsWith('.js')) {
         return true
       }
 
@@ -79,7 +75,7 @@ const transpileFile = async (relativePath, outputRoot, seen) => {
 
   seen.add(relativePath)
 
-  const sourcePath = path.join(srcRoot, relativePath)
+  const sourcePath = path.join(rendererRoot, relativePath)
   const sourceText = await fs.readFile(sourcePath, 'utf8')
   const rewrittenSource = rewriteRelativeTypeScriptImports(
     sourceText,
@@ -87,38 +83,36 @@ const transpileFile = async (relativePath, outputRoot, seen) => {
   )
 
   for (const specifier of collectRelativeTypeScriptImports(sourceText)) {
-    const resolvedImportPath = resolveTypeScriptImportPath(
-      specifier,
-      relativePath,
-    )
+    const resolvedImportPath = resolveModulePath(specifier, relativePath)
     if (!resolvedImportPath) {
       continue
     }
-    const importedPath = path.relative(srcRoot, resolvedImportPath)
+    const importedPath = path.relative(rendererRoot, resolvedImportPath)
     await transpileFile(importedPath, outputRoot, seen)
   }
 
-  const transpiled = ts.transpileModule(rewrittenSource, {
-    compilerOptions: {
-      module: ts.ModuleKind.ESNext,
-      target: ts.ScriptTarget.ES2022,
-    },
-    fileName: sourcePath,
-  })
+  const transpiled = sourcePath.endsWith('.ts')
+    ? stripTypeScriptTypes(rewrittenSource, {
+        sourceUrl: sourcePath,
+      })
+    : rewrittenSource
 
-  const outputPath = path.join(outputRoot, relativePath.replace(/\.ts$/, '.js'))
+  const outputPath = path.join(
+    outputRoot,
+    relativePath.replace(/\.ts$/u, '.js'),
+  )
   await fs.mkdir(path.dirname(outputPath), { recursive: true })
-  await fs.writeFile(outputPath, transpiled.outputText, 'utf8')
+  await fs.writeFile(outputPath, transpiled, 'utf8')
 }
 
 export const prepareNodeTestEntry = async (entryPoint) => {
   const relativeEntryPoint = path.relative(
-    srcRoot,
+    rendererRoot,
     path.resolve(rendererRoot, entryPoint),
   )
   const outputRoot = await fs.mkdtemp(
     path.join(os.tmpdir(), 'pumpbuddy-renderer-tests-'),
   )
   await transpileFile(relativeEntryPoint, outputRoot, new Set())
-  return path.join(outputRoot, relativeEntryPoint.replace(/\.ts$/, '.js'))
+  return path.join(outputRoot, relativeEntryPoint.replace(/\.ts$/u, '.js'))
 }

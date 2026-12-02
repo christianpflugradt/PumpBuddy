@@ -275,7 +275,9 @@ export const handleScreenNavigationAction = (
     }
     case 'navigate-configurator-exercises': {
       const state = getState()
-      if (!canNavigateFromScreen(state)) return true
+      if (!canNavigateFromScreen(state)) {
+        return true
+      }
       const nextState = shouldClearProgressSelection(state)
         ? clearProgressSelection(state)
         : state
@@ -289,7 +291,9 @@ export const handleScreenNavigationAction = (
     }
     case 'navigate-configurator-training-plans': {
       const state = getState()
-      if (!canNavigateFromScreen(state)) return true
+      if (!canNavigateFromScreen(state)) {
+        return true
+      }
       setState({
         ...state,
         viewState: { screen: 'configurator-training-plans' },
@@ -300,7 +304,9 @@ export const handleScreenNavigationAction = (
     }
     case 'navigate-back-from-configurator-training-plan-create': {
       const state = getState()
-      if (state.viewState.screen !== 'configurator-training-plans') return true
+      if (state.viewState.screen !== 'configurator-training-plans') {
+        return true
+      }
       setState({
         ...state,
         viewState: { screen: 'configurator-training-plans' },
@@ -317,8 +323,9 @@ export const handleScreenNavigationAction = (
       if (
         state.viewState.screen !== 'configurator-training-plans' ||
         !trainingPlanId
-      )
+      ) {
         return true
+      }
       setState({
         ...state,
         viewState: {
@@ -332,8 +339,9 @@ export const handleScreenNavigationAction = (
     }
     case 'navigate-back-from-configurator-training-plan-detail': {
       const state = getState()
-      if (state.viewState.screen !== 'configurator-training-plan-detail')
+      if (state.viewState.screen !== 'configurator-training-plan-detail') {
         return true
+      }
       setState({
         ...state,
         viewState: { screen: 'configurator-training-plans' },
@@ -343,7 +351,9 @@ export const handleScreenNavigationAction = (
     }
     case 'start-configurator-exercise-create': {
       const state = getState()
-      if (state.viewState.screen !== 'configurator-exercises') return true
+      if (state.viewState.screen !== 'configurator-exercises') {
+        return true
+      }
       setState({
         ...state,
         viewState: { screen: 'configurator-exercise-detail', exerciseId: null },
@@ -364,8 +374,9 @@ export const handleScreenNavigationAction = (
         !state.configuratorExercisesScreen?.exercises.some(
           (exercise) => exercise.id === exerciseId,
         )
-      )
+      ) {
         return true
+      }
       setState({
         ...state,
         viewState: { screen: 'configurator-exercise-detail', exerciseId },
@@ -376,7 +387,9 @@ export const handleScreenNavigationAction = (
     }
     case 'navigate-back-from-configurator-exercise-detail': {
       const state = getState()
-      if (state.viewState.screen !== 'configurator-exercise-detail') return true
+      if (state.viewState.screen !== 'configurator-exercise-detail') {
+        return true
+      }
       setState({ ...state, viewState: { screen: 'configurator-exercises' } })
       render()
       return true
@@ -389,8 +402,9 @@ export const handleScreenNavigationAction = (
       if (
         state.viewState.screen !== 'configurator-exercise-detail' ||
         !exerciseId
-      )
+      ) {
         return true
+      }
       setState({
         ...state,
         viewState: {
@@ -416,8 +430,9 @@ export const handleScreenNavigationAction = (
         !state.configuratorExerciseDetailScreen?.variants.some(
           (variant) => variant.id === payload.variantId,
         )
-      )
+      ) {
         return true
+      }
       setState({
         ...state,
         viewState: {
@@ -448,8 +463,9 @@ export const handleScreenNavigationAction = (
         state.viewState.screen !== 'configurator-exercise-variant-detail' ||
         !gymId ||
         !stationId
-      )
+      ) {
         return true
+      }
       setState({
         ...state,
         configuratorGymDetailScreen: {
@@ -475,8 +491,9 @@ export const handleScreenNavigationAction = (
     }
     case 'navigate-back-from-configurator-exercise-variant-detail': {
       const state = getState()
-      if (state.viewState.screen !== 'configurator-exercise-variant-detail')
+      if (state.viewState.screen !== 'configurator-exercise-variant-detail') {
         return true
+      }
       setState({
         ...state,
         viewState: {
@@ -514,8 +531,10 @@ export const handleScreenNavigationAction = (
       const gymId =
         typeof payload?.gymId === 'string' ? payload.gymId.trim() : ''
       if (
-        !gymId ||
-        !state.configuratorGymsScreen?.gyms.some((gym) => gym.id === gymId)
+        !(
+          gymId &&
+          state.configuratorGymsScreen?.gyms.some((gym) => gym.id === gymId)
+        )
       ) {
         return true
       }
@@ -548,8 +567,9 @@ export const handleScreenNavigationAction = (
       if (
         state.viewState.screen !== 'configurator-gym-detail' ||
         state.viewState.gymId === null
-      )
+      ) {
         return true
+      }
       setState({
         ...state,
         viewState: {
@@ -573,8 +593,9 @@ export const handleScreenNavigationAction = (
         state.viewState.screen !== 'configurator-gym-detail' ||
         state.viewState.gymId === null ||
         !stationId
-      )
+      ) {
         return true
+      }
       setState({
         ...state,
         viewState: {
@@ -593,7 +614,9 @@ export const handleScreenNavigationAction = (
     }
     case 'navigate-back-from-configurator-station-detail': {
       const state = getState()
-      if (state.viewState.screen !== 'configurator-station-detail') return true
+      if (state.viewState.screen !== 'configurator-station-detail') {
+        return true
+      }
       if (state.viewState.returnExerciseId && state.viewState.returnVariantId) {
         setState({
           ...state,
@@ -1250,12 +1273,9 @@ export const handleScreenNavigationAction = (
         return true
       }
 
-      if (stationOptions.length === 1) {
-        openStationDetail(
-          state,
-          state.viewState.gymId,
-          stationOptions[0]!.station_id,
-        )
+      const [onlyStation] = stationOptions
+      if (stationOptions.length === 1 && onlyStation) {
+        openStationDetail(state, state.viewState.gymId, onlyStation.station_id)
         return true
       }
 
@@ -1402,7 +1422,7 @@ export const handleScreenNavigationAction = (
       const openedFromExercises = state.viewState.screen === 'exercises'
       const openedFromWorkoutDetail =
         state.viewState.screen === 'workout-detail'
-      if (!openedFromExercises && !openedFromWorkoutDetail) {
+      if (!(openedFromExercises || openedFromWorkoutDetail)) {
         return true
       }
       const workoutDetailSource =

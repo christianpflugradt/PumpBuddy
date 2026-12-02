@@ -65,7 +65,7 @@ class PbConfiguratorGymEditorScreenElement extends HTMLElement {
   #renameWarningOpen = false
   #deleteWarningOpen = false
   #touched = false
-  #textInput = new TextInputBinding(this, ({ field, value }) =>
+  readonly #textInput = new TextInputBinding(this, ({ field, value }) =>
     this.#onTextInput(field, value),
   )
 
@@ -105,7 +105,9 @@ class PbConfiguratorGymEditorScreenElement extends HTMLElement {
 
   #nameError(): string | null {
     const name = this.#nameDraft.trim()
-    if (!name) return 'Name is required.'
+    if (!name) {
+      return 'Name is required.'
+    }
     const currentId = this.#state.detail?.id
     return this.#state.gyms.some(
       (gym) =>
@@ -150,8 +152,10 @@ class PbConfiguratorGymEditorScreenElement extends HTMLElement {
       }),
     )
   }
-  #onTextInput = (field: string, value: string): void => {
-    if (field !== 'name') return
+  readonly #onTextInput = (field: string, value: string): void => {
+    if (field !== 'name') {
+      return
+    }
     this.#nameDraft = value
     this.#touched = true
     this.#submitError = null
@@ -163,10 +167,12 @@ class PbConfiguratorGymEditorScreenElement extends HTMLElement {
     fieldElement?.querySelector('.configurator-field-error')?.remove()
     const input = this.querySelector<HTMLInputElement>('[data-field="name"]')
     if (input) {
-      input.setAttribute('aria-invalid', `${!!error}`)
-      if (error)
+      input.setAttribute('aria-invalid', `${Boolean(error)}`)
+      if (error) {
         input.setAttribute('aria-describedby', 'configurator-gym-name-error')
-      else input.removeAttribute('aria-describedby')
+      } else {
+        input.removeAttribute('aria-describedby')
+      }
     }
     if (error && fieldElement) {
       const message = document.createElement('span')
@@ -178,26 +184,33 @@ class PbConfiguratorGymEditorScreenElement extends HTMLElement {
     const saveButton = this.querySelector<HTMLButtonElement>(
       '[data-ui-action="save-gym"]',
     )
-    if (saveButton)
+    if (saveButton) {
       saveButton.disabled =
         this.#isSaving ||
         this.#isDeleting ||
-        !!error ||
-        (!this.#state.mode.includes('create') && !this.#hasChanges())
+        Boolean(error) ||
+        !(this.#state.mode.includes('create') || this.#hasChanges())
+    }
   }
-  #onClick = (event: Event): void => {
+  readonly #onClick = (event: Event): void => {
     const target = event.target
-    if (!(target instanceof Element)) return
+    if (!(target instanceof Element)) {
+      return
+    }
     const action =
       target.closest<HTMLElement>('[data-ui-action]')?.dataset.uiAction
-    if (!action) return
+    if (!action) {
+      return
+    }
     if (action === 'navigate-back-from-configurator-gym-detail') {
       this.#emit(action)
       return
     }
     if (action === 'start-configurator-station-create') {
       const gymId = this.#state.detail?.id
-      if (gymId) this.#emit(action, { gymId })
+      if (gymId) {
+        this.#emit(action, { gymId })
+      }
       return
     }
     if (action === 'open-configurator-station-detail') {
@@ -205,7 +218,9 @@ class PbConfiguratorGymEditorScreenElement extends HTMLElement {
       const stationId = target
         .closest<HTMLElement>('[data-station-id]')
         ?.dataset.stationId?.trim()
-      if (gymId && stationId) this.#emit(action, { gymId, stationId })
+      if (gymId && stationId) {
+        this.#emit(action, { gymId, stationId })
+      }
       return
     }
     if (action === 'dismiss-historical-rename-warning') {
@@ -235,7 +250,9 @@ class PbConfiguratorGymEditorScreenElement extends HTMLElement {
         this.#render()
         return
       }
-      if (this.#isSaving || this.#isDeleting) return
+      if (this.#isSaving || this.#isDeleting) {
+        return
+      }
       this.#isSaving = true
       this.#renameWarningOpen = false
       this.#submitError = null
@@ -265,7 +282,9 @@ class PbConfiguratorGymEditorScreenElement extends HTMLElement {
     }
     if (action === 'delete-gym') {
       const gymId = this.#state.detail?.id
-      if (!gymId || this.#isSaving || this.#isDeleting) return
+      if (!gymId || this.#isSaving || this.#isDeleting) {
+        return
+      }
       if ((this.#state.stations ?? []).length > 0 && !this.#deleteWarningOpen) {
         this.#deleteWarningOpen = true
         this.#render()
@@ -301,19 +320,19 @@ class PbConfiguratorGymEditorScreenElement extends HTMLElement {
     const disabled =
       this.#isSaving ||
       this.#isDeleting ||
-      !!error ||
-      (!isCreate && !this.#hasChanges())
+      Boolean(error) ||
+      !(isCreate || this.#hasChanges())
     const form = this.#state.isLoading
       ? '<p class="start-status" role="status">Loading gym detail...</p>'
       : this.#state.errorMessage
         ? `<p class="start-error" role="alert">${escapeHtml(this.#state.errorMessage)}</p>`
-        : !isCreate && !detail
-          ? '<p class="start-error" role="alert">Unable to find that Gym right now.</p>'
-          : `
+        : isCreate || detail
+          ? `
       <div class="configurator-editor-card"><label class="configurator-field" for="configurator-gym-name"><span class="configurator-field-label">Name</span><input id="configurator-gym-name" class="configurator-control" data-field="name" value="${escapeHtml(this.#nameDraft)}" required aria-required="true" aria-invalid="${error ? 'true' : 'false'}"${error && this.#touched ? ' aria-describedby="configurator-gym-name-error"' : ''} ${this.#isSaving || this.#isDeleting ? 'disabled' : ''} />${error && this.#touched ? `<span id="configurator-gym-name-error" class="configurator-field-error">${escapeHtml(error)}</span>` : ''}</label>
       ${detail ? `<dl class="configurator-metadata"><div><dt>Status</dt><dd>${formatConfiguratorLifecycleStatus(detail.status)}</dd></div><div><dt>Stations</dt><dd>${(this.#state.stations ?? []).length === 1 ? '1 station' : `${(this.#state.stations ?? []).length} stations`}</dd></div></dl>` : ''}
       ${this.#submitError ? `<p class="start-error" role="alert">${escapeHtml(this.#submitError)}</p>` : ''}
       <div class="configurator-editor-actions"><button type="button" class="configurator-action-primary" data-ui-action="save-gym" ${disabled ? 'disabled' : ''}>${this.#isSaving ? 'Saving...' : isCreate ? 'Create Gym' : 'Save Name'}</button>${canDelete ? `<button type="button" class="configurator-action-danger" data-ui-action="delete-gym" ${this.#isDeleting ? 'disabled' : ''}>${this.#isDeleting ? 'Deleting...' : 'Delete Draft'}</button>` : ''}</div></div>`
+          : '<p class="start-error" role="alert">Unable to find that Gym right now.</p>'
     const stations = this.#state.stations ?? []
     const stationSection =
       !isCreate && detail
@@ -329,7 +348,7 @@ class PbConfiguratorGymEditorScreenElement extends HTMLElement {
           state: import('./pb-confirm-dialog').ConfirmDialogState
         })
       | null
-    if (dialog)
+    if (dialog) {
       dialog.state = this.#renameWarningOpen
         ? {
             accessibleName: 'Historical rename warning',
@@ -350,6 +369,7 @@ class PbConfiguratorGymEditorScreenElement extends HTMLElement {
             confirmLabel: 'Delete',
             intent: 'destructive',
           }
+    }
   }
 }
 
@@ -357,10 +377,11 @@ export const registerPbConfiguratorGymEditorScreen = (): void => {
   if (
     typeof customElements !== 'undefined' &&
     !customElements.get(pbConfiguratorGymEditorScreenTag)
-  )
+  ) {
     customElements.define(
       pbConfiguratorGymEditorScreenTag,
       PbConfiguratorGymEditorScreenElement,
     )
+  }
 }
 registerPbConfiguratorGymEditorScreen()

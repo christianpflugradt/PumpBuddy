@@ -86,24 +86,22 @@ export const selectCompletionProgressMessage = (
 
   const messages = completionProgressMessages[category]
   const selectedIndex = Math.floor(random() * messages.length)
-  return messages[selectedIndex] ?? messages[messages.length - 1]
+  return messages[selectedIndex] ?? messages.at(-1) ?? messages[0]
 }
 
 const resolveProgressCategory = (
   completion: CompletionScreenState['completion'],
 ): CompletionProgressCategory => {
-  if (
-    completion.workoutProgressStatus !== 'AVAILABLE' ||
-    completion.workoutProgress == null
-  ) {
+  const progress = completion.workoutProgress ?? null
+  if (completion.workoutProgressStatus !== 'AVAILABLE' || progress === null) {
     return 'unavailable'
   }
 
-  if (completion.workoutProgress < 0.95) {
+  if (progress < 0.95) {
     return 'lower'
   }
 
-  if (completion.workoutProgress <= 1.03) {
+  if (progress <= 1.03) {
     return 'stable'
   }
 
@@ -153,7 +151,7 @@ const computeDurationMinutes = (
   startedAt: string | null,
   completedAt: string | null,
 ): number => {
-  if (!startedAt || !completedAt) {
+  if (!(startedAt && completedAt)) {
     return 0
   }
 
@@ -167,18 +165,19 @@ const computeDurationMinutes = (
     return 0
   }
 
-  return Math.max(1, Math.floor((completedAtMs - startedAtMs) / 60000))
+  return Math.max(1, Math.floor((completedAtMs - startedAtMs) / 60_000))
 }
 
 const formatDurationDeltaText = (
   actualDurationMinutes: number,
   averageDurationMinutes: number | null | undefined,
 ): string | null => {
-  if (averageDurationMinutes == null || averageDurationMinutes <= 0) {
+  const average = averageDurationMinutes ?? 0
+  if (average <= 0) {
     return null
   }
 
-  const deviationMinutes = actualDurationMinutes - averageDurationMinutes
+  const deviationMinutes = actualDurationMinutes - average
   if (Math.abs(deviationMinutes) < 5) {
     return null
   }
@@ -286,14 +285,14 @@ class PbCompletionScreenElement extends HTMLElement {
     )
   }
 
-  #onClick = (event: Event): void => {
+  readonly #onClick = (event: Event): void => {
     const target = event.target
     if (!(target instanceof Element)) {
       return
     }
 
     const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!actionElement || !this.contains(actionElement)) {
+    if (!(actionElement && this.contains(actionElement))) {
       return
     }
 

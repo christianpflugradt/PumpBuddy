@@ -498,8 +498,7 @@ const renderRepsSetField = (
   controlsDisabled: string,
   inputFeedbackClass: string,
   guidanceLabel: string | null,
-): string => {
-  return `
+): string => `
   <div class="set-row-field set-row-field-editable set-row-field-reps">
     ${
       guidanceLabel
@@ -526,7 +525,6 @@ const renderRepsSetField = (
     </div>
   </div>
 `
-}
 
 const renderRepsPickerSheet = (repsValue: number): string => `
   <div class="secs-picker-layer" role="presentation">
@@ -688,7 +686,10 @@ class PbExerciseScreenElement extends HTMLElement {
     options: [] as number[],
     value: null as number | null,
   }
-  #secsWheelSnapTimers: { minutes: number | null; seconds: number | null } = {
+  readonly #secsWheelSnapTimers: {
+    minutes: number | null
+    seconds: number | null
+  } = {
     minutes: null,
     seconds: null,
   }
@@ -697,11 +698,13 @@ class PbExerciseScreenElement extends HTMLElement {
   #captureInputSelection(): () => void {
     const active = document.activeElement
     if (
-      !(active instanceof HTMLInputElement) ||
-      !this.contains(active) ||
-      !active.id
+      !(
+        active instanceof HTMLInputElement &&
+        this.contains(active) &&
+        active.id
+      )
     ) {
-      return () => {}
+      return () => undefined
     }
 
     const { id, selectionStart, selectionEnd } = active
@@ -764,14 +767,14 @@ class PbExerciseScreenElement extends HTMLElement {
     )
   }
 
-  #onClick = (event: Event): void => {
+  readonly #onClick = (event: Event): void => {
     const target = event.target
     if (!(target instanceof Element)) {
       return
     }
 
     const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!actionElement || !this.contains(actionElement)) {
+    if (!(actionElement && this.contains(actionElement))) {
       return
     }
 
@@ -786,8 +789,7 @@ class PbExerciseScreenElement extends HTMLElement {
       }
       const exerciseStep = this.#getCurrentExerciseStep()
       if (
-        !exerciseStep ||
-        exerciseStep.repetitionKind !== 'SECS' ||
+        exerciseStep?.repetitionKind !== 'SECS' ||
         exerciseStep.isSecsTimerRunning
       ) {
         return
@@ -807,7 +809,7 @@ class PbExerciseScreenElement extends HTMLElement {
         return
       }
       const exerciseStep = this.#getCurrentExerciseStep()
-      if (!exerciseStep || exerciseStep.repetitionKind !== 'REPS') {
+      if (exerciseStep?.repetitionKind !== 'REPS') {
         return
       }
       this.#repsPicker = {
@@ -970,7 +972,7 @@ class PbExerciseScreenElement extends HTMLElement {
     this.#emitUiAction(action)
   }
 
-  #onScroll = (event: Event): void => {
+  readonly #onScroll = (event: Event): void => {
     if (!this.#secsPicker.isOpen) {
       return
     }
@@ -1005,7 +1007,7 @@ class PbExerciseScreenElement extends HTMLElement {
     }, 90)
   }
 
-  #onChange = (event: Event): void => {
+  readonly #onChange = (event: Event): void => {
     const target = event.target
     if (!(target instanceof HTMLSelectElement)) {
       return
@@ -1019,7 +1021,7 @@ class PbExerciseScreenElement extends HTMLElement {
     this.#emitInputAction(action, target.value)
   }
 
-  #onInput = (event: Event): void => {
+  readonly #onInput = (event: Event): void => {
     const target = event.target
     if (!(target instanceof HTMLInputElement)) {
       return
@@ -1106,12 +1108,12 @@ class PbExerciseScreenElement extends HTMLElement {
     }
 
     const rows = wheelElement.querySelectorAll<HTMLElement>('.secs-wheel-row')
-    rows.forEach((row) => {
+    for (const row of rows) {
       const isSelected =
         Number.parseInt(row.dataset.secsValue ?? '', 10) === selected
       row.classList.toggle('secs-wheel-row-selected', isSelected)
       row.setAttribute('aria-selected', String(isSelected))
-    })
+    }
   }
 
   #syncWheelScroll(wheel: 'minutes' | 'seconds', value: number): void {
@@ -1449,8 +1451,9 @@ class PbExerciseScreenElement extends HTMLElement {
                   >
                     ${workoutSave.isSaving ? 'Saving...' : 'Finish Workout'}
                   </button>`
-                : !requiresFallbackConfirmation
-                  ? `<button
+                : requiresFallbackConfirmation
+                  ? ''
+                  : `<button
                       type="button"
                       class="nav-button nav-button-secondary action-button action-button-secondary"
                       data-ui-action="next-exercise"
@@ -1458,7 +1461,6 @@ class PbExerciseScreenElement extends HTMLElement {
                     >
                       ${workoutSave.isSaving ? 'Saving...' : 'Next'}
                     </button>`
-                  : ''
             }
           </div>
         </div>

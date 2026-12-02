@@ -63,7 +63,7 @@ class PbConfiguratorExerciseEditorScreenElement extends HTMLElement {
   #renameWarningOpen = false
   #deleteWarningOpen = false
   #touched = false
-  #textInput = new TextInputBinding(this, ({ field, value }) =>
+  readonly #textInput = new TextInputBinding(this, ({ field, value }) =>
     this.#onTextInput(field, value),
   )
 
@@ -106,7 +106,9 @@ class PbConfiguratorExerciseEditorScreenElement extends HTMLElement {
 
   #nameError(): string | null {
     const name = this.#nameDraft.trim()
-    if (!name) return 'Name is required.'
+    if (!name) {
+      return 'Name is required.'
+    }
     const currentId = this.#state.detail?.id
     return this.#state.exercises.some(
       (exercise) =>
@@ -157,8 +159,10 @@ class PbConfiguratorExerciseEditorScreenElement extends HTMLElement {
     )
   }
 
-  #onTextInput = (field: string, value: string): void => {
-    if (field !== 'name') return
+  readonly #onTextInput = (field: string, value: string): void => {
+    if (field !== 'name') {
+      return
+    }
     this.#nameDraft = value
     this.#touched = true
     this.#submitError = null
@@ -170,13 +174,15 @@ class PbConfiguratorExerciseEditorScreenElement extends HTMLElement {
     fieldElement?.querySelector('.configurator-field-error')?.remove()
     const input = this.querySelector<HTMLInputElement>('[data-field="name"]')
     if (input) {
-      input.setAttribute('aria-invalid', `${!!error}`)
-      if (error)
+      input.setAttribute('aria-invalid', `${Boolean(error)}`)
+      if (error) {
         input.setAttribute(
           'aria-describedby',
           'configurator-exercise-name-error',
         )
-      else input.removeAttribute('aria-describedby')
+      } else {
+        input.removeAttribute('aria-describedby')
+      }
     }
     if (error && fieldElement) {
       const message = document.createElement('span')
@@ -188,23 +194,28 @@ class PbConfiguratorExerciseEditorScreenElement extends HTMLElement {
     const saveButton = this.querySelector<HTMLButtonElement>(
       '[data-ui-action="save-configurator-exercise"]',
     )
-    if (saveButton)
-      saveButton.disabled = this.#isSaving || this.#isDeleting || !!error
+    if (saveButton) {
+      saveButton.disabled = this.#isSaving || this.#isDeleting || Boolean(error)
+    }
   }
 
-  #onClick = (event: Event): void => {
+  readonly #onClick = (event: Event): void => {
     const target = event.target
-    if (!(target instanceof Element)) return
+    if (!(target instanceof Element)) {
+      return
+    }
     const action =
       target.closest<HTMLElement>('[data-ui-action]')?.dataset.uiAction
-    if (!action) return
+    if (!action) {
+      return
+    }
 
     if (action === 'navigate-back-from-configurator-exercise-detail') {
       this.#emit(action)
       return
     }
     if (action === 'start-configurator-exercise-variant-create') {
-      if (this.#state.detail)
+      if (this.#state.detail) {
         this.dispatchEvent(
           new CustomEvent('pb-ui-action', {
             bubbles: true,
@@ -212,12 +223,13 @@ class PbConfiguratorExerciseEditorScreenElement extends HTMLElement {
             detail: { action, payload: { exerciseId: this.#state.detail.id } },
           }),
         )
+      }
       return
     }
     if (action === 'open-configurator-exercise-variant-detail') {
       const variantId =
         target.closest<HTMLElement>('[data-variant-id]')?.dataset.variantId
-      if (this.#state.detail && variantId)
+      if (this.#state.detail && variantId) {
         this.dispatchEvent(
           new CustomEvent('pb-ui-action', {
             bubbles: true,
@@ -228,6 +240,7 @@ class PbConfiguratorExerciseEditorScreenElement extends HTMLElement {
             },
           }),
         )
+      }
       return
     }
     if (action === 'dismiss-historical-rename-warning') {
@@ -257,7 +270,9 @@ class PbConfiguratorExerciseEditorScreenElement extends HTMLElement {
         this.#render()
         return
       }
-      if (this.#isSaving || this.#isDeleting) return
+      if (this.#isSaving || this.#isDeleting) {
+        return
+      }
       this.#isSaving = true
       this.#renameWarningOpen = false
       this.#submitError = null
@@ -287,13 +302,9 @@ class PbConfiguratorExerciseEditorScreenElement extends HTMLElement {
     }
     if (action === 'delete-configurator-exercise') {
       const exercise = this.#state.detail
-      if (
-        !exercise ||
-        exercise.status !== 'new' ||
-        this.#isSaving ||
-        this.#isDeleting
-      )
+      if (exercise?.status !== 'new' || this.#isSaving || this.#isDeleting) {
         return
+      }
       if ((this.#state.variants ?? []).length > 0 && !this.#deleteWarningOpen) {
         this.#deleteWarningOpen = true
         this.#render()
@@ -329,18 +340,18 @@ class PbConfiguratorExerciseEditorScreenElement extends HTMLElement {
     const disabled =
       this.#isSaving ||
       this.#isDeleting ||
-      !!error ||
-      (!isCreate && !this.#hasChanges())
+      Boolean(error) ||
+      !(isCreate || this.#hasChanges())
     const body = this.#state.isLoading
       ? '<p class="start-status" role="status">Loading exercise detail...</p>'
       : this.#state.errorMessage
         ? `<p class="start-error" role="alert">${escapeHtml(this.#state.errorMessage)}</p>`
-        : !isCreate && !detail
-          ? '<p class="start-error" role="alert">Unable to find that Exercise right now.</p>'
-          : (() => {
+        : isCreate || detail
+          ? (() => {
               const variants = this.#state.variants ?? []
-              return `<div class="configurator-editor-card"><label class="configurator-field" for="configurator-exercise-name"><span class="configurator-field-label">Name</span><input id="configurator-exercise-name" class="configurator-control" data-field="name" value="${escapeHtml(this.#nameDraft)}" required aria-required="true" aria-invalid="${error ? 'true' : 'false'}"${error && this.#touched ? ' aria-describedby="configurator-exercise-name-error"' : ''} ${this.#isSaving || this.#isDeleting ? 'disabled' : ''} />${error && this.#touched ? `<span id="configurator-exercise-name-error" class="configurator-field-error">${escapeHtml(error)}</span>` : ''}</label>${detail ? `<dl class="configurator-metadata"><div><dt>Status</dt><dd>${formatConfiguratorLifecycleStatus(detail.status)}</dd></div><div><dt>Variants</dt><dd>${detail.variant_count === 1 ? '1 variant' : `${detail.variant_count} variants`}</dd></div></dl><section class="configurator-exercise-variants" aria-label="Variants"><div class="configurator-editor-actions"><button type="button" class="configurator-action-nested-add" data-ui-action="start-configurator-exercise-variant-create">+ New Variant</button></div>${variants.length ? `<div class="configurator-exercise-list">${variants.map((variant) => `<button type="button" class="configurator-exercise-card configurator-exercise-card--${variant.status}" data-ui-action="open-configurator-exercise-variant-detail" data-variant-id="${escapeHtml(variant.id)}"><span class="configurator-exercise-card-topline"><span class="configurator-exercise-name">${escapeHtml(variant.name)}</span><pb-configurator-status value="${variant.status}"></pb-configurator-status></span><span class="configurator-exercise-card-metadata">${variant.requires_station ? 'Station required' : 'Stationless'} · ${variant.repetition_kind === 'REPS' ? 'Reps' : 'Seconds'}</span></button>`).join('')}</div>` : '<p class="start-copy">No Variants yet.</p>'}</section>` : ''}${this.#submitError ? `<p class="start-error" role="alert">${escapeHtml(this.#submitError)}</p>` : ''}<div class="configurator-editor-actions"><button type="button" class="configurator-action-primary" data-ui-action="save-configurator-exercise" ${disabled ? 'disabled' : ''}>${this.#isSaving ? 'Saving...' : isCreate ? 'Create Exercise' : 'Save Name'}</button>${detail?.status === 'new' ? `<button type="button" class="configurator-action-danger" data-ui-action="delete-configurator-exercise" ${this.#isDeleting ? 'disabled' : ''}>${this.#isDeleting ? 'Deleting...' : 'Delete Draft'}</button>` : ''}</div></div>`
+              return `<div class="configurator-editor-card"><label class="configurator-field" for="configurator-exercise-name"><span class="configurator-field-label">Name</span><input id="configurator-exercise-name" class="configurator-control" data-field="name" value="${escapeHtml(this.#nameDraft)}" required aria-required="true" aria-invalid="${error ? 'true' : 'false'}"${error && this.#touched ? ' aria-describedby="configurator-exercise-name-error"' : ''} ${this.#isSaving || this.#isDeleting ? 'disabled' : ''} />${error && this.#touched ? `<span id="configurator-exercise-name-error" class="configurator-field-error">${escapeHtml(error)}</span>` : ''}</label>${detail ? `<dl class="configurator-metadata"><div><dt>Status</dt><dd>${formatConfiguratorLifecycleStatus(detail.status)}</dd></div><div><dt>Variants</dt><dd>${detail.variant_count === 1 ? '1 variant' : `${detail.variant_count} variants`}</dd></div></dl><section class="configurator-exercise-variants" aria-label="Variants"><div class="configurator-editor-actions"><button type="button" class="configurator-action-nested-add" data-ui-action="start-configurator-exercise-variant-create">+ New Variant</button></div>${variants.length > 0 ? `<div class="configurator-exercise-list">${variants.map((variant) => `<button type="button" class="configurator-exercise-card configurator-exercise-card--${variant.status}" data-ui-action="open-configurator-exercise-variant-detail" data-variant-id="${escapeHtml(variant.id)}"><span class="configurator-exercise-card-topline"><span class="configurator-exercise-name">${escapeHtml(variant.name)}</span><pb-configurator-status value="${variant.status}"></pb-configurator-status></span><span class="configurator-exercise-card-metadata">${variant.requires_station ? 'Station required' : 'Stationless'} · ${variant.repetition_kind === 'REPS' ? 'Reps' : 'Seconds'}</span></button>`).join('')}</div>` : '<p class="start-copy">No Variants yet.</p>'}</section>` : ''}${this.#submitError ? `<p class="start-error" role="alert">${escapeHtml(this.#submitError)}</p>` : ''}<div class="configurator-editor-actions"><button type="button" class="configurator-action-primary" data-ui-action="save-configurator-exercise" ${disabled ? 'disabled' : ''}>${this.#isSaving ? 'Saving...' : isCreate ? 'Create Exercise' : 'Save Name'}</button>${detail?.status === 'new' ? `<button type="button" class="configurator-action-danger" data-ui-action="delete-configurator-exercise" ${this.#isDeleting ? 'disabled' : ''}>${this.#isDeleting ? 'Deleting...' : 'Delete Draft'}</button>` : ''}</div></div>`
             })()
+          : '<p class="start-error" role="alert">Unable to find that Exercise right now.</p>'
     const warning =
       this.#renameWarningOpen || this.#deleteWarningOpen
         ? '<pb-confirm-dialog></pb-confirm-dialog>'
@@ -352,7 +363,7 @@ class PbConfiguratorExerciseEditorScreenElement extends HTMLElement {
         })
       | null
     const variants = this.#state.variants ?? []
-    if (dialog)
+    if (dialog) {
       dialog.state = this.#renameWarningOpen
         ? {
             accessibleName: 'Historical rename warning',
@@ -373,6 +384,7 @@ class PbConfiguratorExerciseEditorScreenElement extends HTMLElement {
             confirmLabel: 'Delete',
             intent: 'destructive',
           }
+    }
   }
 }
 

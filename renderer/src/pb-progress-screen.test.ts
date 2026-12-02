@@ -1,3 +1,4 @@
+import { requireFixtureValue } from '../test-support/fixtures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   pbProgressScreenTag,
@@ -323,10 +324,18 @@ describe('pb-progress-screen', () => {
     gymsEntry.click()
 
     expect(handler).toHaveBeenCalledTimes(4)
-    expect(handler.mock.calls[0][0].detail.action).toBe('navigate-workout')
-    expect(handler.mock.calls[1][0].detail.action).toBe('navigate-history')
-    expect(handler.mock.calls[2][0].detail.action).toBe('navigate-exercises')
-    expect(handler.mock.calls[3][0].detail.action).toBe('navigate-gyms')
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail.action).toBe(
+      'navigate-workout',
+    )
+    expect(requireFixtureValue(handler.mock.calls[1])[0].detail.action).toBe(
+      'navigate-history',
+    )
+    expect(requireFixtureValue(handler.mock.calls[2])[0].detail.action).toBe(
+      'navigate-exercises',
+    )
+    expect(requireFixtureValue(handler.mock.calls[3])[0].detail.action).toBe(
+      'navigate-gyms',
+    )
   })
 
   it('delays heatmap drill-down briefly and marks the tapped tile as launching', () => {

@@ -116,11 +116,16 @@ Canonical API contract:
 
 - `specs/design/api-contract.yaml`
 
-Generate models:
+Prepare the locked renderer dependencies and generator image with `mise run
+setup`. Regenerate the models after editing the contract:
 
 ```bash
 make refresh-api-clients
 ```
+
+The renderer generation target checks the generated TypeScript and emits its
+ES modules and matching declaration files together. Vite loads the modules,
+and the renderer's strict TypeScript check reads the declarations.
 
 Targeted commands:
 

@@ -94,10 +94,20 @@ refresh-backend-api-client:
 		--global-property models,apis=false,supportingFiles=false,modelDocs=false,modelTests=false
 
 refresh-frontend-api-client:
-	rm -rf "$(OPENAPI_RENDERER_LEGACY_OUTPUT)" "$(OPENAPI_RENDERER_OUTPUT)"
+	@test -x renderer/node_modules/.bin/tsc || { echo "Renderer TypeScript missing; run mise run setup." >&2; exit 1; }
+	mkdir -p .cache "$(dir $(OPENAPI_RENDERER_OUTPUT))"
+	@set -eu; \
+	stage=$$(mktemp -d .cache/renderer-openapi.XXXXXX); \
+	trap 'rm -rf "$$stage"' 0; \
 	$(OPENAPI_DOCKER_RUN) generate \
 		-i "/local/$(OPENAPI_CONTRACT)" \
 		-g typescript-fetch \
-		-o "/local/$(OPENAPI_RENDERER_OUTPUT)" \
-		--additional-properties=modelPropertyNaming=original \
-		--global-property models,apis=false,supportingFiles=runtime.ts,modelDocs=false,modelTests=false
+		-o "/local/$$stage/source" \
+		--additional-properties=modelPropertyNaming=original,importFileExtension=.js \
+		--global-property models,apis=false,supportingFiles=runtime.ts,modelDocs=false,modelTests=false; \
+	renderer/node_modules/.bin/tsc --target ES2022 --module ESNext --moduleResolution Bundler \
+		--strict --noEmitOnError --declaration --rootDir "$$stage/source" --outDir "$$stage/client" \
+		"$$stage/source/runtime.ts" "$$stage/source/models/"*.ts; \
+	printf '%s\n' '{"type":"module"}' > "$$stage/client/package.json"; \
+	rm -rf "$(OPENAPI_RENDERER_LEGACY_OUTPUT)" "$(OPENAPI_RENDERER_OUTPUT)"; \
+	mv "$$stage/client" "$(OPENAPI_RENDERER_OUTPUT)"

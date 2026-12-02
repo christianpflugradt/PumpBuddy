@@ -8,6 +8,7 @@ import {
 const createState = (
   status: 'new' | 'active' | 'inactive' = 'new',
 ): ConfiguratorExerciseEditorScreenState => ({
+  variants: [],
   mode: 'edit',
   exercises: [
     { id: 'exercise-1', name: 'Barbell Squat', status, variant_count: 0 },

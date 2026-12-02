@@ -1,3 +1,4 @@
+import { requireFixtureValue } from '../test-support/fixtures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   pbTrainingPlansScreenTag,
@@ -101,7 +102,7 @@ describe('pb-training-plans-screen', () => {
     row.click()
 
     expect(handler).toHaveBeenCalledTimes(1)
-    expect(handler.mock.calls[0][0].detail).toEqual({
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail).toEqual({
       action: 'open-training-plan-detail',
       payload: { trainingPlanId: 'plan-1' },
     })
@@ -176,11 +177,23 @@ describe('pb-training-plans-screen', () => {
     aboutEntry.click()
 
     expect(handler).toHaveBeenCalledTimes(6)
-    expect(handler.mock.calls[0][0].detail.action).toBe('navigate-workout')
-    expect(handler.mock.calls[1][0].detail.action).toBe('navigate-progress')
-    expect(handler.mock.calls[2][0].detail.action).toBe('navigate-gyms')
-    expect(handler.mock.calls[3][0].detail.action).toBe('navigate-history')
-    expect(handler.mock.calls[4][0].detail.action).toBe('navigate-settings')
-    expect(handler.mock.calls[5][0].detail.action).toBe('navigate-about')
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail.action).toBe(
+      'navigate-workout',
+    )
+    expect(requireFixtureValue(handler.mock.calls[1])[0].detail.action).toBe(
+      'navigate-progress',
+    )
+    expect(requireFixtureValue(handler.mock.calls[2])[0].detail.action).toBe(
+      'navigate-gyms',
+    )
+    expect(requireFixtureValue(handler.mock.calls[3])[0].detail.action).toBe(
+      'navigate-history',
+    )
+    expect(requireFixtureValue(handler.mock.calls[4])[0].detail.action).toBe(
+      'navigate-settings',
+    )
+    expect(requireFixtureValue(handler.mock.calls[5])[0].detail.action).toBe(
+      'navigate-about',
+    )
   })
 })

@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitest/config'
-import path from 'path'
+import path from 'node:path'
 
 export default defineConfig({
   test: {
@@ -11,7 +11,6 @@ export default defineConfig({
       provider: 'v8',
       reportsDirectory: path.resolve(process.cwd(), 'coverage'),
       reporter: ['lcov', 'text-summary', 'json'],
-      all: true,
       // thresholds are specified under 'threshold' for V8 provider
       thresholds: {
         global: {

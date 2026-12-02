@@ -1,3 +1,4 @@
+import { requireFixtureValue } from '../test-support/fixtures'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import {
   completionProgressMessages,
@@ -46,7 +47,7 @@ describe('pb-completion-screen', () => {
   ): CompletionScreenState => ({
     plan: createPlan(),
     completion: {
-      startedAt: new Date(Date.now() - 600000).toISOString(),
+      startedAt: new Date(Date.now() - 600_000).toISOString(),
       completedAt: new Date().toISOString(),
       workoutProgress: null,
       workoutProgressStatus: 'NOT_ENOUGH_DATA',
@@ -215,7 +216,7 @@ describe('pb-completion-screen', () => {
     expect(selectCompletionProgressMessage('stable', () => 0.5)).toBe(
       completionProgressMessages.stable[4],
     )
-    expect(selectCompletionProgressMessage('higher', () => 0.999999)).toBe(
+    expect(selectCompletionProgressMessage('higher', () => 0.999_999)).toBe(
       completionProgressMessages.higher[7],
     )
   })
@@ -426,6 +427,8 @@ describe('pb-completion-screen', () => {
     child.dispatchEvent(new MouseEvent('click', { bubbles: true }))
 
     expect(handler).toHaveBeenCalledTimes(1)
-    expect(handler.mock.calls[0][0].detail.action).toBe('return-to-start')
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail.action).toBe(
+      'return-to-start',
+    )
   })
 })

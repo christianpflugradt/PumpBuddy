@@ -194,8 +194,9 @@ describe('pb-configurator-gym-editor-screen', () => {
           respond?: (result: { ok: boolean; errorMessage?: string }) => void
         }>
       ).detail
-      if (detail.action === 'save-configurator-gym')
+      if (detail.action === 'save-configurator-gym') {
         detail.respond?.({ ok: false, errorMessage: 'Name must be unique.' })
+      }
     })
     const input = el.querySelector<HTMLInputElement>('[data-field="name"]')!
     input.value = 'Changed'

@@ -40,7 +40,7 @@ const fallbackOptionLabel = (
 
 class PbFallbackSelectorElement extends HTMLElement {
   #state: FallbackSelectorState | null = null
-  #shadow = this.attachShadow({ mode: 'open' })
+  readonly #shadow = this.attachShadow({ mode: 'open' })
 
   connectedCallback(): void {
     this.#render()
@@ -82,14 +82,14 @@ class PbFallbackSelectorElement extends HTMLElement {
     )
   }
 
-  #onClick = (event: Event): void => {
+  readonly #onClick = (event: Event): void => {
     const target = event.target
     if (!(target instanceof Element)) {
       return
     }
 
     const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!actionElement || !this.#shadow.contains(actionElement)) {
+    if (!(actionElement && this.#shadow.contains(actionElement))) {
       return
     }
 
@@ -101,7 +101,7 @@ class PbFallbackSelectorElement extends HTMLElement {
     this.#emitUiAction(action)
   }
 
-  #onChange = (event: Event): void => {
+  readonly #onChange = (event: Event): void => {
     const target = event.target
     if (!(target instanceof HTMLSelectElement)) {
       return

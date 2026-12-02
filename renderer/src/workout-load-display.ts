@@ -9,7 +9,7 @@ const formatDisplayNumber = (value: number): string => {
     return String(value)
   }
 
-  return value.toFixed(LOAD_DISPLAY_DECIMAL_PLACES).replace(/\.?0+$/, '')
+  return value.toFixed(LOAD_DISPLAY_DECIMAL_PLACES).replace(/\.?0+$/u, '')
 }
 
 export const formatLoadDisplayNumber = (

@@ -180,13 +180,14 @@ const dispatchUnauthorized = (): void => {
     ) {
       window.dispatchEvent(new CustomEvent('pb-unauthorized'))
     }
-  } catch (err) {
+  } catch {
     // best-effort: ignore errors when dispatching in non-browser environments
   }
 }
 
-export const createFetchJson = (fetchImpl: typeof fetch = fetch): FetchJson => {
-  return async <T>(input: string): Promise<T> => {
+export const createFetchJson =
+  (fetchImpl: typeof fetch = fetch): FetchJson =>
+  async <T>(input: string): Promise<T> => {
     const response = await fetchImpl(input, { credentials: 'same-origin' })
 
     if (!response.ok) {
@@ -201,7 +202,6 @@ export const createFetchJson = (fetchImpl: typeof fetch = fetch): FetchJson => {
 
     return (await response.json()) as T
   }
-}
 
 export const loadGymSummaries = async (
   fetchJson: FetchJson,
@@ -462,7 +462,9 @@ export const createActiveWorkoutApi = (
     })
 
     if (!response.ok) {
-      if (response.status === 401) dispatchUnauthorized()
+      if (response.status === 401) {
+        dispatchUnauthorized()
+      }
       throw new RequestError(
         response.status,
         await parseErrorResponse(response),
@@ -482,7 +484,9 @@ export const createActiveWorkoutApi = (
     })
 
     if (!response.ok) {
-      if (response.status === 401) dispatchUnauthorized()
+      if (response.status === 401) {
+        dispatchUnauthorized()
+      }
       throw new RequestError(
         response.status,
         await parseErrorResponse(response),
@@ -500,7 +504,9 @@ export const createActiveWorkoutApi = (
     })
 
     if (!response.ok) {
-      if (response.status === 401) dispatchUnauthorized()
+      if (response.status === 401) {
+        dispatchUnauthorized()
+      }
       throw new RequestError(
         response.status,
         await parseErrorResponse(response),
@@ -696,7 +702,9 @@ export const deleteGym = async (
     credentials: 'same-origin',
   })
   if (!response.ok) {
-    if (response.status === 401) dispatchUnauthorized()
+    if (response.status === 401) {
+      dispatchUnauthorized()
+    }
     throw new RequestError(response.status, await parseErrorResponse(response))
   }
 }
@@ -736,7 +744,9 @@ export const deleteExercise = async (
   )
 
   if (!response.ok) {
-    if (response.status === 401) dispatchUnauthorized()
+    if (response.status === 401) {
+      dispatchUnauthorized()
+    }
     throw new RequestError(response.status, await parseErrorResponse(response))
   }
 }
@@ -778,7 +788,9 @@ export const deleteConfiguratorExerciseVariant = async (
     { method: 'DELETE', credentials: 'same-origin' },
   )
   if (!response.ok) {
-    if (response.status === 401) dispatchUnauthorized()
+    if (response.status === 401) {
+      dispatchUnauthorized()
+    }
     throw new RequestError(response.status, await parseErrorResponse(response))
   }
 }
@@ -818,7 +830,9 @@ export const deleteConfiguratorStation = async (
     { method: 'DELETE', credentials: 'same-origin' },
   )
   if (!response.ok) {
-    if (response.status === 401) dispatchUnauthorized()
+    if (response.status === 401) {
+      dispatchUnauthorized()
+    }
     throw new RequestError(response.status, await parseErrorResponse(response))
   }
 }

@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 export class SummaryPage {
   readonly page: Page
@@ -9,11 +9,11 @@ export class SummaryPage {
 
   async finishWorkout() {
     await this.page
-      .getByRole('button', { name: /complete|finish|abschlie/i })
+      .getByRole('button', { name: /complete|finish|abschlie/iu })
       .click()
   }
 
-  async expectSummaryDetails({
+  expectSummaryDetails({
     deadliftText,
     splitSquatText,
     plankText,
@@ -26,7 +26,7 @@ export class SummaryPage {
     return [deadliftText, splitSquatText, plankText]
   }
 
-  async expectWorkoutFinalized() {
+  expectWorkoutFinalized() {
     // This is a UI assertion placeholder for the test; not asserted directly here
     return true
   }

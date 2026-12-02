@@ -1,3 +1,4 @@
+import { requireFixtureValue } from '../test-support/fixtures'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   pbWorkoutDetailScreenTag,
@@ -95,7 +96,7 @@ describe('pb-workout-detail-screen', () => {
     const heroMetaText =
       el
         .querySelector('.workout-detail-meta')
-        ?.textContent?.replace(/\s+/g, ' ')
+        ?.textContent?.replace(/\s+/gu, ' ')
         .trim() ?? ''
     expect(heroMetaText).toContain(' - ')
     expect(heroMetaText).toContain('Alpha Gym')
@@ -136,7 +137,7 @@ describe('pb-workout-detail-screen', () => {
 
     const state = createState()
     state.detail = {
-      ...state.detail,
+      ...requireFixtureValue(state.detail),
       exercises: [
         {
           training_plan_exercise_id: 'tpe-unilateral',
@@ -246,7 +247,7 @@ describe('pb-workout-detail-screen', () => {
 
     const setLines = Array.from(
       el.querySelectorAll('.workout-detail-set-line'),
-    ).map((node) => node.textContent?.replace(/\s+/g, ' ').trim() ?? '')
+    ).map((node) => node.textContent?.replace(/\s+/gu, ' ').trim() ?? '')
     expect(setLines).toEqual([
       'Set 1 L: 18 kg x 10 R: 18 kg x 9',
       'Set 2 L: 18 kg x 8 R: 18 kg x 8',
@@ -265,7 +266,7 @@ describe('pb-workout-detail-screen', () => {
 
     const state = createState()
     state.detail = {
-      ...state.detail,
+      ...requireFixtureValue(state.detail),
       hero: {
         training_plan_name: 'Recovery',
         started_at: null,
@@ -274,7 +275,7 @@ describe('pb-workout-detail-screen', () => {
         gym_name: null,
       },
       completion_stats: {
-        ...state.detail.completion_stats,
+        ...requireFixtureValue(state.detail).completion_stats,
         exercise_count: 0,
         completed_set_count: 0,
       },
@@ -297,9 +298,9 @@ describe('pb-workout-detail-screen', () => {
 
     const state = createState()
     state.detail = {
-      ...state.detail,
+      ...requireFixtureValue(state.detail),
       completion_stats: {
-        ...state.detail.completion_stats,
+        ...requireFixtureValue(state.detail).completion_stats,
         completed_set_count: 99,
       },
       exercises: [
@@ -355,7 +356,7 @@ describe('pb-workout-detail-screen', () => {
 
     const state = createState()
     state.detail = {
-      ...state.detail,
+      ...requireFixtureValue(state.detail),
       exercises: [
         {
           training_plan_exercise_id: 'tpe-unilateral',

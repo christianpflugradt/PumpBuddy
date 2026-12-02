@@ -156,13 +156,12 @@ const sortedStations = (stations: GymStationOption[]): GymStationOption[] =>
 
 const formatLoadRange = (loads: number[] | null | undefined): string | null => {
   const numericLoads = (loads ?? []).filter((load) => Number.isFinite(load))
-  if (numericLoads.length === 0) {
+  const sortedLoads = [...numericLoads].sort((left, right) => left - right)
+  const first = sortedLoads[0]
+  const last = sortedLoads.at(-1)
+  if (first === undefined || last === undefined) {
     return null
   }
-
-  const sortedLoads = [...numericLoads].sort((left, right) => left - right)
-  const first = sortedLoads[0]!
-  const last = sortedLoads[sortedLoads.length - 1]!
   if (first === last) {
     return formatLoadWithUnitDisplay(first)
   }
@@ -211,14 +210,14 @@ class PbTrainingPlanExerciseDetailScreenElement extends HTMLElement {
     )
   }
 
-  #onClick = (event: Event): void => {
+  readonly #onClick = (event: Event): void => {
     const target = event.target
     if (!(target instanceof Element)) {
       return
     }
 
     const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!actionElement || !this.contains(actionElement)) {
+    if (!(actionElement && this.contains(actionElement))) {
       return
     }
 
@@ -287,7 +286,7 @@ class PbTrainingPlanExerciseDetailScreenElement extends HTMLElement {
   }
 
   #renderStationRows(variant: TrainingPlanExerciseVariantDetail): string {
-    if (!this.#state.selectedGymId || !variant.requires_station) {
+    if (!(this.#state.selectedGymId && variant.requires_station)) {
       return ''
     }
 

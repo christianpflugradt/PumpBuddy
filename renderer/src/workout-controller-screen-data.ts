@@ -99,7 +99,8 @@ export const createScreenDataController = (
       return
     }
 
-    const requestToken = ++workoutDetailLoadToken
+    workoutDetailLoadToken += 1
+    const requestToken = workoutDetailLoadToken
     const state = getState()
 
     setState({
@@ -176,7 +177,8 @@ export const createScreenDataController = (
   }
 
   const loadConfiguratorOverviewScreenData = async (): Promise<void> => {
-    const requestToken = ++configuratorOverviewToken
+    configuratorOverviewToken += 1
+    const requestToken = configuratorOverviewToken
     const state = getState()
     const current = state.configuratorOverviewScreen
     if (current?.isLoading) {
@@ -261,7 +263,8 @@ export const createScreenDataController = (
   }
 
   const loadConfiguratorLoadProfilesScreenData = async (): Promise<void> => {
-    const requestToken = ++configuratorLoadProfilesToken
+    configuratorLoadProfilesToken += 1
+    const requestToken = configuratorLoadProfilesToken
     const state = getState()
     const current = state.configuratorLoadProfilesScreen
     if (current?.isLoading) {
@@ -316,7 +319,8 @@ export const createScreenDataController = (
   }
 
   const loadConfiguratorGymsScreenData = async (): Promise<void> => {
-    const requestToken = ++configuratorGymsToken
+    configuratorGymsToken += 1
+    const requestToken = configuratorGymsToken
     const state = getState()
     const current = state.configuratorGymsScreen
     if (current?.isLoading) {
@@ -368,10 +372,13 @@ export const createScreenDataController = (
   }
 
   const loadConfiguratorExercisesScreenData = async (): Promise<void> => {
-    const requestToken = ++configuratorExercisesToken
+    configuratorExercisesToken += 1
+    const requestToken = configuratorExercisesToken
     const state = getState()
     const current = state.configuratorExercisesScreen
-    if (current?.isLoading) return
+    if (current?.isLoading) {
+      return
+    }
 
     setState({
       ...state,
@@ -386,7 +393,9 @@ export const createScreenDataController = (
 
     try {
       const exercises = await loadExerciseSummaries(fetchJson)
-      if (requestToken !== configuratorExercisesToken) return
+      if (requestToken !== configuratorExercisesToken) {
+        return
+      }
       setState({
         ...getState(),
         configuratorExercisesScreen: {
@@ -398,7 +407,9 @@ export const createScreenDataController = (
       })
       render()
     } catch {
-      if (requestToken !== configuratorExercisesToken) return
+      if (requestToken !== configuratorExercisesToken) {
+        return
+      }
       const nextState = getState()
       setState({
         ...nextState,
@@ -414,7 +425,8 @@ export const createScreenDataController = (
   }
 
   const loadConfiguratorTrainingPlansScreenData = async (): Promise<void> => {
-    const requestToken = ++configuratorTrainingPlansToken
+    configuratorTrainingPlansToken += 1
+    const requestToken = configuratorTrainingPlansToken
     const current = getState().configuratorTrainingPlansScreen
     setState({
       ...getState(),
@@ -441,7 +453,9 @@ export const createScreenDataController = (
           ),
         })),
       )
-      if (requestToken !== configuratorTrainingPlansToken) return
+      if (requestToken !== configuratorTrainingPlansToken) {
+        return
+      }
       setState({
         ...getState(),
         configuratorTrainingPlansScreen: {
@@ -454,7 +468,9 @@ export const createScreenDataController = (
       })
       render()
     } catch {
-      if (requestToken !== configuratorTrainingPlansToken) return
+      if (requestToken !== configuratorTrainingPlansToken) {
+        return
+      }
       const stale = getState().configuratorTrainingPlansScreen
       setState({
         ...getState(),
@@ -473,7 +489,8 @@ export const createScreenDataController = (
   const loadConfiguratorExerciseDetailScreenData = async (
     exerciseId: string,
   ): Promise<void> => {
-    const token = ++configuratorExerciseDetailToken
+    configuratorExerciseDetailToken += 1
+    const token = configuratorExerciseDetailToken
     setState({
       ...getState(),
       configuratorExerciseDetailScreen: {
@@ -489,7 +506,9 @@ export const createScreenDataController = (
         fetchJson,
         exerciseId,
       )
-      if (token !== configuratorExerciseDetailToken) return
+      if (token !== configuratorExerciseDetailToken) {
+        return
+      }
       setState({
         ...getState(),
         configuratorExerciseDetailScreen: {
@@ -501,7 +520,9 @@ export const createScreenDataController = (
       })
       render()
     } catch {
-      if (token !== configuratorExerciseDetailToken) return
+      if (token !== configuratorExerciseDetailToken) {
+        return
+      }
       setState({
         ...getState(),
         configuratorExerciseDetailScreen: {
@@ -518,8 +539,11 @@ export const createScreenDataController = (
   const loadConfiguratorGymDetailScreenData = async (
     gymId: string,
   ): Promise<void> => {
-    if (!gymId.trim()) return
-    const requestToken = ++configuratorGymDetailToken
+    if (!gymId.trim()) {
+      return
+    }
+    configuratorGymDetailToken += 1
+    const requestToken = configuratorGymDetailToken
     setState({
       ...getState(),
       configuratorGymDetailScreen: {
@@ -536,7 +560,9 @@ export const createScreenDataController = (
         loadGymDetail(fetchJson, gymId),
         loadConfiguratorStations(fetchJson, gymId),
       ])
-      if (requestToken !== configuratorGymDetailToken) return
+      if (requestToken !== configuratorGymDetailToken) {
+        return
+      }
       setState({
         ...getState(),
         configuratorGymDetailScreen: {
@@ -548,7 +574,9 @@ export const createScreenDataController = (
         },
       })
     } catch {
-      if (requestToken !== configuratorGymDetailToken) return
+      if (requestToken !== configuratorGymDetailToken) {
+        return
+      }
       setState({
         ...getState(),
         configuratorGymDetailScreen: {
@@ -567,8 +595,11 @@ export const createScreenDataController = (
     gymId: string,
     stationId: string,
   ): Promise<void> => {
-    if (!gymId.trim() || !stationId.trim()) return
-    const requestToken = ++configuratorStationCompatibilityToken
+    if (!(gymId.trim() && stationId.trim())) {
+      return
+    }
+    configuratorStationCompatibilityToken += 1
+    const requestToken = configuratorStationCompatibilityToken
     setState({
       ...getState(),
       configuratorStationCompatibilityScreen: {
@@ -586,7 +617,9 @@ export const createScreenDataController = (
         gymId,
         stationId,
       )
-      if (requestToken !== configuratorStationCompatibilityToken) return
+      if (requestToken !== configuratorStationCompatibilityToken) {
+        return
+      }
       setState({
         ...getState(),
         configuratorStationCompatibilityScreen: {
@@ -598,7 +631,9 @@ export const createScreenDataController = (
         },
       })
     } catch {
-      if (requestToken !== configuratorStationCompatibilityToken) return
+      if (requestToken !== configuratorStationCompatibilityToken) {
+        return
+      }
       setState({
         ...getState(),
         configuratorStationCompatibilityScreen: {
@@ -618,8 +653,11 @@ export const createScreenDataController = (
     exerciseId: string,
     variantId: string,
   ): Promise<void> => {
-    if (!exerciseId.trim() || !variantId.trim()) return
-    const requestToken = ++configuratorExerciseVariantCompatibilityToken
+    if (!(exerciseId.trim() && variantId.trim())) {
+      return
+    }
+    configuratorExerciseVariantCompatibilityToken += 1
+    const requestToken = configuratorExerciseVariantCompatibilityToken
     setState({
       ...getState(),
       configuratorExerciseVariantCompatibilityScreen: {
@@ -637,7 +675,9 @@ export const createScreenDataController = (
         exerciseId,
         variantId,
       )
-      if (requestToken !== configuratorExerciseVariantCompatibilityToken) return
+      if (requestToken !== configuratorExerciseVariantCompatibilityToken) {
+        return
+      }
       setState({
         ...getState(),
         configuratorExerciseVariantCompatibilityScreen: {
@@ -649,7 +689,9 @@ export const createScreenDataController = (
         },
       })
     } catch {
-      if (requestToken !== configuratorExerciseVariantCompatibilityToken) return
+      if (requestToken !== configuratorExerciseVariantCompatibilityToken) {
+        return
+      }
       setState({
         ...getState(),
         configuratorExerciseVariantCompatibilityScreen: {
@@ -671,7 +713,8 @@ export const createScreenDataController = (
       return
     }
 
-    const requestToken = ++configuratorLoadProfileDetailToken
+    configuratorLoadProfileDetailToken += 1
+    const requestToken = configuratorLoadProfileDetailToken
     const state = getState()
     setState({
       ...state,
@@ -952,7 +995,8 @@ export const createScreenDataController = (
       (selectedVersionNumber ?? 0) > 0
         ? (selectedVersionNumber ?? null)
         : null
-    const requestToken = ++trainingPlanDetailLoadToken
+    trainingPlanDetailLoadToken += 1
+    const requestToken = trainingPlanDetailLoadToken
     const state = getState()
     setState({
       ...state,
@@ -1042,7 +1086,8 @@ export const createScreenDataController = (
       return
     }
 
-    const requestToken = ++gymDetailLoadToken
+    gymDetailLoadToken += 1
+    const requestToken = gymDetailLoadToken
     const state = getState()
     setState({
       ...state,
@@ -1100,11 +1145,12 @@ export const createScreenDataController = (
     gymId: string,
     stationId: string,
   ): Promise<void> => {
-    if (!gymId.trim() || !stationId.trim()) {
+    if (!(gymId.trim() && stationId.trim())) {
       return
     }
 
-    const requestToken = ++stationDetailLoadToken
+    stationDetailLoadToken += 1
+    const requestToken = stationDetailLoadToken
     const state = getState()
     setState({
       ...state,

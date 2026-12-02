@@ -9,11 +9,10 @@
   "scripts": {
     "test:ui-smoke": "node ./scripts/run-ui-smoke.mjs",
     "build": "vite build",
-    "check": "node ./scripts/check-editor-input-architecture.mjs && npm run lint && npm run test:coverage && npm run check:clean-ui-smoke-coverage && npm run check:build-ui-smoke && npm run check:test-ui-smoke && npm run coverage:merge-ui-smoke",
+    "check": "node ./scripts/check-editor-input-architecture.mjs && npm run test:coverage && npm run check:clean-ui-smoke-coverage && npm run check:build-ui-smoke && npm run check:test-ui-smoke && npm run coverage:merge-ui-smoke",
     "check:clean-ui-smoke-coverage": "rm -rf coverage/ui-smoke",
     "check:build-ui-smoke": "UI_SMOKE_COVERAGE=1 npm run build",
     "check:test-ui-smoke": "UI_SMOKE_COVERAGE=1 npm run test:ui-smoke",
-    "lint": "node ./scripts/run-lint.mjs",
     "test": "node ./scripts/run-tests.mjs",
     "test:coverage": "node ./scripts/run-coverage.mjs",
     "coverage:check": "node ./scripts/run-coverage.mjs",
@@ -21,7 +20,7 @@
     "vitest": "vitest",
     "vitest:run": "vitest run",
     "vitest:coverage": "vitest run --coverage",
-    "generate:openapi": "make refresh-frontend-api-client",
+    "generate:openapi": "make -C .. refresh-frontend-api-client",
     "start": "vite preview --port 5173"
   },
   "devDependencies": {

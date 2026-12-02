@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 export class WorkoutStepPage {
   readonly page: Page
@@ -9,11 +9,11 @@ export class WorkoutStepPage {
 
   async selectOption(station?: string, variant?: string) {
     if (station) {
-      await this.page.getByLabel(/station/i).selectOption({ label: station })
+      await this.page.getByLabel(/station/iu).selectOption({ label: station })
     }
     if (variant) {
       await this.page
-        .getByLabel(/variant|exercise option/i)
+        .getByLabel(/variant|exercise option/iu)
         .selectOption({ label: variant })
     }
   }
@@ -28,25 +28,25 @@ export class WorkoutStepPage {
     seconds?: number
   }) {
     if (typeof reps === 'number') {
-      await this.page.getByLabel(/reps|repetitions/i).fill('' + reps)
+      await this.page.getByLabel(/reps|repetitions/iu).fill(`${reps}`)
     }
     if (typeof load === 'number') {
-      await this.page.getByLabel(/load|weight/i).fill('' + load)
+      await this.page.getByLabel(/load|weight/iu).fill(`${load}`)
     }
     if (typeof seconds === 'number') {
-      await this.page.getByLabel(/seconds|duration|timer/i).fill('' + seconds)
+      await this.page.getByLabel(/seconds|duration|timer/iu).fill(`${seconds}`)
     }
   }
 
   async confirmSet() {
     await this.page
-      .getByRole('button', { name: /confirm.*set|fertig|absenden/i })
+      .getByRole('button', { name: /confirm.*set|fertig|absenden/iu })
       .click()
   }
 
   async getSetHistoryText() {
     return await this.page
-      .getByRole('region', { name: /set history|verlauf/i })
+      .getByRole('region', { name: /set history|verlauf/iu })
       .innerText()
   }
 

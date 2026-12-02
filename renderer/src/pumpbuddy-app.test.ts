@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { pumpbuddyAppTag, registerAppShell } from './pumpbuddy-app'
 
 const {
   registerPbAppRootMock,
@@ -29,10 +30,8 @@ vi.mock('./workout-controller', () => ({
 }))
 
 vi.mock('./auth-gate', () => ({
-  default: createAuthGateMock,
+  createAuthGate: createAuthGateMock,
 }))
-
-import { pumpbuddyAppTag, registerAppShell } from './pumpbuddy-app'
 
 describe('pumpbuddy-app', () => {
   beforeEach(() => {

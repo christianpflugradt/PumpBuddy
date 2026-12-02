@@ -17,7 +17,7 @@ describe('workout-load-display', () => {
 
   it('returns null for invalid values', () => {
     expect(formatLoadDisplayNumber(null)).toBe(null)
-    expect(formatLoadDisplayNumber(NaN)).toBe(null)
+    expect(formatLoadDisplayNumber(Number.NaN)).toBe(null)
   })
 
   it('formats input display', () => {

@@ -2,9 +2,9 @@ import type { SetSide, SetTrackingMode } from './workout-types'
 
 type CurrentSetPhaseSource = {
   completedSetsCount: number
-  setTrackingMode?: SetTrackingMode | null
-  currentSetIndex?: number
-  currentSetSide?: SetSide
+  setTrackingMode?: SetTrackingMode | null | undefined
+  currentSetIndex?: number | undefined
+  currentSetSide?: SetSide | undefined
 }
 
 export type CurrentSetPhase = {

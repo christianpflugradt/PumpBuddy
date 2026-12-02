@@ -57,7 +57,9 @@ describe('pb-login', () => {
       'header.app-header img.start-banner',
     ) as HTMLImageElement | null
     expect(banner).not.toBeNull()
-    if (!banner) return
+    if (!banner) {
+      return
+    }
     expect(banner.getAttribute('src')).toContain('/images/banner.png')
     expect(banner.getAttribute('alt')).toBe('PumpBuddy banner')
   })
@@ -126,7 +128,9 @@ describe('pb-login', () => {
     const passwordInput = queryPasswordInput(el)
     expect(loginInput).not.toBeNull()
     expect(passwordInput).not.toBeNull()
-    if (!loginInput || !passwordInput) return
+    if (!(loginInput && passwordInput)) {
+      return
+    }
     expect(loginInput.disabled).toBe(true)
     expect(passwordInput.disabled).toBe(true)
   })
@@ -141,7 +145,9 @@ describe('pb-login', () => {
 
     const input = queryLoginInput(el)
     expect(input).not.toBeNull()
-    if (!input) return
+    if (!input) {
+      return
+    }
     const activeElement = document.activeElement as HTMLElement | null
     expect(activeElement?.id).toBe('login')
   })
@@ -164,7 +170,9 @@ describe('pb-login', () => {
     expect(loginInput).not.toBeNull()
     expect(passwordInput).not.toBeNull()
     expect(form).not.toBeNull()
-    if (!loginInput || !passwordInput || !form) return
+    if (!(loginInput && passwordInput && form)) {
+      return
+    }
 
     loginInput.value = 'primary'
     passwordInput.value = 'abc-123'
@@ -197,7 +205,9 @@ describe('pb-login', () => {
     expect(loginInput).not.toBeNull()
     expect(passwordInput).not.toBeNull()
     expect(form).not.toBeNull()
-    if (!loginInput || !passwordInput || !form) return
+    if (!(loginInput && passwordInput && form)) {
+      return
+    }
 
     loginInput.value = ''
     passwordInput.value = ''
@@ -221,7 +231,9 @@ describe('pb-login', () => {
 
     expect(input).not.toBeNull()
     expect(toggle).not.toBeNull()
-    if (!input || !toggle) return
+    if (!(input && toggle)) {
+      return
+    }
 
     expect(input.type).toBe('password')
     expect(toggle.dataset.iconState).toBe('hidden')
@@ -254,11 +266,15 @@ describe('pb-login', () => {
 
     expect(input).not.toBeNull()
     expect(toggle).not.toBeNull()
-    if (!input || !toggle) return
+    if (!(input && toggle)) {
+      return
+    }
 
     const child = toggle.querySelector('svg')
     expect(child).not.toBeNull()
-    if (!child) return
+    if (!child) {
+      return
+    }
 
     child.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     expect(input.type).toBe('text')

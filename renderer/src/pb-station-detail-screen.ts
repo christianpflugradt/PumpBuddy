@@ -107,13 +107,12 @@ const sortedVariantGroups = (
     )
 
 const formatLoadRange = (loads: number[]): string => {
-  if (loads.length === 0) {
+  const sortedLoads = [...loads].sort((left, right) => left - right)
+  const first = sortedLoads[0]
+  const last = sortedLoads.at(-1)
+  if (first === undefined || last === undefined) {
     return 'No loads provided'
   }
-
-  const sortedLoads = [...loads].sort((left, right) => left - right)
-  const first = sortedLoads[0]!
-  const last = sortedLoads[sortedLoads.length - 1]!
   if (first === last) {
     return formatLoadWithUnitDisplay(first)
   }
@@ -130,7 +129,6 @@ class PbStationDetailScreenElement extends HTMLElement {
     isLoading: false,
     errorMessage: null,
     loadProfilePopupOpen: false,
-    backLabel: undefined,
   }
 
   connectedCallback(): void {
@@ -161,14 +159,14 @@ class PbStationDetailScreenElement extends HTMLElement {
     )
   }
 
-  #onClick = (event: Event): void => {
+  readonly #onClick = (event: Event): void => {
     const target = event.target
     if (!(target instanceof Element)) {
       return
     }
 
     const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!actionElement || !this.contains(actionElement)) {
+    if (!(actionElement && this.contains(actionElement))) {
       return
     }
 

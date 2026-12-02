@@ -95,14 +95,14 @@ class PbConfiguratorLoadProfilesScreenElement extends HTMLElement {
     )
   }
 
-  #onClick = (event: Event): void => {
+  readonly #onClick = (event: Event): void => {
     const target = event.target
     if (!(target instanceof Element)) {
       return
     }
 
     const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!actionElement || !this.contains(actionElement)) {
+    if (!(actionElement && this.contains(actionElement))) {
       return
     }
 
@@ -124,7 +124,7 @@ class PbConfiguratorLoadProfilesScreenElement extends HTMLElement {
     this.#emitUiAction(action)
   }
 
-  #onInput = (event: Event): void => {
+  readonly #onInput = (event: Event): void => {
     const target = event.target
     if (
       !(target instanceof HTMLInputElement) ||

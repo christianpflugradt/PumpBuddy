@@ -33,7 +33,6 @@ import {
   suggestStartSetForOption,
   toCanonicalTotalLoadValue,
   toDraftSetInput,
-  toInputLoadValue,
 } from './workout-plan-core'
 
 const toDraftSet = (
@@ -219,8 +218,8 @@ const resolvePersistedExerciseSelection = (
   const isSelectionConfirmedFromPersistedProgress =
     exercise.isFallbackOptionConfirmed ||
     persistedExercise.completed_sets.length > 0 ||
-    persistedExercise.skipped_at != null ||
-    persistedExercise.completed_at != null
+    (persistedExercise.skipped_at ?? null) !== null ||
+    (persistedExercise.completed_at ?? null) !== null
 
   if (exercise.fallbackOptions.length === 0) {
     return {
@@ -395,7 +394,8 @@ const selectBackendDefaultFallbackOption = (
     )
     .sort(
       (left, right) =>
-        left.fallback_selection_rank! - right.fallback_selection_rank!,
+        (left.fallback_selection_rank ?? 0) -
+        (right.fallback_selection_rank ?? 0),
     )
 
   return rankedOptions[0] ?? null
@@ -438,7 +438,8 @@ export const selectDefaultTrainingPlanId = (
         plan.start_selection_rank >= 1,
     )
     .sort(
-      (left, right) => left.start_selection_rank! - right.start_selection_rank!,
+      (left, right) =>
+        (left.start_selection_rank ?? 0) - (right.start_selection_rank ?? 0),
     )
   const rankedDefaultPlan = rankedPlans[0]
 

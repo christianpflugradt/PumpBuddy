@@ -84,8 +84,8 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
   #assessingSave = false
   #saveConfirmation: string | null = null
   #pendingSave: TrainingPlanDefinitionRequest | null = null
-  #modalFocus = new ModalFocus(this)
-  #textInput = new TextInputBinding(this, ({ field, value }) =>
+  readonly #modalFocus = new ModalFocus(this)
+  readonly #textInput = new TextInputBinding(this, ({ field, value }) =>
     this.#onTextInput(field, value),
   )
   connectedCallback(): void {
@@ -110,14 +110,15 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
   }
   set state(value: ConfiguratorTrainingPlanEditorScreenState) {
     this.#state = value
-    const key = value.detail
-      ? `${value.trainingPlanId}:${value.detail.selected_version_number}`
+    const detail = value.detail
+    const key = detail
+      ? `${value.trainingPlanId}:${detail.selected_version_number}`
       : ''
-    if (key && key !== this.#loaded) {
+    if (detail && key !== this.#loaded) {
       this.#loaded = key
-      this.#name = value.detail!.name
-      this.#draft = value
-        .detail!.exercises.map((item) => ({
+      this.#name = detail.name
+      this.#draft = detail.exercises
+        .map((item) => ({
           exerciseId: this.#exerciseFor(item.variants[0]?.variant_id ?? ''),
           variantIds: item.variants.map((variant) => variant.variant_id),
           position: item.exercise_position,
@@ -125,18 +126,22 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
         }))
         .filter((item) => item.exerciseId)
       this.#guidance = Object.fromEntries(
-        value
-          .detail!.exercises.map((item) => [
+        detail.exercises
+          .map((item) => [
             this.#exerciseFor(item.variants[0]?.variant_id ?? ''),
             {
               defaults: { ...item.default_guidance },
               overrides: Object.fromEntries(
-                item.variants
-                  .filter((variant) => variant.guidance_override)
-                  .map((variant) => [
-                    variant.variant_id,
-                    { ...variant.guidance_override! },
-                  ]),
+                item.variants.flatMap((variant) =>
+                  variant.guidance_override
+                    ? [
+                        [
+                          variant.variant_id,
+                          { ...variant.guidance_override },
+                        ] as const,
+                      ]
+                    : [],
+                ),
               ),
             },
           ])
@@ -235,19 +240,26 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
   }
   #hasGuidanceChanges(): boolean {
     const detail = this.#state.detail
-    if (!detail || !this.#guidanceDirty) return false
+    if (!(detail && this.#guidanceDirty)) {
+      return false
+    }
     return detail.exercises.some((exercise) => {
       const exerciseId = this.#exerciseFor(
         exercise.variants[0]?.variant_id ?? '',
       )
-      if (!exerciseId) return false
+      if (!exerciseId) {
+        return false
+      }
       const draft = this.#guidanceFor(exerciseId)
-      if (!this.#sameGuidance(draft.defaults, exercise.default_guidance))
+      if (!this.#sameGuidance(draft.defaults, exercise.default_guidance)) {
         return true
+      }
       const expected = Object.fromEntries(
-        exercise.variants
-          .filter((variant) => variant.guidance_override)
-          .map((variant) => [variant.variant_id, variant.guidance_override!]),
+        exercise.variants.flatMap((variant) =>
+          variant.guidance_override
+            ? [[variant.variant_id, variant.guidance_override] as const]
+            : [],
+        ),
       )
       const ids = new Set([
         ...Object.keys(expected),
@@ -255,31 +267,39 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
       ])
       return [...ids].some(
         (id) =>
-          !expected[id] ||
-          !draft.overrides[id] ||
-          !this.#sameGuidance(draft.overrides[id], expected[id]),
+          !(
+            expected[id] &&
+            draft.overrides[id] &&
+            this.#sameGuidance(draft.overrides[id], expected[id])
+          ),
       )
     })
   }
   #hasDraftChanges(): boolean {
     const detail = this.#state.detail
-    if (!detail || this.#name !== detail.name) return Boolean(detail)
+    if (!detail || this.#name !== detail.name) {
+      return Boolean(detail)
+    }
     const original = detail.exercises.map((exercise) => ({
       exerciseId: this.#exerciseFor(exercise.variants[0]?.variant_id ?? ''),
-      variantIds: exercise.variants.map((variant) => variant.variant_id).sort(),
+      variantIds: exercise.variants
+        .map((variant) => variant.variant_id)
+        .sort((left, right) => left.localeCompare(right)),
     }))
     if (
       this.#draft.length !== original.length ||
-      this.#draft.some(
-        (draft, index) =>
-          draft.exerciseId !== original[index]?.exerciseId ||
-          draft.variantIds.length !== original[index].variantIds.length ||
-          draft.variantIds.some(
-            (id) => !original[index].variantIds.includes(id),
-          ),
-      )
-    )
+      this.#draft.some((draft, index) => {
+        const previous = original[index]
+        return (
+          !previous ||
+          draft.exerciseId !== previous.exerciseId ||
+          draft.variantIds.length !== previous.variantIds.length ||
+          draft.variantIds.some((id) => !previous.variantIds.includes(id))
+        )
+      })
+    ) {
       return true
+    }
     return this.#hasGuidanceChanges()
   }
   #emitDraftState(): void {
@@ -315,14 +335,16 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
   #guidanceOverlayValues(
     overlay: GuidanceOverlay,
   ): TrainingPlanGuidanceValues | null {
-    const parse = (value: string, label: string): number | null | 'invalid' => {
-      if (!value.trim()) return null
+    const parse = (value: string): number | null | 'invalid' => {
+      if (!value.trim()) {
+        return null
+      }
       const parsed = Number(value)
       return Number.isInteger(parsed) && parsed > 0 ? parsed : 'invalid'
     }
-    const targetSets = parse(overlay.targetSets, 'Target sets'),
-      repMin = parse(overlay.repMin, 'Minimum repetitions'),
-      repMax = parse(overlay.repMax, 'Maximum repetitions')
+    const targetSets = parse(overlay.targetSets)
+    const repMin = parse(overlay.repMin)
+    const repMax = parse(overlay.repMax)
     if (
       targetSets === 'invalid' ||
       repMin === 'invalid' ||
@@ -343,7 +365,9 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
   }
   #saveGuidanceOverlay(): void {
     const overlay = this.#guidanceOverlay
-    if (!overlay) return
+    if (!overlay) {
+      return
+    }
     const values = this.#guidanceOverlayValues(overlay)
     if (!values) {
       this.#render()
@@ -351,7 +375,9 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
     }
     const current = this.#guidanceFor(overlay.exerciseId)
     const overrides = { ...current.overrides }
-    if (overlay.variantId) overrides[overlay.variantId] = values
+    if (overlay.variantId) {
+      overrides[overlay.variantId] = values
+    }
     this.#guidance = {
       ...this.#guidance,
       [overlay.exerciseId]: {
@@ -367,7 +393,9 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
   }
   #clearVariantGuidance(): void {
     const overlay = this.#guidanceOverlay
-    if (!overlay?.variantId) return
+    if (!overlay?.variantId) {
+      return
+    }
     const current = this.#guidanceFor(overlay.exerciseId)
     const overrides = { ...current.overrides }
     delete overrides[overlay.variantId]
@@ -414,7 +442,7 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
           this.#render()
           return
         }
-        const renamed = this.#state.detail!.name !== request.name
+        const renamed = this.#state.detail?.name !== request.name
         const existingOverrides = this.#existingOverrideCount()
         if (
           renamed ||
@@ -442,7 +470,9 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
             .filter(Boolean)
             .join(' ')
           this.#render()
-        } else this.#save(request)
+        } else {
+          this.#save(request)
+        }
       },
     )
   }
@@ -454,7 +484,9 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
       { trainingPlanId: this.#state.trainingPlanId, request },
       (result) => {
         this.#saving = false
-        if (result.ok) this.#guidanceDirty = false
+        if (result.ok) {
+          this.#guidanceDirty = false
+        }
         this.#error = result.ok
           ? null
           : (result.errorMessage ?? 'Unable to save training plan right now.')
@@ -466,25 +498,33 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
     if (field === 'plan-name') {
       this.#name = value
       this.#emitDraftState()
-    } else if (field === 'exercise-search') this.#exerciseQuery = value
-    else if (field === 'variant-picker-search') this.#variantPickerQuery = value
-    else if (field.startsWith('guidance-') && this.#guidanceOverlay) {
+    } else if (field === 'exercise-search') {
+      this.#exerciseQuery = value
+    } else if (field === 'variant-picker-search') {
+      this.#variantPickerQuery = value
+    } else if (field.startsWith('guidance-') && this.#guidanceOverlay) {
       /* Uncommitted guidance overlay values are not an exit draft. */ const name =
         field.slice('guidance-'.length) as 'targetSets' | 'repMin' | 'repMax'
       this.#guidanceOverlay[name] = value
       this.#guidanceOverlay.error = null
-    } else return
+    } else {
+      return
+    }
     this.#error = null
     this.#render()
   }
-  #onKeyDown = (event: KeyboardEvent) => {
+  readonly #onKeyDown = (event: KeyboardEvent) => {
     this.#modalFocus.handleKeyDown(
       event,
       this.querySelector<HTMLElement>('[role=dialog]'),
       () => {
-        if (this.#guidanceOverlay) this.#dismissGuidanceOverlay()
-        else if (this.#variantPickerExerciseId) this.#dismissVariantPicker()
-        else if (this.#exercisePickerOpen) this.#dismissExercisePicker()
+        if (this.#guidanceOverlay) {
+          this.#dismissGuidanceOverlay()
+        } else if (this.#variantPickerExerciseId) {
+          this.#dismissVariantPicker()
+        } else if (this.#exercisePickerOpen) {
+          this.#dismissExercisePicker()
+        }
       },
     )
   }
@@ -512,25 +552,32 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
     this.#render()
     this.#modalFocus.close()
   }
-  #onPointerDown = (event: PointerEvent) => {
+  readonly #onPointerDown = (event: PointerEvent) => {
     const target = event.target
-    if (!this.#reordering || !(target instanceof Element)) return
+    if (!(this.#reordering && target instanceof Element)) {
+      return
+    }
     const handle = target.closest<HTMLElement>('[data-reorder-handle]')
     const exerciseId = handle?.dataset.exerciseId ?? ''
     if (
-      !handle ||
-      !this.contains(handle) ||
-      !this.#draft.some((item) => item.exerciseId === exerciseId)
-    )
+      !(
+        handle &&
+        this.contains(handle) &&
+        this.#draft.some((item) => item.exerciseId === exerciseId)
+      )
+    ) {
       return
+    }
     event.preventDefault()
     this.#dragging = { exerciseId, pointerId: event.pointerId }
     this.#insertionExerciseId = exerciseId
     this.#insertionAfterExerciseId = null
   }
-  #onPointerMove = (event: PointerEvent) => {
+  readonly #onPointerMove = (event: PointerEvent) => {
     const dragging = this.#dragging
-    if (!dragging || event.pointerId !== dragging.pointerId) return
+    if (!dragging || event.pointerId !== dragging.pointerId) {
+      return
+    }
     const list = this.querySelector<HTMLElement>(
       '.configurator-training-plan-reorder-list',
     )
@@ -539,10 +586,15 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
         '.configurator-training-plan-reorder-row',
       ),
     ]
-    if (!list || rows.length === 0) return
+    if (!list || rows.length === 0) {
+      return
+    }
     const bounds = list.getBoundingClientRect()
-    if (event.clientY < bounds.top + 48) list.scrollBy?.({ top: -24 })
-    else if (event.clientY > bounds.bottom - 48) list.scrollBy?.({ top: 24 })
+    if (event.clientY < bounds.top + 48) {
+      list.scrollBy?.({ top: -24 })
+    } else if (event.clientY > bounds.bottom - 48) {
+      list.scrollBy?.({ top: 24 })
+    }
     const target = rows.find(
       (row) =>
         event.clientY <
@@ -556,7 +608,9 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
     const to = target
       ? this.#draft.findIndex((item) => item.exerciseId === targetId)
       : this.#draft.length
-    if (from < 0 || to < 0) return
+    if (from < 0 || to < 0) {
+      return
+    }
     this.#insertionExerciseId = targetId || null
     this.#insertionAfterExerciseId = target
       ? null
@@ -564,6 +618,9 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
     if (from !== to) {
       const next = [...this.#draft]
       const [moved] = next.splice(from, 1)
+      if (!moved) {
+        return
+      }
       next.splice(target && from < to ? to - 1 : to, 0, moved)
       this.#draft = next.map((item, index) => ({
         ...item,
@@ -573,21 +630,28 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
     }
     this.#render()
   }
-  #onPointerUp = (event: PointerEvent) => {
-    if (!this.#dragging || event.pointerId !== this.#dragging.pointerId) return
+  readonly #onPointerUp = (event: PointerEvent) => {
+    if (!this.#dragging || event.pointerId !== this.#dragging.pointerId) {
+      return
+    }
     this.#dragging = null
     this.#insertionExerciseId = null
     this.#insertionAfterExerciseId = null
     this.#render()
   }
-  #onClick = (event: Event) => {
+  readonly #onClick = (event: Event) => {
     const target = event.target
-    if (!(target instanceof Element)) return
+    if (!(target instanceof Element)) {
+      return
+    }
     const button = target.closest<HTMLElement>('[data-ui-action]')
-    if (!button || !this.contains(button)) return
+    if (!(button && this.contains(button))) {
+      return
+    }
     const action = button.dataset.uiAction
-    if (action === 'navigate-back-from-configurator-training-plan-detail')
+    if (action === 'navigate-back-from-configurator-training-plan-detail') {
       return this.#emit(action)
+    }
     if (action === 'start-plan-exercise-reorder') {
       this.#reordering = true
       this.#render()
@@ -611,8 +675,9 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
     }
     if (action === 'open-plan-variant-picker') {
       const exerciseId = button.dataset.exerciseId ?? ''
-      if (this.#exercise(exerciseId))
+      if (this.#exercise(exerciseId)) {
         this.#openVariantPicker(exerciseId, button)
+      }
       return
     }
     if (action === 'dismiss-plan-variant-picker') {
@@ -647,8 +712,8 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
       return
     }
     if (action === 'add-plan-variant') {
-      const exerciseId = button.dataset.exerciseId ?? '',
-        variantId = button.dataset.variantId ?? ''
+      const exerciseId = button.dataset.exerciseId ?? ''
+      const variantId = button.dataset.variantId ?? ''
       const item = this.#draft.find(
         (candidate) => candidate.exerciseId === exerciseId,
       )
@@ -669,8 +734,8 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
       return
     }
     if (action === 'remove-plan-variant') {
-      const exerciseId = button.dataset.exerciseId ?? '',
-        variantId = button.dataset.variantId ?? ''
+      const exerciseId = button.dataset.exerciseId ?? ''
+      const variantId = button.dataset.variantId ?? ''
       const item = this.#draft.find(
         (candidate) => candidate.exerciseId === exerciseId,
       )
@@ -683,15 +748,17 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
     }
     if (action === 'open-exercise-guidance') {
       const exerciseId = button.dataset.exerciseId ?? ''
-      if (this.#exercise(exerciseId))
+      if (this.#exercise(exerciseId)) {
         this.#openGuidanceOverlay(exerciseId, null, button)
+      }
       return
     }
     if (action === 'open-variant-guidance') {
-      const exerciseId = button.dataset.exerciseId ?? '',
-        variantId = button.dataset.variantId ?? ''
-      if (this.#exercise(exerciseId) && variantId)
+      const exerciseId = button.dataset.exerciseId ?? ''
+      const variantId = button.dataset.variantId ?? ''
+      if (this.#exercise(exerciseId) && variantId) {
         this.#openGuidanceOverlay(exerciseId, variantId, button)
+      }
       return
     }
     if (action === 'dismiss-guidance-overlay') {
@@ -716,26 +783,30 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
       const request = this.#pendingSave
       this.#saveConfirmation = null
       this.#pendingSave = null
-      if (request) this.#save(request)
-      else this.#render()
+      if (request) {
+        this.#save(request)
+      } else {
+        this.#render()
+      }
       return
     }
     if (
       action !== 'save-configurator-training-plan' ||
       this.#saving ||
       this.#assessingSave
-    )
+    ) {
       return
+    }
     if (
       !this.#name.trim() ||
       this.#draft.length === 0 ||
       this.#draft.some((item) => item.variantIds.length === 0)
     ) {
-      this.#error = !this.#name.trim()
-        ? 'Plan name is required.'
-        : this.#draft.length === 0
+      this.#error = this.#name.trim()
+        ? this.#draft.length === 0
           ? 'Add at least one Exercise.'
           : 'Choose at least one Variant for every Exercise.'
+        : 'Plan name is required.'
       this.#render()
       return
     }
@@ -766,7 +837,9 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
   }
   #renderGuidanceOverlay(): string {
     const overlay = this.#guidanceOverlay
-    if (!overlay) return ''
+    if (!overlay) {
+      return ''
+    }
     const exercise = this.#exercise(overlay.exerciseId)
     const variant = overlay.variantId
       ? exercise?.variants.find((item) => item.id === overlay.variantId)
@@ -788,7 +861,9 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
     return `<div class="secs-picker-layer" role="presentation"><button type="button" class="secs-picker-backdrop" data-ui-action="dismiss-guidance-overlay" aria-label="Close guidance editor"></button><section class="secs-picker-sheet configurator-load-profile-picker configurator-guidance-overlay" role="dialog" aria-modal="true" aria-labelledby="configurator-guidance-title"><header class="configurator-load-profile-picker-header"><h2 id="configurator-guidance-title" class="secs-picker-title">${esc(guidanceSubject)} · Guidance</h2>${isException ? `<p class="start-copy">Inherited: ${esc(inherited)}</p>` : ''}</header><div class="configurator-guidance-fields"><label class="configurator-field" for="configurator-training-plan-guidance-target-sets"><span class="configurator-field-label">Target sets</span><input id="configurator-training-plan-guidance-target-sets" class="configurator-control" type="number" min="1" inputmode="numeric" data-field="guidance-targetSets" value="${esc(overlay.targetSets)}" aria-required="false" aria-invalid="${overlay.error ? 'true' : 'false'}"${errorAttributes} /></label><label class="configurator-field" for="configurator-training-plan-guidance-min-reps"><span class="configurator-field-label">Min reps</span><input id="configurator-training-plan-guidance-min-reps" class="configurator-control" type="number" min="1" inputmode="numeric" data-field="guidance-repMin" value="${esc(overlay.repMin)}" aria-required="false" aria-invalid="${overlay.error ? 'true' : 'false'}"${errorAttributes} /></label><label class="configurator-field" for="configurator-training-plan-guidance-max-reps"><span class="configurator-field-label">Max reps</span><input id="configurator-training-plan-guidance-max-reps" class="configurator-control" type="number" min="1" inputmode="numeric" data-field="guidance-repMax" value="${esc(overlay.repMax)}" aria-required="false" aria-invalid="${overlay.error ? 'true' : 'false'}"${errorAttributes} /></label></div>${overlay.error ? `<p id="configurator-training-plan-guidance-error" class="start-error" role="alert">${esc(overlay.error)}</p>` : ''}<div class="configurator-guidance-actions">${hasVariantOverride ? '<button type="button" class="configurator-action-secondary configurator-guidance-inherit" data-ui-action="clear-variant-guidance">Use inherited guidance</button>' : ''}<div class="configurator-guidance-primary-actions"><button type="button" class="configurator-action-dismiss" data-ui-action="dismiss-guidance-overlay">Cancel</button><button type="button" class="configurator-action-primary" data-ui-action="save-guidance-overlay">Save guidance</button></div></div></section></div>`
   }
   #renderExercisePicker(available: ExerciseOption[]): string {
-    if (!this.#exercisePickerOpen) return ''
+    if (!this.#exercisePickerOpen) {
+      return ''
+    }
     return `<div class="secs-picker-layer" role="presentation"><button type="button" class="secs-picker-backdrop" data-ui-action="dismiss-plan-exercise-picker" aria-label="Close Exercise picker"></button><section class="secs-picker-sheet configurator-load-profile-picker" role="dialog" aria-modal="true" aria-labelledby="configurator-plan-exercise-picker-title"><header class="configurator-load-profile-picker-header"><h2 id="configurator-plan-exercise-picker-title" class="secs-picker-title">Add Exercise</h2><input class="configurator-control" type="search" data-field="exercise-search" value="${esc(this.#exerciseQuery)}" placeholder="Search Exercises" aria-label="Search Exercises" autocomplete="off" /></header><div class="configurator-load-profile-picker-options" role="listbox" aria-label="Available Exercises">${available.length === 0 ? '<p class="start-copy">No Exercises available to add.</p>' : available.map((exercise) => `<button type="button" class="configurator-load-profile-picker-option" data-ui-action="add-plan-exercise" data-exercise-id="${esc(exercise.id)}" role="option"><span>${esc(exercise.name)}</span></button>`).join('')}</div></section></div>`
   }
   #renderVariantPicker(): string {
@@ -797,7 +872,9 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
       ? this.#draft.find((item) => item.exerciseId === exerciseId)
       : null
     const exercise = exerciseId ? this.#exercise(exerciseId) : null
-    if (!draft || !exercise) return ''
+    if (!(draft && exercise)) {
+      return ''
+    }
     const choices = exercise.variants.filter(
       (variant) =>
         !draft.variantIds.includes(variant.id) &&
@@ -825,7 +902,9 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
     const rows = this.#draft
       .map((draft) => {
         const exercise = this.#exercise(draft.exerciseId)
-        if (!exercise) return ''
+        if (!exercise) {
+          return ''
+        }
         const guidance = this.#guidanceFor(draft.exerciseId)
         const chosen = draft.variantIds
           .map((id) => {
@@ -868,21 +947,23 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
           state: import('./pb-confirm-dialog').ConfirmDialogState
         })
       | null
-    if (dialog)
+    if (dialog && this.#saveConfirmation) {
       dialog.state = {
         accessibleName: 'Save training plan changes',
-        message: this.#saveConfirmation!,
+        message: this.#saveConfirmation,
         dismissAction: 'dismiss-training-plan-save-confirmation',
         dismissLabel: 'Keep Editing',
         confirmAction: 'confirm-training-plan-save',
         confirmLabel: 'Save Changes',
       }
+    }
   }
 }
 export const registerPbConfiguratorTrainingPlanEditorScreen = (): void => {
-  if (!customElements.get(pbConfiguratorTrainingPlanEditorScreenTag))
+  if (!customElements.get(pbConfiguratorTrainingPlanEditorScreenTag)) {
     customElements.define(
       pbConfiguratorTrainingPlanEditorScreenTag,
       PbConfiguratorTrainingPlanEditorScreenElement,
     )
+  }
 }

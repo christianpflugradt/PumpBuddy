@@ -42,15 +42,15 @@ class PbConfiguratorTrainingPlansScreenElement extends HTMLElement {
   }
   #name = ''
   #exerciseId = ''
-  #variantIds = new Set<string>()
+  readonly #variantIds = new Set<string>()
   #exercisePickerOpen = false
   #exerciseQuery = ''
   #variantPickerOpen = false
   #variantQuery = ''
   #submitError: string | null = null
   #isSaving = false
-  #modalFocus = new ModalFocus(this)
-  #textInput = new TextInputBinding(this, ({ field, value }) =>
+  readonly #modalFocus = new ModalFocus(this)
+  readonly #textInput = new TextInputBinding(this, ({ field, value }) =>
     this.#onTextInput(field, value),
   )
 
@@ -112,19 +112,26 @@ class PbConfiguratorTrainingPlansScreenElement extends HTMLElement {
     if (field === 'plan-name') {
       this.#name = value
       this.#emitDraftState()
-    } else if (field === 'exercise-search') this.#exerciseQuery = value
-    else if (field === 'variant-search') this.#variantQuery = value
-    else return
+    } else if (field === 'exercise-search') {
+      this.#exerciseQuery = value
+    } else if (field === 'variant-search') {
+      this.#variantQuery = value
+    } else {
+      return
+    }
     this.#submitError = null
     this.#render()
   }
-  #onKeyDown = (event: KeyboardEvent): void => {
+  readonly #onKeyDown = (event: KeyboardEvent): void => {
     this.#modalFocus.handleKeyDown(
       event,
       this.querySelector<HTMLElement>('[role=dialog]'),
       () => {
-        if (this.#variantPickerOpen) this.#dismissVariantPicker()
-        else if (this.#exercisePickerOpen) this.#dismissExercisePicker()
+        if (this.#variantPickerOpen) {
+          this.#dismissVariantPicker()
+        } else if (this.#exercisePickerOpen) {
+          this.#dismissExercisePicker()
+        }
       },
     )
   }
@@ -152,11 +159,15 @@ class PbConfiguratorTrainingPlansScreenElement extends HTMLElement {
     this.#render()
     this.#modalFocus.close()
   }
-  #onClick = (event: Event): void => {
+  readonly #onClick = (event: Event): void => {
     const target = event.target
-    if (!(target instanceof Element)) return
+    if (!(target instanceof Element)) {
+      return
+    }
     const button = target.closest<HTMLElement>('[data-ui-action]')
-    if (!button || !this.contains(button)) return
+    if (!(button && this.contains(button))) {
+      return
+    }
     const action = button.dataset.uiAction
     if (action === 'start-configurator-training-plan-create') {
       this.#state = { ...this.#state, mode: 'create' }
@@ -178,7 +189,9 @@ class PbConfiguratorTrainingPlansScreenElement extends HTMLElement {
     }
     if (action === 'open-configurator-training-plan-detail') {
       const trainingPlanId = button.dataset.trainingPlanId?.trim()
-      if (trainingPlanId) this.#emit(action, { trainingPlanId })
+      if (trainingPlanId) {
+        this.#emit(action, { trainingPlanId })
+      }
       return
     }
     if (action === 'open-create-plan-exercise-picker') {
@@ -206,7 +219,9 @@ class PbConfiguratorTrainingPlansScreenElement extends HTMLElement {
       return
     }
     if (action === 'open-create-plan-variant-picker') {
-      if (this.#selectedExercise()) this.#openVariantPicker(button)
+      if (this.#selectedExercise()) {
+        this.#openVariantPicker(button)
+      }
       return
     }
     if (action === 'dismiss-create-plan-variant-picker') {
@@ -239,14 +254,16 @@ class PbConfiguratorTrainingPlansScreenElement extends HTMLElement {
       }
       return
     }
-    if (action !== 'save-configurator-training-plan' || this.#isSaving) return
+    if (action !== 'save-configurator-training-plan' || this.#isSaving) {
+      return
+    }
     const name = this.#name.trim()
-    if (!name || !this.#exerciseId || this.#variantIds.size === 0) {
-      this.#submitError = !name
-        ? 'Plan name is required.'
-        : !this.#exerciseId
-          ? 'Choose an initial exercise.'
-          : 'Choose at least one allowed variant.'
+    if (!(name && this.#exerciseId) || this.#variantIds.size === 0) {
+      this.#submitError = name
+        ? this.#exerciseId
+          ? 'Choose at least one allowed variant.'
+          : 'Choose an initial exercise.'
+        : 'Plan name is required.'
       this.#render()
       return
     }
@@ -272,12 +289,15 @@ class PbConfiguratorTrainingPlansScreenElement extends HTMLElement {
     })
   }
   #renderList(): string {
-    if (this.#state.isLoading)
+    if (this.#state.isLoading) {
       return '<p class="start-status" role="status">Loading training plans...</p>'
-    if (this.#state.errorMessage)
+    }
+    if (this.#state.errorMessage) {
       return `<p class="start-error" role="alert">${escapeHtml(this.#state.errorMessage)}</p>`
-    if (this.#state.trainingPlans.length === 0)
+    }
+    if (this.#state.trainingPlans.length === 0) {
       return '<p class="start-copy">No training plans available yet. Create one with an Exercise and allowed Variant.</p>'
+    }
     return `<div class="configurator-entity-list" aria-label="Training plans">${this.#state.trainingPlans.map((plan) => `<button type="button" class="configurator-entity-row" data-ui-action="open-configurator-training-plan-detail" data-training-plan-id="${escapeHtml(plan.id)}" aria-label="Open ${escapeHtml(plan.name)} training plan"><span class="configurator-entity-row-name">${escapeHtml(plan.name)}</span><span class="configurator-entity-row-metadata configurator-training-plan-card-exercise-count">${plan.exercise_count === 1 ? '1 exercise' : `${plan.exercise_count} exercises`}</span></button>`).join('')}</div>`
   }
   #renderCreate(): string {
@@ -317,18 +337,19 @@ class PbConfiguratorTrainingPlansScreenElement extends HTMLElement {
     const errorReference = this.#submitError
       ? ' aria-describedby="configurator-training-plan-create-error"'
       : ''
-    return `<button type="button" class="side-menu-toggle detail-back-button" data-ui-action="navigate-back-from-configurator-training-plan-create" aria-label="Back to Training Plans"><span aria-hidden="true">←</span></button><form class="configurator-training-plan-editor-card" aria-label="New training plan" onsubmit="return false"><label class="configurator-field" for="configurator-training-plan-create-name"><span class="configurator-field-label">Plan name</span><input id="configurator-training-plan-create-name" class="configurator-control" data-role="plan-name" data-field="plan-name" value="${escapeHtml(this.#name)}" autocomplete="off" required aria-required="true" aria-invalid="${nameInvalid}"${nameInvalid ? errorReference : ''} /></label><section class="configurator-training-plan-exercise-card" aria-label="Initial exercise"><p id="configurator-training-plan-create-exercise-label" class="configurator-training-plan-variants-heading">Initial Exercise</p>${exercise ? `<p class="start-copy">${escapeHtml(exercise.name)}</p>` : '<p class="start-copy">Choose the first Exercise for this Training Plan.</p>'}<button id="configurator-training-plan-create-exercise" type="button" class="configurator-action-nested-add" data-ui-action="open-create-plan-exercise-picker" aria-labelledby="configurator-training-plan-create-exercise-label" aria-required="true" aria-invalid="${exerciseInvalid}"${exerciseInvalid ? errorReference : ''} aria-haspopup="dialog" aria-expanded="${this.#exercisePickerOpen}">${exercise ? 'Change Exercise' : 'Choose Exercise'}</button></section>${exercise ? `<section class="configurator-training-plan-exercise-card" aria-label="Allowed variants"><p id="configurator-training-plan-create-variants-label" class="configurator-training-plan-variants-heading">Allowed Variants</p>${selectedVariants.length ? `<ul class="configurator-training-plan-variant-list">${selectedVariants.map((variant) => `<li class="configurator-training-plan-variant"><strong>${escapeHtml(variant.name)}</strong><button type="button" class="configurator-training-plan-remove" data-ui-action="remove-create-plan-variant" data-variant-id="${escapeHtml(variant.id)}" aria-label="Remove ${escapeHtml(variant.name)}"><span aria-hidden="true">×</span></button></li>`).join('')}</ul>` : '<p class="start-copy">Choose at least one allowed Variant.</p>'}${exercise.variants.length > selectedVariants.length ? `<button id="configurator-training-plan-create-variants" type="button" class="configurator-action-nested-add" data-ui-action="open-create-plan-variant-picker" aria-labelledby="configurator-training-plan-create-variants-label" aria-required="true" aria-invalid="${variantsInvalid}"${variantsInvalid ? errorReference : ''} aria-haspopup="dialog" aria-expanded="${this.#variantPickerOpen}">+ Add Variant</button>` : ''}${exercise.variants.length === 0 ? '<p class="start-copy">This Exercise has no available Variants yet.</p>' : ''}</section>` : ''}${this.#submitError ? `<p id="configurator-training-plan-create-error" class="start-error" role="alert">${escapeHtml(this.#submitError)}</p>` : ''}<button type="button" class="configurator-action-primary" data-ui-action="save-configurator-training-plan"${this.#isSaving ? ' disabled' : ''}>${this.#isSaving ? 'Creating...' : 'Create Training Plan'}</button></form>${exercisePicker}${variantPicker}`
+    return `<button type="button" class="side-menu-toggle detail-back-button" data-ui-action="navigate-back-from-configurator-training-plan-create" aria-label="Back to Training Plans"><span aria-hidden="true">←</span></button><form class="configurator-training-plan-editor-card" aria-label="New training plan" onsubmit="return false"><label class="configurator-field" for="configurator-training-plan-create-name"><span class="configurator-field-label">Plan name</span><input id="configurator-training-plan-create-name" class="configurator-control" data-role="plan-name" data-field="plan-name" value="${escapeHtml(this.#name)}" autocomplete="off" required aria-required="true" aria-invalid="${nameInvalid}"${nameInvalid ? errorReference : ''} /></label><section class="configurator-training-plan-exercise-card" aria-label="Initial exercise"><p id="configurator-training-plan-create-exercise-label" class="configurator-training-plan-variants-heading">Initial Exercise</p>${exercise ? `<p class="start-copy">${escapeHtml(exercise.name)}</p>` : '<p class="start-copy">Choose the first Exercise for this Training Plan.</p>'}<button id="configurator-training-plan-create-exercise" type="button" class="configurator-action-nested-add" data-ui-action="open-create-plan-exercise-picker" aria-labelledby="configurator-training-plan-create-exercise-label" aria-required="true" aria-invalid="${exerciseInvalid}"${exerciseInvalid ? errorReference : ''} aria-haspopup="dialog" aria-expanded="${this.#exercisePickerOpen}">${exercise ? 'Change Exercise' : 'Choose Exercise'}</button></section>${exercise ? `<section class="configurator-training-plan-exercise-card" aria-label="Allowed variants"><p id="configurator-training-plan-create-variants-label" class="configurator-training-plan-variants-heading">Allowed Variants</p>${selectedVariants.length > 0 ? `<ul class="configurator-training-plan-variant-list">${selectedVariants.map((variant) => `<li class="configurator-training-plan-variant"><strong>${escapeHtml(variant.name)}</strong><button type="button" class="configurator-training-plan-remove" data-ui-action="remove-create-plan-variant" data-variant-id="${escapeHtml(variant.id)}" aria-label="Remove ${escapeHtml(variant.name)}"><span aria-hidden="true">×</span></button></li>`).join('')}</ul>` : '<p class="start-copy">Choose at least one allowed Variant.</p>'}${exercise.variants.length > selectedVariants.length ? `<button id="configurator-training-plan-create-variants" type="button" class="configurator-action-nested-add" data-ui-action="open-create-plan-variant-picker" aria-labelledby="configurator-training-plan-create-variants-label" aria-required="true" aria-invalid="${variantsInvalid}"${variantsInvalid ? errorReference : ''} aria-haspopup="dialog" aria-expanded="${this.#variantPickerOpen}">+ Add Variant</button>` : ''}${exercise.variants.length === 0 ? '<p class="start-copy">This Exercise has no available Variants yet.</p>' : ''}</section>` : ''}${this.#submitError ? `<p id="configurator-training-plan-create-error" class="start-error" role="alert">${escapeHtml(this.#submitError)}</p>` : ''}<button type="button" class="configurator-action-primary" data-ui-action="save-configurator-training-plan"${this.#isSaving ? ' disabled' : ''}>${this.#isSaving ? 'Creating...' : 'Create Training Plan'}</button></form>${exercisePicker}${variantPicker}`
   }
   #render(): void {
     const isList = this.#state.mode === 'list'
-    this.innerHTML = `<div class="app-screen-shell"><pb-side-menu mode="configurator" active-screen="configurator-training-plans" menu-id="configurator-training-plans-side-menu"></pb-side-menu><section class="screen-panel configurator-training-plans-screen" aria-label="Configurator training plans screen"><pb-configurator-header title="${isList ? 'Training Plans' : 'New Training Plan'}" context="${isList ? 'Manage the current definitions for your workouts.' : 'Choose an initial Exercise and one or more allowed Variants.'}" banner></pb-configurator-header>${isList ? '<pb-create-button action="start-configurator-training-plan-create" label="New Training Plan"></pb-create-button>' + this.#renderList() : this.#renderCreate()}</section></div>`
+    this.innerHTML = `<div class="app-screen-shell"><pb-side-menu mode="configurator" active-screen="configurator-training-plans" menu-id="configurator-training-plans-side-menu"></pb-side-menu><section class="screen-panel configurator-training-plans-screen" aria-label="Configurator training plans screen"><pb-configurator-header title="${isList ? 'Training Plans' : 'New Training Plan'}" context="${isList ? 'Manage the current definitions for your workouts.' : 'Choose an initial Exercise and one or more allowed Variants.'}" banner></pb-configurator-header>${isList ? `<pb-create-button action="start-configurator-training-plan-create" label="New Training Plan"></pb-create-button>${this.#renderList()}` : this.#renderCreate()}</section></div>`
   }
 }
 export const registerPbConfiguratorTrainingPlansScreen = (): void => {
-  if (!customElements.get(pbConfiguratorTrainingPlansScreenTag))
+  if (!customElements.get(pbConfiguratorTrainingPlansScreenTag)) {
     customElements.define(
       pbConfiguratorTrainingPlansScreenTag,
       PbConfiguratorTrainingPlansScreenElement,
     )
+  }
 }
 registerPbConfiguratorTrainingPlansScreen()
