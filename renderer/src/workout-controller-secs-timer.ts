@@ -56,14 +56,14 @@ export const parseSecsInputValue = (value: string): number => {
 
 export const createSecsTimerController = (params: {
   getState: GetState
-  render: () => void
+  onTick: () => void
 }): {
   sync: () => void
   stopOnCurrentExercise: () => void
   hasRunningOnCurrentExercise: () => boolean
   hasZeroOnCurrentExercise: () => boolean
 } => {
-  const { getState, render } = params
+  const { getState, onTick } = params
   let secsTimerId: number | null = null
 
   const clear = (): void => {
@@ -166,7 +166,7 @@ export const createSecsTimerController = (params: {
 
       activeExercise.activeSet.reps += 1
       activeExercise.activeSetInput.reps = String(activeExercise.activeSet.reps)
-      render()
+      onTick()
     }, timerTickMs)
   }
 

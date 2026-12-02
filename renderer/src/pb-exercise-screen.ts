@@ -1050,6 +1050,17 @@ class PbExerciseScreenElement extends HTMLElement {
     }
   }
 
+  refreshSecsValue(): void {
+    const exerciseStep = this.#getCurrentExerciseStep()
+    const secsValue = this.querySelector<HTMLElement>('#exercise-secs')
+    if (exerciseStep?.repetitionKind !== 'SECS' || !secsValue) {
+      return
+    }
+    secsValue.textContent = formatSecondsToMinutesSeconds(
+      exerciseStep.activeSet.reps,
+    )
+  }
+
   #refreshElapsedTimer(): void {
     const completedAt = this.#state?.activeWorkout.lastSetCompletedAt
     const value = completedAt ? elapsedSecondsSince(completedAt) : null

@@ -3776,6 +3776,9 @@ describe('workout-controller (createApp)', () => {
       ) as unknown as FetchJson
       loadActiveWorkoutMock.mockResolvedValue(createSecsModeActiveWorkout(1))
 
+      registerPbAppRoot()
+      document.body.append(app)
+
       createApp(app, fetchJson, createActiveWorkoutApiFixture(), () => 'now')
 
       await flush()
@@ -3788,11 +3791,23 @@ describe('workout-controller (createApp)', () => {
         true,
       )
 
+      const screenBeforeTick = app.querySelector('pb-exercise-screen')
+      const pauseButtonBeforeTick = app.querySelector(
+        '[data-ui-action="increment-reps"]',
+      )
+
       vi.advanceTimersByTime(1000)
 
       expect(app.state?.workoutPlan?.exercises[0]?.activeSet.reps).toBe(1)
       expect(app.state?.workoutPlan?.exercises[0]?.activeSetInput.reps).toBe(
         '1',
+      )
+      expect(app.querySelector('#exercise-secs')?.textContent?.trim()).toBe(
+        '0:01',
+      )
+      expect(app.querySelector('pb-exercise-screen')).toBe(screenBeforeTick)
+      expect(app.querySelector('[data-ui-action="increment-reps"]')).toBe(
+        pauseButtonBeforeTick,
       )
     } finally {
       vi.useRealTimers()

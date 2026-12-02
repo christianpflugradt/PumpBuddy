@@ -43,6 +43,7 @@ import {
 } from './workout-state'
 import { createWorkflowOrchestrator } from './workflow-orchestrator'
 import { pbAppRootTag } from './pb-app-root'
+import { pbExerciseScreenTag } from './pb-exercise-screen'
 import {
   createSecsTimerController,
   parseSecsInputValue,
@@ -324,7 +325,16 @@ export const createApp = (
     })()
   }
 
-  secsTimerController = createSecsTimerController({ getState, render })
+  secsTimerController = createSecsTimerController({
+    getState,
+    onTick: () => {
+      app
+        .querySelector<HTMLElement & { refreshSecsValue?: () => void }>(
+          pbExerciseScreenTag,
+        )
+        ?.refreshSecsValue?.()
+    },
+  })
 
   let pendingConfiguratorExit: { detail: unknown } | null = null
 
