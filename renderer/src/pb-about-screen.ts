@@ -1,87 +1,86 @@
-import type { AboutMetadata } from "./workout-contract";
-import "./pb-side-menu";
+import type { AboutMetadata } from './workout-contract'
+import './pb-side-menu'
 
-export const pbAboutScreenTag = "pb-about-screen";
+export const pbAboutScreenTag = 'pb-about-screen'
 export type AboutScreenState = {
-  metadata: AboutMetadata | null;
-  errorMessage: string | null;
-};
+  metadata: AboutMetadata | null
+  errorMessage: string | null
+}
 
 type UiAction =
-  | "toggle-side-menu"
-  | "close-side-menu"
-  | "navigate-workout"
-  | "navigate-progress"
-  | "navigate-exercises"
-  | "navigate-training-plans"
-  | "navigate-gyms"
-  | "navigate-history"
-  | "navigate-settings"
-  | "logout";
+  | 'toggle-side-menu'
+  | 'close-side-menu'
+  | 'navigate-workout'
+  | 'navigate-progress'
+  | 'navigate-exercises'
+  | 'navigate-training-plans'
+  | 'navigate-gyms'
+  | 'navigate-history'
+  | 'navigate-settings'
+  | 'logout'
 
 class PbAboutScreenElement extends HTMLElement {
   #state: AboutScreenState = {
     metadata: null,
     errorMessage: null,
-  };
+  }
 
   connectedCallback(): void {
-    this.#render();
-    this.addEventListener("click", this.#onClick);
+    this.#render()
+    this.addEventListener('click', this.#onClick)
   }
 
   disconnectedCallback(): void {
-    this.removeEventListener("click", this.#onClick);
+    this.removeEventListener('click', this.#onClick)
   }
 
   set state(value: AboutScreenState) {
-    this.#state = value;
-    this.#render();
+    this.#state = value
+    this.#render()
   }
 
   get state(): AboutScreenState {
-    return this.#state;
+    return this.#state
   }
 
   #emitUiAction(action: UiAction): void {
     this.dispatchEvent(
-      new CustomEvent("pb-ui-action", {
+      new CustomEvent('pb-ui-action', {
         bubbles: true,
         composed: true,
         detail: { action },
       }),
-    );
+    )
   }
 
   #onClick = (event: Event): void => {
-    const target = event.target;
+    const target = event.target
     if (!(target instanceof Element)) {
-      return;
+      return
     }
 
-    const actionElement = target.closest<HTMLElement>("[data-ui-action]");
+    const actionElement = target.closest<HTMLElement>('[data-ui-action]')
     if (!actionElement || !this.contains(actionElement)) {
-      return;
+      return
     }
 
-    const action = actionElement.dataset.uiAction as UiAction | undefined;
+    const action = actionElement.dataset.uiAction as UiAction | undefined
     if (!action) {
-      return;
+      return
     }
 
-
-    this.#emitUiAction(action);
-  };
+    this.#emitUiAction(action)
+  }
 
   #render(): void {
-    const metadata = this.#state.metadata;
-    const version = metadata?.app_version ?? "unknown";
-    const commitHashShort = metadata?.commit_hash_short ?? "unknown";
-    const buildTimestampUtc = metadata?.build_timestamp_utc ?? "1970-01-01 00:00 UTC";
-    const channel = metadata?.channel ?? "stable";
+    const metadata = this.#state.metadata
+    const version = metadata?.app_version ?? 'unknown'
+    const commitHashShort = metadata?.commit_hash_short ?? 'unknown'
+    const buildTimestampUtc =
+      metadata?.build_timestamp_utc ?? '1970-01-01 00:00 UTC'
+    const channel = metadata?.channel ?? 'stable'
     const metadataNotice =
-      this.#state.errorMessage ??
-      (metadata ? "" : "Loading build metadata...");
+      this.#state.errorMessage ?? (metadata ? '' : 'Loading build metadata...')
 
     this.innerHTML = `
       <div class="app-screen-shell start-screen-shell">
@@ -126,12 +125,12 @@ class PbAboutScreenElement extends HTMLElement {
           <p class="about-meta-status" aria-live="polite">${metadataNotice}</p>
         </section>
       </div>
-    `;
+    `
   }
 }
 
 export const registerPbAboutScreen = (): void => {
   if (!customElements.get(pbAboutScreenTag)) {
-    customElements.define(pbAboutScreenTag, PbAboutScreenElement);
+    customElements.define(pbAboutScreenTag, PbAboutScreenElement)
   }
-};
+}

@@ -1,34 +1,34 @@
-import type { SetSide, SetTrackingMode } from "./workout-types";
-import { resolveCurrentSetPhase } from "./current-set-phase";
+import type { SetSide, SetTrackingMode } from './workout-types'
+import { resolveCurrentSetPhase } from './current-set-phase'
 
-export const pbCurrentSetPanelTag = "pb-current-set-panel";
+export const pbCurrentSetPanelTag = 'pb-current-set-panel'
 
 export type CurrentSetState = {
-  setIndex: number;
-  setTrackingMode?: SetTrackingMode | null;
-  currentSetSide?: SetSide;
-  loadValue: string;
-  repsValue: string;
-  showLoadField: boolean;
-  isReadOnly: boolean;
-  isSaving: boolean;
-  loadTickActive?: boolean;
-  repsTickActive?: boolean;
-};
+  setIndex: number
+  setTrackingMode?: SetTrackingMode | null
+  currentSetSide?: SetSide
+  loadValue: string
+  repsValue: string
+  showLoadField: boolean
+  isReadOnly: boolean
+  isSaving: boolean
+  loadTickActive?: boolean
+  repsTickActive?: boolean
+}
 
-type UiAction = "next-set";
-type InputAction = "load-input" | "reps-input";
+type UiAction = 'next-set'
+type InputAction = 'load-input' | 'reps-input'
 
 const escapeHtml = (value: string): string =>
   value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
 
 const renderEditableSetField = (
-  fieldKey: "load" | "reps",
+  fieldKey: 'load' | 'reps',
   label: string,
   inputId: string,
   inputAction: InputAction,
@@ -52,102 +52,106 @@ const renderEditableSetField = (
       />
     </div>
   </div>
-`;
+`
 
 class PbCurrentSetPanelElement extends HTMLElement {
-  #state: CurrentSetState | null = null;
-  #shadow = this.attachShadow({ mode: "open" });
+  #state: CurrentSetState | null = null
+  #shadow = this.attachShadow({ mode: 'open' })
 
   connectedCallback(): void {
-    this.#render();
-    this.#shadow.addEventListener("click", this.#onClick);
-    this.#shadow.addEventListener("input", this.#onInput);
+    this.#render()
+    this.#shadow.addEventListener('click', this.#onClick)
+    this.#shadow.addEventListener('input', this.#onInput)
   }
 
   disconnectedCallback(): void {
-    this.#shadow.removeEventListener("click", this.#onClick);
-    this.#shadow.removeEventListener("input", this.#onInput);
+    this.#shadow.removeEventListener('click', this.#onClick)
+    this.#shadow.removeEventListener('input', this.#onInput)
   }
 
   set state(value: CurrentSetState | null) {
-    this.#state = value;
-    this.#render();
+    this.#state = value
+    this.#render()
   }
 
   get state(): CurrentSetState | null {
-    return this.#state;
+    return this.#state
   }
 
   #emitUiAction(action: UiAction): void {
     this.dispatchEvent(
-      new CustomEvent("pb-ui-action", {
+      new CustomEvent('pb-ui-action', {
         bubbles: true,
         composed: true,
         detail: { action },
       }),
-    );
+    )
   }
 
   #emitInputAction(action: InputAction, value: string): void {
     this.dispatchEvent(
-      new CustomEvent("pb-ui-input", {
+      new CustomEvent('pb-ui-input', {
         bubbles: true,
         composed: true,
         detail: { action, value },
       }),
-    );
+    )
   }
 
   #onClick = (event: Event): void => {
-    const target = event.target;
+    const target = event.target
     if (!(target instanceof Element)) {
-      return;
+      return
     }
 
-    const actionElement = target.closest<HTMLElement>("[data-ui-action]");
+    const actionElement = target.closest<HTMLElement>('[data-ui-action]')
     if (!actionElement || !this.#shadow.contains(actionElement)) {
-      return;
+      return
     }
 
-    const action = actionElement.dataset.uiAction as UiAction | undefined;
+    const action = actionElement.dataset.uiAction as UiAction | undefined
     if (!action) {
-      return;
+      return
     }
 
-    this.#emitUiAction(action);
-  };
+    this.#emitUiAction(action)
+  }
 
   #onInput = (event: Event): void => {
-    const target = event.target;
+    const target = event.target
     if (!(target instanceof HTMLInputElement)) {
-      return;
+      return
     }
 
-    const action = target.dataset.inputAction as InputAction | undefined;
+    const action = target.dataset.inputAction as InputAction | undefined
     if (!action) {
-      return;
+      return
     }
 
-    this.#emitInputAction(action, target.value);
-  };
+    this.#emitInputAction(action, target.value)
+  }
 
   #render(): void {
-    const state = this.#state;
+    const state = this.#state
     if (!state || state.isReadOnly) {
-      this.#shadow.innerHTML = "";
-      return;
+      this.#shadow.innerHTML = ''
+      return
     }
 
-    const controlsDisabled = state.isSaving ? "disabled" : "";
-    const completeSetDisabled = state.isSaving ? "disabled" : "";
-    const loadInputFeedbackClass = state.loadTickActive ? " input-feedback-tick" : "";
-    const repsInputFeedbackClass = state.repsTickActive ? " input-feedback-tick" : "";
+    const controlsDisabled = state.isSaving ? 'disabled' : ''
+    const completeSetDisabled = state.isSaving ? 'disabled' : ''
+    const loadInputFeedbackClass = state.loadTickActive
+      ? ' input-feedback-tick'
+      : ''
+    const repsInputFeedbackClass = state.repsTickActive
+      ? ' input-feedback-tick'
+      : ''
     const currentSetPhase = resolveCurrentSetPhase({
       completedSetsCount: Math.max(0, state.setIndex - 1),
       setTrackingMode: state.setTrackingMode,
       currentSetIndex: state.setIndex,
       currentSetSide: state.currentSetSide,
-    });
+    })
 
     this.#shadow.innerHTML = `
       <style>
@@ -168,24 +172,24 @@ class PbCurrentSetPanelElement extends HTMLElement {
               ${
                 state.showLoadField
                   ? renderEditableSetField(
-                      "load",
-                      "Load",
-                      "exercise-load",
-                      "load-input",
+                      'load',
+                      'Load',
+                      'exercise-load',
+                      'load-input',
                       state.loadValue,
-                      "Exercise load in kilograms",
+                      'Exercise load in kilograms',
                       controlsDisabled,
                       loadInputFeedbackClass,
                     )
-                  : ""
+                  : ''
               }
               ${renderEditableSetField(
-                "reps",
-                "Reps",
-                "exercise-reps",
-                "reps-input",
+                'reps',
+                'Reps',
+                'exercise-reps',
+                'reps-input',
                 state.repsValue,
-                "Exercise reps",
+                'Exercise reps',
                 controlsDisabled,
                 repsInputFeedbackClass,
               )}
@@ -199,15 +203,15 @@ class PbCurrentSetPanelElement extends HTMLElement {
           data-ui-action="next-set"
           ${completeSetDisabled}
         >
-          ${state.isSaving ? "Saving..." : currentSetPhase.actionLabel}
+          ${state.isSaving ? 'Saving...' : currentSetPhase.actionLabel}
         </button>
       </section>
-    `;
+    `
   }
 }
 
 export const registerPbCurrentSetPanel = (): void => {
   if (!customElements.get(pbCurrentSetPanelTag)) {
-    customElements.define(pbCurrentSetPanelTag, PbCurrentSetPanelElement);
+    customElements.define(pbCurrentSetPanelTag, PbCurrentSetPanelElement)
   }
-};
+}

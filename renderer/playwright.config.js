@@ -1,13 +1,11 @@
-const { defineConfig, devices } = require('@playwright/test');
+const { defineConfig, devices } = require('@playwright/test')
 
-const slowMoMs = Number.parseInt(process.env.PW_SLOWMO ?? '', 10);
+const slowMoMs = Number.parseInt(process.env.PW_SLOWMO ?? '', 10)
 const launchOptions =
-  Number.isFinite(slowMoMs) && slowMoMs > 0
-    ? { slowMo: slowMoMs }
-    : undefined;
-const playwrightPort = process.env.PLAYWRIGHT_PORT ?? '41733';
-const playwrightBaseUrl = `http://localhost:${playwrightPort}`;
-const isCI = Boolean(process.env.CI);
+  Number.isFinite(slowMoMs) && slowMoMs > 0 ? { slowMo: slowMoMs } : undefined
+const playwrightPort = process.env.PLAYWRIGHT_PORT ?? '41733'
+const playwrightBaseUrl = `http://localhost:${playwrightPort}`
+const isCI = Boolean(process.env.CI)
 
 module.exports = defineConfig({
   testDir: './ui-smoke',
@@ -34,9 +32,7 @@ module.exports = defineConfig({
     timeout: 240 * 1000,
   },
   testMatch: ['**/*.spec.*'],
-  testIgnore: [
-    '**/page-objects/**',
-  ],
+  testIgnore: ['**/page-objects/**'],
   projects: [
     {
       name: 'chromium',
@@ -65,4 +61,4 @@ module.exports = defineConfig({
         ]
       : []),
   ],
-});
+})

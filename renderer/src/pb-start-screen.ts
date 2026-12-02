@@ -1,33 +1,33 @@
-import type { BlockedStartModalState } from "./workout-contract";
-import type { StartScreenState } from "./workout-types";
-import "./pb-side-menu";
-import { canStartWorkout } from "./workout-state";
+import type { BlockedStartModalState } from './workout-contract'
+import type { StartScreenState } from './workout-types'
+import './pb-side-menu'
+import { canStartWorkout } from './workout-state'
 
-export const pbStartScreenTag = "pb-start-screen";
+export const pbStartScreenTag = 'pb-start-screen'
 
 type UiAction =
-  | "start-workout"
-  | "dismiss-start-blocked-modal"
-  | "toggle-side-menu"
-  | "close-side-menu"
-  | "navigate-progress"
-  | "navigate-exercises"
-  | "navigate-training-plans"
-  | "navigate-gyms"
-  | "navigate-history"
-  | "navigate-settings"
-  | "navigate-about"
-  | "logout";
+  | 'start-workout'
+  | 'dismiss-start-blocked-modal'
+  | 'toggle-side-menu'
+  | 'close-side-menu'
+  | 'navigate-progress'
+  | 'navigate-exercises'
+  | 'navigate-training-plans'
+  | 'navigate-gyms'
+  | 'navigate-history'
+  | 'navigate-settings'
+  | 'navigate-about'
+  | 'logout'
 
-type InputAction = "select-training-plan" | "select-gym" | "select-workout-mode";
+type InputAction = 'select-training-plan' | 'select-gym' | 'select-workout-mode'
 
 const escapeHtml = (value: string): string =>
   value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
 
 const renderOptions = (
   items: Array<{ id: string; name: string }>,
@@ -38,29 +38,33 @@ const renderOptions = (
   ${items
     .map(
       (item) => `
-        <option value="${escapeHtml(item.id)}" ${item.id === selectedId ? "selected" : ""}>
+        <option value="${escapeHtml(item.id)}" ${item.id === selectedId ? 'selected' : ''}>
           ${escapeHtml(item.name)}
         </option>
       `,
     )
-    .join("")}
-`;
+    .join('')}
+`
 
-const findSelectedItem = <T extends { id: string }>(items: T[], selectedId: string): T | null =>
-  items.find((item) => item.id === selectedId) ?? null;
+const findSelectedItem = <T extends { id: string }>(
+  items: T[],
+  selectedId: string,
+): T | null => items.find((item) => item.id === selectedId) ?? null
 
 const formatMissingExerciseReason = (reason: string): string => {
-  if (reason === "no_realizable_option_in_selected_gym") {
-    return "No realizable option is configured in this gym";
+  if (reason === 'no_realizable_option_in_selected_gym') {
+    return 'No realizable option is configured in this gym'
   }
 
-  const normalized = reason.replaceAll("_", " ");
-  return normalized.charAt(0).toUpperCase() + normalized.slice(1);
-};
+  const normalized = reason.replaceAll('_', ' ')
+  return normalized.charAt(0).toUpperCase() + normalized.slice(1)
+}
 
-const renderBlockedStartModal = (blockedStartModal: BlockedStartModalState | null): string => {
+const renderBlockedStartModal = (
+  blockedStartModal: BlockedStartModalState | null,
+): string => {
   if (!blockedStartModal) {
-    return "";
+    return ''
   }
 
   return `
@@ -87,7 +91,7 @@ const renderBlockedStartModal = (blockedStartModal: BlockedStartModalState | nul
                 </li>
               `,
             )
-            .join("")}
+            .join('')}
         </ul>
         <div class="confirm-dialog-actions">
           <button
@@ -100,16 +104,22 @@ const renderBlockedStartModal = (blockedStartModal: BlockedStartModalState | nul
         </div>
       </section>
     </div>
-  `;
-};
+  `
+}
 
 const renderStartPreview = (startScreen: StartScreenState): string => {
-  const selectedPlan = findSelectedItem(startScreen.trainingPlans, startScreen.selectedTrainingPlanId);
-  const selectedGym = findSelectedItem(startScreen.gyms, startScreen.selectedGymId);
-  const freeModeSelected = startScreen.selectedWorkoutMode === "free-mode";
+  const selectedPlan = findSelectedItem(
+    startScreen.trainingPlans,
+    startScreen.selectedTrainingPlanId,
+  )
+  const selectedGym = findSelectedItem(
+    startScreen.gyms,
+    startScreen.selectedGymId,
+  )
+  const freeModeSelected = startScreen.selectedWorkoutMode === 'free-mode'
   const previewLine = selectedPlan
     ? `${selectedPlan.exercise_count} exercises lined up for ${escapeHtml(selectedPlan.name)}.`
-    : "Choose a plan to preview your workout structure.";
+    : 'Choose a plan to preview your workout structure.'
 
   return `
     <section class="start-preview" aria-label="Upcoming workout preview">
@@ -121,108 +131,106 @@ const renderStartPreview = (startScreen: StartScreenState): string => {
         <li class="start-preview-cue">
           <span class="start-preview-cue-label">Training Plan</span>
           <span class="start-preview-cue-value">${
-            selectedPlan ? escapeHtml(selectedPlan.name) : "Not selected"
+            selectedPlan ? escapeHtml(selectedPlan.name) : 'Not selected'
           }</span>
         </li>
         <li class="start-preview-cue">
           <span class="start-preview-cue-label">Location</span>
           <span class="start-preview-cue-value">${
             freeModeSelected
-              ? "Free Mode (No Gym)"
+              ? 'Free Mode (No Gym)'
               : selectedGym
                 ? escapeHtml(selectedGym.name)
-                : "Not selected"
+                : 'Not selected'
           }</span>
         </li>
       </ul>
     </section>
-  `;
-};
+  `
+}
 
 const renderWelcomeGreeting = (startScreen: StartScreenState): string => {
-  const displayName = startScreen.sessionUser?.displayName?.trim() ?? "";
+  const displayName = startScreen.sessionUser?.displayName?.trim() ?? ''
   if (displayName.length === 0) {
-    return "";
+    return ''
   }
 
-  return `<p class="start-copy start-greeting">Welcome back, ${escapeHtml(displayName)}!</p>`;
-};
+  return `<p class="start-copy start-greeting">Welcome back, ${escapeHtml(displayName)}!</p>`
+}
 
 class PbStartScreenElement extends HTMLElement {
-  #state: StartScreenState | null = null;
-
+  #state: StartScreenState | null = null
 
   connectedCallback(): void {
-    this.#render();
-    this.addEventListener("click", this.#onClick);
-    this.addEventListener("change", this.#onChange);
+    this.#render()
+    this.addEventListener('click', this.#onClick)
+    this.addEventListener('change', this.#onChange)
   }
 
   disconnectedCallback(): void {
-    this.removeEventListener("click", this.#onClick);
-    this.removeEventListener("change", this.#onChange);
+    this.removeEventListener('click', this.#onClick)
+    this.removeEventListener('change', this.#onChange)
   }
 
   set state(value: StartScreenState | null) {
-    this.#state = value;
-    this.#render();
+    this.#state = value
+    this.#render()
   }
 
   #emitUiAction(action: UiAction): void {
     this.dispatchEvent(
-      new CustomEvent("pb-ui-action", {
+      new CustomEvent('pb-ui-action', {
         bubbles: true,
         composed: true,
         detail: { action },
       }),
-    );
+    )
   }
 
   #emitInputAction(action: InputAction, value: string): void {
     this.dispatchEvent(
-      new CustomEvent("pb-ui-input", {
+      new CustomEvent('pb-ui-input', {
         bubbles: true,
         composed: true,
         detail: { action, value },
       }),
-    );
+    )
   }
 
   #onClick = (event: Event): void => {
-    const target = event.target;
-    if (!(target instanceof Element)) return;
+    const target = event.target
+    if (!(target instanceof Element)) return
 
-    const actionElement = target.closest<HTMLElement>("[data-ui-action]");
-    if (!actionElement || !this.contains(actionElement)) return;
+    const actionElement = target.closest<HTMLElement>('[data-ui-action]')
+    if (!actionElement || !this.contains(actionElement)) return
 
-    const action = actionElement.dataset.uiAction as UiAction | undefined;
+    const action = actionElement.dataset.uiAction as UiAction | undefined
     if (!action) {
-      return;
+      return
     }
 
-
-    this.#emitUiAction(action);
-  };
+    this.#emitUiAction(action)
+  }
 
   #onChange = (event: Event): void => {
-    const target = event.target;
+    const target = event.target
 
     if (target instanceof HTMLSelectElement) {
-      const action = target.dataset.inputAction as InputAction | undefined;
-      if (action) this.#emitInputAction(action, target.value);
+      const action = target.dataset.inputAction as InputAction | undefined
+      if (action) this.#emitInputAction(action, target.value)
     }
 
-    if (target instanceof HTMLInputElement && target.type === "radio") {
-      const action = target.dataset.inputAction as InputAction | undefined;
-      if (action) this.#emitInputAction(action, target.value);
+    if (target instanceof HTMLInputElement && target.type === 'radio') {
+      const action = target.dataset.inputAction as InputAction | undefined
+      if (action) this.#emitInputAction(action, target.value)
     }
-  };
+  }
 
   #render(): void {
-    const state = this.#state;
+    const state = this.#state
     if (!state) {
-      this.innerHTML = "";
-      return;
+      this.innerHTML = ''
+      return
     }
 
     this.innerHTML = `
@@ -241,12 +249,12 @@ class PbStartScreenElement extends HTMLElement {
           ${
             state.isLoading
               ? '<p class="start-status" role="status">Loading available plans and gyms...</p>'
-              : ""
+              : ''
           }
           ${
             state.errorMessage
               ? `<p class="start-error" role="alert">${escapeHtml(state.errorMessage)}</p>`
-              : ""
+              : ''
           }
           <div class="start-fields">
             <div class="start-field">
@@ -255,9 +263,9 @@ class PbStartScreenElement extends HTMLElement {
                 id="training-plan-select"
                 class="start-select"
                 data-input-action="select-training-plan"
-                ${state.isLoading || state.isStarting ? "disabled" : ""}
+                ${state.isLoading || state.isStarting ? 'disabled' : ''}
               >
-                ${renderOptions(state.trainingPlans, state.selectedTrainingPlanId, "Choose a plan")}
+                ${renderOptions(state.trainingPlans, state.selectedTrainingPlanId, 'Choose a plan')}
               </select>
             </div>
             <fieldset class="start-field start-mode-field">
@@ -268,8 +276,8 @@ class PbStartScreenElement extends HTMLElement {
                   name="workout-mode"
                   value="configured-gym"
                   data-input-action="select-workout-mode"
-                  ${state.selectedWorkoutMode === "configured-gym" ? "checked" : ""}
-                  ${state.isLoading || state.isStarting ? "disabled" : ""}
+                  ${state.selectedWorkoutMode === 'configured-gym' ? 'checked' : ''}
+                  ${state.isLoading || state.isStarting ? 'disabled' : ''}
                 />
                 <span>Gym Mode</span>
               </label>
@@ -279,14 +287,14 @@ class PbStartScreenElement extends HTMLElement {
                   name="workout-mode"
                   value="free-mode"
                   data-input-action="select-workout-mode"
-                  ${state.selectedWorkoutMode === "free-mode" ? "checked" : ""}
-                  ${state.isLoading || state.isStarting ? "disabled" : ""}
+                  ${state.selectedWorkoutMode === 'free-mode' ? 'checked' : ''}
+                  ${state.isLoading || state.isStarting ? 'disabled' : ''}
                 />
                 <span>Free Mode</span>
               </label>
             </fieldset>
             ${
-              state.selectedWorkoutMode === "configured-gym"
+              state.selectedWorkoutMode === 'configured-gym'
                 ? `
               <div class="start-field">
                 <label class="start-label" for="gym-select">Gym</label>
@@ -294,13 +302,13 @@ class PbStartScreenElement extends HTMLElement {
                   id="gym-select"
                   class="start-select"
                   data-input-action="select-gym"
-                  ${state.isLoading || state.isStarting ? "disabled" : ""}
+                  ${state.isLoading || state.isStarting ? 'disabled' : ''}
                 >
-                  ${renderOptions(state.gyms, state.selectedGymId, "Choose a gym")}
+                  ${renderOptions(state.gyms, state.selectedGymId, 'Choose a gym')}
                 </select>
               </div>
               `
-                : ""
+                : ''
             }
           </div>
           ${renderStartPreview(state)}
@@ -308,20 +316,19 @@ class PbStartScreenElement extends HTMLElement {
             type="button"
             class="start-button nav-button nav-button-primary action-button action-button-primary"
             data-ui-action="start-workout"
-            ${canStartWorkout(state) ? "" : "disabled"}
+            ${canStartWorkout(state) ? '' : 'disabled'}
           >
-            ${state.isStarting ? "Preparing Workout..." : "Start Workout"}
+            ${state.isStarting ? 'Preparing Workout...' : 'Start Workout'}
           </button>
           ${renderBlockedStartModal(state.blockedStartModal)}
         </section>
       </div>
-    `;
-
+    `
   }
 }
 
 export const registerPbStartScreen = (): void => {
   if (!customElements.get(pbStartScreenTag)) {
-    customElements.define(pbStartScreenTag, PbStartScreenElement);
+    customElements.define(pbStartScreenTag, PbStartScreenElement)
   }
-};
+}

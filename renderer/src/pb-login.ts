@@ -1,112 +1,117 @@
-export const pbLoginTag = "pb-login";
+export const pbLoginTag = 'pb-login'
 
 export type LoginState = {
-  errorMessage: string | null;
-  isLoading: boolean;
-};
+  errorMessage: string | null
+  isLoading: boolean
+}
 
-type UiAction = "auth-submit" | "toggle-password";
+type UiAction = 'auth-submit' | 'toggle-password'
 type AuthSubmitPayload = {
-  login: string;
-  password: string;
-};
+  login: string
+  password: string
+}
 
 class PbLoginElement extends HTMLElement {
-  #state: LoginState = { errorMessage: null, isLoading: false };
+  #state: LoginState = { errorMessage: null, isLoading: false }
 
   constructor() {
-    super();
-    this.addEventListener("click", this.#onClick);
-    this.addEventListener("submit", this.#onSubmit);
+    super()
+    this.addEventListener('click', this.#onClick)
+    this.addEventListener('submit', this.#onSubmit)
   }
 
   connectedCallback(): void {
     // Preserve state assigned before the custom element was upgraded.
-    if (Object.prototype.hasOwnProperty.call(this, "state")) {
-      const preUpgradeState = (this as unknown as { state?: LoginState }).state;
-      delete (this as unknown as { state?: LoginState }).state;
+    if (Object.prototype.hasOwnProperty.call(this, 'state')) {
+      const preUpgradeState = (this as unknown as { state?: LoginState }).state
+      delete (this as unknown as { state?: LoginState }).state
       if (preUpgradeState) {
-        this.#state = preUpgradeState;
+        this.#state = preUpgradeState
       }
     }
 
-    this.#render();
+    this.#render()
   }
 
   set state(value: LoginState) {
-    this.#state = value;
-    this.#render();
+    this.#state = value
+    this.#render()
   }
 
   get state(): LoginState {
-    return this.#state;
+    return this.#state
   }
 
   #query(selector: string): Element | null {
-    return this.querySelector(selector) ?? this.shadowRoot?.querySelector(selector) ?? null;
+    return (
+      this.querySelector(selector) ??
+      this.shadowRoot?.querySelector(selector) ??
+      null
+    )
   }
 
   #emit(action: UiAction, payload?: unknown): void {
     this.dispatchEvent(
-      new CustomEvent("pb-ui-action", {
+      new CustomEvent('pb-ui-action', {
         bubbles: true,
         composed: true,
         detail: { action, payload },
       }),
-    );
+    )
   }
 
   #onClick = (event: Event): void => {
-    const target = event.target;
-    if (!(target instanceof Element)) return;
+    const target = event.target
+    if (!(target instanceof Element)) return
 
-    const actionElement = target.closest<HTMLElement>("[data-ui-action]");
-    if (!actionElement || !this.contains(actionElement)) return;
+    const actionElement = target.closest<HTMLElement>('[data-ui-action]')
+    if (!actionElement || !this.contains(actionElement)) return
 
-    const action = actionElement.dataset.uiAction as UiAction | undefined;
-    if (!action) return;
+    const action = actionElement.dataset.uiAction as UiAction | undefined
+    if (!action) return
 
-    if (action === "toggle-password") {
-      const input = this.#query("#password") as HTMLInputElement | null;
-      const toggleButton = actionElement instanceof HTMLButtonElement ? actionElement : null;
-      if (!input) return;
+    if (action === 'toggle-password') {
+      const input = this.#query('#password') as HTMLInputElement | null
+      const toggleButton =
+        actionElement instanceof HTMLButtonElement ? actionElement : null
+      if (!input) return
 
-      const isPasswordVisible = input.type === "password";
-      input.type = isPasswordVisible ? "text" : "password";
+      const isPasswordVisible = input.type === 'password'
+      input.type = isPasswordVisible ? 'text' : 'password'
       if (toggleButton) {
-        this.#setPasswordToggleState(toggleButton, isPasswordVisible);
+        this.#setPasswordToggleState(toggleButton, isPasswordVisible)
       }
-      return;
+      return
     }
-  };
+  }
 
   #onSubmit = (event: Event): void => {
-    event.preventDefault();
+    event.preventDefault()
 
-    const loginInput = this.#query("#login") as HTMLInputElement | null;
-    const passwordInput = this.#query("#password") as HTMLInputElement | null;
-    if (!loginInput || !passwordInput) return;
-    const normalizedLogin = loginInput.value.trim();
+    const loginInput = this.#query('#login') as HTMLInputElement | null
+    const passwordInput = this.#query('#password') as HTMLInputElement | null
+    if (!loginInput || !passwordInput) return
+    const normalizedLogin = loginInput.value.trim()
     if (normalizedLogin.length === 0) {
-      this.#setInlineError("Login is required.");
+      this.#setInlineError('Login is required.')
       try {
-        loginInput.focus();
+        loginInput.focus()
       } catch {
         // Best effort: some test/runtime environments can reject focus calls.
       }
-      return;
+      return
     }
-    this.#setInlineError(null);
+    this.#setInlineError(null)
 
     const payload: AuthSubmitPayload = {
       login: normalizedLogin,
       password: passwordInput.value,
-    };
-    this.#emit("auth-submit", payload);
-  };
+    }
+    this.#emit('auth-submit', payload)
+  }
 
   #render(): void {
-    const { errorMessage, isLoading } = this.#state;
+    const { errorMessage, isLoading } = this.#state
 
     this.innerHTML = `
       <div class="app-screen-shell">
@@ -131,8 +136,8 @@ class PbLoginElement extends HTMLElement {
                 class="weight-input"
                 autocomplete="username"
                 required
-                ${!isLoading ? "autofocus" : ""}
-                ${isLoading ? "disabled" : ""}
+                ${!isLoading ? 'autofocus' : ''}
+                ${isLoading ? 'disabled' : ''}
               />
             </div>
           </div>
@@ -145,7 +150,7 @@ class PbLoginElement extends HTMLElement {
                 type="password"
                 class="weight-input login-password-input"
                 autocomplete="current-password"
-                ${isLoading ? "disabled" : ""}
+                ${isLoading ? 'disabled' : ''}
               />
 
               <button
@@ -155,7 +160,7 @@ class PbLoginElement extends HTMLElement {
                 data-icon-state="hidden"
                 aria-label="${this.#passwordToggleLabel(false)}"
                 title="${this.#passwordToggleLabel(false)}"
-                ${isLoading ? "disabled" : ""}
+                ${isLoading ? 'disabled' : ''}
               >
                 ${this.#passwordToggleIconSvg(false)}
               </button>
@@ -163,26 +168,26 @@ class PbLoginElement extends HTMLElement {
           </div>
 
           <div id="login-error">
-            ${errorMessage ?? ""}
+            ${errorMessage ?? ''}
           </div>
 
           <button
             type="submit"
             class="nav-button nav-button-primary action-button action-button-primary"
-            ${isLoading ? "disabled" : ""}
+            ${isLoading ? 'disabled' : ''}
           >
-            ${isLoading ? "Signing in..." : "Sign in"}
+            ${isLoading ? 'Signing in...' : 'Sign in'}
           </button>
         </form>
         </section>
       </div>
-    `;
+    `
 
-    this.#focusAccessKeyInput();
+    this.#focusAccessKeyInput()
   }
 
   #passwordToggleLabel(isPasswordVisible: boolean): string {
-    return isPasswordVisible ? "Hide password" : "Show password";
+    return isPasswordVisible ? 'Hide password' : 'Show password'
   }
 
   #passwordToggleIconSvg(isPasswordVisible: boolean): string {
@@ -198,7 +203,7 @@ class PbLoginElement extends HTMLElement {
           <path d="M2.5 12c1.9-3.2 5.2-5.8 9.5-5.8S19.6 8.8 21.5 12c-1.9 3.2-5.2 5.8-9.5 5.8S4.4 15.2 2.5 12Z" />
           <circle cx="12" cy="12" r="3.1" />
         </svg>
-      `;
+      `
     }
 
     return `
@@ -213,43 +218,49 @@ class PbLoginElement extends HTMLElement {
         <circle cx="12" cy="12" r="3.1" />
         <path d="M4 4l16 16" />
       </svg>
-    `;
+    `
   }
 
-  #setPasswordToggleState(button: HTMLButtonElement, isPasswordVisible: boolean): void {
-    button.dataset.iconState = isPasswordVisible ? "visible" : "hidden";
-    const label = this.#passwordToggleLabel(isPasswordVisible);
-    button.setAttribute("aria-label", label);
-    button.setAttribute("title", label);
-    button.innerHTML = this.#passwordToggleIconSvg(isPasswordVisible);
+  #setPasswordToggleState(
+    button: HTMLButtonElement,
+    isPasswordVisible: boolean,
+  ): void {
+    button.dataset.iconState = isPasswordVisible ? 'visible' : 'hidden'
+    const label = this.#passwordToggleLabel(isPasswordVisible)
+    button.setAttribute('aria-label', label)
+    button.setAttribute('title', label)
+    button.innerHTML = this.#passwordToggleIconSvg(isPasswordVisible)
   }
 
   #focusAccessKeyInput(): void {
-    if (this.#state.isLoading) return;
+    if (this.#state.isLoading) return
 
-    const input = this.#query("#login");
-    if (!(input instanceof HTMLInputElement)) return;
+    const input = this.#query('#login')
+    if (!(input instanceof HTMLInputElement)) return
 
-    if (document.activeElement instanceof HTMLElement && document.activeElement !== document.body) {
-      return;
+    if (
+      document.activeElement instanceof HTMLElement &&
+      document.activeElement !== document.body
+    ) {
+      return
     }
 
     try {
-      input.focus();
+      input.focus()
     } catch {
       // Best effort: some test/runtime environments can reject focus calls.
     }
   }
 
   #setInlineError(message: string | null): void {
-    const errorNode = this.#query("#login-error");
-    if (!(errorNode instanceof HTMLElement)) return;
-    errorNode.textContent = message ?? "";
+    const errorNode = this.#query('#login-error')
+    if (!(errorNode instanceof HTMLElement)) return
+    errorNode.textContent = message ?? ''
   }
 }
 
 export const registerPbLogin = (): void => {
   if (!customElements.get(pbLoginTag)) {
-    customElements.define(pbLoginTag, PbLoginElement);
+    customElements.define(pbLoginTag, PbLoginElement)
   }
-};
+}

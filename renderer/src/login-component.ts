@@ -1,4 +1,4 @@
-export const renderLoginMarkup = (errorMessage = ""): string => {
+export const renderLoginMarkup = (errorMessage = ''): string => {
   return `
     <section class="screen-panel login-shell" aria-label="Sign in">
       <header class="app-header">
@@ -25,57 +25,71 @@ export const renderLoginMarkup = (errorMessage = ""): string => {
         </button>
       </form>
     </section>
-  `;
-};
+  `
+}
 
 export const attachLoginHandlers = (
   app: HTMLElement,
   submitCallback: (value: { login: string; password: string }) => void,
 ): void => {
   try {
-    const form = (app as unknown as Element).querySelector?.("#login-form") as HTMLFormElement | null;
-    const loginInput = (app as unknown as Element).querySelector?.("#login") as HTMLInputElement | null;
-    const passwordInput = (app as unknown as Element).querySelector?.("#password") as HTMLInputElement | null;
-    const toggle = (app as unknown as Element).querySelector?.("#toggle-show") as HTMLButtonElement | null;
+    const form = (app as unknown as Element).querySelector?.(
+      '#login-form',
+    ) as HTMLFormElement | null
+    const loginInput = (app as unknown as Element).querySelector?.(
+      '#login',
+    ) as HTMLInputElement | null
+    const passwordInput = (app as unknown as Element).querySelector?.(
+      '#password',
+    ) as HTMLInputElement | null
+    const toggle = (app as unknown as Element).querySelector?.(
+      '#toggle-show',
+    ) as HTMLButtonElement | null
 
     if (loginInput) {
       // prefer autofocus in real browsers
-      try { loginInput.focus?.(); } catch {}
+      try {
+        loginInput.focus?.()
+      } catch {}
     }
 
     if (toggle && passwordInput) {
-      toggle.addEventListener("click", () => {
-        const isShown = passwordInput.type === "text";
-        passwordInput.type = isShown ? "password" : "text";
-        toggle.textContent = isShown ? "Show" : "Hide";
-        toggle.setAttribute("aria-pressed", String(!isShown));
-      });
+      toggle.addEventListener('click', () => {
+        const isShown = passwordInput.type === 'text'
+        passwordInput.type = isShown ? 'password' : 'text'
+        toggle.textContent = isShown ? 'Show' : 'Hide'
+        toggle.setAttribute('aria-pressed', String(!isShown))
+      })
     }
 
     if (form) {
-      form.addEventListener("submit", (ev) => {
-        ev.preventDefault();
-        const normalizedLogin = loginInput?.value.trim() ?? "";
-        const errorNode = (app as unknown as Element).querySelector?.("#login-error") as HTMLElement | null;
+      form.addEventListener('submit', (ev) => {
+        ev.preventDefault()
+        const normalizedLogin = loginInput?.value.trim() ?? ''
+        const errorNode = (app as unknown as Element).querySelector?.(
+          '#login-error',
+        ) as HTMLElement | null
         if (normalizedLogin.length === 0) {
           if (errorNode) {
-            errorNode.textContent = "Login is required.";
+            errorNode.textContent = 'Login is required.'
           }
-          try { loginInput?.focus?.(); } catch {}
-          return;
+          try {
+            loginInput?.focus?.()
+          } catch {}
+          return
         }
         if (errorNode) {
-          errorNode.textContent = "";
+          errorNode.textContent = ''
         }
         submitCallback({
           login: normalizedLogin,
-          password: passwordInput?.value ?? "",
-        });
-      });
+          password: passwordInput?.value ?? '',
+        })
+      })
     }
   } catch (err) {
     // testing environment may not support full DOM — handlers best-effort
   }
-};
+}
 
-export default { renderLoginMarkup, attachLoginHandlers };
+export default { renderLoginMarkup, attachLoginHandlers }

@@ -1,0 +1,41 @@
+{
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "asNeeded"
+    }
+  },
+  "linter": {
+    "rules": {
+      "preset": "all",
+      "correctness": {
+        // Node.js modules are valid in build tooling and server entry points.
+        "noNodejsModules": "off",
+        // Node.js entry points can use the global process directly.
+        "noProcessGlobal": "off",
+        // Each project decides how its resolver and emitted imports handle extensions.
+        "useImportExtensions": "off",
+        // Enable this framework-specific check in repositories that use Qwik.
+        "useQwikValidLexicalScope": "off"
+      },
+      "style": {
+        // Domain constants deserve names where the name adds meaning to the number.
+        "noMagicNumbers": "off",
+        // Node.js entry points read configuration through process.env.
+        "noProcessEnv": "off",
+        // A short ternary is readable. The nested ternary check still applies.
+        "noTernary": "off",
+        // Both test() and it() express the same test case in supporting runners.
+        "useConsistentTestIt": "off"
+      },
+      "nursery": {
+        "noFloatingPromises": "error",
+        "noMisusedPromises": "error"
+      }
+    }
+  }
+}

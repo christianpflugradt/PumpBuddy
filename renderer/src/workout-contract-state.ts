@@ -6,7 +6,7 @@ import type {
   SetTrackingMode,
   WorkoutPlan,
   WorkoutSetDraft,
-} from "./workout-types";
+} from './workout-types'
 import type {
   ActiveWorkoutResponse,
   BlockedStartModalState,
@@ -18,7 +18,7 @@ import type {
   TrainingPlanDetailResponse,
   TrainingPlanExerciseVariantsResponse,
   TrainingPlanSummary,
-} from "./workout-contract";
+} from './workout-contract'
 import {
   DEFAULT_SUGGESTED_LOAD_KG,
   DEFAULT_SUGGESTED_REPS,
@@ -34,215 +34,232 @@ import {
   toCanonicalTotalLoadValue,
   toDraftSetInput,
   toInputLoadValue,
-} from "./workout-plan-core";
+} from './workout-plan-core'
 
 const toDraftSet = (
-  set: ActiveWorkoutResponse["workout"]["exercises"][number]["suggested_set"],
+  set: ActiveWorkoutResponse['workout']['exercises'][number]['suggested_set'],
   repetitionKind: RepetitionKind,
 ): WorkoutSetDraft => {
   const suggestedRepetitionValue =
-    typeof set?.repetition_value === "number" ? set.repetition_value : null;
-  const suggestedInputLoad = set?.suggested_load_input_kg;
-  const suggestedTotalLoad = set?.suggested_load_total_kg ?? set?.load_value;
-  const resolvedLoad = suggestedInputLoad ?? suggestedTotalLoad ?? null;
+    typeof set?.repetition_value === 'number' ? set.repetition_value : null
+  const suggestedInputLoad = set?.suggested_load_input_kg
+  const suggestedTotalLoad = set?.suggested_load_total_kg ?? set?.load_value
+  const resolvedLoad = suggestedInputLoad ?? suggestedTotalLoad ?? null
   const resolvedReps =
     suggestedRepetitionValue ??
-    (repetitionKind === "SECS" ? DEFAULT_SUGGESTED_SECS : DEFAULT_SUGGESTED_REPS);
+    (repetitionKind === 'SECS'
+      ? DEFAULT_SUGGESTED_SECS
+      : DEFAULT_SUGGESTED_REPS)
 
   if (resolvedLoad === null) {
     return {
       loadValue: null,
       reps: resolvedReps,
-    };
+    }
   }
 
   return {
     loadValue: resolvedLoad,
     reps: resolvedReps,
-  };
-};
+  }
+}
 
 const resolveSetTrackingMode = (
-  persistedExercise: ActiveWorkoutResponse["workout"]["exercises"][number],
+  persistedExercise: ActiveWorkoutResponse['workout']['exercises'][number],
 ): SetTrackingMode => {
-  if (persistedExercise.set_tracking_mode === "UNILATERAL") {
-    return "UNILATERAL";
+  if (persistedExercise.set_tracking_mode === 'UNILATERAL') {
+    return 'UNILATERAL'
   }
 
-  if (persistedExercise.set_tracking_mode === "BILATERAL") {
-    return "BILATERAL";
+  if (persistedExercise.set_tracking_mode === 'BILATERAL') {
+    return 'BILATERAL'
   }
 
-  const suggestedSide = normalizeSetSide(persistedExercise.suggested_set?.set_side);
-  if (suggestedSide === "LEFT" || suggestedSide === "RIGHT") {
-    return "UNILATERAL";
+  const suggestedSide = normalizeSetSide(
+    persistedExercise.suggested_set?.set_side,
+  )
+  if (suggestedSide === 'LEFT' || suggestedSide === 'RIGHT') {
+    return 'UNILATERAL'
   }
 
-  return "BILATERAL";
-};
+  return 'BILATERAL'
+}
 
 const resolveCurrentSetProgress = (
   trackingMode: SetTrackingMode,
-  persistedExercise: ActiveWorkoutResponse["workout"]["exercises"][number],
+  persistedExercise: ActiveWorkoutResponse['workout']['exercises'][number],
 ): { currentSetIndex: number; currentSetSide: SetSide } => {
   const backendNextSetIndex =
-    typeof persistedExercise.next_set?.set_index === "number" &&
+    typeof persistedExercise.next_set?.set_index === 'number' &&
     persistedExercise.next_set.set_index > 0
       ? persistedExercise.next_set.set_index
-      : null;
-  const backendNextSetSide = normalizeSetSide(persistedExercise.next_set?.set_side);
+      : null
+  const backendNextSetSide = normalizeSetSide(
+    persistedExercise.next_set?.set_side,
+  )
 
   if (backendNextSetIndex !== null) {
     if (
-      trackingMode === "UNILATERAL" &&
-      (backendNextSetSide === "LEFT" || backendNextSetSide === "RIGHT")
+      trackingMode === 'UNILATERAL' &&
+      (backendNextSetSide === 'LEFT' || backendNextSetSide === 'RIGHT')
     ) {
       return {
         currentSetIndex: backendNextSetIndex,
         currentSetSide: backendNextSetSide,
-      };
+      }
     }
 
-    if (trackingMode === "BILATERAL") {
+    if (trackingMode === 'BILATERAL') {
       return {
         currentSetIndex: backendNextSetIndex,
-        currentSetSide: "BILATERAL",
-      };
+        currentSetSide: 'BILATERAL',
+      }
     }
   }
 
   const suggestedSetIndex =
-    typeof persistedExercise.suggested_set?.set_index === "number" &&
+    typeof persistedExercise.suggested_set?.set_index === 'number' &&
     persistedExercise.suggested_set.set_index > 0
       ? persistedExercise.suggested_set.set_index
-      : null;
-  const suggestedSetSide = normalizeSetSide(persistedExercise.suggested_set?.set_side);
+      : null
+  const suggestedSetSide = normalizeSetSide(
+    persistedExercise.suggested_set?.set_side,
+  )
 
-  if (trackingMode === "UNILATERAL") {
+  if (trackingMode === 'UNILATERAL') {
     if (
       suggestedSetIndex !== null &&
-      (suggestedSetSide === "LEFT" || suggestedSetSide === "RIGHT")
+      (suggestedSetSide === 'LEFT' || suggestedSetSide === 'RIGHT')
     ) {
       return {
         currentSetIndex: suggestedSetIndex,
         currentSetSide: suggestedSetSide,
-      };
+      }
     }
   } else if (suggestedSetIndex !== null) {
     return {
       currentSetIndex: suggestedSetIndex,
-      currentSetSide: "BILATERAL",
-    };
+      currentSetSide: 'BILATERAL',
+    }
   }
 
-  if (trackingMode === "UNILATERAL") {
+  if (trackingMode === 'UNILATERAL') {
     return {
       currentSetIndex: 1,
-      currentSetSide: "LEFT",
-    };
+      currentSetSide: 'LEFT',
+    }
   }
 
   return {
     currentSetIndex: 1,
-    currentSetSide: "BILATERAL",
-  };
-};
+    currentSetSide: 'BILATERAL',
+  }
+}
 
 const resolvePersistedRepetitionKind = (
-  persistedExercise: ActiveWorkoutResponse["workout"]["exercises"][number],
+  persistedExercise: ActiveWorkoutResponse['workout']['exercises'][number],
   fallback: RepetitionKind,
 ): RepetitionKind => {
-  if (persistedExercise.suggested_set?.repetition_kind === "SECS") {
-    return "SECS";
+  if (persistedExercise.suggested_set?.repetition_kind === 'SECS') {
+    return 'SECS'
   }
 
-  if (persistedExercise.suggested_set?.repetition_kind === "REPS") {
-    return "REPS";
+  if (persistedExercise.suggested_set?.repetition_kind === 'REPS') {
+    return 'REPS'
   }
 
   for (const set of persistedExercise.completed_sets) {
-    if (set.repetition_kind === "SECS") {
-      return "SECS";
+    if (set.repetition_kind === 'SECS') {
+      return 'SECS'
     }
-    if (set.repetition_kind === "REPS") {
-      return "REPS";
+    if (set.repetition_kind === 'REPS') {
+      return 'REPS'
     }
   }
 
-  return fallback;
-};
+  return fallback
+}
 
 const resolvePersistedSetReps = (
-  set: ActiveWorkoutResponse["workout"]["exercises"][number]["completed_sets"][number],
+  set: ActiveWorkoutResponse['workout']['exercises'][number]['completed_sets'][number],
   repetitionKind: RepetitionKind,
 ): number => {
-  const persistedKind = normalizeRepetitionKind(set.repetition_kind);
-  if (persistedKind === repetitionKind && typeof set.repetition_value === "number") {
-    return set.repetition_value;
+  const persistedKind = normalizeRepetitionKind(set.repetition_kind)
+  if (
+    persistedKind === repetitionKind &&
+    typeof set.repetition_value === 'number'
+  ) {
+    return set.repetition_value
   }
 
-  return repetitionKind === "SECS" ? DEFAULT_SUGGESTED_SECS : DEFAULT_SUGGESTED_REPS;
-};
+  return repetitionKind === 'SECS'
+    ? DEFAULT_SUGGESTED_SECS
+    : DEFAULT_SUGGESTED_REPS
+}
 
-const hasTextValue = (value: string): boolean => value.trim().length > 0;
+const hasTextValue = (value: string): boolean => value.trim().length > 0
 
 const isRealizableOption = (option: PlanExerciseOptionSummary): boolean =>
   hasTextValue(option.id) &&
   hasTextValue(option.training_plan_exercise_id) &&
   hasTextValue(option.variant_id) &&
-  (hasTextValue(option.station_id ?? "") || isStationlessOption(option));
+  (hasTextValue(option.station_id ?? '') || isStationlessOption(option))
 
 const resolvePersistedExerciseSelection = (
   exercise: ExerciseStep,
-  persistedExercise: ActiveWorkoutResponse["workout"]["exercises"][number],
+  persistedExercise: ActiveWorkoutResponse['workout']['exercises'][number],
 ): {
-  selectedTrainingPlanExerciseVariantId: string | null;
-  selectedVariantId: string | null;
-  selectedStationId: string | null;
-  selectedStationProfileLoadsKg: number[];
-  loadInputMode: LoadInputMode;
-  isFallbackOptionConfirmed: boolean;
+  selectedTrainingPlanExerciseVariantId: string | null
+  selectedVariantId: string | null
+  selectedStationId: string | null
+  selectedStationProfileLoadsKg: number[]
+  loadInputMode: LoadInputMode
+  isFallbackOptionConfirmed: boolean
 } => {
   const isSelectionConfirmedFromPersistedProgress =
     exercise.isFallbackOptionConfirmed ||
     persistedExercise.completed_sets.length > 0 ||
     persistedExercise.skipped_at != null ||
-    persistedExercise.completed_at != null;
+    persistedExercise.completed_at != null
 
   if (exercise.fallbackOptions.length === 0) {
     return {
       selectedTrainingPlanExerciseVariantId:
         persistedExercise.selected_training_plan_exercise_variant_id,
       selectedVariantId: persistedExercise.selected_variant_id,
-      selectedStationId: normalizeStationId(persistedExercise.selected_station_id),
+      selectedStationId: normalizeStationId(
+        persistedExercise.selected_station_id,
+      ),
       selectedStationProfileLoadsKg: exercise.selectedStationProfileLoadsKg,
       loadInputMode: normalizeLoadInputMode(persistedExercise.load_input_mode),
       isFallbackOptionConfirmed: true,
-    };
+    }
   }
 
   const persistedSelectedOption =
     persistedExercise.selected_training_plan_exercise_variant_id === null
       ? null
-      : exercise.fallbackOptions.find(
-            (option) =>
-              option.id ===
-                persistedExercise.selected_training_plan_exercise_variant_id &&
-              option.station_id === persistedExercise.selected_station_id,
-          ) ??
-          exercise.fallbackOptions.find(
-            (option) =>
-              option.id ===
-              persistedExercise.selected_training_plan_exercise_variant_id,
-          ) ??
-          null;
+      : (exercise.fallbackOptions.find(
+          (option) =>
+            option.id ===
+              persistedExercise.selected_training_plan_exercise_variant_id &&
+            option.station_id === persistedExercise.selected_station_id,
+        ) ??
+        exercise.fallbackOptions.find(
+          (option) =>
+            option.id ===
+            persistedExercise.selected_training_plan_exercise_variant_id,
+        ) ??
+        null)
 
   if (persistedSelectedOption) {
     return {
       selectedTrainingPlanExerciseVariantId:
         persistedExercise.selected_training_plan_exercise_variant_id,
       selectedVariantId: persistedExercise.selected_variant_id,
-      selectedStationId: normalizeStationId(persistedExercise.selected_station_id),
+      selectedStationId: normalizeStationId(
+        persistedExercise.selected_station_id,
+      ),
       selectedStationProfileLoadsKg: [
         ...(persistedSelectedOption.station_profile_loads_kg ?? []),
       ],
@@ -251,20 +268,21 @@ const resolvePersistedExerciseSelection = (
         exercise.fallbackOptions.length === 1
           ? true
           : isSelectionConfirmedFromPersistedProgress,
-    };
+    }
   }
 
   const currentSelectedOption =
     exercise.selectedTrainingPlanExerciseVariantId === null
       ? null
-      : exercise.fallbackOptions.find(
-            (option) => option.id === exercise.selectedTrainingPlanExerciseVariantId,
-          ) ?? null;
+      : (exercise.fallbackOptions.find(
+          (option) =>
+            option.id === exercise.selectedTrainingPlanExerciseVariantId,
+        ) ?? null)
   const fallbackOption =
     currentSelectedOption ??
     selectBackendDefaultFallbackOption(exercise.fallbackOptions) ??
     exercise.fallbackOptions[0] ??
-    null;
+    null
 
   if (!fallbackOption) {
     return {
@@ -274,14 +292,16 @@ const resolvePersistedExerciseSelection = (
       selectedStationProfileLoadsKg: exercise.selectedStationProfileLoadsKg,
       loadInputMode: normalizeLoadInputMode(persistedExercise.load_input_mode),
       isFallbackOptionConfirmed: exercise.isFallbackOptionConfirmed,
-    };
+    }
   }
 
   return {
     selectedTrainingPlanExerciseVariantId: fallbackOption.id,
     selectedVariantId: fallbackOption.variant_id,
     selectedStationId: normalizeStationId(fallbackOption.station_id),
-    selectedStationProfileLoadsKg: [...(fallbackOption.station_profile_loads_kg ?? [])],
+    selectedStationProfileLoadsKg: [
+      ...(fallbackOption.station_profile_loads_kg ?? []),
+    ],
     loadInputMode: normalizeLoadInputMode(
       persistedExercise.load_input_mode ?? fallbackOption.load_input_mode,
     ),
@@ -289,28 +309,31 @@ const resolvePersistedExerciseSelection = (
       exercise.fallbackOptions.length === 1
         ? true
         : isSelectionConfirmedFromPersistedProgress,
-  };
-};
+  }
+}
 
 const compareMissingExercises = (
   left: MissingExerciseDetail,
   right: MissingExerciseDetail,
 ): number => {
   if (left.exercise_position !== right.exercise_position) {
-    return left.exercise_position - right.exercise_position;
+    return left.exercise_position - right.exercise_position
   }
 
-  const exerciseNameCompare = left.exercise_name.localeCompare(right.exercise_name);
+  const exerciseNameCompare = left.exercise_name.localeCompare(
+    right.exercise_name,
+  )
   if (exerciseNameCompare !== 0) {
-    return exerciseNameCompare;
+    return exerciseNameCompare
   }
 
-  return left.reason.localeCompare(right.reason);
-};
+  return left.reason.localeCompare(right.reason)
+}
 
 const normalizeBlockedStartMissingExercises = (
   missingExercises: MissingExerciseDetail[],
-): MissingExerciseDetail[] => [...missingExercises].sort(compareMissingExercises);
+): MissingExerciseDetail[] =>
+  [...missingExercises].sort(compareMissingExercises)
 
 export const buildBlockedStartModalState = (
   error: unknown,
@@ -318,43 +341,47 @@ export const buildBlockedStartModalState = (
   selectedGymName: string,
 ): BlockedStartModalState | null => {
   const maybeStatus =
-    typeof error === "object" &&
+    typeof error === 'object' &&
     error !== null &&
-    "status" in error &&
-    typeof (error as { status?: unknown }).status === "number"
+    'status' in error &&
+    typeof (error as { status?: unknown }).status === 'number'
       ? (error as { status: number }).status
-      : null;
+      : null
   if (maybeStatus !== 400) {
-    return null;
+    return null
   }
 
   const errorBody =
-    typeof error === "object" && error !== null && "body" in error
+    typeof error === 'object' && error !== null && 'body' in error
       ? ((error as { body?: unknown }).body as ErrorResponse | null)
-      : null;
-  const missingExercises = errorBody?.details?.missing_exercises;
+      : null
+  const missingExercises = errorBody?.details?.missing_exercises
   if (!missingExercises || missingExercises.length === 0) {
-    return null;
+    return null
   }
 
   return {
     message:
       errorBody?.message ??
-      "Configured-gym workout start requires realizable exercise_variants for every plan exercise",
+      'Configured-gym workout start requires realizable exercise_variants for every plan exercise',
     trainingPlanName: selectedPlanName,
     gymName: selectedGymName,
     missingExercises: normalizeBlockedStartMissingExercises(missingExercises),
-  };
-};
+  }
+}
 
-const toCompletionRecencyScore = (lastCompletedAt: string | null | undefined): number => {
-  if (typeof lastCompletedAt !== "string" || lastCompletedAt.length === 0) {
-    return Number.NEGATIVE_INFINITY;
+const toCompletionRecencyScore = (
+  lastCompletedAt: string | null | undefined,
+): number => {
+  if (typeof lastCompletedAt !== 'string' || lastCompletedAt.length === 0) {
+    return Number.NEGATIVE_INFINITY
   }
 
-  const parsedTimestamp = Date.parse(lastCompletedAt);
-  return Number.isNaN(parsedTimestamp) ? Number.NEGATIVE_INFINITY : parsedTimestamp;
-};
+  const parsedTimestamp = Date.parse(lastCompletedAt)
+  return Number.isNaN(parsedTimestamp)
+    ? Number.NEGATIVE_INFINITY
+    : parsedTimestamp
+}
 
 const selectBackendDefaultFallbackOption = (
   exerciseOptions: PlanExerciseOptionSummary[],
@@ -362,36 +389,43 @@ const selectBackendDefaultFallbackOption = (
   const rankedOptions = exerciseOptions
     .filter(
       (option) =>
-        typeof option.fallback_selection_rank === "number" &&
+        typeof option.fallback_selection_rank === 'number' &&
         Number.isFinite(option.fallback_selection_rank) &&
         option.fallback_selection_rank >= 1,
     )
-    .sort((left, right) => left.fallback_selection_rank! - right.fallback_selection_rank!);
+    .sort(
+      (left, right) =>
+        left.fallback_selection_rank! - right.fallback_selection_rank!,
+    )
 
-  return rankedOptions[0] ?? null;
-};
+  return rankedOptions[0] ?? null
+}
 
 const selectMostRecentFallbackOption = (
   exerciseOptions: PlanExerciseOptionSummary[],
 ): PlanExerciseOptionSummary | null => {
-  const firstOption = exerciseOptions[0];
+  const firstOption = exerciseOptions[0]
   if (!firstOption) {
-    return null;
+    return null
   }
 
-  let selectedOption = firstOption;
-  let selectedRecencyScore = toCompletionRecencyScore(firstOption.last_completed_at);
+  let selectedOption = firstOption
+  let selectedRecencyScore = toCompletionRecencyScore(
+    firstOption.last_completed_at,
+  )
 
   for (const candidateOption of exerciseOptions.slice(1)) {
-    const candidateRecencyScore = toCompletionRecencyScore(candidateOption.last_completed_at);
+    const candidateRecencyScore = toCompletionRecencyScore(
+      candidateOption.last_completed_at,
+    )
     if (candidateRecencyScore > selectedRecencyScore) {
-      selectedOption = candidateOption;
-      selectedRecencyScore = candidateRecencyScore;
+      selectedOption = candidateOption
+      selectedRecencyScore = candidateRecencyScore
     }
   }
 
-  return selectedOption;
-};
+  return selectedOption
+}
 
 export const selectDefaultTrainingPlanId = (
   trainingPlans: TrainingPlanSummary[],
@@ -399,89 +433,102 @@ export const selectDefaultTrainingPlanId = (
   const rankedPlans = trainingPlans
     .filter(
       (plan) =>
-        typeof plan.start_selection_rank === "number" &&
+        typeof plan.start_selection_rank === 'number' &&
         Number.isFinite(plan.start_selection_rank) &&
         plan.start_selection_rank >= 1,
     )
-    .sort((left, right) => left.start_selection_rank! - right.start_selection_rank!);
-  const rankedDefaultPlan = rankedPlans[0];
+    .sort(
+      (left, right) => left.start_selection_rank! - right.start_selection_rank!,
+    )
+  const rankedDefaultPlan = rankedPlans[0]
 
   if (rankedDefaultPlan) {
-    return rankedDefaultPlan.id;
+    return rankedDefaultPlan.id
   }
 
-  const firstPlan = trainingPlans[0];
+  const firstPlan = trainingPlans[0]
   if (!firstPlan) {
-    return "";
+    return ''
   }
 
-  let selectedPlan = firstPlan;
-  let selectedRecencyScore = toCompletionRecencyScore(firstPlan.last_completed_at);
+  let selectedPlan = firstPlan
+  let selectedRecencyScore = toCompletionRecencyScore(
+    firstPlan.last_completed_at,
+  )
 
   for (const candidatePlan of trainingPlans.slice(1)) {
-    const candidateRecencyScore = toCompletionRecencyScore(candidatePlan.last_completed_at);
+    const candidateRecencyScore = toCompletionRecencyScore(
+      candidatePlan.last_completed_at,
+    )
     if (candidateRecencyScore < selectedRecencyScore) {
-      selectedPlan = candidatePlan;
-      selectedRecencyScore = candidateRecencyScore;
+      selectedPlan = candidatePlan
+      selectedRecencyScore = candidateRecencyScore
     }
   }
 
-  return selectedPlan.id;
-};
+  return selectedPlan.id
+}
 
 export const selectDefaultGymId = (
   gyms: GymSummary[],
   favoriteGymId: string | null | undefined,
 ): string => {
-  if (typeof favoriteGymId === "string" && favoriteGymId.length > 0) {
-    const favoriteGymMatch = gyms.find((gym) => gym.id === favoriteGymId);
+  if (typeof favoriteGymId === 'string' && favoriteGymId.length > 0) {
+    const favoriteGymMatch = gyms.find((gym) => gym.id === favoriteGymId)
     if (favoriteGymMatch) {
-      return favoriteGymMatch.id;
+      return favoriteGymMatch.id
     }
   }
 
-  return gyms[0]?.id ?? "";
-};
+  return gyms[0]?.id ?? ''
+}
 
 export const buildWorkoutPlan = (
   selectedPlan: TrainingPlanSummary,
   optionsResponse: TrainingPlanExerciseVariantsResponse,
 ): WorkoutPlan => {
-  const optionsByExercise = new Map<string, PlanExerciseOptionSummary[]>();
-  const exerciseVariants = optionsResponse.exercise_variants ?? optionsResponse.options ?? [];
+  const optionsByExercise = new Map<string, PlanExerciseOptionSummary[]>()
+  const exerciseVariants =
+    optionsResponse.exercise_variants ?? optionsResponse.options ?? []
 
   for (const option of exerciseVariants.filter(isRealizableOption)) {
-    const exerciseOptions = optionsByExercise.get(option.training_plan_exercise_id) ?? [];
-    exerciseOptions.push(option);
-    optionsByExercise.set(option.training_plan_exercise_id, exerciseOptions);
+    const exerciseOptions =
+      optionsByExercise.get(option.training_plan_exercise_id) ?? []
+    exerciseOptions.push(option)
+    optionsByExercise.set(option.training_plan_exercise_id, exerciseOptions)
   }
 
   if (optionsByExercise.size < selectedPlan.exercise_count) {
     throw new Error(
-      "Configured-gym workout start is blocked because one or more exercises has no realizable option in the selected gym",
-    );
+      'Configured-gym workout start is blocked because one or more exercises has no realizable option in the selected gym',
+    )
   }
 
   const exercises = [...optionsByExercise.values()]
     .filter((exerciseOptions) => exerciseOptions.length > 0)
     .sort(
-      (left, right) => (left[0]?.exercise_position ?? 0) - (right[0]?.exercise_position ?? 0),
+      (left, right) =>
+        (left[0]?.exercise_position ?? 0) - (right[0]?.exercise_position ?? 0),
     )
     .map((exerciseOptions): ExerciseStep => {
       const selectedOption =
         selectBackendDefaultFallbackOption(exerciseOptions) ??
-        selectMostRecentFallbackOption(exerciseOptions);
+        selectMostRecentFallbackOption(exerciseOptions)
       if (!selectedOption) {
-        throw new Error("Selected training plan has no available exercises for this gym");
+        throw new Error(
+          'Selected training plan has no available exercises for this gym',
+        )
       }
-      const suggestedSet = suggestStartSetForOption(selectedOption);
+      const suggestedSet = suggestStartSetForOption(selectedOption)
       const selectedStationId = isStationlessOption(selectedOption)
         ? null
-        : selectedOption.station_id;
+        : selectedOption.station_id
       const selectedStationProfileLoadsKg = isStationlessOption(selectedOption)
         ? []
-        : [...(selectedOption.station_profile_loads_kg ?? [])];
-      const setTrackingMode = normalizeSetTrackingMode(selectedOption.set_tracking_mode);
+        : [...(selectedOption.station_profile_loads_kg ?? [])]
+      const setTrackingMode = normalizeSetTrackingMode(
+        selectedOption.set_tracking_mode,
+      )
 
       return {
         trainingPlanExerciseId: selectedOption.training_plan_exercise_id,
@@ -501,22 +548,24 @@ export const buildWorkoutPlan = (
         activeSetInput: toDraftSetInput(suggestedSet),
         completedSets: [],
         currentSetIndex: 1,
-        currentSetSide: setTrackingMode === "UNILATERAL" ? "LEFT" : "BILATERAL",
+        currentSetSide: setTrackingMode === 'UNILATERAL' ? 'LEFT' : 'BILATERAL',
         isReadOnly: false,
         isSecsTimerRunning: false,
-      };
-    });
+      }
+    })
 
   if (exercises.length === 0) {
-    throw new Error("Selected training plan has no available exercises for this gym");
+    throw new Error(
+      'Selected training plan has no available exercises for this gym',
+    )
   }
 
   return {
     id: selectedPlan.id,
     name: selectedPlan.name,
     exercises,
-  };
-};
+  }
+}
 
 export const buildFreeModeWorkoutPlan = (
   selectedPlan: TrainingPlanSummary,
@@ -524,48 +573,50 @@ export const buildFreeModeWorkoutPlan = (
 ): WorkoutPlan => {
   const exercises = [...planDetail.exercises]
     .sort((left, right) => left.exercise_position - right.exercise_position)
-    .map((exercise): ExerciseStep => ({
-      trainingPlanExerciseId: exercise.training_plan_exercise_id,
-      name: exercise.exercise_name,
-      fallbackOptions: [],
-      selectedTrainingPlanExerciseVariantId: null,
-      selectedVariantId: null,
-      selectedStationId: null,
-      selectedStationProfileLoadsKg: [],
-      loadInputMode: "TOTAL",
-      repetitionKind: "REPS",
-      setTrackingMode: "BILATERAL",
-      isFallbackOptionConfirmed: true,
-      skippedAt: null,
-      suggestedSet: {
-        loadValue: DEFAULT_SUGGESTED_LOAD_KG,
-        reps: DEFAULT_SUGGESTED_REPS,
-      },
-      activeSet: {
-        loadValue: DEFAULT_SUGGESTED_LOAD_KG,
-        reps: DEFAULT_SUGGESTED_REPS,
-      },
-      activeSetInput: {
-        loadValue: String(DEFAULT_SUGGESTED_LOAD_KG),
-        reps: String(DEFAULT_SUGGESTED_REPS),
-      },
-      completedSets: [],
-      currentSetIndex: 1,
-      currentSetSide: "BILATERAL",
-      isReadOnly: false,
-      isSecsTimerRunning: false,
-    }));
+    .map(
+      (exercise): ExerciseStep => ({
+        trainingPlanExerciseId: exercise.training_plan_exercise_id,
+        name: exercise.exercise_name,
+        fallbackOptions: [],
+        selectedTrainingPlanExerciseVariantId: null,
+        selectedVariantId: null,
+        selectedStationId: null,
+        selectedStationProfileLoadsKg: [],
+        loadInputMode: 'TOTAL',
+        repetitionKind: 'REPS',
+        setTrackingMode: 'BILATERAL',
+        isFallbackOptionConfirmed: true,
+        skippedAt: null,
+        suggestedSet: {
+          loadValue: DEFAULT_SUGGESTED_LOAD_KG,
+          reps: DEFAULT_SUGGESTED_REPS,
+        },
+        activeSet: {
+          loadValue: DEFAULT_SUGGESTED_LOAD_KG,
+          reps: DEFAULT_SUGGESTED_REPS,
+        },
+        activeSetInput: {
+          loadValue: String(DEFAULT_SUGGESTED_LOAD_KG),
+          reps: String(DEFAULT_SUGGESTED_REPS),
+        },
+        completedSets: [],
+        currentSetIndex: 1,
+        currentSetSide: 'BILATERAL',
+        isReadOnly: false,
+        isSecsTimerRunning: false,
+      }),
+    )
 
   if (exercises.length === 0) {
-    throw new Error("Selected training plan has no available exercises");
+    throw new Error('Selected training plan has no available exercises')
   }
 
   return {
     id: selectedPlan.id,
     name: selectedPlan.name,
     exercises,
-  };
-};
+  }
+}
 
 export const buildCreateWorkoutRequest = (
   workoutPlan: WorkoutPlan,
@@ -586,7 +637,10 @@ export const buildCreateWorkoutRequest = (
     selected_station_id: exercise.selectedStationId,
     set: {
       load_value: normalizeLoadForSelectionAndProfile(
-        toCanonicalTotalLoadValue(exercise.activeSet.loadValue, exercise.loadInputMode),
+        toCanonicalTotalLoadValue(
+          exercise.activeSet.loadValue,
+          exercise.loadInputMode,
+        ),
         exercise.selectedTrainingPlanExerciseVariantId,
         exercise.selectedStationId,
         exercise.selectedStationProfileLoadsKg,
@@ -595,50 +649,59 @@ export const buildCreateWorkoutRequest = (
       repetition_value: exercise.activeSet.reps,
     },
   })),
-});
+})
 
 export const applyActiveWorkoutResponse = (
   workoutPlan: WorkoutPlan,
   response: ActiveWorkoutResponse,
 ): WorkoutPlan => {
   const exercisesByPosition = new Map(
-    response.workout.exercises.map((exercise) => [exercise.position, exercise] as const),
-  );
+    response.workout.exercises.map(
+      (exercise) => [exercise.position, exercise] as const,
+    ),
+  )
 
   return {
     id: response.workout.training_plan_id,
     name: response.workout.training_plan_name,
     exercises: workoutPlan.exercises.map((exercise, index) => {
-      const persistedExercise = exercisesByPosition.get(index + 1);
+      const persistedExercise = exercisesByPosition.get(index + 1)
 
       if (!persistedExercise) {
-        return exercise;
+        return exercise
       }
 
-      const selection = resolvePersistedExerciseSelection(exercise, persistedExercise);
+      const selection = resolvePersistedExerciseSelection(
+        exercise,
+        persistedExercise,
+      )
       const selectedFallbackOption = exercise.fallbackOptions.find(
-        (option) => option.id === selection.selectedTrainingPlanExerciseVariantId,
-      );
+        (option) =>
+          option.id === selection.selectedTrainingPlanExerciseVariantId,
+      )
       const repetitionKind = resolvePersistedRepetitionKind(
         persistedExercise,
         normalizeRepetitionKind(selectedFallbackOption?.repetition_kind),
-      );
-      const suggestedSet = toDraftSet(persistedExercise.suggested_set, repetitionKind);
-      const trackingMode = resolveSetTrackingMode(persistedExercise);
+      )
+      const suggestedSet = toDraftSet(
+        persistedExercise.suggested_set,
+        repetitionKind,
+      )
+      const trackingMode = resolveSetTrackingMode(persistedExercise)
       const currentSetProgress = resolveCurrentSetProgress(
         trackingMode,
         persistedExercise,
-      );
+      )
       const shouldResetInitialSecsActiveSet =
-        repetitionKind === "SECS" &&
+        repetitionKind === 'SECS' &&
         persistedExercise.completed_sets.length === 0 &&
-        currentSetProgress.currentSetIndex === 1;
+        currentSetProgress.currentSetIndex === 1
       const activeSet = shouldResetInitialSecsActiveSet
         ? {
             ...suggestedSet,
             reps: DEFAULT_SUGGESTED_SECS,
           }
-        : { ...suggestedSet };
+        : { ...suggestedSet }
 
       return {
         trainingPlanExerciseId: persistedExercise.training_plan_exercise_id,
@@ -660,7 +723,7 @@ export const applyActiveWorkoutResponse = (
           setIndex: set.set_index,
           setSide:
             normalizeSetSide(set.set_side) ??
-            (trackingMode === "UNILATERAL" ? "LEFT" : "BILATERAL"),
+            (trackingMode === 'UNILATERAL' ? 'LEFT' : 'BILATERAL'),
           loadValue: normalizeLoadForSelectionAndProfile(
             set.load_value,
             selection.selectedTrainingPlanExerciseVariantId,
@@ -675,10 +738,10 @@ export const applyActiveWorkoutResponse = (
         currentSetSide: currentSetProgress.currentSetSide,
         isReadOnly: exercise.isReadOnly,
         isSecsTimerRunning: false,
-      };
+      }
     }),
-  };
-};
+  }
+}
 
 export const buildWorkoutPlanFromActiveWorkout = (
   response: ActiveWorkoutResponse,
@@ -694,7 +757,7 @@ export const buildWorkoutPlanFromActiveWorkout = (
       optionsResponse,
     ),
     response,
-  );
+  )
 
 export const buildWorkoutPlanFromFreeModeActiveWorkout = (
   response: ActiveWorkoutResponse,
@@ -702,10 +765,10 @@ export const buildWorkoutPlanFromFreeModeActiveWorkout = (
   const exercises = [...response.workout.exercises]
     .sort((left, right) => left.position - right.position)
     .map((exercise) => {
-      const repetitionKind = resolvePersistedRepetitionKind(exercise, "REPS");
-      const trackingMode = resolveSetTrackingMode(exercise);
-      const suggestedSet = toDraftSet(exercise.suggested_set, repetitionKind);
-      const activeSet = { ...suggestedSet };
+      const repetitionKind = resolvePersistedRepetitionKind(exercise, 'REPS')
+      const trackingMode = resolveSetTrackingMode(exercise)
+      const suggestedSet = toDraftSet(exercise.suggested_set, repetitionKind)
+      const activeSet = { ...suggestedSet }
 
       return {
         trainingPlanExerciseId: exercise.training_plan_exercise_id,
@@ -726,7 +789,7 @@ export const buildWorkoutPlanFromFreeModeActiveWorkout = (
           setIndex: set.set_index,
           setSide:
             normalizeSetSide(set.set_side) ??
-            (trackingMode === "UNILATERAL" ? "LEFT" : "BILATERAL"),
+            (trackingMode === 'UNILATERAL' ? 'LEFT' : 'BILATERAL'),
           loadValue: set.load_value,
           reps: resolvePersistedSetReps(set, repetitionKind),
         })),
@@ -735,17 +798,20 @@ export const buildWorkoutPlanFromFreeModeActiveWorkout = (
         ...resolveCurrentSetProgress(trackingMode, exercise),
         isReadOnly: false,
         isSecsTimerRunning: false,
-      };
-    });
+      }
+    })
 
   return {
     id: response.workout.training_plan_id,
     name: response.workout.training_plan_name,
     exercises,
-  };
-};
+  }
+}
 
-export const countPersistedExercises = (response: ActiveWorkoutResponse): number =>
+export const countPersistedExercises = (
+  response: ActiveWorkoutResponse,
+): number =>
   response.workout.exercises.filter(
-    (exercise) => exercise.completed_sets.length > 0 || exercise.skipped_at !== null,
-  ).length;
+    (exercise) =>
+      exercise.completed_sets.length > 0 || exercise.skipped_at !== null,
+  ).length

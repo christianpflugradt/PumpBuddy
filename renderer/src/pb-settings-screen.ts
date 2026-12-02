@@ -1,41 +1,41 @@
-import type { GymSummary } from "./workout-contract";
-import type { SessionUser } from "./workout-types";
-import "./pb-side-menu";
+import type { GymSummary } from './workout-contract'
+import type { SessionUser } from './workout-types'
+import './pb-side-menu'
 
-export const pbSettingsScreenTag = "pb-settings-screen";
+export const pbSettingsScreenTag = 'pb-settings-screen'
 
 const escapeHtml = (value: string): string =>
   value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
 
-const NEW_PASSWORD_MIN_LENGTH = 8;
-const NEW_PASSWORD_MIN_LENGTH_ERROR = `New password must be at least ${NEW_PASSWORD_MIN_LENGTH} characters.`;
-const PASSWORD_MISMATCH_ERROR = "New password and confirmation must match.";
-const MIN_EDITABLE_MAX_LOAD_KG = 100;
-const MAX_EDITABLE_MAX_LOAD_KG = 999;
-const MAX_LOAD_BOUNDS_ERROR = `Max load must be between ${MIN_EDITABLE_MAX_LOAD_KG} and ${MAX_EDITABLE_MAX_LOAD_KG} kg.`;
-const MAX_LOAD_INTEGER_ONLY_ERROR = "Max load must be a whole number in kg.";
+const NEW_PASSWORD_MIN_LENGTH = 8
+const NEW_PASSWORD_MIN_LENGTH_ERROR = `New password must be at least ${NEW_PASSWORD_MIN_LENGTH} characters.`
+const PASSWORD_MISMATCH_ERROR = 'New password and confirmation must match.'
+const MIN_EDITABLE_MAX_LOAD_KG = 100
+const MAX_EDITABLE_MAX_LOAD_KG = 999
+const MAX_LOAD_BOUNDS_ERROR = `Max load must be between ${MIN_EDITABLE_MAX_LOAD_KG} and ${MAX_EDITABLE_MAX_LOAD_KG} kg.`
+const MAX_LOAD_INTEGER_ONLY_ERROR = 'Max load must be a whole number in kg.'
 
 const formatRegistrationDate = (value: string | undefined): string => {
   if (!value) {
-    return "Unavailable";
+    return 'Unavailable'
   }
 
-  const parsed = new Date(value);
+  const parsed = new Date(value)
   if (Number.isNaN(parsed.getTime())) {
-    return "Unavailable";
+    return 'Unavailable'
   }
 
-  return new Intl.DateTimeFormat("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  }).format(parsed);
-};
+  return new Intl.DateTimeFormat('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }).format(parsed)
+}
 
 const penIconSvg = (): string => `
   <svg
@@ -47,642 +47,699 @@ const penIconSvg = (): string => `
   >
     <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4 11.5-11.5Z" />
   </svg>
-`;
+`
 
 export type SettingsScreenState = {
-  sessionUser: SessionUser | null;
-  gyms: GymSummary[];
-};
+  sessionUser: SessionUser | null
+  gyms: GymSummary[]
+}
 
 type SideMenuUiAction =
-  | "toggle-side-menu"
-  | "close-side-menu"
-  | "navigate-workout"
-  | "navigate-progress"
-  | "navigate-exercises"
-  | "navigate-training-plans"
-  | "navigate-gyms"
-  | "navigate-history"
-  | "navigate-about"
-  | "logout";
+  | 'toggle-side-menu'
+  | 'close-side-menu'
+  | 'navigate-workout'
+  | 'navigate-progress'
+  | 'navigate-exercises'
+  | 'navigate-training-plans'
+  | 'navigate-gyms'
+  | 'navigate-history'
+  | 'navigate-about'
+  | 'logout'
 type DisplayNameUiAction =
-  | "enter-display-name-edit"
-  | "save-display-name-edit"
-  | "discard-display-name-edit";
+  | 'enter-display-name-edit'
+  | 'save-display-name-edit'
+  | 'discard-display-name-edit'
 type FavoriteGymUiAction =
-  | "enter-favorite-gym-edit"
-  | "save-favorite-gym-edit"
-  | "discard-favorite-gym-edit";
-type MaxLoadUiAction = "enter-max-load-edit" | "save-max-load-edit" | "discard-max-load-edit";
-type PasswordUiAction = "enter-password-edit" | "save-password-edit" | "discard-password-edit";
-type UiAction = SideMenuUiAction | DisplayNameUiAction | FavoriteGymUiAction | MaxLoadUiAction | PasswordUiAction;
+  | 'enter-favorite-gym-edit'
+  | 'save-favorite-gym-edit'
+  | 'discard-favorite-gym-edit'
+type MaxLoadUiAction =
+  | 'enter-max-load-edit'
+  | 'save-max-load-edit'
+  | 'discard-max-load-edit'
+type PasswordUiAction =
+  | 'enter-password-edit'
+  | 'save-password-edit'
+  | 'discard-password-edit'
+type UiAction =
+  | SideMenuUiAction
+  | DisplayNameUiAction
+  | FavoriteGymUiAction
+  | MaxLoadUiAction
+  | PasswordUiAction
 
 type SaveResult = {
-  ok: boolean;
-  errorMessage?: string;
-};
+  ok: boolean
+  errorMessage?: string
+}
 
 type SaveDisplayNameUiActionDetail = {
-  action: "save-display-name";
+  action: 'save-display-name'
   payload: {
-    displayName: string;
-  };
-  respond: (result: SaveResult) => void;
-};
+    displayName: string
+  }
+  respond: (result: SaveResult) => void
+}
 
 type SaveFavoriteGymUiActionDetail = {
-  action: "save-favorite-gym";
+  action: 'save-favorite-gym'
   payload: {
-    favoriteGymId: string | null;
-  };
-  respond: (result: SaveResult) => void;
-};
+    favoriteGymId: string | null
+  }
+  respond: (result: SaveResult) => void
+}
 
 type SaveMaxLoadUiActionDetail = {
-  action: "save-max-load";
+  action: 'save-max-load'
   payload: {
-    maxLoadKg: number;
-  };
-  respond: (result: SaveResult) => void;
-};
+    maxLoadKg: number
+  }
+  respond: (result: SaveResult) => void
+}
 
 type SavePasswordUiActionDetail = {
-  action: "save-password";
+  action: 'save-password'
   payload: {
-    currentPassword: string;
-    newPassword: string;
-    confirmNewPassword: string;
-  };
-  respond: (result: SaveResult) => void;
-};
+    currentPassword: string
+    newPassword: string
+    confirmNewPassword: string
+  }
+  respond: (result: SaveResult) => void
+}
 
 type PasswordFeedback = {
-  kind: "success" | "error";
-  message: string;
-};
+  kind: 'success' | 'error'
+  message: string
+}
 
-const PASSWORD_MASK = "********";
+const PASSWORD_MASK = '********'
 
 class PbSettingsScreenElement extends HTMLElement {
-  #state: SettingsScreenState | null = null;
+  #state: SettingsScreenState | null = null
 
-  #isDisplayNameEditing = false;
-  #displayNameDraft = "";
-  #displayNameSaveError: string | null = null;
-  #isDisplayNameSaving = false;
-  #savedDisplayName: string | null = null;
+  #isDisplayNameEditing = false
+  #displayNameDraft = ''
+  #displayNameSaveError: string | null = null
+  #isDisplayNameSaving = false
+  #savedDisplayName: string | null = null
 
-  #isFavoriteGymEditing = false;
-  #favoriteGymDraftId = "";
-  #favoriteGymSaveError: string | null = null;
-  #isFavoriteGymSaving = false;
-  #savedFavoriteGymId: string | null | undefined = undefined;
+  #isFavoriteGymEditing = false
+  #favoriteGymDraftId = ''
+  #favoriteGymSaveError: string | null = null
+  #isFavoriteGymSaving = false
+  #savedFavoriteGymId: string | null | undefined = undefined
 
-  #isMaxLoadEditing = false;
-  #maxLoadDraft = "";
-  #maxLoadSaveError: string | null = null;
-  #isMaxLoadSaving = false;
-  #savedMaxLoadKg: number | undefined = undefined;
+  #isMaxLoadEditing = false
+  #maxLoadDraft = ''
+  #maxLoadSaveError: string | null = null
+  #isMaxLoadSaving = false
+  #savedMaxLoadKg: number | undefined = undefined
 
-  #isPasswordEditing = false;
-  #isPasswordSaving = false;
-  #passwordDraftCurrent = "";
-  #passwordDraftNext = "";
-  #passwordDraftConfirm = "";
-  #passwordValidationError: string | null = null;
-  #passwordFeedback: PasswordFeedback | null = null;
+  #isPasswordEditing = false
+  #isPasswordSaving = false
+  #passwordDraftCurrent = ''
+  #passwordDraftNext = ''
+  #passwordDraftConfirm = ''
+  #passwordValidationError: string | null = null
+  #passwordFeedback: PasswordFeedback | null = null
 
   connectedCallback(): void {
-    this.#render();
-    this.addEventListener("click", this.#onClick);
-    this.addEventListener("input", this.#onInput);
-    this.addEventListener("change", this.#onChange);
+    this.#render()
+    this.addEventListener('click', this.#onClick)
+    this.addEventListener('input', this.#onInput)
+    this.addEventListener('change', this.#onChange)
   }
 
   disconnectedCallback(): void {
-    this.removeEventListener("click", this.#onClick);
-    this.removeEventListener("input", this.#onInput);
-    this.removeEventListener("change", this.#onChange);
+    this.removeEventListener('click', this.#onClick)
+    this.removeEventListener('input', this.#onInput)
+    this.removeEventListener('change', this.#onChange)
   }
 
   set state(value: SettingsScreenState | null) {
-    const incomingDisplayName = value?.sessionUser?.displayName ?? null;
-    if (this.#savedDisplayName !== null && incomingDisplayName === this.#savedDisplayName) {
-      this.#savedDisplayName = null;
+    const incomingDisplayName = value?.sessionUser?.displayName ?? null
+    if (
+      this.#savedDisplayName !== null &&
+      incomingDisplayName === this.#savedDisplayName
+    ) {
+      this.#savedDisplayName = null
     }
 
     const incomingFavoriteGymId =
-      typeof value?.sessionUser?.favoriteGymId === "string" || value?.sessionUser?.favoriteGymId === null
+      typeof value?.sessionUser?.favoriteGymId === 'string' ||
+      value?.sessionUser?.favoriteGymId === null
         ? value.sessionUser.favoriteGymId
-        : null;
-    if (this.#savedFavoriteGymId !== undefined && incomingFavoriteGymId === this.#savedFavoriteGymId) {
-      this.#savedFavoriteGymId = undefined;
+        : null
+    if (
+      this.#savedFavoriteGymId !== undefined &&
+      incomingFavoriteGymId === this.#savedFavoriteGymId
+    ) {
+      this.#savedFavoriteGymId = undefined
     }
 
     const incomingMaxLoadKg = Number.isFinite(value?.sessionUser?.maxLoadKg)
       ? Math.floor(value?.sessionUser?.maxLoadKg ?? 0)
-      : null;
-    if (this.#savedMaxLoadKg !== undefined && incomingMaxLoadKg === this.#savedMaxLoadKg) {
-      this.#savedMaxLoadKg = undefined;
+      : null
+    if (
+      this.#savedMaxLoadKg !== undefined &&
+      incomingMaxLoadKg === this.#savedMaxLoadKg
+    ) {
+      this.#savedMaxLoadKg = undefined
     }
 
     if (!this.#isDisplayNameEditing) {
-      this.#displayNameDraft = incomingDisplayName ?? "";
-      this.#displayNameSaveError = null;
-      this.#isDisplayNameSaving = false;
+      this.#displayNameDraft = incomingDisplayName ?? ''
+      this.#displayNameSaveError = null
+      this.#isDisplayNameSaving = false
     }
 
     if (!this.#isFavoriteGymEditing) {
-      this.#favoriteGymDraftId = incomingFavoriteGymId ?? "";
-      this.#favoriteGymSaveError = null;
-      this.#isFavoriteGymSaving = false;
+      this.#favoriteGymDraftId = incomingFavoriteGymId ?? ''
+      this.#favoriteGymSaveError = null
+      this.#isFavoriteGymSaving = false
     }
 
     if (!this.#isMaxLoadEditing) {
-      this.#maxLoadDraft = incomingMaxLoadKg === null ? "" : String(incomingMaxLoadKg);
-      this.#maxLoadSaveError = null;
-      this.#isMaxLoadSaving = false;
+      this.#maxLoadDraft =
+        incomingMaxLoadKg === null ? '' : String(incomingMaxLoadKg)
+      this.#maxLoadSaveError = null
+      this.#isMaxLoadSaving = false
     }
 
     if (!this.#isPasswordEditing) {
-      this.#resetPasswordDrafts();
-      this.#passwordValidationError = null;
-      this.#isPasswordSaving = false;
+      this.#resetPasswordDrafts()
+      this.#passwordValidationError = null
+      this.#isPasswordSaving = false
     }
 
-    this.#state = value;
-    this.#render();
+    this.#state = value
+    this.#render()
   }
 
   get state(): SettingsScreenState | null {
-    return this.#state;
+    return this.#state
   }
 
   #emitUiAction(action: UiAction): void {
     this.dispatchEvent(
-      new CustomEvent("pb-ui-action", {
+      new CustomEvent('pb-ui-action', {
         bubbles: true,
         composed: true,
         detail: { action },
       }),
-    );
+    )
   }
 
   #getCurrentDisplayNameValue(): string {
-    const stateValue = this.#state?.sessionUser?.displayName ?? null;
-    return this.#savedDisplayName ?? stateValue ?? "Unavailable";
+    const stateValue = this.#state?.sessionUser?.displayName ?? null
+    return this.#savedDisplayName ?? stateValue ?? 'Unavailable'
   }
 
   #getCurrentFavoriteGymId(): string | null {
     if (this.#savedFavoriteGymId !== undefined) {
-      return this.#savedFavoriteGymId;
+      return this.#savedFavoriteGymId
     }
 
-    const value = this.#state?.sessionUser?.favoriteGymId;
-    return typeof value === "string" || value === null ? value : null;
+    const value = this.#state?.sessionUser?.favoriteGymId
+    return typeof value === 'string' || value === null ? value : null
   }
 
   #getFavoriteGymLabel(favoriteGymId: string | null): string {
     if (favoriteGymId === null) {
-      return "Not set";
+      return 'Not set'
     }
 
-    const gym = this.#state?.gyms.find((candidate) => candidate.id === favoriteGymId) ?? null;
+    const gym =
+      this.#state?.gyms.find((candidate) => candidate.id === favoriteGymId) ??
+      null
     if (!gym) {
-      return "Not set";
+      return 'Not set'
     }
 
-    return gym.name;
+    return gym.name
   }
 
   #getCurrentMaxLoadKg(): number | null {
     if (this.#savedMaxLoadKg !== undefined) {
-      return this.#savedMaxLoadKg;
+      return this.#savedMaxLoadKg
     }
 
-    const value = this.#state?.sessionUser?.maxLoadKg;
-    if (typeof value !== "number" || !Number.isFinite(value)) {
-      return null;
+    const value = this.#state?.sessionUser?.maxLoadKg
+    if (typeof value !== 'number' || !Number.isFinite(value)) {
+      return null
     }
 
-    return Math.floor(value);
+    return Math.floor(value)
   }
 
   #parseMaxLoadDraftValue(value: string): number | null {
-    const trimmed = value.trim();
+    const trimmed = value.trim()
     if (trimmed.length === 0) {
-      return null;
+      return null
     }
 
     if (!/^\d+$/.test(trimmed)) {
-      return null;
+      return null
     }
 
-    const parsed = Number.parseInt(trimmed, 10);
+    const parsed = Number.parseInt(trimmed, 10)
     if (!Number.isFinite(parsed)) {
-      return null;
+      return null
     }
 
-    if (parsed < MIN_EDITABLE_MAX_LOAD_KG || parsed > MAX_EDITABLE_MAX_LOAD_KG) {
-      return null;
+    if (
+      parsed < MIN_EDITABLE_MAX_LOAD_KG ||
+      parsed > MAX_EDITABLE_MAX_LOAD_KG
+    ) {
+      return null
     }
 
-    return parsed;
+    return parsed
   }
 
   #onClick = (event: Event): void => {
-    const target = event.target;
+    const target = event.target
     if (!(target instanceof Element)) {
-      return;
+      return
     }
 
-    const actionElement = target.closest<HTMLElement>("[data-ui-action]");
+    const actionElement = target.closest<HTMLElement>('[data-ui-action]')
     if (!actionElement || !this.contains(actionElement)) {
-      return;
+      return
     }
 
-    const action = actionElement.dataset.uiAction as UiAction | undefined;
+    const action = actionElement.dataset.uiAction as UiAction | undefined
     if (!action) {
-      return;
+      return
     }
 
-
-    if (action === "enter-display-name-edit") {
-      const currentDisplayName = this.#getCurrentDisplayNameValue();
-      this.#isDisplayNameEditing = true;
-      this.#displayNameDraft = currentDisplayName === "Unavailable" ? "" : currentDisplayName;
-      this.#displayNameSaveError = null;
-      this.#isDisplayNameSaving = false;
-      this.#render();
-      return;
+    if (action === 'enter-display-name-edit') {
+      const currentDisplayName = this.#getCurrentDisplayNameValue()
+      this.#isDisplayNameEditing = true
+      this.#displayNameDraft =
+        currentDisplayName === 'Unavailable' ? '' : currentDisplayName
+      this.#displayNameSaveError = null
+      this.#isDisplayNameSaving = false
+      this.#render()
+      return
     }
 
-    if (action === "discard-display-name-edit") {
-      const currentDisplayName = this.#getCurrentDisplayNameValue();
-      this.#isDisplayNameEditing = false;
-      this.#displayNameDraft = currentDisplayName === "Unavailable" ? "" : currentDisplayName;
-      this.#displayNameSaveError = null;
-      this.#isDisplayNameSaving = false;
-      this.#render();
-      return;
+    if (action === 'discard-display-name-edit') {
+      const currentDisplayName = this.#getCurrentDisplayNameValue()
+      this.#isDisplayNameEditing = false
+      this.#displayNameDraft =
+        currentDisplayName === 'Unavailable' ? '' : currentDisplayName
+      this.#displayNameSaveError = null
+      this.#isDisplayNameSaving = false
+      this.#render()
+      return
     }
 
-    if (action === "save-display-name-edit") {
+    if (action === 'save-display-name-edit') {
       if (!this.#isDisplayNameEditing || this.#isDisplayNameSaving) {
-        return;
+        return
       }
 
-      void this.#saveDisplayNameDraft();
-      return;
+      void this.#saveDisplayNameDraft()
+      return
     }
 
-    if (action === "enter-favorite-gym-edit") {
-      this.#isFavoriteGymEditing = true;
-      this.#favoriteGymDraftId = this.#getCurrentFavoriteGymId() ?? "";
-      this.#favoriteGymSaveError = null;
-      this.#isFavoriteGymSaving = false;
-      this.#render();
-      return;
+    if (action === 'enter-favorite-gym-edit') {
+      this.#isFavoriteGymEditing = true
+      this.#favoriteGymDraftId = this.#getCurrentFavoriteGymId() ?? ''
+      this.#favoriteGymSaveError = null
+      this.#isFavoriteGymSaving = false
+      this.#render()
+      return
     }
 
-    if (action === "discard-favorite-gym-edit") {
-      this.#isFavoriteGymEditing = false;
-      this.#favoriteGymDraftId = this.#getCurrentFavoriteGymId() ?? "";
-      this.#favoriteGymSaveError = null;
-      this.#isFavoriteGymSaving = false;
-      this.#render();
-      return;
+    if (action === 'discard-favorite-gym-edit') {
+      this.#isFavoriteGymEditing = false
+      this.#favoriteGymDraftId = this.#getCurrentFavoriteGymId() ?? ''
+      this.#favoriteGymSaveError = null
+      this.#isFavoriteGymSaving = false
+      this.#render()
+      return
     }
 
-    if (action === "save-favorite-gym-edit") {
+    if (action === 'save-favorite-gym-edit') {
       if (!this.#isFavoriteGymEditing || this.#isFavoriteGymSaving) {
-        return;
+        return
       }
 
-      void this.#saveFavoriteGymDraft();
-      return;
+      void this.#saveFavoriteGymDraft()
+      return
     }
 
-    if (action === "enter-max-load-edit") {
-      this.#isMaxLoadEditing = true;
-      const currentMaxLoadKg = this.#getCurrentMaxLoadKg();
-      this.#maxLoadDraft = currentMaxLoadKg === null ? "" : String(currentMaxLoadKg);
-      this.#maxLoadSaveError = null;
-      this.#isMaxLoadSaving = false;
-      this.#render();
-      return;
+    if (action === 'enter-max-load-edit') {
+      this.#isMaxLoadEditing = true
+      const currentMaxLoadKg = this.#getCurrentMaxLoadKg()
+      this.#maxLoadDraft =
+        currentMaxLoadKg === null ? '' : String(currentMaxLoadKg)
+      this.#maxLoadSaveError = null
+      this.#isMaxLoadSaving = false
+      this.#render()
+      return
     }
 
-    if (action === "discard-max-load-edit") {
-      this.#isMaxLoadEditing = false;
-      const currentMaxLoadKg = this.#getCurrentMaxLoadKg();
-      this.#maxLoadDraft = currentMaxLoadKg === null ? "" : String(currentMaxLoadKg);
-      this.#maxLoadSaveError = null;
-      this.#isMaxLoadSaving = false;
-      this.#render();
-      return;
+    if (action === 'discard-max-load-edit') {
+      this.#isMaxLoadEditing = false
+      const currentMaxLoadKg = this.#getCurrentMaxLoadKg()
+      this.#maxLoadDraft =
+        currentMaxLoadKg === null ? '' : String(currentMaxLoadKg)
+      this.#maxLoadSaveError = null
+      this.#isMaxLoadSaving = false
+      this.#render()
+      return
     }
 
-    if (action === "save-max-load-edit") {
+    if (action === 'save-max-load-edit') {
       if (!this.#isMaxLoadEditing || this.#isMaxLoadSaving) {
-        return;
+        return
       }
 
-      void this.#saveMaxLoadDraft();
-      return;
+      void this.#saveMaxLoadDraft()
+      return
     }
 
-    if (action === "enter-password-edit") {
-      this.#isPasswordEditing = true;
-      this.#resetPasswordDrafts();
-      this.#passwordValidationError = null;
-      this.#passwordFeedback = null;
-      this.#isPasswordSaving = false;
-      this.#render();
-      return;
+    if (action === 'enter-password-edit') {
+      this.#isPasswordEditing = true
+      this.#resetPasswordDrafts()
+      this.#passwordValidationError = null
+      this.#passwordFeedback = null
+      this.#isPasswordSaving = false
+      this.#render()
+      return
     }
 
-    if (action === "discard-password-edit") {
-      this.#isPasswordEditing = false;
-      this.#resetPasswordDrafts();
-      this.#passwordValidationError = null;
-      this.#isPasswordSaving = false;
-      this.#passwordFeedback = null;
-      this.#render();
-      return;
+    if (action === 'discard-password-edit') {
+      this.#isPasswordEditing = false
+      this.#resetPasswordDrafts()
+      this.#passwordValidationError = null
+      this.#isPasswordSaving = false
+      this.#passwordFeedback = null
+      this.#render()
+      return
     }
 
-    if (action === "save-password-edit") {
+    if (action === 'save-password-edit') {
       if (!this.#isPasswordEditing || this.#isPasswordSaving) {
-        return;
+        return
       }
 
-      void this.#savePasswordDraft();
-      return;
+      void this.#savePasswordDraft()
+      return
     }
 
-    this.#emitUiAction(action);
-  };
+    this.#emitUiAction(action)
+  }
 
   #onInput = (event: Event): void => {
-    const target = event.target;
+    const target = event.target
     if (!(target instanceof HTMLInputElement)) {
-      return;
+      return
     }
 
-    if (target.dataset.uiInput === "display-name-draft") {
-      this.#displayNameDraft = target.value;
+    if (target.dataset.uiInput === 'display-name-draft') {
+      this.#displayNameDraft = target.value
       if (this.#displayNameSaveError) {
-        this.#displayNameSaveError = null;
-        const error = this.querySelector(".settings-display-name-error");
+        this.#displayNameSaveError = null
+        const error = this.querySelector('.settings-display-name-error')
         if (error) {
-          error.remove();
+          error.remove()
         }
       }
 
-      const saveButton = this.querySelector('[data-ui-action="save-display-name-edit"]');
+      const saveButton = this.querySelector(
+        '[data-ui-action="save-display-name-edit"]',
+      )
       if (saveButton instanceof HTMLButtonElement) {
-        saveButton.disabled = this.#isDisplayNameSaving || this.#displayNameDraft.trim().length === 0;
+        saveButton.disabled =
+          this.#isDisplayNameSaving ||
+          this.#displayNameDraft.trim().length === 0
       }
-      return;
+      return
     }
 
-    if (target.dataset.uiInput === "max-load-draft") {
-      this.#maxLoadDraft = target.value;
+    if (target.dataset.uiInput === 'max-load-draft') {
+      this.#maxLoadDraft = target.value
       if (this.#maxLoadSaveError) {
-        this.#maxLoadSaveError = null;
+        this.#maxLoadSaveError = null
       }
 
-      this.#syncMaxLoadEditorUi();
-      return;
+      this.#syncMaxLoadEditorUi()
+      return
     }
 
-    const passwordInput = target.dataset.uiInput;
-    if (passwordInput === "password-current-draft") {
-      this.#passwordDraftCurrent = target.value;
-    } else if (passwordInput === "password-new-draft") {
-      this.#passwordDraftNext = target.value;
-    } else if (passwordInput === "password-confirm-draft") {
-      this.#passwordDraftConfirm = target.value;
+    const passwordInput = target.dataset.uiInput
+    if (passwordInput === 'password-current-draft') {
+      this.#passwordDraftCurrent = target.value
+    } else if (passwordInput === 'password-new-draft') {
+      this.#passwordDraftNext = target.value
+    } else if (passwordInput === 'password-confirm-draft') {
+      this.#passwordDraftConfirm = target.value
     } else {
-      return;
+      return
     }
 
     this.#passwordValidationError = this.#getPasswordValidationError(
       this.#passwordDraftNext,
       this.#passwordDraftConfirm,
-    );
-    this.#passwordFeedback = null;
-    this.#syncPasswordEditorUi();
-  };
+    )
+    this.#passwordFeedback = null
+    this.#syncPasswordEditorUi()
+  }
 
   #syncPasswordEditorUi(): void {
-    const saveButton = this.querySelector('[data-ui-action="save-password-edit"]');
+    const saveButton = this.querySelector(
+      '[data-ui-action="save-password-edit"]',
+    )
     if (saveButton instanceof HTMLButtonElement) {
-      saveButton.disabled = this.#isPasswordSaving || Boolean(this.#passwordValidationError);
+      saveButton.disabled =
+        this.#isPasswordSaving || Boolean(this.#passwordValidationError)
     }
 
-    const editor = this.querySelector(".settings-password-editor");
+    const editor = this.querySelector('.settings-password-editor')
     if (!(editor instanceof HTMLElement)) {
-      return;
+      return
     }
 
-    const feedback = this.querySelector(".settings-password-feedback");
+    const feedback = this.querySelector('.settings-password-feedback')
     if (feedback instanceof HTMLElement) {
-      feedback.remove();
+      feedback.remove()
     }
 
-    const existingError = editor.querySelector(".settings-password-error");
+    const existingError = editor.querySelector('.settings-password-error')
     if (this.#passwordValidationError) {
       if (existingError instanceof HTMLElement) {
-        existingError.textContent = this.#passwordValidationError;
-        return;
+        existingError.textContent = this.#passwordValidationError
+        return
       }
 
-      const error = document.createElement("p");
-      error.className = "settings-password-error";
-      error.setAttribute("role", "alert");
-      error.textContent = this.#passwordValidationError;
-      editor.append(error);
-      return;
+      const error = document.createElement('p')
+      error.className = 'settings-password-error'
+      error.setAttribute('role', 'alert')
+      error.textContent = this.#passwordValidationError
+      editor.append(error)
+      return
     }
 
     if (existingError instanceof HTMLElement) {
-      existingError.remove();
+      existingError.remove()
     }
   }
 
   #getMaxLoadValidationError(value: string): string | null {
-    const trimmed = value.trim();
+    const trimmed = value.trim()
     if (trimmed.length === 0) {
-      return null;
+      return null
     }
 
     if (!/^\d+$/.test(trimmed)) {
-      return MAX_LOAD_INTEGER_ONLY_ERROR;
+      return MAX_LOAD_INTEGER_ONLY_ERROR
     }
 
-    const parsed = Number.parseInt(trimmed, 10);
-    if (!Number.isFinite(parsed) || parsed < MIN_EDITABLE_MAX_LOAD_KG || parsed > MAX_EDITABLE_MAX_LOAD_KG) {
-      return MAX_LOAD_BOUNDS_ERROR;
+    const parsed = Number.parseInt(trimmed, 10)
+    if (
+      !Number.isFinite(parsed) ||
+      parsed < MIN_EDITABLE_MAX_LOAD_KG ||
+      parsed > MAX_EDITABLE_MAX_LOAD_KG
+    ) {
+      return MAX_LOAD_BOUNDS_ERROR
     }
 
-    return null;
+    return null
   }
 
   #syncMaxLoadEditorUi(): void {
-    const saveButton = this.querySelector('[data-ui-action="save-max-load-edit"]');
+    const saveButton = this.querySelector(
+      '[data-ui-action="save-max-load-edit"]',
+    )
     if (saveButton instanceof HTMLButtonElement) {
-      saveButton.disabled = this.#isMaxLoadSaving;
+      saveButton.disabled = this.#isMaxLoadSaving
     }
 
-    const editor = this.querySelector(".settings-max-load-editor");
+    const editor = this.querySelector('.settings-max-load-editor')
     if (!(editor instanceof HTMLElement)) {
-      return;
+      return
     }
 
-    const validationError = this.#getMaxLoadValidationError(this.#maxLoadDraft);
-    const existingError = editor.querySelector(".settings-max-load-error");
+    const validationError = this.#getMaxLoadValidationError(this.#maxLoadDraft)
+    const existingError = editor.querySelector('.settings-max-load-error')
     if (validationError) {
       if (existingError instanceof HTMLElement) {
-        existingError.textContent = validationError;
-        return;
+        existingError.textContent = validationError
+        return
       }
 
-      const error = document.createElement("p");
-      error.className = "settings-password-error settings-max-load-error";
-      error.setAttribute("role", "alert");
-      error.textContent = validationError;
-      editor.append(error);
-      return;
+      const error = document.createElement('p')
+      error.className = 'settings-password-error settings-max-load-error'
+      error.setAttribute('role', 'alert')
+      error.textContent = validationError
+      editor.append(error)
+      return
     }
 
     if (existingError instanceof HTMLElement) {
-      existingError.remove();
+      existingError.remove()
     }
   }
 
   #onChange = (event: Event): void => {
-    const target = event.target;
-    if (!(target instanceof HTMLSelectElement) || target.dataset.uiInput !== "favorite-gym-draft") {
-      return;
+    const target = event.target
+    if (
+      !(target instanceof HTMLSelectElement) ||
+      target.dataset.uiInput !== 'favorite-gym-draft'
+    ) {
+      return
     }
 
-    this.#favoriteGymDraftId = target.value;
+    this.#favoriteGymDraftId = target.value
     if (this.#favoriteGymSaveError) {
-      this.#favoriteGymSaveError = null;
-      const error = this.querySelector(".settings-favorite-gym-error");
+      this.#favoriteGymSaveError = null
+      const error = this.querySelector('.settings-favorite-gym-error')
       if (error) {
-        error.remove();
+        error.remove()
       }
     }
 
-    const currentFavoriteGymId = this.#getCurrentFavoriteGymId();
-    const saveButton = this.querySelector('[data-ui-action="save-favorite-gym-edit"]');
+    const currentFavoriteGymId = this.#getCurrentFavoriteGymId()
+    const saveButton = this.querySelector(
+      '[data-ui-action="save-favorite-gym-edit"]',
+    )
     if (saveButton instanceof HTMLButtonElement) {
       saveButton.disabled =
-        this.#isFavoriteGymSaving || (this.#favoriteGymDraftId || null) === currentFavoriteGymId;
+        this.#isFavoriteGymSaving ||
+        (this.#favoriteGymDraftId || null) === currentFavoriteGymId
     }
-  };
-
+  }
 
   #requestDisplayNameSave(displayName: string): Promise<SaveResult> {
     return new Promise((resolve) => {
-      let hasResolved = false;
+      let hasResolved = false
       const respond = (result: SaveResult): void => {
         if (hasResolved) {
-          return;
+          return
         }
-        hasResolved = true;
-        resolve(result);
-      };
+        hasResolved = true
+        resolve(result)
+      }
 
       const actionDetail: SaveDisplayNameUiActionDetail = {
-        action: "save-display-name",
+        action: 'save-display-name',
         payload: { displayName },
         respond,
-      };
+      }
 
-      const saveEvent = new CustomEvent<SaveDisplayNameUiActionDetail>("pb-ui-action", {
-        bubbles: true,
-        composed: true,
-        cancelable: true,
-        detail: actionDetail,
-      });
+      const saveEvent = new CustomEvent<SaveDisplayNameUiActionDetail>(
+        'pb-ui-action',
+        {
+          bubbles: true,
+          composed: true,
+          cancelable: true,
+          detail: actionDetail,
+        },
+      )
 
-      this.dispatchEvent(saveEvent);
+      this.dispatchEvent(saveEvent)
 
       // Default to local success when no external save handler takes ownership.
       if (!saveEvent.defaultPrevented) {
-        respond({ ok: true });
+        respond({ ok: true })
       }
-    });
+    })
   }
 
   #requestFavoriteGymSave(favoriteGymId: string | null): Promise<SaveResult> {
     return new Promise((resolve) => {
-      let hasResolved = false;
+      let hasResolved = false
       const respond = (result: SaveResult): void => {
         if (hasResolved) {
-          return;
+          return
         }
-        hasResolved = true;
-        resolve(result);
-      };
+        hasResolved = true
+        resolve(result)
+      }
 
       const actionDetail: SaveFavoriteGymUiActionDetail = {
-        action: "save-favorite-gym",
+        action: 'save-favorite-gym',
         payload: { favoriteGymId },
         respond,
-      };
+      }
 
-      const saveEvent = new CustomEvent<SaveFavoriteGymUiActionDetail>("pb-ui-action", {
-        bubbles: true,
-        composed: true,
-        cancelable: true,
-        detail: actionDetail,
-      });
+      const saveEvent = new CustomEvent<SaveFavoriteGymUiActionDetail>(
+        'pb-ui-action',
+        {
+          bubbles: true,
+          composed: true,
+          cancelable: true,
+          detail: actionDetail,
+        },
+      )
 
-      this.dispatchEvent(saveEvent);
+      this.dispatchEvent(saveEvent)
 
       // Default to local success when no external save handler takes ownership.
       if (!saveEvent.defaultPrevented) {
-        respond({ ok: true });
+        respond({ ok: true })
       }
-    });
+    })
   }
 
   #requestMaxLoadSave(maxLoadKg: number): Promise<SaveResult> {
     return new Promise((resolve) => {
-      let hasResolved = false;
+      let hasResolved = false
       const respond = (result: SaveResult): void => {
         if (hasResolved) {
-          return;
+          return
         }
-        hasResolved = true;
-        resolve(result);
-      };
+        hasResolved = true
+        resolve(result)
+      }
 
       const actionDetail: SaveMaxLoadUiActionDetail = {
-        action: "save-max-load",
+        action: 'save-max-load',
         payload: { maxLoadKg },
         respond,
-      };
+      }
 
-      const saveEvent = new CustomEvent<SaveMaxLoadUiActionDetail>("pb-ui-action", {
-        bubbles: true,
-        composed: true,
-        cancelable: true,
-        detail: actionDetail,
-      });
+      const saveEvent = new CustomEvent<SaveMaxLoadUiActionDetail>(
+        'pb-ui-action',
+        {
+          bubbles: true,
+          composed: true,
+          cancelable: true,
+          detail: actionDetail,
+        },
+      )
 
-      this.dispatchEvent(saveEvent);
+      this.dispatchEvent(saveEvent)
 
       // Default to local success when no external save handler takes ownership.
       if (!saveEvent.defaultPrevented) {
-        respond({ ok: true });
+        respond({ ok: true })
       }
-    });
+    })
   }
 
   #requestPasswordSave(
@@ -691,148 +748,161 @@ class PbSettingsScreenElement extends HTMLElement {
     confirmNewPassword: string,
   ): Promise<SaveResult> {
     return new Promise((resolve) => {
-      let hasResolved = false;
+      let hasResolved = false
       const respond = (result: SaveResult): void => {
         if (hasResolved) {
-          return;
+          return
         }
-        hasResolved = true;
-        resolve(result);
-      };
+        hasResolved = true
+        resolve(result)
+      }
 
       const actionDetail: SavePasswordUiActionDetail = {
-        action: "save-password",
+        action: 'save-password',
         payload: {
           currentPassword,
           newPassword,
           confirmNewPassword,
         },
         respond,
-      };
+      }
 
-      const saveEvent = new CustomEvent<SavePasswordUiActionDetail>("pb-ui-action", {
-        bubbles: true,
-        composed: true,
-        cancelable: true,
-        detail: actionDetail,
-      });
+      const saveEvent = new CustomEvent<SavePasswordUiActionDetail>(
+        'pb-ui-action',
+        {
+          bubbles: true,
+          composed: true,
+          cancelable: true,
+          detail: actionDetail,
+        },
+      )
 
-      this.dispatchEvent(saveEvent);
+      this.dispatchEvent(saveEvent)
 
       // Default to local success when no external save handler takes ownership.
       if (!saveEvent.defaultPrevented) {
-        respond({ ok: true });
+        respond({ ok: true })
       }
-    });
+    })
   }
 
   async #saveDisplayNameDraft(): Promise<void> {
-    const draft = this.#displayNameDraft.trim();
+    const draft = this.#displayNameDraft.trim()
     if (draft.length === 0) {
-      this.#displayNameSaveError = "Display name cannot be empty.";
-      this.#render();
-      return;
+      this.#displayNameSaveError = 'Display name cannot be empty.'
+      this.#render()
+      return
     }
 
-    this.#isDisplayNameSaving = true;
-    this.#displayNameSaveError = null;
-    this.#render();
+    this.#isDisplayNameSaving = true
+    this.#displayNameSaveError = null
+    this.#render()
 
-    const result = await this.#requestDisplayNameSave(draft);
+    const result = await this.#requestDisplayNameSave(draft)
 
     if (result.ok) {
-      this.#savedDisplayName = draft;
-      this.#isDisplayNameEditing = false;
-      this.#isDisplayNameSaving = false;
-      this.#displayNameSaveError = null;
-      this.#displayNameDraft = draft;
-      this.#render();
-      return;
+      this.#savedDisplayName = draft
+      this.#isDisplayNameEditing = false
+      this.#isDisplayNameSaving = false
+      this.#displayNameSaveError = null
+      this.#displayNameDraft = draft
+      this.#render()
+      return
     }
 
-    this.#isDisplayNameSaving = false;
-    this.#displayNameSaveError = result.errorMessage ?? "Unable to save display name. Retry.";
-    this.#render();
+    this.#isDisplayNameSaving = false
+    this.#displayNameSaveError =
+      result.errorMessage ?? 'Unable to save display name. Retry.'
+    this.#render()
   }
 
   async #saveFavoriteGymDraft(): Promise<void> {
-    const draftFavoriteGymId = this.#favoriteGymDraftId || null;
-    this.#isFavoriteGymSaving = true;
-    this.#favoriteGymSaveError = null;
-    this.#render();
+    const draftFavoriteGymId = this.#favoriteGymDraftId || null
+    this.#isFavoriteGymSaving = true
+    this.#favoriteGymSaveError = null
+    this.#render()
 
-    const result = await this.#requestFavoriteGymSave(draftFavoriteGymId);
+    const result = await this.#requestFavoriteGymSave(draftFavoriteGymId)
 
     if (result.ok) {
-      this.#savedFavoriteGymId = draftFavoriteGymId;
-      this.#isFavoriteGymEditing = false;
-      this.#isFavoriteGymSaving = false;
-      this.#favoriteGymSaveError = null;
-      this.#favoriteGymDraftId = draftFavoriteGymId ?? "";
-      this.#render();
-      return;
+      this.#savedFavoriteGymId = draftFavoriteGymId
+      this.#isFavoriteGymEditing = false
+      this.#isFavoriteGymSaving = false
+      this.#favoriteGymSaveError = null
+      this.#favoriteGymDraftId = draftFavoriteGymId ?? ''
+      this.#render()
+      return
     }
 
-    this.#isFavoriteGymSaving = false;
-    this.#favoriteGymSaveError = result.errorMessage ?? "Unable to save favorite gym. Retry.";
-    this.#render();
+    this.#isFavoriteGymSaving = false
+    this.#favoriteGymSaveError =
+      result.errorMessage ?? 'Unable to save favorite gym. Retry.'
+    this.#render()
   }
 
   async #saveMaxLoadDraft(): Promise<void> {
-    const validationError = this.#getMaxLoadValidationError(this.#maxLoadDraft);
+    const validationError = this.#getMaxLoadValidationError(this.#maxLoadDraft)
     if (validationError) {
-      this.#maxLoadSaveError = validationError;
-      this.#render();
-      return;
+      this.#maxLoadSaveError = validationError
+      this.#render()
+      return
     }
 
-    const draftMaxLoadKg = this.#parseMaxLoadDraftValue(this.#maxLoadDraft);
+    const draftMaxLoadKg = this.#parseMaxLoadDraftValue(this.#maxLoadDraft)
     if (draftMaxLoadKg === null) {
-      this.#maxLoadSaveError = MAX_LOAD_BOUNDS_ERROR;
-      this.#render();
-      return;
+      this.#maxLoadSaveError = MAX_LOAD_BOUNDS_ERROR
+      this.#render()
+      return
     }
 
-    const currentMaxLoadKg = this.#getCurrentMaxLoadKg();
+    const currentMaxLoadKg = this.#getCurrentMaxLoadKg()
     if (draftMaxLoadKg === currentMaxLoadKg) {
-      this.#isMaxLoadEditing = false;
-      this.#isMaxLoadSaving = false;
-      this.#maxLoadSaveError = null;
-      this.#maxLoadDraft = currentMaxLoadKg === null ? "" : String(currentMaxLoadKg);
-      this.#render();
-      return;
+      this.#isMaxLoadEditing = false
+      this.#isMaxLoadSaving = false
+      this.#maxLoadSaveError = null
+      this.#maxLoadDraft =
+        currentMaxLoadKg === null ? '' : String(currentMaxLoadKg)
+      this.#render()
+      return
     }
 
-    this.#isMaxLoadSaving = true;
-    this.#maxLoadSaveError = null;
-    this.#render();
+    this.#isMaxLoadSaving = true
+    this.#maxLoadSaveError = null
+    this.#render()
 
-    const result = await this.#requestMaxLoadSave(draftMaxLoadKg);
+    const result = await this.#requestMaxLoadSave(draftMaxLoadKg)
 
     if (result.ok) {
-      this.#savedMaxLoadKg = draftMaxLoadKg;
-      this.#isMaxLoadEditing = false;
-      this.#isMaxLoadSaving = false;
-      this.#maxLoadSaveError = null;
-      this.#maxLoadDraft = String(draftMaxLoadKg);
-      this.#render();
-      return;
+      this.#savedMaxLoadKg = draftMaxLoadKg
+      this.#isMaxLoadEditing = false
+      this.#isMaxLoadSaving = false
+      this.#maxLoadSaveError = null
+      this.#maxLoadDraft = String(draftMaxLoadKg)
+      this.#render()
+      return
     }
 
-    this.#isMaxLoadSaving = false;
-    this.#maxLoadSaveError = result.errorMessage ?? "Unable to save max load. Retry.";
-    this.#render();
+    this.#isMaxLoadSaving = false
+    this.#maxLoadSaveError =
+      result.errorMessage ?? 'Unable to save max load. Retry.'
+    this.#render()
   }
 
   #resetPasswordDrafts(): void {
-    this.#passwordDraftCurrent = "";
-    this.#passwordDraftNext = "";
-    this.#passwordDraftConfirm = "";
+    this.#passwordDraftCurrent = ''
+    this.#passwordDraftNext = ''
+    this.#passwordDraftConfirm = ''
   }
 
-  #getPasswordValidationError(newPassword: string, confirmNewPassword: string): string | null {
-    if (newPassword.length > 0 && newPassword.length < NEW_PASSWORD_MIN_LENGTH) {
-      return NEW_PASSWORD_MIN_LENGTH_ERROR;
+  #getPasswordValidationError(
+    newPassword: string,
+    confirmNewPassword: string,
+  ): string | null {
+    if (
+      newPassword.length > 0 &&
+      newPassword.length < NEW_PASSWORD_MIN_LENGTH
+    ) {
+      return NEW_PASSWORD_MIN_LENGTH_ERROR
     }
 
     if (
@@ -840,62 +910,79 @@ class PbSettingsScreenElement extends HTMLElement {
       confirmNewPassword.length > 0 &&
       newPassword !== confirmNewPassword
     ) {
-      return PASSWORD_MISMATCH_ERROR;
+      return PASSWORD_MISMATCH_ERROR
     }
 
-    return null;
+    return null
   }
 
   async #savePasswordDraft(): Promise<void> {
-    const currentPassword = this.#passwordDraftCurrent;
-    const newPassword = this.#passwordDraftNext;
-    const confirmNewPassword = this.#passwordDraftConfirm;
+    const currentPassword = this.#passwordDraftCurrent
+    const newPassword = this.#passwordDraftNext
+    const confirmNewPassword = this.#passwordDraftConfirm
 
-    const validationError = this.#getPasswordValidationError(newPassword, confirmNewPassword);
+    const validationError = this.#getPasswordValidationError(
+      newPassword,
+      confirmNewPassword,
+    )
     if (validationError) {
-      this.#passwordValidationError = validationError;
-      this.#render();
-      return;
+      this.#passwordValidationError = validationError
+      this.#render()
+      return
     }
 
-    this.#isPasswordSaving = true;
-    this.#passwordValidationError = null;
-    this.#passwordFeedback = null;
-    this.#render();
+    this.#isPasswordSaving = true
+    this.#passwordValidationError = null
+    this.#passwordFeedback = null
+    this.#render()
 
-    const result = await this.#requestPasswordSave(currentPassword, newPassword, confirmNewPassword);
+    const result = await this.#requestPasswordSave(
+      currentPassword,
+      newPassword,
+      confirmNewPassword,
+    )
 
-    this.#isPasswordSaving = false;
-    this.#isPasswordEditing = false;
-    this.#passwordValidationError = null;
-    this.#resetPasswordDrafts();
+    this.#isPasswordSaving = false
+    this.#isPasswordEditing = false
+    this.#passwordValidationError = null
+    this.#resetPasswordDrafts()
     this.#passwordFeedback = result.ok
-      ? { kind: "success", message: "Password updated successfully." }
-      : { kind: "error", message: result.errorMessage ?? "Unable to update password right now." };
-    this.#render();
+      ? { kind: 'success', message: 'Password updated successfully.' }
+      : {
+          kind: 'error',
+          message:
+            result.errorMessage ?? 'Unable to update password right now.',
+        }
+    this.#render()
   }
 
   #render(): void {
-    const state = this.#state;
+    const state = this.#state
     if (!state) {
-      this.innerHTML = "";
-      return;
+      this.innerHTML = ''
+      return
     }
 
-    const loginIdentity = state.sessionUser?.login ?? "Unavailable";
-    const displayName = this.#getCurrentDisplayNameValue();
-    const registrationDate = formatRegistrationDate(state.sessionUser?.registrationDate);
-    const currentFavoriteGymId = this.#getCurrentFavoriteGymId();
-    const favoriteGymLabel = this.#getFavoriteGymLabel(currentFavoriteGymId);
-    const currentMaxLoadKg = this.#getCurrentMaxLoadKg();
-    const maxLoadDisplayValue = currentMaxLoadKg === null ? "Not set" : `${currentMaxLoadKg} kg`;
-    const isDisplayNameDraftInvalid = this.#displayNameDraft.trim().length === 0;
-    const isFavoriteGymDraftUnchanged = (this.#favoriteGymDraftId || null) === currentFavoriteGymId;
-    const maxLoadValidationError = this.#isMaxLoadEditing ? this.#getMaxLoadValidationError(this.#maxLoadDraft) : null;
+    const loginIdentity = state.sessionUser?.login ?? 'Unavailable'
+    const displayName = this.#getCurrentDisplayNameValue()
+    const registrationDate = formatRegistrationDate(
+      state.sessionUser?.registrationDate,
+    )
+    const currentFavoriteGymId = this.#getCurrentFavoriteGymId()
+    const favoriteGymLabel = this.#getFavoriteGymLabel(currentFavoriteGymId)
+    const currentMaxLoadKg = this.#getCurrentMaxLoadKg()
+    const maxLoadDisplayValue =
+      currentMaxLoadKg === null ? 'Not set' : `${currentMaxLoadKg} kg`
+    const isDisplayNameDraftInvalid = this.#displayNameDraft.trim().length === 0
+    const isFavoriteGymDraftUnchanged =
+      (this.#favoriteGymDraftId || null) === currentFavoriteGymId
+    const maxLoadValidationError = this.#isMaxLoadEditing
+      ? this.#getMaxLoadValidationError(this.#maxLoadDraft)
+      : null
     const passwordValidationError = this.#getPasswordValidationError(
       this.#passwordDraftNext,
       this.#passwordDraftConfirm,
-    );
+    )
     const passwordFieldMarkup = this.#isPasswordEditing
       ? `
               <div class="settings-password-editor">
@@ -908,7 +995,7 @@ class PbSettingsScreenElement extends HTMLElement {
                   value="${escapeHtml(this.#passwordDraftCurrent)}"
                   autocomplete="current-password"
                   aria-label="Current password"
-                  ${this.#isPasswordSaving ? "disabled" : ""}
+                  ${this.#isPasswordSaving ? 'disabled' : ''}
                 />
                 <label class="start-label" for="settings-password-new">New password</label>
                 <input
@@ -919,7 +1006,7 @@ class PbSettingsScreenElement extends HTMLElement {
                   value="${escapeHtml(this.#passwordDraftNext)}"
                   autocomplete="new-password"
                   aria-label="New password"
-                  ${this.#isPasswordSaving ? "disabled" : ""}
+                  ${this.#isPasswordSaving ? 'disabled' : ''}
                 />
                 <label class="start-label" for="settings-password-confirm">Confirm new password</label>
                 <input
@@ -930,22 +1017,22 @@ class PbSettingsScreenElement extends HTMLElement {
                   value="${escapeHtml(this.#passwordDraftConfirm)}"
                   autocomplete="new-password"
                   aria-label="Confirm new password"
-                  ${this.#isPasswordSaving ? "disabled" : ""}
+                  ${this.#isPasswordSaving ? 'disabled' : ''}
                 />
                 <div class="settings-password-actions">
                   <button
                     type="button"
                     class="settings-password-save nav-button nav-button-primary action-button action-button-primary"
                     data-ui-action="save-password-edit"
-                    ${this.#isPasswordSaving || passwordValidationError ? "disabled" : ""}
+                    ${this.#isPasswordSaving || passwordValidationError ? 'disabled' : ''}
                   >
-                    ${this.#isPasswordSaving ? "Saving..." : "Save"}
+                    ${this.#isPasswordSaving ? 'Saving...' : 'Save'}
                   </button>
                   <button
                     type="button"
                     class="settings-password-discard nav-button nav-button-secondary action-button action-button-secondary"
                     data-ui-action="discard-password-edit"
-                    ${this.#isPasswordSaving ? "disabled" : ""}
+                    ${this.#isPasswordSaving ? 'disabled' : ''}
                   >
                     Discard
                   </button>
@@ -953,7 +1040,7 @@ class PbSettingsScreenElement extends HTMLElement {
                 ${
                   this.#passwordValidationError
                     ? `<p class="settings-password-error" role="alert">${escapeHtml(this.#passwordValidationError)}</p>`
-                    : ""
+                    : ''
                 }
               </div>
             `
@@ -970,10 +1057,10 @@ class PbSettingsScreenElement extends HTMLElement {
                   ${penIconSvg()}
                 </button>
               </div>
-            `;
+            `
     const passwordFeedbackMarkup = this.#passwordFeedback
       ? `<p class="settings-password-feedback settings-password-feedback-${this.#passwordFeedback.kind}" role="status">${escapeHtml(this.#passwordFeedback.message)}</p>`
-      : "";
+      : ''
     const displayNameFieldMarkup = this.#isDisplayNameEditing
       ? `
               <div class="settings-display-name-editor">
@@ -983,22 +1070,22 @@ class PbSettingsScreenElement extends HTMLElement {
                   data-ui-input="display-name-draft"
                   value="${escapeHtml(this.#displayNameDraft)}"
                   aria-label="Display name"
-                  ${this.#isDisplayNameSaving ? "disabled" : ""}
+                  ${this.#isDisplayNameSaving ? 'disabled' : ''}
                 />
                 <div class="settings-display-name-actions">
                   <button
                     type="button"
                     class="settings-display-name-save nav-button nav-button-primary action-button action-button-primary"
                     data-ui-action="save-display-name-edit"
-                    ${this.#isDisplayNameSaving || isDisplayNameDraftInvalid ? "disabled" : ""}
+                    ${this.#isDisplayNameSaving || isDisplayNameDraftInvalid ? 'disabled' : ''}
                   >
-                    ${this.#isDisplayNameSaving ? "Saving..." : "Save"}
+                    ${this.#isDisplayNameSaving ? 'Saving...' : 'Save'}
                   </button>
                   <button
                     type="button"
                     class="settings-display-name-discard nav-button nav-button-secondary action-button action-button-secondary"
                     data-ui-action="discard-display-name-edit"
-                    ${this.#isDisplayNameSaving ? "disabled" : ""}
+                    ${this.#isDisplayNameSaving ? 'disabled' : ''}
                   >
                     Discard
                   </button>
@@ -1006,7 +1093,7 @@ class PbSettingsScreenElement extends HTMLElement {
                 ${
                   this.#displayNameSaveError
                     ? `<p class="settings-display-name-error" role="alert">${escapeHtml(this.#displayNameSaveError)}</p>`
-                    : ""
+                    : ''
                 }
               </div>
             `
@@ -1023,7 +1110,7 @@ class PbSettingsScreenElement extends HTMLElement {
                   ${penIconSvg()}
                 </button>
               </div>
-            `;
+            `
     const favoriteGymFieldMarkup = this.#isFavoriteGymEditing
       ? `
               <div class="settings-favorite-gym-editor">
@@ -1031,30 +1118,30 @@ class PbSettingsScreenElement extends HTMLElement {
                   class="start-select settings-favorite-gym-select"
                   data-ui-input="favorite-gym-draft"
                   aria-label="Favorite gym"
-                  ${this.#isFavoriteGymSaving ? "disabled" : ""}
+                  ${this.#isFavoriteGymSaving ? 'disabled' : ''}
                 >
-                  <option value="" ${this.#favoriteGymDraftId === "" ? "selected" : ""}>No favorite gym</option>
+                  <option value="" ${this.#favoriteGymDraftId === '' ? 'selected' : ''}>No favorite gym</option>
                   ${state.gyms
                     .map(
                       (gym) =>
-                        `<option value="${escapeHtml(gym.id)}" ${gym.id === this.#favoriteGymDraftId ? "selected" : ""}>${escapeHtml(gym.name)}</option>`,
+                        `<option value="${escapeHtml(gym.id)}" ${gym.id === this.#favoriteGymDraftId ? 'selected' : ''}>${escapeHtml(gym.name)}</option>`,
                     )
-                    .join("")}
+                    .join('')}
                 </select>
                 <div class="settings-favorite-gym-actions">
                   <button
                     type="button"
                     class="settings-favorite-gym-save nav-button nav-button-primary action-button action-button-primary"
                     data-ui-action="save-favorite-gym-edit"
-                    ${this.#isFavoriteGymSaving || isFavoriteGymDraftUnchanged ? "disabled" : ""}
+                    ${this.#isFavoriteGymSaving || isFavoriteGymDraftUnchanged ? 'disabled' : ''}
                   >
-                    ${this.#isFavoriteGymSaving ? "Saving..." : "Save"}
+                    ${this.#isFavoriteGymSaving ? 'Saving...' : 'Save'}
                   </button>
                   <button
                     type="button"
                     class="settings-favorite-gym-discard nav-button nav-button-secondary action-button action-button-secondary"
                     data-ui-action="discard-favorite-gym-edit"
-                    ${this.#isFavoriteGymSaving ? "disabled" : ""}
+                    ${this.#isFavoriteGymSaving ? 'disabled' : ''}
                   >
                     Discard
                   </button>
@@ -1062,7 +1149,7 @@ class PbSettingsScreenElement extends HTMLElement {
                 ${
                   this.#favoriteGymSaveError
                     ? `<p class="settings-favorite-gym-error" role="alert">${escapeHtml(this.#favoriteGymSaveError)}</p>`
-                    : ""
+                    : ''
                 }
               </div>
             `
@@ -1079,7 +1166,7 @@ class PbSettingsScreenElement extends HTMLElement {
                   ${penIconSvg()}
                 </button>
               </div>
-            `;
+            `
     const maxLoadFieldMarkup = this.#isMaxLoadEditing
       ? `
               <div class="settings-max-load-editor">
@@ -1091,30 +1178,30 @@ class PbSettingsScreenElement extends HTMLElement {
                   inputmode="numeric"
                   pattern="[0-9]*"
                   aria-label="Max load in kilograms"
-                  ${this.#isMaxLoadSaving ? "disabled" : ""}
+                  ${this.#isMaxLoadSaving ? 'disabled' : ''}
                 />
                 <div class="settings-max-load-actions">
                   <button
                     type="button"
                     class="settings-max-load-save nav-button nav-button-primary action-button action-button-primary"
                     data-ui-action="save-max-load-edit"
-                    ${this.#isMaxLoadSaving ? "disabled" : ""}
+                    ${this.#isMaxLoadSaving ? 'disabled' : ''}
                   >
-                    ${this.#isMaxLoadSaving ? "Saving..." : "Save"}
+                    ${this.#isMaxLoadSaving ? 'Saving...' : 'Save'}
                   </button>
                   <button
                     type="button"
                     class="settings-max-load-discard nav-button nav-button-secondary action-button action-button-secondary"
                     data-ui-action="discard-max-load-edit"
-                    ${this.#isMaxLoadSaving ? "disabled" : ""}
+                    ${this.#isMaxLoadSaving ? 'disabled' : ''}
                   >
                     Discard
                   </button>
                 </div>
                 ${
                   this.#maxLoadSaveError || maxLoadValidationError
-                    ? `<p class="settings-password-error settings-max-load-error" role="alert">${escapeHtml(this.#maxLoadSaveError ?? maxLoadValidationError ?? "")}</p>`
-                    : ""
+                    ? `<p class="settings-password-error settings-max-load-error" role="alert">${escapeHtml(this.#maxLoadSaveError ?? maxLoadValidationError ?? '')}</p>`
+                    : ''
                 }
               </div>
             `
@@ -1131,7 +1218,7 @@ class PbSettingsScreenElement extends HTMLElement {
                   ${penIconSvg()}
                 </button>
               </div>
-            `;
+            `
 
     this.innerHTML = `
       <div class="app-screen-shell start-screen-shell">
@@ -1184,12 +1271,12 @@ class PbSettingsScreenElement extends HTMLElement {
           </dl>
         </section>
       </div>
-    `;
+    `
   }
 }
 
 export const registerPbSettingsScreen = (): void => {
   if (!customElements.get(pbSettingsScreenTag)) {
-    customElements.define(pbSettingsScreenTag, PbSettingsScreenElement);
+    customElements.define(pbSettingsScreenTag, PbSettingsScreenElement)
   }
-};
+}

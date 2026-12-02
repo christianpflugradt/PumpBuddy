@@ -1,230 +1,261 @@
-import type { AppState } from "./workout-types";
+import type { AppState } from './workout-types'
 import {
   mergeSessionUser,
   parseErrorResponsePayload,
   parseSessionUserResponse,
   serializeAuthSessionUpdateRequest,
   serializeAuthUpdatePasswordRequest,
-} from "./openapi-contract";
-import { selectDefaultGymId } from "./workout-contract-state";
+} from './openapi-contract'
+import { selectDefaultGymId } from './workout-contract-state'
 
-type GetState = () => AppState;
-type SetState = (next: AppState) => void;
+type GetState = () => AppState
+type SetState = (next: AppState) => void
 
 type Dependencies = {
-  getState: GetState;
-  setState: SetState;
-  render: () => void;
-  minEditableMaxLoadKg: number;
-  maxEditableMaxLoadKg: number;
-};
+  getState: GetState
+  setState: SetState
+  render: () => void
+  minEditableMaxLoadKg: number
+  maxEditableMaxLoadKg: number
+}
 
 const resolveErrorMessage = async (
   response: { json?: () => Promise<unknown> },
   fallbackMessage: string,
 ): Promise<string> => {
-  if (typeof response.json !== "function") {
-    return fallbackMessage;
+  if (typeof response.json !== 'function') {
+    return fallbackMessage
   }
 
   try {
-    const payload = parseErrorResponsePayload(await response.json());
-    if (typeof payload.message === "string" && payload.message.trim().length > 0) {
-      return payload.message;
+    const payload = parseErrorResponsePayload(await response.json())
+    if (
+      typeof payload.message === 'string' &&
+      payload.message.trim().length > 0
+    ) {
+      return payload.message
     }
   } catch {
     // keep fallback message when error body is not available
   }
 
-  return fallbackMessage;
-};
+  return fallbackMessage
+}
 
 const dispatchSessionInvalidated = (): void => {
-  if (typeof window === "undefined" || typeof window.dispatchEvent !== "function") {
-    return;
+  if (
+    typeof window === 'undefined' ||
+    typeof window.dispatchEvent !== 'function'
+  ) {
+    return
   }
 
-  window.dispatchEvent(new CustomEvent("pb-unauthorized"));
-};
+  window.dispatchEvent(new CustomEvent('pb-unauthorized'))
+}
 
 export const handleSettingsAction = (
   event: Event,
   action: string,
   deps: Dependencies,
 ): boolean => {
-  const { getState, setState, render, minEditableMaxLoadKg, maxEditableMaxLoadKg } = deps;
+  const {
+    getState,
+    setState,
+    render,
+    minEditableMaxLoadKg,
+    maxEditableMaxLoadKg,
+  } = deps
 
   switch (action) {
-    case "save-display-name": {
+    case 'save-display-name': {
       type SaveDisplayNameEventDetail = {
-        action: "save-display-name";
-        payload?: { displayName?: string };
-        respond?: (result: { ok: boolean; errorMessage?: string }) => void;
-      };
+        action: 'save-display-name'
+        payload?: { displayName?: string }
+        respond?: (result: { ok: boolean; errorMessage?: string }) => void
+      }
 
-      const saveEvent = event as CustomEvent<SaveDisplayNameEventDetail>;
-      const nextDisplayName = saveEvent.detail?.payload?.displayName?.trim() ?? "";
-      event.preventDefault();
+      const saveEvent = event as CustomEvent<SaveDisplayNameEventDetail>
+      const nextDisplayName =
+        saveEvent.detail?.payload?.displayName?.trim() ?? ''
+      event.preventDefault()
 
-      const state = getState();
+      const state = getState()
       if (!state.sessionUser) {
         saveEvent.detail?.respond?.({
           ok: false,
-          errorMessage: "You are not signed in.",
-        });
-        return true;
+          errorMessage: 'You are not signed in.',
+        })
+        return true
       }
-      const currentSessionUser = state.sessionUser;
+      const currentSessionUser = state.sessionUser
 
       if (nextDisplayName.length === 0) {
         saveEvent.detail?.respond?.({
           ok: false,
-          errorMessage: "Display name cannot be empty.",
-        });
-        return true;
+          errorMessage: 'Display name cannot be empty.',
+        })
+        return true
       }
 
       void (async () => {
         try {
-          const response = await fetch("/auth/session", {
-            method: "PATCH",
+          const response = await fetch('/auth/session', {
+            method: 'PATCH',
             headers: {
-              "content-type": "application/json",
+              'content-type': 'application/json',
             },
-            credentials: "same-origin",
+            credentials: 'same-origin',
             body: JSON.stringify(
-              serializeAuthSessionUpdateRequest({ display_name: nextDisplayName }),
+              serializeAuthSessionUpdateRequest({
+                display_name: nextDisplayName,
+              }),
             ),
-          });
+          })
 
           if (!response.ok) {
             saveEvent.detail?.respond?.({
               ok: false,
               errorMessage: await resolveErrorMessage(
                 response,
-                "Unable to save display name right now.",
+                'Unable to save display name right now.',
               ),
-            });
-            return;
+            })
+            return
           }
 
-          const nextSessionUser = parseSessionUserResponse(await response.json());
-          const mergedSessionUser = mergeSessionUser(currentSessionUser, nextSessionUser);
+          const nextSessionUser = parseSessionUserResponse(
+            await response.json(),
+          )
+          const mergedSessionUser = mergeSessionUser(
+            currentSessionUser,
+            nextSessionUser,
+          )
 
           setState({
             ...getState(),
             sessionUser: {
               ...mergedSessionUser,
-              displayName:
-                nextSessionUser?.displayName.trim().length
-                  ? nextSessionUser.displayName
-                  : nextDisplayName,
+              displayName: nextSessionUser?.displayName.trim().length
+                ? nextSessionUser.displayName
+                : nextDisplayName,
             },
-          });
-          render();
-          saveEvent.detail?.respond?.({ ok: true });
+          })
+          render()
+          saveEvent.detail?.respond?.({ ok: true })
         } catch {
           saveEvent.detail?.respond?.({
             ok: false,
-            errorMessage: "Unable to save display name right now.",
-          });
+            errorMessage: 'Unable to save display name right now.',
+          })
         }
-      })();
-      return true;
+      })()
+      return true
     }
-    case "save-favorite-gym": {
+    case 'save-favorite-gym': {
       type SaveFavoriteGymEventDetail = {
-        action: "save-favorite-gym";
-        payload?: { favoriteGymId?: string | null };
-        respond?: (result: { ok: boolean; errorMessage?: string }) => void;
-      };
+        action: 'save-favorite-gym'
+        payload?: { favoriteGymId?: string | null }
+        respond?: (result: { ok: boolean; errorMessage?: string }) => void
+      }
 
-      const saveEvent = event as CustomEvent<SaveFavoriteGymEventDetail>;
-      const nextFavoriteGymIdRaw = saveEvent.detail?.payload?.favoriteGymId;
+      const saveEvent = event as CustomEvent<SaveFavoriteGymEventDetail>
+      const nextFavoriteGymIdRaw = saveEvent.detail?.payload?.favoriteGymId
       const nextFavoriteGymId =
-        typeof nextFavoriteGymIdRaw === "string" && nextFavoriteGymIdRaw.length > 0 ? nextFavoriteGymIdRaw : null;
-      event.preventDefault();
+        typeof nextFavoriteGymIdRaw === 'string' &&
+        nextFavoriteGymIdRaw.length > 0
+          ? nextFavoriteGymIdRaw
+          : null
+      event.preventDefault()
 
-      const state = getState();
+      const state = getState()
       if (!state.sessionUser) {
         saveEvent.detail?.respond?.({
           ok: false,
-          errorMessage: "You are not signed in.",
-        });
-        return true;
+          errorMessage: 'You are not signed in.',
+        })
+        return true
       }
-      const currentSessionUser = state.sessionUser;
-      const currentDisplayName = currentSessionUser.displayName.trim();
+      const currentSessionUser = state.sessionUser
+      const currentDisplayName = currentSessionUser.displayName.trim()
 
       if (currentDisplayName.length === 0) {
         saveEvent.detail?.respond?.({
           ok: false,
-          errorMessage: "Unable to save favorite gym right now.",
-        });
-        return true;
+          errorMessage: 'Unable to save favorite gym right now.',
+        })
+        return true
       }
 
-      if (nextFavoriteGymId && !state.startScreen.gyms.some((gym) => gym.id === nextFavoriteGymId)) {
+      if (
+        nextFavoriteGymId &&
+        !state.startScreen.gyms.some((gym) => gym.id === nextFavoriteGymId)
+      ) {
         saveEvent.detail?.respond?.({
           ok: false,
-          errorMessage: "Choose a valid gym from the list.",
-        });
-        return true;
+          errorMessage: 'Choose a valid gym from the list.',
+        })
+        return true
       }
 
       void (async () => {
         try {
-          const response = await fetch("/auth/session", {
-            method: "PATCH",
+          const response = await fetch('/auth/session', {
+            method: 'PATCH',
             headers: {
-              "content-type": "application/json",
+              'content-type': 'application/json',
             },
-            credentials: "same-origin",
+            credentials: 'same-origin',
             body: JSON.stringify(
               serializeAuthSessionUpdateRequest({
                 display_name: currentDisplayName,
                 favorite_gym_id: nextFavoriteGymId,
               }),
             ),
-          });
+          })
 
           if (!response.ok) {
             saveEvent.detail?.respond?.({
               ok: false,
               errorMessage: await resolveErrorMessage(
                 response,
-                "Unable to save favorite gym right now.",
+                'Unable to save favorite gym right now.',
               ),
-            });
-            return;
+            })
+            return
           }
 
-          const nextSessionUser = parseSessionUserResponse(await response.json());
-          const mergedSessionUser = mergeSessionUser(currentSessionUser, nextSessionUser);
+          const nextSessionUser = parseSessionUserResponse(
+            await response.json(),
+          )
+          const mergedSessionUser = mergeSessionUser(
+            currentSessionUser,
+            nextSessionUser,
+          )
           const resolvedFavoriteGymId =
             nextSessionUser?.favoriteGymId === undefined
               ? nextFavoriteGymId
-              : nextSessionUser.favoriteGymId;
+              : nextSessionUser.favoriteGymId
 
-          const resolvedDisplayName =
-            nextSessionUser?.displayName.trim().length
-              ? nextSessionUser.displayName
-              : currentSessionUser.displayName;
+          const resolvedDisplayName = nextSessionUser?.displayName.trim().length
+            ? nextSessionUser.displayName
+            : currentSessionUser.displayName
 
           const resolvedMaxLoadKg =
             nextSessionUser?.maxLoadKg === undefined
               ? currentSessionUser.maxLoadKg
-              : nextSessionUser.maxLoadKg;
+              : nextSessionUser.maxLoadKg
 
           const resolvedLogin =
-            nextSessionUser?.login === undefined ? currentSessionUser.login : nextSessionUser.login;
+            nextSessionUser?.login === undefined
+              ? currentSessionUser.login
+              : nextSessionUser.login
 
           const resolvedRegistrationDate =
             nextSessionUser?.registrationDate === undefined
               ? currentSessionUser.registrationDate
-              : nextSessionUser.registrationDate;
+              : nextSessionUser.registrationDate
 
-          const nextState = getState();
+          const nextState = getState()
           setState({
             ...nextState,
             sessionUser: {
@@ -237,52 +268,56 @@ export const handleSettingsAction = (
             },
             startScreen: {
               ...nextState.startScreen,
-              selectedGymId: selectDefaultGymId(nextState.startScreen.gyms, resolvedFavoriteGymId),
+              selectedGymId: selectDefaultGymId(
+                nextState.startScreen.gyms,
+                resolvedFavoriteGymId,
+              ),
             },
-          });
-          render();
-          saveEvent.detail?.respond?.({ ok: true });
+          })
+          render()
+          saveEvent.detail?.respond?.({ ok: true })
         } catch {
           saveEvent.detail?.respond?.({
             ok: false,
-            errorMessage: "Unable to save favorite gym right now.",
-          });
+            errorMessage: 'Unable to save favorite gym right now.',
+          })
         }
-      })();
-      return true;
+      })()
+      return true
     }
-    case "save-max-load": {
+    case 'save-max-load': {
       type SaveMaxLoadEventDetail = {
-        action: "save-max-load";
-        payload?: { maxLoadKg?: number };
-        respond?: (result: { ok: boolean; errorMessage?: string }) => void;
-      };
+        action: 'save-max-load'
+        payload?: { maxLoadKg?: number }
+        respond?: (result: { ok: boolean; errorMessage?: string }) => void
+      }
 
-      const saveEvent = event as CustomEvent<SaveMaxLoadEventDetail>;
-      const nextMaxLoadKgRaw = saveEvent.detail?.payload?.maxLoadKg;
+      const saveEvent = event as CustomEvent<SaveMaxLoadEventDetail>
+      const nextMaxLoadKgRaw = saveEvent.detail?.payload?.maxLoadKg
       const nextMaxLoadKg =
-        typeof nextMaxLoadKgRaw === "number" && Number.isFinite(nextMaxLoadKgRaw)
+        typeof nextMaxLoadKgRaw === 'number' &&
+        Number.isFinite(nextMaxLoadKgRaw)
           ? Math.floor(nextMaxLoadKgRaw)
-          : NaN;
-      event.preventDefault();
+          : NaN
+      event.preventDefault()
 
-      const state = getState();
+      const state = getState()
       if (!state.sessionUser) {
         saveEvent.detail?.respond?.({
           ok: false,
-          errorMessage: "You are not signed in.",
-        });
-        return true;
+          errorMessage: 'You are not signed in.',
+        })
+        return true
       }
-      const currentSessionUser = state.sessionUser;
-      const currentDisplayName = currentSessionUser.displayName.trim();
+      const currentSessionUser = state.sessionUser
+      const currentDisplayName = currentSessionUser.displayName.trim()
 
       if (currentDisplayName.length === 0) {
         saveEvent.detail?.respond?.({
           ok: false,
-          errorMessage: "Unable to save max load right now.",
-        });
-        return true;
+          errorMessage: 'Unable to save max load right now.',
+        })
+        return true
       }
 
       if (
@@ -293,43 +328,48 @@ export const handleSettingsAction = (
         saveEvent.detail?.respond?.({
           ok: false,
           errorMessage: `Max load must be between ${minEditableMaxLoadKg} and ${maxEditableMaxLoadKg} kg.`,
-        });
-        return true;
+        })
+        return true
       }
 
       void (async () => {
         try {
-          const response = await fetch("/auth/session", {
-            method: "PATCH",
+          const response = await fetch('/auth/session', {
+            method: 'PATCH',
             headers: {
-              "content-type": "application/json",
+              'content-type': 'application/json',
             },
-            credentials: "same-origin",
+            credentials: 'same-origin',
             body: JSON.stringify(
               serializeAuthSessionUpdateRequest({
                 display_name: currentDisplayName,
                 max_load_kg: nextMaxLoadKg,
               }),
             ),
-          });
+          })
 
           if (!response.ok) {
             saveEvent.detail?.respond?.({
               ok: false,
               errorMessage: await resolveErrorMessage(
                 response,
-                "Unable to save max load right now.",
+                'Unable to save max load right now.',
               ),
-            });
-            return;
+            })
+            return
           }
 
-          const nextSessionUser = parseSessionUserResponse(await response.json());
-          const mergedSessionUser = mergeSessionUser(currentSessionUser, nextSessionUser);
+          const nextSessionUser = parseSessionUserResponse(
+            await response.json(),
+          )
+          const mergedSessionUser = mergeSessionUser(
+            currentSessionUser,
+            nextSessionUser,
+          )
           const resolvedMaxLoadKg =
             nextSessionUser?.maxLoadKg === undefined
               ? nextMaxLoadKg
-              : nextSessionUser.maxLoadKg;
+              : nextSessionUser.maxLoadKg
 
           setState({
             ...getState(),
@@ -337,51 +377,52 @@ export const handleSettingsAction = (
               ...mergedSessionUser,
               maxLoadKg: resolvedMaxLoadKg,
             },
-          });
-          render();
-          saveEvent.detail?.respond?.({ ok: true });
+          })
+          render()
+          saveEvent.detail?.respond?.({ ok: true })
         } catch {
           saveEvent.detail?.respond?.({
             ok: false,
-            errorMessage: "Unable to save max load right now.",
-          });
+            errorMessage: 'Unable to save max load right now.',
+          })
         }
-      })();
-      return true;
+      })()
+      return true
     }
-    case "save-password": {
+    case 'save-password': {
       type SavePasswordEventDetail = {
-        action: "save-password";
+        action: 'save-password'
         payload?: {
-          currentPassword?: string;
-          newPassword?: string;
-          confirmNewPassword?: string;
-        };
-        respond?: (result: { ok: boolean; errorMessage?: string }) => void;
-      };
+          currentPassword?: string
+          newPassword?: string
+          confirmNewPassword?: string
+        }
+        respond?: (result: { ok: boolean; errorMessage?: string }) => void
+      }
 
-      const saveEvent = event as CustomEvent<SavePasswordEventDetail>;
-      const currentPassword = saveEvent.detail?.payload?.currentPassword ?? "";
-      const newPassword = saveEvent.detail?.payload?.newPassword ?? "";
-      const confirmNewPassword = saveEvent.detail?.payload?.confirmNewPassword ?? "";
-      event.preventDefault();
+      const saveEvent = event as CustomEvent<SavePasswordEventDetail>
+      const currentPassword = saveEvent.detail?.payload?.currentPassword ?? ''
+      const newPassword = saveEvent.detail?.payload?.newPassword ?? ''
+      const confirmNewPassword =
+        saveEvent.detail?.payload?.confirmNewPassword ?? ''
+      event.preventDefault()
 
       if (!getState().sessionUser) {
         saveEvent.detail?.respond?.({
           ok: false,
-          errorMessage: "You are not signed in.",
-        });
-        return true;
+          errorMessage: 'You are not signed in.',
+        })
+        return true
       }
 
       void (async () => {
         try {
-          const response = await fetch("/auth/password", {
-            method: "POST",
+          const response = await fetch('/auth/password', {
+            method: 'POST',
             headers: {
-              "content-type": "application/json",
+              'content-type': 'application/json',
             },
-            credentials: "same-origin",
+            credentials: 'same-origin',
             body: JSON.stringify(
               serializeAuthUpdatePasswordRequest({
                 current_password: currentPassword,
@@ -389,36 +430,36 @@ export const handleSettingsAction = (
                 confirm_new_password: confirmNewPassword,
               }),
             ),
-          });
+          })
 
           if (!response.ok) {
             saveEvent.detail?.respond?.({
               ok: false,
               errorMessage: await resolveErrorMessage(
                 response,
-                "Unable to update password right now.",
+                'Unable to update password right now.',
               ),
-            });
-            return;
+            })
+            return
           }
 
           setState({
             ...getState(),
             sessionUser: null,
-          });
-          render();
-          saveEvent.detail?.respond?.({ ok: true });
-          dispatchSessionInvalidated();
+          })
+          render()
+          saveEvent.detail?.respond?.({ ok: true })
+          dispatchSessionInvalidated()
         } catch {
           saveEvent.detail?.respond?.({
             ok: false,
-            errorMessage: "Unable to update password right now.",
-          });
+            errorMessage: 'Unable to update password right now.',
+          })
         }
-      })();
-      return true;
+      })()
+      return true
     }
     default:
-      return false;
+      return false
   }
-};
+}

@@ -1,12 +1,12 @@
-import { defineConfig, loadEnv } from 'vite';
-import istanbul from 'vite-plugin-istanbul';
+import { defineConfig, loadEnv } from 'vite'
+import istanbul from 'vite-plugin-istanbul'
 
-const uiSmokeCoverageEnabled = process.env.UI_SMOKE_COVERAGE === '1';
+const uiSmokeCoverageEnabled = process.env.UI_SMOKE_COVERAGE === '1'
 
 export default defineConfig(({ mode }) => {
   if (mode === 'production') {
-    const env = loadEnv(mode, process.cwd(), 'VITE_APP_VERSION');
-    process.env.VITE_APP_VERSION ??= env.VITE_APP_VERSION ?? 'dev';
+    const env = loadEnv(mode, process.cwd(), 'VITE_APP_VERSION')
+    process.env.VITE_APP_VERSION ??= env.VITE_APP_VERSION ?? 'dev'
   }
   return {
     build: {
@@ -22,5 +22,5 @@ export default defineConfig(({ mode }) => {
           }),
         ]
       : [],
-  };
-});
+  }
+})

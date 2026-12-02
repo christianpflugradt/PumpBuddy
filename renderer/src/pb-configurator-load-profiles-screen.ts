@@ -1,168 +1,171 @@
-import "./pb-side-menu";
-import "./pb-create-button";
-import "./pb-configurator-header";
-import { formatConfiguratorLifecycleStatus } from "./pb-configurator-status";
-import type { LoadProfileSummary } from "./workout-contract";
+import './pb-side-menu'
+import './pb-create-button'
+import './pb-configurator-header'
+import { formatConfiguratorLifecycleStatus } from './pb-configurator-status'
+import type { LoadProfileSummary } from './workout-contract'
 
 export const pbConfiguratorLoadProfilesScreenTag =
-  "pb-configurator-load-profiles-screen";
+  'pb-configurator-load-profiles-screen'
 
 export type ConfiguratorLoadProfilesScreenState = {
-  mode: "list" | "detail" | "create";
-  loadProfiles: LoadProfileSummary[];
-  selectedLoadProfile: LoadProfileSummary | null;
-  isLoading: boolean;
-  errorMessage: string | null;
-};
+  mode: 'list' | 'detail' | 'create'
+  loadProfiles: LoadProfileSummary[]
+  selectedLoadProfile: LoadProfileSummary | null
+  isLoading: boolean
+  errorMessage: string | null
+}
 
 type UiAction =
-  | "toggle-side-menu"
-  | "close-side-menu"
-  | "navigate-workout"
-  | "navigate-configurator-load-profiles"
-  | "start-configurator-load-profile-create"
-  | "open-configurator-load-profile-detail"
-  | "navigate-back-from-configurator-load-profile-detail"
-  | "navigate-settings"
-  | "navigate-about"
-  | "logout";
+  | 'toggle-side-menu'
+  | 'close-side-menu'
+  | 'navigate-workout'
+  | 'navigate-configurator-load-profiles'
+  | 'start-configurator-load-profile-create'
+  | 'open-configurator-load-profile-detail'
+  | 'navigate-back-from-configurator-load-profile-detail'
+  | 'navigate-settings'
+  | 'navigate-about'
+  | 'logout'
 
 const definitionLabelByValue: Record<
-  LoadProfileSummary["definition_kind"],
+  LoadProfileSummary['definition_kind'],
   string
 > = {
-  fixed_list: "Fixed list",
-  formula: "Formula",
-};
+  fixed_list: 'Fixed list',
+  formula: 'Formula',
+}
 
 const escapeHtml = (value: string): string =>
   value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
 
 const escapeAttribute = (value: string): string =>
-  escapeHtml(value).replaceAll("`", "&#96;");
+  escapeHtml(value).replaceAll('`', '&#96;')
 
 const pluralize = (
   count: number,
   singular: string,
   plural = `${singular}s`,
 ): string =>
-  `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(
+  `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(
     Math.max(0, Math.floor(count)),
-  )} ${Math.floor(count) === 1 ? singular : plural}`;
+  )} ${Math.floor(count) === 1 ? singular : plural}`
 
 class PbConfiguratorLoadProfilesScreenElement extends HTMLElement {
   #state: ConfiguratorLoadProfilesScreenState = {
-    mode: "list",
+    mode: 'list',
     loadProfiles: [],
     selectedLoadProfile: null,
     isLoading: false,
     errorMessage: null,
-  };
-  #searchQuery = "";
+  }
+  #searchQuery = ''
 
   connectedCallback(): void {
-    this.#render();
-    this.addEventListener("click", this.#onClick);
-    this.addEventListener("input", this.#onInput);
+    this.#render()
+    this.addEventListener('click', this.#onClick)
+    this.addEventListener('input', this.#onInput)
   }
 
   disconnectedCallback(): void {
-    this.removeEventListener("click", this.#onClick);
-    this.removeEventListener("input", this.#onInput);
+    this.removeEventListener('click', this.#onClick)
+    this.removeEventListener('input', this.#onInput)
   }
 
   set state(value: ConfiguratorLoadProfilesScreenState) {
-    this.#state = value;
-    this.#render();
+    this.#state = value
+    this.#render()
   }
 
   get state(): ConfiguratorLoadProfilesScreenState {
-    return this.#state;
+    return this.#state
   }
 
   #emitUiAction(action: UiAction, payload?: Record<string, unknown>): void {
     this.dispatchEvent(
-      new CustomEvent("pb-ui-action", {
+      new CustomEvent('pb-ui-action', {
         bubbles: true,
         composed: true,
         detail: payload ? { action, payload } : { action },
       }),
-    );
+    )
   }
 
   #onClick = (event: Event): void => {
-    const target = event.target;
+    const target = event.target
     if (!(target instanceof Element)) {
-      return;
+      return
     }
 
-    const actionElement = target.closest<HTMLElement>("[data-ui-action]");
+    const actionElement = target.closest<HTMLElement>('[data-ui-action]')
     if (!actionElement || !this.contains(actionElement)) {
-      return;
+      return
     }
 
-    const action = actionElement.dataset.uiAction as UiAction | undefined;
+    const action = actionElement.dataset.uiAction as UiAction | undefined
     if (!action) {
-      return;
+      return
     }
 
-    if (action === "open-configurator-load-profile-detail") {
-      const loadProfileId = actionElement.dataset.loadProfileId?.trim() ?? "";
+    if (action === 'open-configurator-load-profile-detail') {
+      const loadProfileId = actionElement.dataset.loadProfileId?.trim() ?? ''
       if (loadProfileId.length === 0) {
-        return;
+        return
       }
 
-      this.#emitUiAction(action, { loadProfileId });
-      return;
+      this.#emitUiAction(action, { loadProfileId })
+      return
     }
 
-    this.#emitUiAction(action);
-  };
+    this.#emitUiAction(action)
+  }
 
   #onInput = (event: Event): void => {
-    const target = event.target;
+    const target = event.target
     if (
       !(target instanceof HTMLInputElement) ||
-      target.dataset.role !== "load-profile-search"
+      target.dataset.role !== 'load-profile-search'
     ) {
-      return;
+      return
     }
 
-    this.#searchQuery = target.value;
-    this.#render();
+    this.#searchQuery = target.value
+    this.#render()
 
     const searchInput = this.querySelector<HTMLInputElement>(
       '[data-role="load-profile-search"]',
-    );
-    searchInput?.focus();
-    searchInput?.setSelectionRange(this.#searchQuery.length, this.#searchQuery.length);
-  };
+    )
+    searchInput?.focus()
+    searchInput?.setSelectionRange(
+      this.#searchQuery.length,
+      this.#searchQuery.length,
+    )
+  }
 
   #renderListBody(): string {
     if (this.#state.isLoading) {
-      return `<p class="start-status" role="status">Loading load profiles...</p>`;
+      return `<p class="start-status" role="status">Loading load profiles...</p>`
     }
 
     if (this.#state.errorMessage) {
-      return `<p class="start-error" role="alert">${escapeHtml(this.#state.errorMessage)}</p>`;
+      return `<p class="start-error" role="alert">${escapeHtml(this.#state.errorMessage)}</p>`
     }
 
     if (this.#state.loadProfiles.length === 0) {
-      return `<p class="start-copy">No load profiles available yet.</p>`;
+      return `<p class="start-copy">No load profiles available yet.</p>`
     }
 
-    const normalizedSearchQuery = this.#searchQuery.trim().toLocaleLowerCase();
+    const normalizedSearchQuery = this.#searchQuery.trim().toLocaleLowerCase()
     const visibleLoadProfiles = this.#state.loadProfiles.filter((loadProfile) =>
       loadProfile.name.toLocaleLowerCase().includes(normalizedSearchQuery),
-    );
+    )
 
     if (visibleLoadProfiles.length === 0) {
-      return `<p class="start-copy" role="status">No load profiles match your search.</p>`;
+      return `<p class="start-copy" role="status">No load profiles match your search.</p>`
     }
 
     return `
@@ -171,14 +174,14 @@ class PbConfiguratorLoadProfilesScreenElement extends HTMLElement {
           .map((loadProfile) => {
             const usageSummary =
               loadProfile.station_count > 0
-                ? pluralize(loadProfile.station_count, "station")
-                : "Not used";
-            const metadataSummary = `${definitionLabelByValue[loadProfile.definition_kind]} · ${loadProfile.weight_unit} · ${usageSummary}`;
+                ? pluralize(loadProfile.station_count, 'station')
+                : 'Not used'
+            const metadataSummary = `${definitionLabelByValue[loadProfile.definition_kind]} · ${loadProfile.weight_unit} · ${usageSummary}`
 
             return `
               <button
                 type="button"
-                class="configurator-entity-row${loadProfile.status === "inactive" ? " configurator-entity-row--inactive" : ""}"
+                class="configurator-entity-row${loadProfile.status === 'inactive' ? ' configurator-entity-row--inactive' : ''}"
                 data-ui-action="open-configurator-load-profile-detail"
                 data-load-profile-id="${escapeAttribute(loadProfile.id)}"
                 aria-label="Open ${escapeAttribute(loadProfile.name)} load profile"
@@ -191,15 +194,15 @@ class PbConfiguratorLoadProfilesScreenElement extends HTMLElement {
                   ${escapeHtml(metadataSummary)}
                 </span>
               </button>
-            `;
+            `
           })
-          .join("")}
+          .join('')}
       </div>
-    `;
+    `
   }
 
   #renderDetailBody(): string {
-    if (this.#state.mode === "create") {
+    if (this.#state.mode === 'create') {
       return `
         <section class="configurator-placeholder-card" aria-label="New load profile">
           <p class="configurator-placeholder-eyebrow">Draft Flow</p>
@@ -209,16 +212,16 @@ class PbConfiguratorLoadProfilesScreenElement extends HTMLElement {
             mode while the upcoming detail form is built.
           </p>
         </section>
-      `;
+      `
     }
 
-    const loadProfile = this.#state.selectedLoadProfile;
+    const loadProfile = this.#state.selectedLoadProfile
     if (!loadProfile) {
       return `
         <p class="start-error" role="alert">
           Unable to find that load profile right now.
         </p>
-      `;
+      `
     }
 
     return `
@@ -226,24 +229,24 @@ class PbConfiguratorLoadProfilesScreenElement extends HTMLElement {
         <p class="configurator-placeholder-eyebrow">${escapeHtml(formatConfiguratorLifecycleStatus(loadProfile.status))}</p>
         <p class="configurator-placeholder-title">${escapeHtml(loadProfile.name)}</p>
         <p class="configurator-placeholder-copy">
-          ${escapeHtml(definitionLabelByValue[loadProfile.definition_kind])} in ${escapeHtml(loadProfile.weight_unit)} · Used by ${escapeHtml(pluralize(loadProfile.station_count, "station"))}
+          ${escapeHtml(definitionLabelByValue[loadProfile.definition_kind])} in ${escapeHtml(loadProfile.weight_unit)} · Used by ${escapeHtml(pluralize(loadProfile.station_count, 'station'))}
         </p>
         <p class="configurator-placeholder-copy">
           This route is the dedicated detail destination for existing profiles. Editing behavior
           will land in a follow-up item.
         </p>
       </section>
-    `;
+    `
   }
 
   #render(): void {
-    const isList = this.#state.mode === "list";
+    const isList = this.#state.mode === 'list'
     const title =
-      this.#state.mode === "create"
-        ? "New Load Profile"
-        : this.#state.mode === "detail"
-          ? this.#state.selectedLoadProfile?.name ?? "Load Profile"
-          : "Load Profiles";
+      this.#state.mode === 'create'
+        ? 'New Load Profile'
+        : this.#state.mode === 'detail'
+          ? (this.#state.selectedLoadProfile?.name ?? 'Load Profile')
+          : 'Load Profiles'
 
     this.innerHTML = `
       <div class="app-screen-shell">
@@ -256,7 +259,7 @@ class PbConfiguratorLoadProfilesScreenElement extends HTMLElement {
           class="screen-panel configurator-load-profiles-screen"
           aria-label="Configurator load profiles screen"
         >
-          <pb-configurator-header title="${escapeHtml(title)}" context="${isList ? "Define the available weight options for your gym equipment." : "Stay in configurator mode while opening draft creation and existing profile detail destinations."}" banner></pb-configurator-header>
+          <pb-configurator-header title="${escapeHtml(title)}" context="${isList ? 'Define the available weight options for your gym equipment.' : 'Stay in configurator mode while opening draft creation and existing profile detail destinations.'}" banner></pb-configurator-header>
           ${
             isList
               ? `
@@ -285,20 +288,20 @@ class PbConfiguratorLoadProfilesScreenElement extends HTMLElement {
           ${isList ? this.#renderListBody() : this.#renderDetailBody()}
         </section>
       </div>
-    `;
+    `
   }
 }
 
 export const registerPbConfiguratorLoadProfilesScreen = (): void => {
   if (
-    typeof customElements !== "undefined" &&
+    typeof customElements !== 'undefined' &&
     !customElements.get(pbConfiguratorLoadProfilesScreenTag)
   ) {
     customElements.define(
       pbConfiguratorLoadProfilesScreenTag,
       PbConfiguratorLoadProfilesScreenElement,
-    );
+    )
   }
-};
+}
 
-registerPbConfiguratorLoadProfilesScreen();
+registerPbConfiguratorLoadProfilesScreen()

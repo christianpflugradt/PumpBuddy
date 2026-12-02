@@ -1,141 +1,141 @@
-import type { TrainingPlanSummary } from "./workout-contract";
-import "./pb-side-menu";
+import type { TrainingPlanSummary } from './workout-contract'
+import './pb-side-menu'
 
-export const pbTrainingPlansScreenTag = "pb-training-plans-screen";
+export const pbTrainingPlansScreenTag = 'pb-training-plans-screen'
 
 export type TrainingPlansScreenState = {
-  trainingPlans: TrainingPlanSummary[];
-  isLoading: boolean;
-  errorMessage: string | null;
-};
+  trainingPlans: TrainingPlanSummary[]
+  isLoading: boolean
+  errorMessage: string | null
+}
 
 type UiAction =
-  | "toggle-side-menu"
-  | "close-side-menu"
-  | "open-training-plan-detail"
-  | "navigate-workout"
-  | "navigate-progress"
-  | "navigate-exercises"
-  | "navigate-gyms"
-  | "navigate-history"
-  | "navigate-settings"
-  | "navigate-about"
-  | "logout";
+  | 'toggle-side-menu'
+  | 'close-side-menu'
+  | 'open-training-plan-detail'
+  | 'navigate-workout'
+  | 'navigate-progress'
+  | 'navigate-exercises'
+  | 'navigate-gyms'
+  | 'navigate-history'
+  | 'navigate-settings'
+  | 'navigate-about'
+  | 'logout'
 
 const escapeHtml = (value: string): string =>
   value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
 
-const escapeAttribute = (value: string): string => escapeHtml(value).replaceAll("`", "&#96;");
+const escapeAttribute = (value: string): string =>
+  escapeHtml(value).replaceAll('`', '&#96;')
 
 const formatExerciseCount = (value: number): string => {
   if (!Number.isFinite(value) || value < 0) {
-    return "Exercises unavailable";
+    return 'Exercises unavailable'
   }
 
-  const exerciseCount = Math.floor(value);
-  return exerciseCount === 1 ? "1 exercise" : `${exerciseCount} exercises`;
-};
+  const exerciseCount = Math.floor(value)
+  return exerciseCount === 1 ? '1 exercise' : `${exerciseCount} exercises`
+}
 
 const formatLastCompleted = (value: string | null | undefined): string => {
   if (!value) {
-    return "Never completed";
+    return 'Never completed'
   }
 
-  const parsed = new Date(value);
+  const parsed = new Date(value)
   if (Number.isNaN(parsed.getTime())) {
-    return "Never completed";
+    return 'Never completed'
   }
 
-  const formattedDate = new Intl.DateTimeFormat("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  }).format(parsed);
+  const formattedDate = new Intl.DateTimeFormat('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  }).format(parsed)
 
-  return `Last completed ${formattedDate}`;
-};
+  return `Last completed ${formattedDate}`
+}
 
 class PbTrainingPlansScreenElement extends HTMLElement {
   #state: TrainingPlansScreenState = {
     trainingPlans: [],
     isLoading: false,
     errorMessage: null,
-  };
+  }
 
   connectedCallback(): void {
-    this.#render();
-    this.addEventListener("click", this.#onClick);
+    this.#render()
+    this.addEventListener('click', this.#onClick)
   }
 
   disconnectedCallback(): void {
-    this.removeEventListener("click", this.#onClick);
+    this.removeEventListener('click', this.#onClick)
   }
 
   set state(value: TrainingPlansScreenState) {
-    this.#state = value;
-    this.#render();
+    this.#state = value
+    this.#render()
   }
 
   get state(): TrainingPlansScreenState {
-    return this.#state;
+    return this.#state
   }
 
   #emitUiAction(action: UiAction, payload?: Record<string, unknown>): void {
     this.dispatchEvent(
-      new CustomEvent("pb-ui-action", {
+      new CustomEvent('pb-ui-action', {
         bubbles: true,
         composed: true,
         detail: payload ? { action, payload } : { action },
       }),
-    );
+    )
   }
 
   #onClick = (event: Event): void => {
-    const target = event.target;
+    const target = event.target
     if (!(target instanceof Element)) {
-      return;
+      return
     }
 
-    const actionElement = target.closest<HTMLElement>("[data-ui-action]");
+    const actionElement = target.closest<HTMLElement>('[data-ui-action]')
     if (!actionElement || !this.contains(actionElement)) {
-      return;
+      return
     }
 
-    const action = actionElement.dataset.uiAction as UiAction | undefined;
+    const action = actionElement.dataset.uiAction as UiAction | undefined
     if (!action) {
-      return;
+      return
     }
 
-
-    if (action === "open-training-plan-detail") {
-      const trainingPlanId = actionElement.dataset.trainingPlanId?.trim() ?? "";
+    if (action === 'open-training-plan-detail') {
+      const trainingPlanId = actionElement.dataset.trainingPlanId?.trim() ?? ''
       if (trainingPlanId.length === 0) {
-        return;
+        return
       }
 
-      this.#emitUiAction(action, { trainingPlanId });
-      return;
+      this.#emitUiAction(action, { trainingPlanId })
+      return
     }
 
-    this.#emitUiAction(action);
-  };
+    this.#emitUiAction(action)
+  }
 
   #renderRows(): string {
     if (this.#state.isLoading) {
-      return `<p class="start-status" role="status">Loading training plans...</p>`;
+      return `<p class="start-status" role="status">Loading training plans...</p>`
     }
 
     if (this.#state.errorMessage) {
-      return `<p class="start-error" role="alert">${escapeHtml(this.#state.errorMessage)}</p>`;
+      return `<p class="start-error" role="alert">${escapeHtml(this.#state.errorMessage)}</p>`
     }
 
     if (this.#state.trainingPlans.length === 0) {
-      return `<p class="start-copy">No training plans available yet.</p>`;
+      return `<p class="start-copy">No training plans available yet.</p>`
     }
 
     return `
@@ -144,8 +144,12 @@ class PbTrainingPlansScreenElement extends HTMLElement {
           <ul class="history-workout-list" aria-label="Training Plans">
             ${this.#state.trainingPlans
               .map((trainingPlan) => {
-                const exerciseCountText = formatExerciseCount(trainingPlan.exercise_count);
-                const lastCompletedText = formatLastCompleted(trainingPlan.last_completed_at);
+                const exerciseCountText = formatExerciseCount(
+                  trainingPlan.exercise_count,
+                )
+                const lastCompletedText = formatLastCompleted(
+                  trainingPlan.last_completed_at,
+                )
                 return `
                   <li>
                     <button
@@ -164,13 +168,13 @@ class PbTrainingPlansScreenElement extends HTMLElement {
                       <span class="history-workout-chevron" aria-hidden="true">&#8250;</span>
                     </button>
                   </li>
-                `;
+                `
               })
-              .join("")}
+              .join('')}
           </ul>
         </section>
       </div>
-    `;
+    `
   }
 
   #render(): void {
@@ -189,12 +193,15 @@ class PbTrainingPlansScreenElement extends HTMLElement {
           ${this.#renderRows()}
         </section>
       </div>
-    `;
+    `
   }
 }
 
 export const registerPbTrainingPlansScreen = (): void => {
   if (!customElements.get(pbTrainingPlansScreenTag)) {
-    customElements.define(pbTrainingPlansScreenTag, PbTrainingPlansScreenElement);
+    customElements.define(
+      pbTrainingPlansScreenTag,
+      PbTrainingPlansScreenElement,
+    )
   }
-};
+}

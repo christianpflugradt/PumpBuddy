@@ -1,197 +1,204 @@
-import type { WorkoutProgressEntry, WorkoutProgressTone } from "./workout-contract";
-import "./pb-side-menu";
+import type {
+  WorkoutProgressEntry,
+  WorkoutProgressTone,
+} from './workout-contract'
+import './pb-side-menu'
 
-export const pbProgressScreenTag = "pb-progress-screen";
+export const pbProgressScreenTag = 'pb-progress-screen'
 
 export type ProgressScreenState = {
-  workouts: WorkoutProgressEntry[];
-  isLoading: boolean;
-  errorMessage: string | null;
-  selectedWorkoutId?: string | null;
-};
+  workouts: WorkoutProgressEntry[]
+  isLoading: boolean
+  errorMessage: string | null
+  selectedWorkoutId?: string | null
+}
 
 type UiAction =
-  | "toggle-side-menu"
-  | "close-side-menu"
-  | "open-workout-detail"
-  | "navigate-workout"
-  | "navigate-progress"
-  | "navigate-exercises"
-  | "navigate-training-plans"
-  | "navigate-gyms"
-  | "navigate-history"
-  | "navigate-settings"
-  | "navigate-about"
-  | "logout";
+  | 'toggle-side-menu'
+  | 'close-side-menu'
+  | 'open-workout-detail'
+  | 'navigate-workout'
+  | 'navigate-progress'
+  | 'navigate-exercises'
+  | 'navigate-training-plans'
+  | 'navigate-gyms'
+  | 'navigate-history'
+  | 'navigate-settings'
+  | 'navigate-about'
+  | 'logout'
 
-type OverallTone = "green" | "yellow" | "red" | "gray";
+type OverallTone = 'green' | 'yellow' | 'red' | 'gray'
 
-const MIN_PROGRESS = 0.7;
-const MID_PROGRESS = 0.95;
-const MAX_PROGRESS = 1.2;
-const DAY_MS = 24 * 60 * 60 * 1000;
-const HEATMAP_DRILL_DELAY_MS = 150;
+const MIN_PROGRESS = 0.7
+const MID_PROGRESS = 0.95
+const MAX_PROGRESS = 1.2
+const DAY_MS = 24 * 60 * 60 * 1000
+const HEATMAP_DRILL_DELAY_MS = 150
 
 const escapeHtml = (value: string): string =>
   value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
 
-const escapeAttribute = (value: string): string => escapeHtml(value).replaceAll("`", "&#96;");
+const escapeAttribute = (value: string): string =>
+  escapeHtml(value).replaceAll('`', '&#96;')
 
 const parseDate = (value: string): Date | null => {
-  const parsed = new Date(value);
+  const parsed = new Date(value)
   if (Number.isNaN(parsed.getTime())) {
-    return null;
+    return null
   }
 
-  return parsed;
-};
+  return parsed
+}
 
 const normalizeTone = (tone: WorkoutProgressTone): OverallTone => {
-  if (tone === "GREEN") {
-    return "green";
+  if (tone === 'GREEN') {
+    return 'green'
   }
 
-  if (tone === "YELLOW") {
-    return "yellow";
+  if (tone === 'YELLOW') {
+    return 'yellow'
   }
 
-  if (tone === "RED") {
-    return "red";
+  if (tone === 'RED') {
+    return 'red'
   }
 
-  return "gray";
-};
+  return 'gray'
+}
 
 const toLocalDayKey = (value: Date): string =>
-  `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(
+  `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(
     value.getDate(),
-  ).padStart(2, "0")}`;
+  ).padStart(2, '0')}`
 
 const toLocalDayTimestamp = (value: Date): number =>
-  Date.UTC(value.getFullYear(), value.getMonth(), value.getDate());
+  Date.UTC(value.getFullYear(), value.getMonth(), value.getDate())
 
 type ParsedWorkoutEntry = {
-  workout: WorkoutProgressEntry;
-  date: Date;
-  dayTimestamp: number;
-};
+  workout: WorkoutProgressEntry
+  date: Date
+  dayTimestamp: number
+}
 
 const resolveRecentWindowWorkouts = (
   workouts: WorkoutProgressEntry[],
   dayCount: number,
 ): ParsedWorkoutEntry[] => {
-  const now = new Date();
-  const windowEndDay = toLocalDayTimestamp(now);
-  const windowStartDay = windowEndDay - (dayCount - 1) * DAY_MS;
+  const now = new Date()
+  const windowEndDay = toLocalDayTimestamp(now)
+  const windowStartDay = windowEndDay - (dayCount - 1) * DAY_MS
 
   return workouts
     .map((workout): ParsedWorkoutEntry | null => {
-      const date = parseDate(workout.completed_at);
+      const date = parseDate(workout.completed_at)
       if (!date) {
-        return null;
+        return null
       }
 
-      const dayTimestamp = toLocalDayTimestamp(date);
+      const dayTimestamp = toLocalDayTimestamp(date)
       if (dayTimestamp < windowStartDay || dayTimestamp > windowEndDay) {
-        return null;
+        return null
       }
 
       return {
         workout,
         date,
         dayTimestamp,
-      };
+      }
     })
-    .filter((entry): entry is ParsedWorkoutEntry => entry !== null);
-};
+    .filter((entry): entry is ParsedWorkoutEntry => entry !== null)
+}
 
-const resolveScoredWorkouts = (workouts: WorkoutProgressEntry[]): WorkoutProgressEntry[] =>
+const resolveScoredWorkouts = (
+  workouts: WorkoutProgressEntry[],
+): WorkoutProgressEntry[] =>
   resolveRecentWindowWorkouts(workouts, 30)
     .filter(
       ({ workout }) =>
-        workout.workout_progress_status === "AVAILABLE" &&
-        typeof workout.workout_progress === "number" &&
+        workout.workout_progress_status === 'AVAILABLE' &&
+        typeof workout.workout_progress === 'number' &&
         Number.isFinite(workout.workout_progress),
     )
     .sort((left, right) => {
-      const leftTime = left.date.getTime();
-      const rightTime = right.date.getTime();
-      return leftTime - rightTime;
+      const leftTime = left.date.getTime()
+      const rightTime = right.date.getTime()
+      return leftTime - rightTime
     })
-    .map(({ workout }) => workout);
+    .map(({ workout }) => workout)
 
 const resolveOverallTone = (workouts: WorkoutProgressEntry[]): OverallTone => {
-  const scored = resolveScoredWorkouts(workouts);
+  const scored = resolveScoredWorkouts(workouts)
   if (scored.length < 3) {
-    return "gray";
+    return 'gray'
   }
 
   const average =
-    scored.reduce((sum, workout) => sum + (workout.workout_progress ?? 0), 0) / scored.length;
+    scored.reduce((sum, workout) => sum + (workout.workout_progress ?? 0), 0) /
+    scored.length
 
   if (average < MID_PROGRESS) {
-    return "red";
+    return 'red'
   }
 
   if (average <= 1.03) {
-    return "yellow";
+    return 'yellow'
   }
 
-  return "green";
-};
+  return 'green'
+}
 
 const overallCopy: Record<OverallTone, { title: string; subtitle: string }> = {
   green: {
-    title: "Improving",
-    subtitle: "You’ve been improving over recent workouts.",
+    title: 'Improving',
+    subtitle: 'You’ve been improving over recent workouts.',
   },
   yellow: {
-    title: "Stable",
-    subtitle: "You’ve been holding your recent level.",
+    title: 'Stable',
+    subtitle: 'You’ve been holding your recent level.',
   },
   red: {
-    title: "Lighter Phase",
-    subtitle: "Recent workouts were lighter than your usual level.",
+    title: 'Lighter Phase',
+    subtitle: 'Recent workouts were lighter than your usual level.',
   },
   gray: {
-    title: "Not enough data",
-    subtitle: "We need at least 3 scored workouts in the last 30 days.",
+    title: 'Not enough data',
+    subtitle: 'We need at least 3 scored workouts in the last 30 days.',
   },
-};
+}
 
 const renderOverallIcon = (tone: OverallTone): string => {
-  if (tone === "gray") {
+  if (tone === 'gray') {
     return `
       <svg viewBox="0 0 88 88" width="72" height="72" aria-hidden="true" focusable="false">
         <circle cx="44" cy="44" r="34" fill="none" stroke="currentColor" stroke-width="2.5"></circle>
         <path d="M22 49 C30 40, 38 40, 46 49 S62 58, 69 49" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"></path>
       </svg>
-    `;
+    `
   }
 
-  if (tone === "red") {
+  if (tone === 'red') {
     return `
       <svg viewBox="0 0 88 88" width="72" height="72" aria-hidden="true" focusable="false">
         <circle cx="44" cy="44" r="34" fill="none" stroke="currentColor" stroke-width="2.5"></circle>
         <path d="M26 32 C40 32, 50 40, 60 52" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"></path>
         <path d="M48 53 L61 53 L61 40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
       </svg>
-    `;
+    `
   }
 
-  if (tone === "yellow") {
+  if (tone === 'yellow') {
     return `
       <svg viewBox="0 0 88 88" width="72" height="72" aria-hidden="true" focusable="false">
         <circle cx="44" cy="44" r="34" fill="none" stroke="currentColor" stroke-width="2.5"></circle>
         <path d="M26 44 L60 44" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"></path>
         <path d="M49 34 L61 44 L49 54" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
       </svg>
-    `;
+    `
   }
 
   return `
@@ -200,175 +207,195 @@ const renderOverallIcon = (tone: OverallTone): string => {
       <path d="M26 58 C40 58, 50 48, 60 37" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"></path>
       <path d="M48 34 L61 34 L61 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
     </svg>
-  `;
-};
+  `
+}
 
 const renderTrendChart = (workouts: WorkoutProgressEntry[]): string => {
-  const scored = resolveScoredWorkouts(workouts);
+  const scored = resolveScoredWorkouts(workouts)
   if (scored.length === 0) {
-    return `<p class="progress-empty-copy">No scored workouts yet.</p>`;
+    return `<p class="progress-empty-copy">No scored workouts yet.</p>`
   }
-  const overallTone = resolveOverallTone(workouts);
+  const overallTone = resolveOverallTone(workouts)
 
-  const width = 640;
-  const height = 220;
-  const padTop = 14;
-  const padRight = 12;
-  const padBottom = 18;
-  const padLeft = 34;
-  const innerWidth = width - padLeft - padRight;
-  const innerHeight = height - padTop - padBottom;
+  const width = 640
+  const height = 220
+  const padTop = 14
+  const padRight = 12
+  const padBottom = 18
+  const padLeft = 34
+  const innerWidth = width - padLeft - padRight
+  const innerHeight = height - padTop - padBottom
 
   const points = scored.map((workout, index) => {
     const x =
       scored.length === 1
         ? padLeft + innerWidth / 2
-        : padLeft + (innerWidth * index) / (scored.length - 1);
-    const progress = (workout.workout_progress ?? MIN_PROGRESS) - MIN_PROGRESS;
-    const y = padTop + innerHeight - (progress / (MAX_PROGRESS - MIN_PROGRESS)) * innerHeight;
+        : padLeft + (innerWidth * index) / (scored.length - 1)
+    const progress = (workout.workout_progress ?? MIN_PROGRESS) - MIN_PROGRESS
+    const y =
+      padTop +
+      innerHeight -
+      (progress / (MAX_PROGRESS - MIN_PROGRESS)) * innerHeight
     return {
       x,
       y,
       tone: normalizeTone(workout.progress_tone),
-    };
-  });
+    }
+  })
 
   const path = points
-    .map((point, index) => `${index === 0 ? "M" : "L"} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`)
-    .join(" ");
+    .map(
+      (point, index) =>
+        `${index === 0 ? 'M' : 'L'} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`,
+    )
+    .join(' ')
 
-  const yTicks = [1.2, 0.95, 0.7];
+  const yTicks = [1.2, 0.95, 0.7]
 
   return `
     <svg class="progress-trend-svg progress-trend-svg--${overallTone}" viewBox="0 0 ${width} ${height}" aria-hidden="true" focusable="false">
       ${yTicks
         .map((value) => {
           const y =
-            padTop + innerHeight - ((value - MIN_PROGRESS) / (MAX_PROGRESS - MIN_PROGRESS)) * innerHeight;
-          return `<line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" class="progress-trend-grid"></line>`;
+            padTop +
+            innerHeight -
+            ((value - MIN_PROGRESS) / (MAX_PROGRESS - MIN_PROGRESS)) *
+              innerHeight
+          return `<line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" class="progress-trend-grid"></line>`
         })
-        .join("")}
+        .join('')}
       <path d="${path}" class="progress-trend-line"></path>
       ${points
         .map((point) => {
-          return `<circle cx="${point.x}" cy="${point.y}" r="5.5" class="progress-trend-dot progress-trend-dot--${point.tone}"></circle>`;
+          return `<circle cx="${point.x}" cy="${point.y}" r="5.5" class="progress-trend-dot progress-trend-dot--${point.tone}"></circle>`
         })
-        .join("")}
+        .join('')}
     </svg>
-  `;
-};
+  `
+}
 
 type HeatMapCell = {
-  variant: "none" | "gray" | "l1" | "l2" | "l3";
-  workoutId: string | null;
-  label: { kind: "today" | "date"; text: string } | null;
-};
+  variant: 'none' | 'gray' | 'l1' | 'l2' | 'l3'
+  workoutId: string | null
+  label: { kind: 'today' | 'date'; text: string } | null
+}
 
-const formatHeatMapDateLabel = (value: Date): string => `${value.getMonth() + 1}/${value.getDate()}`;
+const formatHeatMapDateLabel = (value: Date): string =>
+  `${value.getMonth() + 1}/${value.getDate()}`
 
 const heatMapCellVariant = (
   tone: WorkoutProgressTone,
-): { priority: 0 | 1 | 2 | 3; variant: HeatMapCell["variant"] } => {
-  if (tone === "GREEN") {
-    return { priority: 3, variant: "l3" };
+): { priority: 0 | 1 | 2 | 3; variant: HeatMapCell['variant'] } => {
+  if (tone === 'GREEN') {
+    return { priority: 3, variant: 'l3' }
   }
 
-  if (tone === "YELLOW") {
-    return { priority: 2, variant: "l2" };
+  if (tone === 'YELLOW') {
+    return { priority: 2, variant: 'l2' }
   }
 
-  if (tone === "RED") {
-    return { priority: 1, variant: "l1" };
+  if (tone === 'RED') {
+    return { priority: 1, variant: 'l1' }
   }
 
-  return { priority: 0, variant: "gray" };
-};
+  return { priority: 0, variant: 'gray' }
+}
 
 const buildHeatMapCells = (workouts: WorkoutProgressEntry[]): HeatMapCell[] => {
   const tonesByDate = new Map<
     string,
     {
-      priority: 0 | 1 | 2 | 3;
-      variant: HeatMapCell["variant"];
-      workoutId: string;
-      completedAtMs: number;
+      priority: 0 | 1 | 2 | 3
+      variant: HeatMapCell['variant']
+      workoutId: string
+      completedAtMs: number
     }
-  >();
+  >()
 
   for (const { workout, date } of resolveRecentWindowWorkouts(workouts, 30)) {
-    const nextCell = heatMapCellVariant(workout.progress_tone);
-    const key = toLocalDayKey(date);
-    const completedAtMs = date.getTime();
-    const previous = tonesByDate.get(key);
+    const nextCell = heatMapCellVariant(workout.progress_tone)
+    const key = toLocalDayKey(date)
+    const completedAtMs = date.getTime()
+    const previous = tonesByDate.get(key)
     if (!previous) {
       tonesByDate.set(key, {
         priority: nextCell.priority,
         variant: nextCell.variant,
         workoutId: workout.id,
         completedAtMs,
-      });
-      continue;
+      })
+      continue
     }
 
     if (
       nextCell.priority > previous.priority ||
-      (nextCell.priority === previous.priority && completedAtMs > previous.completedAtMs)
+      (nextCell.priority === previous.priority &&
+        completedAtMs > previous.completedAtMs)
     ) {
       tonesByDate.set(key, {
         priority: nextCell.priority,
         variant: nextCell.variant,
         workoutId: workout.id,
         completedAtMs,
-      });
+      })
     }
   }
 
-  const cells: HeatMapCell[] = [];
-  const now = new Date();
-  const currentLocalDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const cells: HeatMapCell[] = []
+  const now = new Date()
+  const currentLocalDay = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+  )
   for (let offset = 29; offset >= 0; offset -= 1) {
-    const day = new Date(currentLocalDay);
-    day.setDate(day.getDate() - offset);
-    const tone = tonesByDate.get(toLocalDayKey(day));
+    const day = new Date(currentLocalDay)
+    day.setDate(day.getDate() - offset)
+    const tone = tonesByDate.get(toLocalDayKey(day))
     const label =
       tone !== undefined
-        ? { kind: "date" as const, text: formatHeatMapDateLabel(day) }
+        ? { kind: 'date' as const, text: formatHeatMapDateLabel(day) }
         : offset === 0
-          ? { kind: "today" as const, text: "Today" }
-          : null;
+          ? { kind: 'today' as const, text: 'Today' }
+          : null
     cells.push({
-      variant: tone?.variant ?? "none",
+      variant: tone?.variant ?? 'none',
       workoutId: tone?.workoutId ?? null,
       label,
-    });
+    })
   }
 
-  return cells;
-};
+  return cells
+}
 
 const renderRecentActivity = (workouts: WorkoutProgressEntry[]): string => {
   const windowedWorkouts = resolveRecentWindowWorkouts(workouts, 30).sort(
     (left, right) => right.date.getTime() - left.date.getTime(),
-  );
-  const currentDay = toLocalDayTimestamp(new Date());
+  )
+  const currentDay = toLocalDayTimestamp(new Date())
 
-  const lastWorkout = windowedWorkouts[0] ?? null;
+  const lastWorkout = windowedWorkouts[0] ?? null
   const lastWorkoutText = (() => {
     if (!lastWorkout) {
-      return "No workouts";
+      return 'No workouts'
     }
 
-    const days = Math.max(0, Math.round((currentDay - lastWorkout.dayTimestamp) / DAY_MS));
+    const days = Math.max(
+      0,
+      Math.round((currentDay - lastWorkout.dayTimestamp) / DAY_MS),
+    )
     if (days <= 0) {
-      return "Today";
+      return 'Today'
     }
 
-    return days === 1 ? "1 day ago" : `${days} days ago`;
-  })();
+    return days === 1 ? '1 day ago' : `${days} days ago`
+  })()
 
-  const last7WindowStartDay = currentDay - 6 * DAY_MS;
-  const last7Count = windowedWorkouts.filter((entry) => entry.dayTimestamp >= last7WindowStartDay).length;
-  const last30Count = windowedWorkouts.length;
+  const last7WindowStartDay = currentDay - 6 * DAY_MS
+  const last7Count = windowedWorkouts.filter(
+    (entry) => entry.dayTimestamp >= last7WindowStartDay,
+  ).length
+  const last30Count = windowedWorkouts.length
 
   return `
     <div class="progress-activity-grid">
@@ -385,89 +412,98 @@ const renderRecentActivity = (workouts: WorkoutProgressEntry[]): string => {
       <p class="progress-activity-label">Last 30 days</p>
       <p class="progress-activity-value">${escapeHtml(String(last30Count))} workouts</p>
     </div>
-  `;
-};
+  `
+}
 
 type ConsistencySummary = {
-  rating: "Very consistent" | "Mostly consistent" | "Irregular";
-};
+  rating: 'Very consistent' | 'Mostly consistent' | 'Irregular'
+}
 
-const computeConsistencySummary = (workouts: WorkoutProgressEntry[]): ConsistencySummary => {
-  const recentWindowWorkouts = resolveRecentWindowWorkouts(workouts, 30);
-  const parsedDates = recentWindowWorkouts.map((entry) => entry.date);
+const computeConsistencySummary = (
+  workouts: WorkoutProgressEntry[],
+): ConsistencySummary => {
+  const recentWindowWorkouts = resolveRecentWindowWorkouts(workouts, 30)
+  const parsedDates = recentWindowWorkouts.map((entry) => entry.date)
 
-  const workoutCount = parsedDates.length;
+  const workoutCount = parsedDates.length
   if (workoutCount < 4) {
     return {
-      rating: "Irregular",
-    };
+      rating: 'Irregular',
+    }
   }
 
   const trainingDays = Array.from(
     new Set(recentWindowWorkouts.map((entry) => entry.dayTimestamp)),
-  ).sort((left, right) => left - right);
-  const distinctTrainingDays = trainingDays.length;
-  const workoutsPerDay = new Map<number, number>();
+  ).sort((left, right) => left - right)
+  const distinctTrainingDays = trainingDays.length
+  const workoutsPerDay = new Map<number, number>()
   for (const workoutEntry of recentWindowWorkouts) {
     workoutsPerDay.set(
       workoutEntry.dayTimestamp,
       (workoutsPerDay.get(workoutEntry.dayTimestamp) ?? 0) + 1,
-    );
+    )
   }
-  const maxWorkoutsPerDay = Math.max(...workoutsPerDay.values());
+  const maxWorkoutsPerDay = Math.max(...workoutsPerDay.values())
 
   if (maxWorkoutsPerDay > 1) {
     return {
-      rating: "Irregular",
-    };
+      rating: 'Irregular',
+    }
   }
 
   if (distinctTrainingDays < 3) {
     return {
-      rating: "Irregular",
-    };
+      rating: 'Irregular',
+    }
   }
 
-  const windowEnd = new Date();
-  const windowEndDay = toLocalDayTimestamp(windowEnd);
-  const windowStartDay = windowEndDay - 29 * DAY_MS;
+  const windowEnd = new Date()
+  const windowEndDay = toLocalDayTimestamp(windowEnd)
+  const windowStartDay = windowEndDay - 29 * DAY_MS
 
-  const gaps: number[] = [];
-  const firstTrainingDay = trainingDays[0] ?? windowEndDay;
-  const lastTrainingDay = trainingDays[trainingDays.length - 1] ?? windowEndDay;
-  gaps.push(Math.round((firstTrainingDay - windowStartDay) / DAY_MS));
+  const gaps: number[] = []
+  const firstTrainingDay = trainingDays[0] ?? windowEndDay
+  const lastTrainingDay = trainingDays[trainingDays.length - 1] ?? windowEndDay
+  gaps.push(Math.round((firstTrainingDay - windowStartDay) / DAY_MS))
   for (let index = 1; index < trainingDays.length; index += 1) {
-    const previous = trainingDays[index - 1] ?? trainingDays[index];
-    const current = trainingDays[index] ?? trainingDays[index - 1];
-    gaps.push(Math.round((current - previous) / DAY_MS));
+    const previous = trainingDays[index - 1] ?? trainingDays[index]
+    const current = trainingDays[index] ?? trainingDays[index - 1]
+    gaps.push(Math.round((current - previous) / DAY_MS))
   }
-  gaps.push(Math.round((windowEndDay - lastTrainingDay) / DAY_MS));
+  gaps.push(Math.round((windowEndDay - lastTrainingDay) / DAY_MS))
 
-  const meanGap = gaps.length > 0 ? gaps.reduce((sum, value) => sum + value, 0) / gaps.length : 0;
+  const meanGap =
+    gaps.length > 0
+      ? gaps.reduce((sum, value) => sum + value, 0) / gaps.length
+      : 0
   const gapVariance =
     gaps.length > 0
-      ? gaps.reduce((sum, value) => sum + (value - meanGap) ** 2, 0) / gaps.length
-      : 0;
-  const maxGap = gaps.length > 0 ? Math.max(...gaps) : 0;
-  const largeGapCount = gaps.filter((value) => value > 8).length;
+      ? gaps.reduce((sum, value) => sum + (value - meanGap) ** 2, 0) /
+        gaps.length
+      : 0
+  const maxGap = gaps.length > 0 ? Math.max(...gaps) : 0
+  const largeGapCount = gaps.filter((value) => value > 8).length
 
   if (maxGap > 10) {
     return {
-      rating: "Irregular",
-    };
+      rating: 'Irregular',
+    }
   }
 
-  let maxConsecutiveTrainingDays = trainingDays.length > 0 ? 1 : 0;
-  let currentStreak = trainingDays.length > 0 ? 1 : 0;
+  let maxConsecutiveTrainingDays = trainingDays.length > 0 ? 1 : 0
+  let currentStreak = trainingDays.length > 0 ? 1 : 0
   for (let index = 1; index < trainingDays.length; index += 1) {
-    const previous = trainingDays[index - 1] ?? trainingDays[index];
-    const current = trainingDays[index] ?? trainingDays[index - 1];
-    const gapDays = Math.round((current - previous) / DAY_MS);
+    const previous = trainingDays[index - 1] ?? trainingDays[index]
+    const current = trainingDays[index] ?? trainingDays[index - 1]
+    const gapDays = Math.round((current - previous) / DAY_MS)
     if (gapDays === 1) {
-      currentStreak += 1;
-      maxConsecutiveTrainingDays = Math.max(maxConsecutiveTrainingDays, currentStreak);
+      currentStreak += 1
+      maxConsecutiveTrainingDays = Math.max(
+        maxConsecutiveTrainingDays,
+        currentStreak,
+      )
     } else {
-      currentStreak = 1;
+      currentStreak = 1
     }
   }
 
@@ -476,12 +512,12 @@ const computeConsistencySummary = (workouts: WorkoutProgressEntry[]): Consistenc
     distinctTrainingDays >= 6 &&
     gapVariance <= 4 &&
     maxGap <= 6 &&
-    maxConsecutiveTrainingDays <= 3;
+    maxConsecutiveTrainingDays <= 3
 
   if (veryConsistent) {
     return {
-      rating: "Very consistent",
-    };
+      rating: 'Very consistent',
+    }
   }
 
   const mostlyConsistent =
@@ -489,151 +525,154 @@ const computeConsistencySummary = (workouts: WorkoutProgressEntry[]): Consistenc
     distinctTrainingDays >= 4 &&
     gapVariance <= 12 &&
     largeGapCount <= 1 &&
-    maxConsecutiveTrainingDays <= 3;
+    maxConsecutiveTrainingDays <= 3
 
   if (mostlyConsistent) {
     return {
-      rating: "Mostly consistent",
-    };
+      rating: 'Mostly consistent',
+    }
   }
 
   return {
-    rating: "Irregular",
-  };
-};
+    rating: 'Irregular',
+  }
+}
 
-const consistencyCopy: Record<ConsistencySummary["rating"], string> = {
-  "Very consistent":
-    "You’ve trained on a steady rhythm in the last 30 days with only small breaks. Keep this cadence going.",
-  "Mostly consistent":
-    "Your routine is fairly regular, with a few uneven days. A slightly steadier rhythm will boost momentum.",
+const consistencyCopy: Record<ConsistencySummary['rating'], string> = {
+  'Very consistent':
+    'You’ve trained on a steady rhythm in the last 30 days with only small breaks. Keep this cadence going.',
+  'Mostly consistent':
+    'Your routine is fairly regular, with a few uneven days. A slightly steadier rhythm will boost momentum.',
   Irregular:
-    "Your training pattern is still uneven in the last 30 days. A simple weekly plan can help you regain flow.",
-};
+    'Your training pattern is still uneven in the last 30 days. A simple weekly plan can help you regain flow.',
+}
 
 class PbProgressScreenElement extends HTMLElement {
-  #launchingWorkoutId: string | null = null;
-  #launchTimeoutId: number | null = null;
+  #launchingWorkoutId: string | null = null
+  #launchTimeoutId: number | null = null
   #state: ProgressScreenState = {
     workouts: [],
     isLoading: false,
     errorMessage: null,
     selectedWorkoutId: null,
-  };
+  }
 
   connectedCallback(): void {
-    this.#render();
-    this.addEventListener("click", this.#onClick);
+    this.#render()
+    this.addEventListener('click', this.#onClick)
   }
 
   disconnectedCallback(): void {
-    this.removeEventListener("click", this.#onClick);
-    this.#cancelPendingHeatMapLaunch({ rerender: false });
+    this.removeEventListener('click', this.#onClick)
+    this.#cancelPendingHeatMapLaunch({ rerender: false })
   }
 
   set state(value: ProgressScreenState) {
-    this.#state = value;
-    this.#render();
+    this.#state = value
+    this.#render()
   }
 
   get state(): ProgressScreenState {
-    return this.#state;
+    return this.#state
   }
 
   #emitUiAction(action: UiAction): void {
     this.dispatchEvent(
-      new CustomEvent("pb-ui-action", {
+      new CustomEvent('pb-ui-action', {
         bubbles: true,
         composed: true,
         detail: { action },
       }),
-    );
+    )
   }
 
-  #emitUiActionWithPayload(action: UiAction, payload: Record<string, unknown>): void {
+  #emitUiActionWithPayload(
+    action: UiAction,
+    payload: Record<string, unknown>,
+  ): void {
     this.dispatchEvent(
-      new CustomEvent("pb-ui-action", {
+      new CustomEvent('pb-ui-action', {
         bubbles: true,
         composed: true,
         detail: { action, payload },
       }),
-    );
+    )
   }
 
   #cancelPendingHeatMapLaunch(options: { rerender?: boolean } = {}): void {
     if (this.#launchTimeoutId !== null) {
-      window.clearTimeout(this.#launchTimeoutId);
-      this.#launchTimeoutId = null;
+      window.clearTimeout(this.#launchTimeoutId)
+      this.#launchTimeoutId = null
     }
 
     if (this.#launchingWorkoutId === null) {
-      return;
+      return
     }
 
-    this.#launchingWorkoutId = null;
+    this.#launchingWorkoutId = null
     if (options.rerender !== false) {
-      this.#render();
+      this.#render()
     }
   }
 
   #queueHeatMapDrilldown(workoutId: string): void {
     if (this.#launchTimeoutId !== null) {
-      window.clearTimeout(this.#launchTimeoutId);
+      window.clearTimeout(this.#launchTimeoutId)
     }
 
-    const shouldRender = this.#launchingWorkoutId !== workoutId;
-    this.#launchingWorkoutId = workoutId;
+    const shouldRender = this.#launchingWorkoutId !== workoutId
+    this.#launchingWorkoutId = workoutId
     if (shouldRender) {
-      this.#render();
+      this.#render()
     }
 
     this.#launchTimeoutId = window.setTimeout(() => {
-      this.#launchTimeoutId = null;
-      this.#emitUiActionWithPayload("open-workout-detail", { workoutId });
-    }, HEATMAP_DRILL_DELAY_MS);
+      this.#launchTimeoutId = null
+      this.#emitUiActionWithPayload('open-workout-detail', { workoutId })
+    }, HEATMAP_DRILL_DELAY_MS)
   }
 
   #onClick = (event: Event): void => {
-    const target = event.target;
+    const target = event.target
     if (!(target instanceof Element)) {
-      return;
+      return
     }
 
-    const actionElement = target.closest<HTMLElement>("[data-ui-action]");
+    const actionElement = target.closest<HTMLElement>('[data-ui-action]')
     if (!actionElement || !this.contains(actionElement)) {
-      return;
+      return
     }
 
-    const action = actionElement.dataset.uiAction as UiAction | undefined;
+    const action = actionElement.dataset.uiAction as UiAction | undefined
     if (!action) {
-      return;
+      return
     }
 
-    if (action !== "open-workout-detail") {
-      this.#cancelPendingHeatMapLaunch();
+    if (action !== 'open-workout-detail') {
+      this.#cancelPendingHeatMapLaunch()
     }
 
-
-    if (action === "open-workout-detail") {
-      const workoutId = actionElement.dataset.workoutId?.trim() ?? "";
+    if (action === 'open-workout-detail') {
+      const workoutId = actionElement.dataset.workoutId?.trim() ?? ''
       if (workoutId.length === 0) {
-        return;
+        return
       }
 
-      this.#queueHeatMapDrilldown(workoutId);
-      return;
+      this.#queueHeatMapDrilldown(workoutId)
+      return
     }
 
-    this.#emitUiAction(action);
-  };
+    this.#emitUiAction(action)
+  }
 
   #render(): void {
-    const scored = resolveScoredWorkouts(this.#state.workouts);
-    const overallTone = resolveOverallTone(this.#state.workouts);
-    const overall = overallCopy[overallTone];
-    const heatCells = buildHeatMapCells(this.#state.workouts);
-    const consistency = computeConsistencySummary(this.#state.workouts);
-    const effectiveSelectedWorkoutId = this.#launchingWorkoutId ?? this.#state.selectedWorkoutId ?? null;
+    const scored = resolveScoredWorkouts(this.#state.workouts)
+    const overallTone = resolveOverallTone(this.#state.workouts)
+    const overall = overallCopy[overallTone]
+    const heatCells = buildHeatMapCells(this.#state.workouts)
+    const consistency = computeConsistencySummary(this.#state.workouts)
+    const effectiveSelectedWorkoutId =
+      this.#launchingWorkoutId ?? this.#state.selectedWorkoutId ?? null
 
     this.innerHTML = `
       <div class="app-screen-shell start-screen-shell">
@@ -664,32 +703,36 @@ class PbProgressScreenElement extends HTMLElement {
               ${heatCells
                 .map((cell) => {
                   const variantClass =
-                    cell.variant === "none" ? "" : ` progress-heatmap-cell--${cell.variant}`;
+                    cell.variant === 'none'
+                      ? ''
+                      : ` progress-heatmap-cell--${cell.variant}`
                   const labelClasses = [
-                    "progress-heatmap-cell-label",
-                    cell.label === null ? "" : `progress-heatmap-cell-label--${cell.label.kind}`,
-                    cell.label?.kind === "date" && cell.variant === "gray"
-                      ? "progress-heatmap-cell-label--green-text"
-                      : "",
+                    'progress-heatmap-cell-label',
+                    cell.label === null
+                      ? ''
+                      : `progress-heatmap-cell-label--${cell.label.kind}`,
+                    cell.label?.kind === 'date' && cell.variant === 'gray'
+                      ? 'progress-heatmap-cell-label--green-text'
+                      : '',
                   ]
                     .filter(Boolean)
-                    .join(" ");
+                    .join(' ')
                   const labelMarkup =
                     cell.label === null
-                      ? ""
-                      : `<span class="${labelClasses}">${escapeHtml(cell.label.text)}</span>`;
+                      ? ''
+                      : `<span class="${labelClasses}">${escapeHtml(cell.label.text)}</span>`
                   if (cell.workoutId === null) {
-                    return `<span class="progress-heatmap-cell${variantClass}">${labelMarkup}</span>`;
+                    return `<span class="progress-heatmap-cell${variantClass}">${labelMarkup}</span>`
                   }
 
                   const selectionClass =
                     effectiveSelectedWorkoutId === cell.workoutId
-                      ? " progress-heatmap-cell--selected"
-                      : "";
+                      ? ' progress-heatmap-cell--selected'
+                      : ''
                   const launchingClass =
                     this.#launchingWorkoutId === cell.workoutId
-                      ? " progress-heatmap-cell--launching"
-                      : "";
+                      ? ' progress-heatmap-cell--launching'
+                      : ''
 
                   return `
                     <button
@@ -699,9 +742,9 @@ class PbProgressScreenElement extends HTMLElement {
                       data-workout-id="${escapeAttribute(cell.workoutId)}"
                       aria-label="Open completed workout details"
                     >${labelMarkup}</button>
-                  `;
+                  `
                 })
-                .join("")}
+                .join('')}
             </div>
             <p class="progress-consistency-title">${escapeHtml(consistency.rating)}</p>
             <p class="progress-consistency-copy">${escapeHtml(consistencyCopy[consistency.rating])}</p>
@@ -717,17 +760,16 @@ class PbProgressScreenElement extends HTMLElement {
               ? '<p class="start-copy" role="status" aria-live="polite">Loading progress…</p>'
               : this.#state.errorMessage
                 ? `<p class="start-copy" role="alert">${escapeHtml(this.#state.errorMessage)}</p>`
-                : ""
+                : ''
           }
         </section>
       </div>
-    `;
-
+    `
   }
 }
 
 export const registerPbProgressScreen = (): void => {
   if (!customElements.get(pbProgressScreenTag)) {
-    customElements.define(pbProgressScreenTag, PbProgressScreenElement);
+    customElements.define(pbProgressScreenTag, PbProgressScreenElement)
   }
-};
+}

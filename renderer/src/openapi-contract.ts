@@ -1,58 +1,58 @@
-import { AboutMetadataResponseFromJSON } from "../generated/openapi/typescript/models/AboutMetadataResponse";
-import { ActiveWorkoutResponseFromJSON } from "../generated/openapi/typescript/models/ActiveWorkoutResponse";
+import { AboutMetadataResponseFromJSON } from '../generated/openapi/typescript/models/AboutMetadataResponse'
+import { ActiveWorkoutResponseFromJSON } from '../generated/openapi/typescript/models/ActiveWorkoutResponse'
 import {
   AuthIncrementSideMenuMiddleClickRequestScreenEnum,
   AuthIncrementSideMenuMiddleClickRequestToJSON,
-} from "../generated/openapi/typescript/models/AuthIncrementSideMenuMiddleClickRequest";
-import { AuthLoginRequestToJSON } from "../generated/openapi/typescript/models/AuthLoginRequest";
-import { AuthSessionResponseFromJSON } from "../generated/openapi/typescript/models/AuthSessionResponse";
-import { AuthUpdateDisplayNameRequestToJSON } from "../generated/openapi/typescript/models/AuthUpdateDisplayNameRequest";
-import { AuthUpdatePasswordRequestToJSON } from "../generated/openapi/typescript/models/AuthUpdatePasswordRequest";
-import { CompleteActiveWorkoutRequestToJSON } from "../generated/openapi/typescript/models/CompleteActiveWorkoutRequest";
-import { ConfirmActiveWorkoutSetRequestToJSON } from "../generated/openapi/typescript/models/ConfirmActiveWorkoutSetRequest";
-import { ConfiguratorStationResponseFromJSON } from "../generated/openapi/typescript/models/ConfiguratorStationResponse";
-import { ConfiguratorStationCompatibilityResponseFromJSON } from "../generated/openapi/typescript/models/ConfiguratorStationCompatibilityResponse";
-import { ConfiguratorStationCompatibilitySelectionRequestToJSON } from "../generated/openapi/typescript/models/ConfiguratorStationCompatibilitySelectionRequest";
-import { ConfiguratorExerciseVariantCompatibilityResponseFromJSON } from "../generated/openapi/typescript/models/ConfiguratorExerciseVariantCompatibilityResponse";
-import { ConfiguratorExerciseVariantCompatibilitySelectionRequestToJSON } from "../generated/openapi/typescript/models/ConfiguratorExerciseVariantCompatibilitySelectionRequest";
-import { ConfiguratorStationCreateRequestToJSON } from "../generated/openapi/typescript/models/ConfiguratorStationCreateRequest";
-import { ConfiguratorStationUpdateRequestToJSON } from "../generated/openapi/typescript/models/ConfiguratorStationUpdateRequest";
-import type { CreateWorkoutExerciseInput as OpenApiCreateWorkoutExerciseInput } from "../generated/openapi/typescript/models/CreateWorkoutExerciseInput";
-import { CreateActiveWorkoutRequestToJSON } from "../generated/openapi/typescript/models/CreateActiveWorkoutRequest";
-import { CreateWorkoutRequestToJSON } from "../generated/openapi/typescript/models/CreateWorkoutRequest";
-import { ErrorResponseFromJSON } from "../generated/openapi/typescript/models/ErrorResponse";
-import { ExerciseCreateRequestToJSON } from "../generated/openapi/typescript/models/ExerciseCreateRequest";
-import { ExerciseVariantFromJSON } from "../generated/openapi/typescript/models/ExerciseVariant";
-import { ExerciseVariantCreateRequestToJSON } from "../generated/openapi/typescript/models/ExerciseVariantCreateRequest";
-import { ExerciseVariantUpdateRequestToJSON } from "../generated/openapi/typescript/models/ExerciseVariantUpdateRequest";
-import { ExerciseSummaryFromJSON } from "../generated/openapi/typescript/models/ExerciseSummary";
-import { ExerciseUpdateRequestToJSON } from "../generated/openapi/typescript/models/ExerciseUpdateRequest";
-import { GymDetailResponseFromJSON } from "../generated/openapi/typescript/models/GymDetailResponse";
-import { GymCreateRequestToJSON } from "../generated/openapi/typescript/models/GymCreateRequest";
-import { GymStationDetailResponseFromJSON } from "../generated/openapi/typescript/models/GymStationDetailResponse";
-import { GymSummaryFromJSON } from "../generated/openapi/typescript/models/GymSummary";
-import { GymUpdateRequestToJSON } from "../generated/openapi/typescript/models/GymUpdateRequest";
-import { LoadProfileCreateRequestToJSON } from "../generated/openapi/typescript/models/LoadProfileCreateRequest";
-import { LoadProfileDetailResponseFromJSON } from "../generated/openapi/typescript/models/LoadProfileDetailResponse";
-import { LoadProfileDefinitionToJSON } from "../generated/openapi/typescript/models/LoadProfileDefinition";
-import { LoadProfileSummaryFromJSON } from "../generated/openapi/typescript/models/LoadProfileSummary";
-import { LoadProfileUpdateRequestToJSON } from "../generated/openapi/typescript/models/LoadProfileUpdateRequest";
-import { TrainingPlanDetailResponseFromJSON } from "../generated/openapi/typescript/models/TrainingPlanDetailResponse";
-import { TrainingPlanDefinitionRequestToJSON } from "../generated/openapi/typescript/models/TrainingPlanDefinitionRequest";
-import { TrainingPlanSaveResponseFromJSON } from "../generated/openapi/typescript/models/TrainingPlanSaveResponse";
-import { TrainingPlanSaveImpactResponseFromJSON } from "../generated/openapi/typescript/models/TrainingPlanSaveImpactResponse";
-import type { TrainingPlanExerciseVariantSummary as OpenApiTrainingPlanExerciseVariantSummary } from "../generated/openapi/typescript/models/TrainingPlanExerciseVariantSummary";
-import { TrainingPlanExerciseVariantsResponseFromJSON } from "../generated/openapi/typescript/models/TrainingPlanExerciseVariantsResponse";
-import { TrainingPlanSummaryFromJSON } from "../generated/openapi/typescript/models/TrainingPlanSummary";
-import { ReopenActiveWorkoutExerciseRequestToJSON } from "../generated/openapi/typescript/models/ReopenActiveWorkoutExerciseRequest";
-import { SelectActiveWorkoutExerciseOptionRequestToJSON } from "../generated/openapi/typescript/models/SelectActiveWorkoutExerciseOptionRequest";
-import { SkipActiveWorkoutExerciseRequestToJSON } from "../generated/openapi/typescript/models/SkipActiveWorkoutExerciseRequest";
-import { UpdateActiveWorkoutRequestToJSON } from "../generated/openapi/typescript/models/UpdateActiveWorkoutRequest";
-import { WorkoutDetailResponseFromJSON } from "../generated/openapi/typescript/models/WorkoutDetailResponse";
-import { WorkoutExercisesPerformanceResponseFromJSON } from "../generated/openapi/typescript/models/WorkoutExercisesPerformanceResponse";
-import { WorkoutHistorySummaryFromJSON } from "../generated/openapi/typescript/models/WorkoutHistorySummary";
-import { WorkoutProgressResponseFromJSON } from "../generated/openapi/typescript/models/WorkoutProgressResponse";
-import { WorkoutSummaryFromJSON } from "../generated/openapi/typescript/models/WorkoutSummary";
+} from '../generated/openapi/typescript/models/AuthIncrementSideMenuMiddleClickRequest'
+import { AuthLoginRequestToJSON } from '../generated/openapi/typescript/models/AuthLoginRequest'
+import { AuthSessionResponseFromJSON } from '../generated/openapi/typescript/models/AuthSessionResponse'
+import { AuthUpdateDisplayNameRequestToJSON } from '../generated/openapi/typescript/models/AuthUpdateDisplayNameRequest'
+import { AuthUpdatePasswordRequestToJSON } from '../generated/openapi/typescript/models/AuthUpdatePasswordRequest'
+import { CompleteActiveWorkoutRequestToJSON } from '../generated/openapi/typescript/models/CompleteActiveWorkoutRequest'
+import { ConfirmActiveWorkoutSetRequestToJSON } from '../generated/openapi/typescript/models/ConfirmActiveWorkoutSetRequest'
+import { ConfiguratorStationResponseFromJSON } from '../generated/openapi/typescript/models/ConfiguratorStationResponse'
+import { ConfiguratorStationCompatibilityResponseFromJSON } from '../generated/openapi/typescript/models/ConfiguratorStationCompatibilityResponse'
+import { ConfiguratorStationCompatibilitySelectionRequestToJSON } from '../generated/openapi/typescript/models/ConfiguratorStationCompatibilitySelectionRequest'
+import { ConfiguratorExerciseVariantCompatibilityResponseFromJSON } from '../generated/openapi/typescript/models/ConfiguratorExerciseVariantCompatibilityResponse'
+import { ConfiguratorExerciseVariantCompatibilitySelectionRequestToJSON } from '../generated/openapi/typescript/models/ConfiguratorExerciseVariantCompatibilitySelectionRequest'
+import { ConfiguratorStationCreateRequestToJSON } from '../generated/openapi/typescript/models/ConfiguratorStationCreateRequest'
+import { ConfiguratorStationUpdateRequestToJSON } from '../generated/openapi/typescript/models/ConfiguratorStationUpdateRequest'
+import type { CreateWorkoutExerciseInput as OpenApiCreateWorkoutExerciseInput } from '../generated/openapi/typescript/models/CreateWorkoutExerciseInput'
+import { CreateActiveWorkoutRequestToJSON } from '../generated/openapi/typescript/models/CreateActiveWorkoutRequest'
+import { CreateWorkoutRequestToJSON } from '../generated/openapi/typescript/models/CreateWorkoutRequest'
+import { ErrorResponseFromJSON } from '../generated/openapi/typescript/models/ErrorResponse'
+import { ExerciseCreateRequestToJSON } from '../generated/openapi/typescript/models/ExerciseCreateRequest'
+import { ExerciseVariantFromJSON } from '../generated/openapi/typescript/models/ExerciseVariant'
+import { ExerciseVariantCreateRequestToJSON } from '../generated/openapi/typescript/models/ExerciseVariantCreateRequest'
+import { ExerciseVariantUpdateRequestToJSON } from '../generated/openapi/typescript/models/ExerciseVariantUpdateRequest'
+import { ExerciseSummaryFromJSON } from '../generated/openapi/typescript/models/ExerciseSummary'
+import { ExerciseUpdateRequestToJSON } from '../generated/openapi/typescript/models/ExerciseUpdateRequest'
+import { GymDetailResponseFromJSON } from '../generated/openapi/typescript/models/GymDetailResponse'
+import { GymCreateRequestToJSON } from '../generated/openapi/typescript/models/GymCreateRequest'
+import { GymStationDetailResponseFromJSON } from '../generated/openapi/typescript/models/GymStationDetailResponse'
+import { GymSummaryFromJSON } from '../generated/openapi/typescript/models/GymSummary'
+import { GymUpdateRequestToJSON } from '../generated/openapi/typescript/models/GymUpdateRequest'
+import { LoadProfileCreateRequestToJSON } from '../generated/openapi/typescript/models/LoadProfileCreateRequest'
+import { LoadProfileDetailResponseFromJSON } from '../generated/openapi/typescript/models/LoadProfileDetailResponse'
+import { LoadProfileDefinitionToJSON } from '../generated/openapi/typescript/models/LoadProfileDefinition'
+import { LoadProfileSummaryFromJSON } from '../generated/openapi/typescript/models/LoadProfileSummary'
+import { LoadProfileUpdateRequestToJSON } from '../generated/openapi/typescript/models/LoadProfileUpdateRequest'
+import { TrainingPlanDetailResponseFromJSON } from '../generated/openapi/typescript/models/TrainingPlanDetailResponse'
+import { TrainingPlanDefinitionRequestToJSON } from '../generated/openapi/typescript/models/TrainingPlanDefinitionRequest'
+import { TrainingPlanSaveResponseFromJSON } from '../generated/openapi/typescript/models/TrainingPlanSaveResponse'
+import { TrainingPlanSaveImpactResponseFromJSON } from '../generated/openapi/typescript/models/TrainingPlanSaveImpactResponse'
+import type { TrainingPlanExerciseVariantSummary as OpenApiTrainingPlanExerciseVariantSummary } from '../generated/openapi/typescript/models/TrainingPlanExerciseVariantSummary'
+import { TrainingPlanExerciseVariantsResponseFromJSON } from '../generated/openapi/typescript/models/TrainingPlanExerciseVariantsResponse'
+import { TrainingPlanSummaryFromJSON } from '../generated/openapi/typescript/models/TrainingPlanSummary'
+import { ReopenActiveWorkoutExerciseRequestToJSON } from '../generated/openapi/typescript/models/ReopenActiveWorkoutExerciseRequest'
+import { SelectActiveWorkoutExerciseOptionRequestToJSON } from '../generated/openapi/typescript/models/SelectActiveWorkoutExerciseOptionRequest'
+import { SkipActiveWorkoutExerciseRequestToJSON } from '../generated/openapi/typescript/models/SkipActiveWorkoutExerciseRequest'
+import { UpdateActiveWorkoutRequestToJSON } from '../generated/openapi/typescript/models/UpdateActiveWorkoutRequest'
+import { WorkoutDetailResponseFromJSON } from '../generated/openapi/typescript/models/WorkoutDetailResponse'
+import { WorkoutExercisesPerformanceResponseFromJSON } from '../generated/openapi/typescript/models/WorkoutExercisesPerformanceResponse'
+import { WorkoutHistorySummaryFromJSON } from '../generated/openapi/typescript/models/WorkoutHistorySummary'
+import { WorkoutProgressResponseFromJSON } from '../generated/openapi/typescript/models/WorkoutProgressResponse'
+import { WorkoutSummaryFromJSON } from '../generated/openapi/typescript/models/WorkoutSummary'
 import type {
   AboutMetadata,
   ActiveWorkoutResponse,
@@ -101,45 +101,45 @@ import type {
   WorkoutHistoryListResponse,
   WorkoutProgressResponse,
   WorkoutSummary,
-} from "./workout-contract";
-import type { SessionUser } from "./workout-types";
+} from './workout-contract'
+import type { SessionUser } from './workout-types'
 import {
   normalizeSideMenuMiddleClickCounts,
   sideMenuMiddleScreenToApiScreen,
   type SideMenuMiddleScreen,
-} from "./side-menu-preferences";
+} from './side-menu-preferences'
 
 const requireJsonArray = (value: unknown): unknown[] => {
   if (!Array.isArray(value)) {
-    throw new TypeError("Expected an array JSON payload.");
+    throw new TypeError('Expected an array JSON payload.')
   }
 
-  return value;
-};
+  return value
+}
 
 const normalizeGeneratedValue = (value: unknown): unknown => {
   if (value instanceof Date) {
-    return value.toISOString();
+    return value.toISOString()
   }
 
   if (Array.isArray(value)) {
-    return value.map((entry) => normalizeGeneratedValue(entry));
+    return value.map((entry) => normalizeGeneratedValue(entry))
   }
 
-  if (value && typeof value === "object") {
+  if (value && typeof value === 'object') {
     return Object.fromEntries(
       Object.entries(value).map(([key, entry]) => [
         key,
         normalizeGeneratedValue(entry),
       ]),
-    );
+    )
   }
 
-  return value;
-};
+  return value
+}
 
 const toRendererModel = <T>(value: unknown): T =>
-  normalizeGeneratedValue(value) as T;
+  normalizeGeneratedValue(value) as T
 
 const toRendererTrainingPlanOption = (
   option: OpenApiTrainingPlanExerciseVariantSummary,
@@ -149,17 +149,17 @@ const toRendererTrainingPlanOption = (
   station_name: option.station_name ?? null,
   station_profile_loads_kg: option.station_profile_loads_kg ?? [],
   last_completed_at: option.last_completed_at?.toISOString() ?? null,
-});
+})
 
 const toOptionalDate = (
   value: string | null | undefined,
 ): Date | null | undefined => {
   if (value === undefined || value === null) {
-    return value;
+    return value
   }
 
-  return new Date(value);
-};
+  return new Date(value)
+}
 
 const toCreateWorkoutExerciseInput = (
   exercise: CreateWorkoutExerciseInput,
@@ -175,165 +175,193 @@ const toCreateWorkoutExerciseInput = (
     repetition_kind: exercise.set.repetition_kind,
     repetition_value: exercise.set.repetition_value,
   },
-});
+})
 
 export const parseAboutMetadata = (json: unknown): AboutMetadata =>
-  toRendererModel<AboutMetadata>(AboutMetadataResponseFromJSON(json));
+  toRendererModel<AboutMetadata>(AboutMetadataResponseFromJSON(json))
 
 export const parseActiveWorkoutResponse = (
   json: unknown,
 ): ActiveWorkoutResponse =>
-  toRendererModel<ActiveWorkoutResponse>(ActiveWorkoutResponseFromJSON(json));
+  toRendererModel<ActiveWorkoutResponse>(ActiveWorkoutResponseFromJSON(json))
 
 export const parseErrorResponsePayload = (json: unknown): ErrorResponse =>
-  toRendererModel<ErrorResponse>(ErrorResponseFromJSON(json));
+  toRendererModel<ErrorResponse>(ErrorResponseFromJSON(json))
 
 export const parseGymSummaries = (json: unknown): GymSummary[] =>
   requireJsonArray(json).map((entry) =>
     toRendererModel<GymSummary>(GymSummaryFromJSON(entry)),
-  );
+  )
 
 export const parseGymSummary = (json: unknown): GymSummary =>
-  toRendererModel<GymSummary>(GymSummaryFromJSON(json));
+  toRendererModel<GymSummary>(GymSummaryFromJSON(json))
 
-export const parseConfiguratorStations = (json: unknown): ConfiguratorStation[] =>
+export const parseConfiguratorStations = (
+  json: unknown,
+): ConfiguratorStation[] =>
   requireJsonArray(json).map((entry) =>
-    toRendererModel<ConfiguratorStation>(ConfiguratorStationResponseFromJSON(entry)),
-  );
+    toRendererModel<ConfiguratorStation>(
+      ConfiguratorStationResponseFromJSON(entry),
+    ),
+  )
 export const parseConfiguratorStation = (json: unknown): ConfiguratorStation =>
-  toRendererModel<ConfiguratorStation>(ConfiguratorStationResponseFromJSON(json));
+  toRendererModel<ConfiguratorStation>(
+    ConfiguratorStationResponseFromJSON(json),
+  )
 export const parseConfiguratorStationCompatibilityResponse = (
   json: unknown,
 ): ConfiguratorStationCompatibilityResponse =>
   toRendererModel<ConfiguratorStationCompatibilityResponse>(
     ConfiguratorStationCompatibilityResponseFromJSON(json),
-  );
+  )
 export const serializeConfiguratorStationCompatibilitySelectionRequest = (
   request: ConfiguratorStationCompatibilitySelectionRequest,
-): unknown => ConfiguratorStationCompatibilitySelectionRequestToJSON(request);
+): unknown => ConfiguratorStationCompatibilitySelectionRequestToJSON(request)
 export const parseConfiguratorExerciseVariantCompatibilityResponse = (
   json: unknown,
 ): ConfiguratorExerciseVariantCompatibilityResponse =>
   toRendererModel<ConfiguratorExerciseVariantCompatibilityResponse>(
     ConfiguratorExerciseVariantCompatibilityResponseFromJSON(json),
-  );
-export const serializeConfiguratorExerciseVariantCompatibilitySelectionRequest = (
-  request: ConfiguratorExerciseVariantCompatibilitySelectionRequest,
-): unknown => ConfiguratorExerciseVariantCompatibilitySelectionRequestToJSON(request);
-export const serializeConfiguratorStationCreateRequest = (request: ConfiguratorStationCreateRequest): unknown => ConfiguratorStationCreateRequestToJSON(request);
-export const serializeConfiguratorStationUpdateRequest = (request: ConfiguratorStationUpdateRequest): unknown => ConfiguratorStationUpdateRequestToJSON(request);
+  )
+export const serializeConfiguratorExerciseVariantCompatibilitySelectionRequest =
+  (
+    request: ConfiguratorExerciseVariantCompatibilitySelectionRequest,
+  ): unknown =>
+    ConfiguratorExerciseVariantCompatibilitySelectionRequestToJSON(request)
+export const serializeConfiguratorStationCreateRequest = (
+  request: ConfiguratorStationCreateRequest,
+): unknown => ConfiguratorStationCreateRequestToJSON(request)
+export const serializeConfiguratorStationUpdateRequest = (
+  request: ConfiguratorStationUpdateRequest,
+): unknown => ConfiguratorStationUpdateRequestToJSON(request)
 
-export const parseLoadProfileSummaries = (json: unknown): LoadProfileSummary[] =>
+export const parseLoadProfileSummaries = (
+  json: unknown,
+): LoadProfileSummary[] =>
   requireJsonArray(json).map((entry) =>
     toRendererModel<LoadProfileSummary>(LoadProfileSummaryFromJSON(entry)),
-  );
+  )
 
 export const parseExerciseSummaries = (json: unknown): ExerciseSummary[] =>
   requireJsonArray(json).map((entry) =>
     toRendererModel<ExerciseSummary>(ExerciseSummaryFromJSON(entry)),
-  );
+  )
 
 export const parseExerciseSummary = (json: unknown): ExerciseSummary =>
-  toRendererModel<ExerciseSummary>(ExerciseSummaryFromJSON(json));
+  toRendererModel<ExerciseSummary>(ExerciseSummaryFromJSON(json))
 
 export const serializeExerciseCreateRequest = (
   request: ExerciseCreateRequest,
-): unknown => ExerciseCreateRequestToJSON(request);
+): unknown => ExerciseCreateRequestToJSON(request)
 
 export const serializeExerciseUpdateRequest = (
   request: ExerciseUpdateRequest,
-): unknown => ExerciseUpdateRequestToJSON(request);
+): unknown => ExerciseUpdateRequestToJSON(request)
 
-export const parseConfiguratorExerciseVariants = (json: unknown): ConfiguratorExerciseVariant[] =>
+export const parseConfiguratorExerciseVariants = (
+  json: unknown,
+): ConfiguratorExerciseVariant[] =>
   requireJsonArray(json).map((entry) =>
-    toRendererModel<ConfiguratorExerciseVariant>(ExerciseVariantFromJSON(entry)),
-  );
+    toRendererModel<ConfiguratorExerciseVariant>(
+      ExerciseVariantFromJSON(entry),
+    ),
+  )
 
-export const parseConfiguratorExerciseVariant = (json: unknown): ConfiguratorExerciseVariant =>
-  toRendererModel<ConfiguratorExerciseVariant>(ExerciseVariantFromJSON(json));
+export const parseConfiguratorExerciseVariant = (
+  json: unknown,
+): ConfiguratorExerciseVariant =>
+  toRendererModel<ConfiguratorExerciseVariant>(ExerciseVariantFromJSON(json))
 
 export const serializeConfiguratorExerciseVariantCreateRequest = (
   request: ConfiguratorExerciseVariantCreateRequest,
-): unknown => ExerciseVariantCreateRequestToJSON(request);
+): unknown => ExerciseVariantCreateRequestToJSON(request)
 
 export const serializeConfiguratorExerciseVariantUpdateRequest = (
   request: ConfiguratorExerciseVariantUpdateRequest,
-): unknown => ExerciseVariantUpdateRequestToJSON(request);
+): unknown => ExerciseVariantUpdateRequestToJSON(request)
 
 export const parseLoadProfileSummary = (json: unknown): LoadProfileSummary =>
-  toRendererModel<LoadProfileSummary>(LoadProfileSummaryFromJSON(json));
+  toRendererModel<LoadProfileSummary>(LoadProfileSummaryFromJSON(json))
 
 export const parseLoadProfileDetailResponse = (
   json: unknown,
 ): LoadProfileDetailResponse =>
   toRendererModel<LoadProfileDetailResponse>(
     LoadProfileDetailResponseFromJSON(json),
-  );
+  )
 
 export const parseGymDetailResponse = (json: unknown): GymDetailResponse =>
-  toRendererModel<GymDetailResponse>(GymDetailResponseFromJSON(json));
+  toRendererModel<GymDetailResponse>(GymDetailResponseFromJSON(json))
 
 export const serializeGymCreateRequest = (request: GymCreateRequest): unknown =>
-  GymCreateRequestToJSON(request);
+  GymCreateRequestToJSON(request)
 
 export const serializeGymUpdateRequest = (request: GymUpdateRequest): unknown =>
-  GymUpdateRequestToJSON(request);
+  GymUpdateRequestToJSON(request)
 
 export const parseGymStationDetailResponse = (
   json: unknown,
 ): GymStationDetailResponse =>
   toRendererModel<GymStationDetailResponse>(
     GymStationDetailResponseFromJSON(json),
-  );
+  )
 
 export const parseTrainingPlanDetailResponse = (
   json: unknown,
 ): TrainingPlanDetailResponse =>
   toRendererModel<TrainingPlanDetailResponse>(
     TrainingPlanDetailResponseFromJSON(json),
-  );
+  )
 
 export const serializeTrainingPlanDefinitionRequest = (
   request: TrainingPlanDefinitionRequest,
-): unknown => TrainingPlanDefinitionRequestToJSON(request);
+): unknown => TrainingPlanDefinitionRequestToJSON(request)
 
-export const parseTrainingPlanSaveResponse = (json: unknown): TrainingPlanSaveResponse =>
-  toRendererModel<TrainingPlanSaveResponse>(TrainingPlanSaveResponseFromJSON(json));
+export const parseTrainingPlanSaveResponse = (
+  json: unknown,
+): TrainingPlanSaveResponse =>
+  toRendererModel<TrainingPlanSaveResponse>(
+    TrainingPlanSaveResponseFromJSON(json),
+  )
 
-export const parseTrainingPlanSaveImpactResponse = (json: unknown): TrainingPlanSaveImpactResponse =>
-  toRendererModel<TrainingPlanSaveImpactResponse>(TrainingPlanSaveImpactResponseFromJSON(json));
+export const parseTrainingPlanSaveImpactResponse = (
+  json: unknown,
+): TrainingPlanSaveImpactResponse =>
+  toRendererModel<TrainingPlanSaveImpactResponse>(
+    TrainingPlanSaveImpactResponseFromJSON(json),
+  )
 
 export const parseTrainingPlanOptionsResponse = (
   json: unknown,
 ): TrainingPlanExerciseVariantsResponse => {
-  const response = TrainingPlanExerciseVariantsResponseFromJSON(json);
+  const response = TrainingPlanExerciseVariantsResponseFromJSON(json)
   return {
     training_plan_id: response.training_plan_id,
     gym_id: response.gym_id,
     exercise_variants: response.exercise_variants.map(
       toRendererTrainingPlanOption,
     ),
-  };
-};
+  }
+}
 
 export const parseTrainingPlanSummaries = (
   json: unknown,
 ): TrainingPlanSummary[] =>
   requireJsonArray(json).map((entry) =>
     toRendererModel<TrainingPlanSummary>(TrainingPlanSummaryFromJSON(entry)),
-  );
+  )
 
 export const parseWorkoutDetailResponse = (
   json: unknown,
 ): WorkoutDetailResponse =>
-  toRendererModel<WorkoutDetailResponse>(WorkoutDetailResponseFromJSON(json));
+  toRendererModel<WorkoutDetailResponse>(WorkoutDetailResponseFromJSON(json))
 
 export const parseWorkoutExercisesPerformanceResponse = (
   json: unknown,
 ): WorkoutExercisesPerformanceResponse =>
   toRendererModel<WorkoutExercisesPerformanceResponse>(
     WorkoutExercisesPerformanceResponseFromJSON(json),
-  );
+  )
 
 export const parseWorkoutHistoryListResponse = (
   json: unknown,
@@ -342,76 +370,76 @@ export const parseWorkoutHistoryListResponse = (
     toRendererModel<WorkoutHistoryListResponse[number]>(
       WorkoutHistorySummaryFromJSON(entry),
     ),
-  );
+  )
 
 export const parseWorkoutProgressResponse = (
   json: unknown,
 ): WorkoutProgressResponse =>
   toRendererModel<WorkoutProgressResponse>(
     WorkoutProgressResponseFromJSON(json),
-  );
+  )
 
 export const parseWorkoutSummary = (json: unknown): WorkoutSummary =>
-  toRendererModel<WorkoutSummary>(WorkoutSummaryFromJSON(json));
+  toRendererModel<WorkoutSummary>(WorkoutSummaryFromJSON(json))
 
 export const parseSessionUserResponse = (json: unknown): SessionUser | null => {
   const rawPayload = json as {
     user?: {
-      favorite_gym_id?: unknown;
-      side_menu_middle_click_counts?: unknown;
-    };
-  };
-  const response = AuthSessionResponseFromJSON(json);
+      favorite_gym_id?: unknown
+      side_menu_middle_click_counts?: unknown
+    }
+  }
+  const response = AuthSessionResponseFromJSON(json)
   if (!response.authenticated) {
-    return null;
+    return null
   }
 
-  const userId = response.user?.id;
-  const displayName = response.user?.display_name;
-  if (typeof userId !== "string" || typeof displayName !== "string") {
-    return null;
+  const userId = response.user?.id
+  const displayName = response.user?.display_name
+  if (typeof userId !== 'string' || typeof displayName !== 'string') {
+    return null
   }
 
   const sessionUser: SessionUser = {
     id: userId,
     displayName,
-  };
-
-  if (Number.isFinite(response.user.max_load_kg)) {
-    sessionUser.maxLoadKg = response.user.max_load_kg;
   }
 
-  if (typeof response.user.login === "string") {
-    sessionUser.login = response.user.login;
+  if (Number.isFinite(response.user.max_load_kg)) {
+    sessionUser.maxLoadKg = response.user.max_load_kg
+  }
+
+  if (typeof response.user.login === 'string') {
+    sessionUser.login = response.user.login
   }
 
   const registrationDate = normalizeGeneratedValue(
     response.user.registration_date,
-  );
-  if (typeof registrationDate === "string") {
-    sessionUser.registrationDate = registrationDate;
+  )
+  if (typeof registrationDate === 'string') {
+    sessionUser.registrationDate = registrationDate
   }
 
-  const favoriteGymId = rawPayload.user?.favorite_gym_id;
-  if (typeof favoriteGymId === "string" || favoriteGymId === null) {
-    sessionUser.favoriteGymId = favoriteGymId;
+  const favoriteGymId = rawPayload.user?.favorite_gym_id
+  if (typeof favoriteGymId === 'string' || favoriteGymId === null) {
+    sessionUser.favoriteGymId = favoriteGymId
   }
 
-  if (rawPayload.user && "side_menu_middle_click_counts" in rawPayload.user) {
+  if (rawPayload.user && 'side_menu_middle_click_counts' in rawPayload.user) {
     sessionUser.sideMenuMiddleClickCounts = normalizeSideMenuMiddleClickCounts(
       response.user.side_menu_middle_click_counts,
-    );
+    )
   }
 
-  return sessionUser;
-};
+  return sessionUser
+}
 
 export const mergeSessionUser = (
   currentSessionUser: SessionUser,
   nextSessionUser: SessionUser | null,
 ): SessionUser => {
   if (nextSessionUser === null) {
-    return currentSessionUser;
+    return currentSessionUser
   }
 
   return {
@@ -438,24 +466,24 @@ export const mergeSessionUser = (
       nextSessionUser.sideMenuMiddleClickCounts === undefined
         ? currentSessionUser.sideMenuMiddleClickCounts
         : nextSessionUser.sideMenuMiddleClickCounts,
-  };
-};
+  }
+}
 
 export const serializeAuthLoginRequest = (
   login: string,
   password: string,
-): unknown => AuthLoginRequestToJSON({ login, password });
+): unknown => AuthLoginRequestToJSON({ login, password })
 
 export const serializeAuthSessionUpdateRequest = (payload: {
-  display_name: string;
-  max_load_kg?: number;
-  favorite_gym_id?: string | null;
+  display_name: string
+  max_load_kg?: number
+  favorite_gym_id?: string | null
 }): unknown =>
   AuthUpdateDisplayNameRequestToJSON({
     display_name: payload.display_name,
     max_load_kg: payload.max_load_kg,
     favorite_gym_id: payload.favorite_gym_id,
-  });
+  })
 
 export const serializeAuthIncrementSideMenuMiddleClickRequest = (
   screen: SideMenuMiddleScreen,
@@ -464,30 +492,30 @@ export const serializeAuthIncrementSideMenuMiddleClickRequest = (
     screen: sideMenuMiddleScreenToApiScreen(
       screen,
     ) as AuthIncrementSideMenuMiddleClickRequestScreenEnum,
-  });
+  })
 
 export const serializeAuthUpdatePasswordRequest = (payload: {
-  current_password: string;
-  new_password: string;
-  confirm_new_password: string;
+  current_password: string
+  new_password: string
+  confirm_new_password: string
 }): unknown =>
   AuthUpdatePasswordRequestToJSON({
     current_password: payload.current_password,
     new_password: payload.new_password,
     confirm_new_password: payload.confirm_new_password,
-  });
+  })
 
 export const serializeLoadProfileDefinition = (
   payload: LoadProfileDefinition,
-): unknown => LoadProfileDefinitionToJSON(payload);
+): unknown => LoadProfileDefinitionToJSON(payload)
 
 export const serializeLoadProfileCreateRequest = (
   payload: LoadProfileCreateRequest,
-): unknown => LoadProfileCreateRequestToJSON(payload);
+): unknown => LoadProfileCreateRequestToJSON(payload)
 
 export const serializeLoadProfileUpdateRequest = (
   payload: LoadProfileUpdateRequest,
-): unknown => LoadProfileUpdateRequestToJSON(payload);
+): unknown => LoadProfileUpdateRequestToJSON(payload)
 
 export const serializeCreateActiveWorkoutRequest = (
   payload: CreateActiveWorkoutRequest,
@@ -496,7 +524,7 @@ export const serializeCreateActiveWorkoutRequest = (
     training_plan_id: payload.training_plan_id,
     gym_id: payload.gym_id,
     started_at: new Date(payload.started_at),
-  });
+  })
 
 export const serializeCreateWorkoutRequest = (
   payload: CreateWorkoutRequest,
@@ -507,14 +535,14 @@ export const serializeCreateWorkoutRequest = (
     started_at: toOptionalDate(payload.started_at),
     completed_at: toOptionalDate(payload.completed_at),
     exercises: payload.exercises.map(toCreateWorkoutExerciseInput),
-  });
+  })
 
 export const serializeCompleteActiveWorkoutRequest = (
   payload: CompleteActiveWorkoutRequest,
 ): unknown =>
   CompleteActiveWorkoutRequestToJSON({
     completed_at: new Date(payload.completed_at),
-  });
+  })
 
 export const serializeConfirmActiveWorkoutSetRequest = (
   payload: ConfirmActiveWorkoutSetRequest,
@@ -524,14 +552,14 @@ export const serializeConfirmActiveWorkoutSetRequest = (
       load_value: payload.set.load_value,
       repetition_value: payload.set.repetition_value,
     },
-  });
+  })
 
 export const serializeUpdateActiveWorkoutRequest = (
   payload: UpdateActiveWorkoutRequest,
 ): unknown =>
   UpdateActiveWorkoutRequestToJSON({
     current_exercise_position: payload.current_exercise_position,
-  });
+  })
 
 export const serializeSelectActiveWorkoutExerciseOptionRequest = (
   payload: SelectActiveWorkoutExerciseOptionRequest,
@@ -540,7 +568,7 @@ export const serializeSelectActiveWorkoutExerciseOptionRequest = (
     training_plan_exercise_variant_id:
       payload.training_plan_exercise_variant_id,
     selected_station_id: payload.selected_station_id,
-  });
+  })
 
 export const serializeSkipActiveWorkoutExerciseRequest = (
   payload: SkipActiveWorkoutExerciseRequest,
@@ -548,11 +576,11 @@ export const serializeSkipActiveWorkoutExerciseRequest = (
   SkipActiveWorkoutExerciseRequestToJSON({
     skipped_at: new Date(payload.skipped_at),
     current_exercise_position: payload.current_exercise_position,
-  });
+  })
 
 export const serializeReopenActiveWorkoutExerciseRequest = (
   payload: ReopenActiveWorkoutExerciseRequest,
 ): unknown =>
   ReopenActiveWorkoutExerciseRequestToJSON({
     current_exercise_position: payload.current_exercise_position,
-  });
+  })

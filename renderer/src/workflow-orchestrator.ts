@@ -2,9 +2,9 @@ import {
   loadActiveWorkout,
   loadStartScreenData,
   loadTrainingPlanOptions,
-} from "./workout-api";
-import type { FetchJson, ActiveWorkoutApi } from "./workout-api";
-import type { AppState, WorkoutMode, WorkoutPlan } from "./workout-types";
+} from './workout-api'
+import type { FetchJson, ActiveWorkoutApi } from './workout-api'
+import type { AppState, WorkoutMode, WorkoutPlan } from './workout-types'
 import {
   canReopenPreviousExercise,
   getNextViewState,
@@ -14,7 +14,7 @@ import {
   withFallbackOptionSelectionConfirmed,
   withExerciseMarkedSkipped,
   shouldConfirmForwardNavigation,
-} from "./workout-state";
+} from './workout-state'
 import {
   applyActiveWorkoutResponse,
   buildBlockedStartModalState,
@@ -23,55 +23,71 @@ import {
   countPersistedExercises,
   selectDefaultGymId,
   selectDefaultTrainingPlanId,
-} from "./workout-contract-state";
+} from './workout-contract-state'
 
-type GetState = () => AppState;
-type SetState = (next: AppState) => void;
+type GetState = () => AppState
+type SetState = (next: AppState) => void
 
 export const createWorkflowOrchestrator = (exercise_variants: {
-  getState: GetState;
-  setState: SetState;
-  render: () => void;
-  fetchJson: FetchJson;
-  activeWorkoutApi: ActiveWorkoutApi;
-  now: () => string;
-  openConfirmDialog: (message: string, label: string, onConfirm: () => void | Promise<void>) => void;
-  closeConfirmDialog: () => void;
-  pulseUiFeedback: (key: keyof AppState["uiFeedback"]) => void;
+  getState: GetState
+  setState: SetState
+  render: () => void
+  fetchJson: FetchJson
+  activeWorkoutApi: ActiveWorkoutApi
+  now: () => string
+  openConfirmDialog: (
+    message: string,
+    label: string,
+    onConfirm: () => void | Promise<void>,
+  ) => void
+  closeConfirmDialog: () => void
+  pulseUiFeedback: (key: keyof AppState['uiFeedback']) => void
 }): {
-  bootstrapStartScreen: () => Promise<void>;
-  startWorkout: () => Promise<void>;
-  cancelWorkout: () => Promise<void>;
-  completeWorkout: (planToPersist: WorkoutPlan) => Promise<void>;
-  finishWorkout: () => Promise<void>;
-  persistActiveSet: () => Promise<void>;
-  persistNextExerciseTransition: () => Promise<boolean>;
-  persistPreviousExerciseTransition: () => Promise<boolean>;
-  persistDeleteLatestSet: () => Promise<void>;
-  persistSkipTransition: (mode: "next" | "finish") => Promise<boolean>;
-  selectFallbackOption: (selectedOptionId: string | null) => void;
-  persistFallbackSelection: (selectedOptionId: string | null) => Promise<void>;
+  bootstrapStartScreen: () => Promise<void>
+  startWorkout: () => Promise<void>
+  cancelWorkout: () => Promise<void>
+  completeWorkout: (planToPersist: WorkoutPlan) => Promise<void>
+  finishWorkout: () => Promise<void>
+  persistActiveSet: () => Promise<void>
+  persistNextExerciseTransition: () => Promise<boolean>
+  persistPreviousExerciseTransition: () => Promise<boolean>
+  persistDeleteLatestSet: () => Promise<void>
+  persistSkipTransition: (mode: 'next' | 'finish') => Promise<boolean>
+  selectFallbackOption: (selectedOptionId: string | null) => void
+  persistFallbackSelection: (selectedOptionId: string | null) => Promise<void>
 } => {
-  const { getState, setState, render, fetchJson, activeWorkoutApi, now, openConfirmDialog, closeConfirmDialog, pulseUiFeedback } = exercise_variants;
+  const {
+    getState,
+    setState,
+    render,
+    fetchJson,
+    activeWorkoutApi,
+    now,
+    openConfirmDialog,
+    closeConfirmDialog,
+    pulseUiFeedback,
+  } = exercise_variants
   const workoutModeFromApiGymId = (gymId: string | null): WorkoutMode =>
-    gymId === null ? "free-mode" : "configured-gym";
-  const gymIdForApiWorkoutMode = (mode: WorkoutMode, selectedGymId: string): string | null =>
-    mode === "free-mode" ? null : selectedGymId;
+    gymId === null ? 'free-mode' : 'configured-gym'
+  const gymIdForApiWorkoutMode = (
+    mode: WorkoutMode,
+    selectedGymId: string,
+  ): string | null => (mode === 'free-mode' ? null : selectedGymId)
 
   const loadStartScreenSelections = async (): Promise<void> => {
-    const state = getState();
-    const { trainingPlans, gyms } = await loadStartScreenData(fetchJson);
+    const state = getState()
+    const { trainingPlans, gyms } = await loadStartScreenData(fetchJson)
 
     setState({
       ...state,
       workoutPlan: null,
-      viewState: { screen: "start" },
+      viewState: { screen: 'start' },
       completion: {
         startedAt: null,
         completedAt: null,
         averageDurationMinutes: null,
         workoutProgress: null,
-        workoutProgressStatus: "NOT_ENOUGH_DATA",
+        workoutProgressStatus: 'NOT_ENOUGH_DATA',
       },
       confirmDialog: {
         message: null,
@@ -87,8 +103,11 @@ export const createWorkflowOrchestrator = (exercise_variants: {
         trainingPlans,
         gyms,
         selectedTrainingPlanId: selectDefaultTrainingPlanId(trainingPlans),
-        selectedGymId: selectDefaultGymId(gyms, state.sessionUser?.favoriteGymId),
-        selectedWorkoutMode: "configured-gym",
+        selectedGymId: selectDefaultGymId(
+          gyms,
+          state.sessionUser?.favoriteGymId,
+        ),
+        selectedWorkoutMode: 'configured-gym',
       },
       activeWorkout: {
         id: null,
@@ -105,17 +124,19 @@ export const createWorkflowOrchestrator = (exercise_variants: {
         loadTickToken: 0,
         repsTickToken: 0,
       },
-    });
-  };
+    })
+  }
 
   const bootstrapStartScreen = async (): Promise<void> => {
     try {
-      const activeWorkoutResponse = await loadActiveWorkout(fetchJson);
+      const activeWorkoutResponse = await loadActiveWorkout(fetchJson)
 
       if (activeWorkoutResponse) {
-        const selectedWorkoutMode = workoutModeFromApiGymId(activeWorkoutResponse.workout.gym_id);
-        const freeModeWorkout = selectedWorkoutMode === "free-mode";
-        const configuredGymId = activeWorkoutResponse.workout.gym_id ?? "";
+        const selectedWorkoutMode = workoutModeFromApiGymId(
+          activeWorkoutResponse.workout.gym_id,
+        )
+        const freeModeWorkout = selectedWorkoutMode === 'free-mode'
+        const configuredGymId = activeWorkoutResponse.workout.gym_id ?? ''
         const workoutPlan = freeModeWorkout
           ? buildWorkoutPlanFromFreeModeActiveWorkout(activeWorkoutResponse)
           : buildWorkoutPlanFromActiveWorkout(
@@ -126,18 +147,20 @@ export const createWorkflowOrchestrator = (exercise_variants: {
                 configuredGymId,
                 activeWorkoutResponse.workout.id,
               ),
-            );
+            )
 
         workoutPlan.exercises.forEach((exercise, index) => {
-          exercise.isReadOnly = index < activeWorkoutResponse.workout.current_exercise_position - 1;
-        });
+          exercise.isReadOnly =
+            index < activeWorkoutResponse.workout.current_exercise_position - 1
+        })
 
         setState({
           ...getState(),
           workoutPlan,
           viewState: {
-            screen: "exercise",
-            exerciseIndex: activeWorkoutResponse.workout.current_exercise_position - 1,
+            screen: 'exercise',
+            exerciseIndex:
+              activeWorkoutResponse.workout.current_exercise_position - 1,
           },
           confirmDialog: {
             message: null,
@@ -150,8 +173,9 @@ export const createWorkflowOrchestrator = (exercise_variants: {
             isStarting: false,
             errorMessage: null,
             blockedStartModal: null,
-            selectedTrainingPlanId: activeWorkoutResponse.workout.training_plan_id,
-            selectedGymId: activeWorkoutResponse.workout.gym_id ?? "",
+            selectedTrainingPlanId:
+              activeWorkoutResponse.workout.training_plan_id,
+            selectedGymId: activeWorkoutResponse.workout.gym_id ?? '',
             selectedWorkoutMode,
           },
           completion: {
@@ -159,12 +183,14 @@ export const createWorkflowOrchestrator = (exercise_variants: {
             completedAt: null,
             averageDurationMinutes: null,
             workoutProgress: null,
-            workoutProgressStatus: "NOT_ENOUGH_DATA",
+            workoutProgressStatus: 'NOT_ENOUGH_DATA',
           },
           activeWorkout: {
             id: activeWorkoutResponse.workout.id,
             startedAt: activeWorkoutResponse.workout.started_at,
-            persistedExerciseCount: countPersistedExercises(activeWorkoutResponse),
+            persistedExerciseCount: countPersistedExercises(
+              activeWorkoutResponse,
+            ),
             lastSetCompletedAt: null,
           },
           workoutSave: {
@@ -176,39 +202,45 @@ export const createWorkflowOrchestrator = (exercise_variants: {
             loadTickToken: 0,
             repsTickToken: 0,
           },
-        });
+        })
       } else {
-        await loadStartScreenSelections();
+        await loadStartScreenSelections()
       }
     } catch {
-      const current = getState();
+      const current = getState()
       setState({
         ...current,
         startScreen: {
           ...current.startScreen,
           isLoading: false,
           isStarting: false,
-          errorMessage: "Unable to load start selections. Refresh and try again.",
+          errorMessage:
+            'Unable to load start selections. Refresh and try again.',
           blockedStartModal: null,
         },
-      });
+      })
     }
 
-    render();
-  };
+    render()
+  }
 
   const startWorkout = async (): Promise<void> => {
-    const state = getState();
-    if (!state.startScreen || state.startScreen.isLoading || state.startScreen.isStarting || state.startScreen.errorMessage) {
-      return;
+    const state = getState()
+    if (
+      !state.startScreen ||
+      state.startScreen.isLoading ||
+      state.startScreen.isStarting ||
+      state.startScreen.errorMessage
+    ) {
+      return
     }
 
     const selectedPlan = state.startScreen.trainingPlans.find(
       (plan) => plan.id === state.startScreen.selectedTrainingPlanId,
-    );
+    )
 
     if (!selectedPlan) {
-      return;
+      return
     }
 
     setState({
@@ -219,21 +251,22 @@ export const createWorkflowOrchestrator = (exercise_variants: {
         errorMessage: null,
         blockedStartModal: null,
       },
-    });
-    render();
+    })
+    render()
 
     try {
-      const freeModeSelected = state.startScreen.selectedWorkoutMode === "free-mode";
-      const startedAt = now();
+      const freeModeSelected =
+        state.startScreen.selectedWorkoutMode === 'free-mode'
+      const startedAt = now()
       const payloadGymId = gymIdForApiWorkoutMode(
         state.startScreen.selectedWorkoutMode,
         state.startScreen.selectedGymId,
-      );
+      )
       const createResponse = await activeWorkoutApi.createActiveWorkout({
         training_plan_id: selectedPlan.id,
         gym_id: payloadGymId,
         started_at: startedAt,
-      });
+      })
       const nextWorkoutPlan = freeModeSelected
         ? buildWorkoutPlanFromFreeModeActiveWorkout(createResponse)
         : buildWorkoutPlanFromActiveWorkout(
@@ -243,7 +276,7 @@ export const createWorkflowOrchestrator = (exercise_variants: {
               selectedPlan.id,
               state.startScreen.selectedGymId,
             ),
-          );
+          )
 
       const nextState = {
         ...getState(),
@@ -253,7 +286,7 @@ export const createWorkflowOrchestrator = (exercise_variants: {
           completedAt: null,
           averageDurationMinutes: null,
           workoutProgress: null,
-          workoutProgressStatus: "NOT_ENOUGH_DATA",
+          workoutProgressStatus: 'NOT_ENOUGH_DATA',
         },
         startScreen: {
           ...getState().startScreen,
@@ -275,27 +308,28 @@ export const createWorkflowOrchestrator = (exercise_variants: {
           loadTickToken: 0,
           repsTickToken: 0,
         },
-      } as AppState;
+      } as AppState
 
       nextState.viewState = getNextViewState(
         nextState.viewState,
-        "start-workout",
+        'start-workout',
         nextWorkoutPlan.exercises.length,
-      );
-      setState(nextState);
+      )
+      setState(nextState)
     } catch (error) {
-      const current = getState();
+      const current = getState()
       const selectedGym =
-        current.startScreen.gyms.find((gym) => gym.id === current.startScreen.selectedGymId) ??
-        null;
+        current.startScreen.gyms.find(
+          (gym) => gym.id === current.startScreen.selectedGymId,
+        ) ?? null
       const blockedStartModal =
-        current.startScreen.selectedWorkoutMode === "configured-gym"
+        current.startScreen.selectedWorkoutMode === 'configured-gym'
           ? buildBlockedStartModalState(
               error,
               selectedPlan.name,
-              selectedGym?.name ?? "Configured Gym",
+              selectedGym?.name ?? 'Configured Gym',
             )
-          : null;
+          : null
       setState({
         ...current,
         startScreen: {
@@ -303,30 +337,30 @@ export const createWorkflowOrchestrator = (exercise_variants: {
           isStarting: false,
           errorMessage: blockedStartModal
             ? null
-            : current.startScreen.selectedWorkoutMode === "free-mode"
-              ? "Unable to prepare this workout for free mode."
-              : "Unable to prepare this workout for the selected gym.",
+            : current.startScreen.selectedWorkoutMode === 'free-mode'
+              ? 'Unable to prepare this workout for free mode.'
+              : 'Unable to prepare this workout for the selected gym.',
           blockedStartModal,
         },
-      });
+      })
     }
 
-    render();
-  };
+    render()
+  }
 
   const cancelWorkout = async (): Promise<void> => {
-    const state = getState();
+    const state = getState()
     if (
-      state.viewState.screen !== "exercise" ||
+      state.viewState.screen !== 'exercise' ||
       !state.workoutPlan ||
       state.workoutSave.isSaving ||
       !state.activeWorkout.id
     ) {
-      return;
+      return
     }
 
-    const activeWorkoutId = state.activeWorkout.id;
-    closeConfirmDialog();
+    const activeWorkoutId = state.activeWorkout.id
+    closeConfirmDialog()
 
     setState({
       ...getState(),
@@ -334,39 +368,39 @@ export const createWorkflowOrchestrator = (exercise_variants: {
         isSaving: true,
         errorMessage: null,
       },
-    });
-    render();
+    })
+    render()
 
     try {
-      await activeWorkoutApi.cancelActiveWorkout(activeWorkoutId);
-      await loadStartScreenSelections();
+      await activeWorkoutApi.cancelActiveWorkout(activeWorkoutId)
+      await loadStartScreenSelections()
     } catch {
-      const current = getState();
+      const current = getState()
       setState({
         ...current,
         workoutSave: {
           isSaving: false,
           errorMessage:
-            "Connection issue. Your workout is still active and no progress was deleted. Keep this page open and retry when your network returns.",
+            'Connection issue. Your workout is still active and no progress was deleted. Keep this page open and retry when your network returns.',
         },
-      });
+      })
     }
 
-    render();
-  };
+    render()
+  }
 
   const completeWorkout = async (planToPersist: WorkoutPlan): Promise<void> => {
-    const state = getState();
-    if (state.viewState.screen !== "exercise" || state.workoutSave.isSaving) {
-      return;
+    const state = getState()
+    if (state.viewState.screen !== 'exercise' || state.workoutSave.isSaving) {
+      return
     }
 
-    const startedAt: string = state.activeWorkout.startedAt ?? now();
-    const workoutId = state.activeWorkout.id;
+    const startedAt: string = state.activeWorkout.startedAt ?? now()
+    const workoutId = state.activeWorkout.id
     if (!workoutId) {
-      return;
+      return
     }
-    const completedAt = now();
+    const completedAt = now()
 
     setState({
       ...state,
@@ -374,24 +408,29 @@ export const createWorkflowOrchestrator = (exercise_variants: {
         isSaving: true,
         errorMessage: null,
       },
-    });
-    render();
+    })
+    render()
 
     try {
-      const completionSummary = await activeWorkoutApi.completeActiveWorkout(workoutId, {
-        completed_at: completedAt,
-      });
+      const completionSummary = await activeWorkoutApi.completeActiveWorkout(
+        workoutId,
+        {
+          completed_at: completedAt,
+        },
+      )
 
       setState({
         ...getState(),
         workoutPlan: planToPersist,
-        viewState: { screen: "completion" },
+        viewState: { screen: 'completion' },
         completion: {
           startedAt,
           completedAt,
-          averageDurationMinutes: completionSummary?.average_duration_minutes ?? null,
+          averageDurationMinutes:
+            completionSummary?.average_duration_minutes ?? null,
           workoutProgress: completionSummary?.workout_progress ?? null,
-          workoutProgressStatus: completionSummary?.workout_progress_status ?? "NOT_ENOUGH_DATA",
+          workoutProgressStatus:
+            completionSummary?.workout_progress_status ?? 'NOT_ENOUGH_DATA',
         },
         activeWorkout: {
           id: null,
@@ -403,57 +442,70 @@ export const createWorkflowOrchestrator = (exercise_variants: {
           isSaving: false,
           errorMessage: null,
         },
-      });
+      })
     } catch {
-      const current = getState();
+      const current = getState()
       setState({
         ...current,
         workoutSave: {
           isSaving: false,
-          errorMessage: "Connection issue. Your workout progress is still saved in this session on this device and has not synced yet. Keep this page open and retry when your network returns.",
+          errorMessage:
+            'Connection issue. Your workout progress is still saved in this session on this device and has not synced yet. Keep this page open and retry when your network returns.',
         },
-      });
+      })
     }
 
-    render();
-  };
+    render()
+  }
 
   const finishWorkout = async (): Promise<void> => {
-    const state = getState();
-    if (state.viewState.screen !== "exercise" || !state.workoutPlan || state.workoutSave.isSaving) {
-      return;
+    const state = getState()
+    if (
+      state.viewState.screen !== 'exercise' ||
+      !state.workoutPlan ||
+      state.workoutSave.isSaving
+    ) {
+      return
     }
 
-    const currentExercise = state.workoutPlan.exercises[state.viewState.exerciseIndex];
+    const currentExercise =
+      state.workoutPlan.exercises[state.viewState.exerciseIndex]
     if (!currentExercise || hasPendingUnilateralRightSide(currentExercise)) {
-      return;
+      return
     }
 
-    closeConfirmDialog();
-    await completeWorkout(state.workoutPlan);
-  };
+    closeConfirmDialog()
+    await completeWorkout(state.workoutPlan)
+  }
 
   const persistActiveSet = async (): Promise<void> => {
-    const state = getState();
-    if (state.viewState.screen !== "exercise" || !state.workoutPlan || state.workoutSave.isSaving) {
-      return;
+    const state = getState()
+    if (
+      state.viewState.screen !== 'exercise' ||
+      !state.workoutPlan ||
+      state.workoutSave.isSaving
+    ) {
+      return
     }
 
-    const exerciseIndex = state.viewState.exerciseIndex;
-    const currentExercisePosition = exerciseIndex + 1;
-    const currentExercise = state.workoutPlan.exercises[exerciseIndex];
+    const exerciseIndex = state.viewState.exerciseIndex
+    const currentExercisePosition = exerciseIndex + 1
+    const currentExercise = state.workoutPlan.exercises[exerciseIndex]
     if (!currentExercise) {
-      return;
+      return
     }
 
-    normalizeExerciseActiveSet(currentExercise, state.startScreen.selectedWorkoutMode);
+    normalizeExerciseActiveSet(
+      currentExercise,
+      state.startScreen.selectedWorkoutMode,
+    )
 
-    const activeWorkoutId = state.activeWorkout.id;
+    const activeWorkoutId = state.activeWorkout.id
     if (!activeWorkoutId) {
-      return;
+      return
     }
 
-    const shouldResetSecsDraft = currentExercise.repetitionKind === "SECS";
+    const shouldResetSecsDraft = currentExercise.repetitionKind === 'SECS'
 
     setState({
       ...state,
@@ -461,8 +513,8 @@ export const createWorkflowOrchestrator = (exercise_variants: {
         isSaving: true,
         errorMessage: null,
       },
-    });
-    render();
+    })
+    render()
 
     try {
       const response = await activeWorkoutApi.confirmActiveWorkoutSet(
@@ -474,24 +526,24 @@ export const createWorkflowOrchestrator = (exercise_variants: {
             repetition_value: currentExercise.activeSet.reps,
           },
         },
-      );
+      )
       const nextPlan = applyActiveWorkoutResponse(
         getState().workoutPlan ?? state.workoutPlan,
         response,
-      );
+      )
       nextPlan.exercises.forEach((exercise, index) => {
         if (index < response.workout.current_exercise_position - 1) {
-          exercise.isReadOnly = true;
+          exercise.isReadOnly = true
         } else if (index === response.workout.current_exercise_position - 1) {
-          exercise.isReadOnly = false;
+          exercise.isReadOnly = false
         }
-      });
+      })
 
       setState({
         ...getState(),
         workoutPlan: nextPlan,
         viewState: {
-          screen: "exercise",
+          screen: 'exercise',
           exerciseIndex,
         },
         activeWorkout: {
@@ -504,75 +556,90 @@ export const createWorkflowOrchestrator = (exercise_variants: {
           isSaving: false,
           errorMessage: null,
         },
-      });
+      })
 
-      const latestState = getState();
-      const latestExercise = latestState.workoutPlan?.exercises[exerciseIndex];
+      const latestState = getState()
+      const latestExercise = latestState.workoutPlan?.exercises[exerciseIndex]
       if (shouldResetSecsDraft && latestExercise) {
-        latestExercise.activeSet.reps = 0;
-        latestExercise.activeSetInput.reps = "0";
+        latestExercise.activeSet.reps = 0
+        latestExercise.activeSetInput.reps = '0'
         setState({
           ...latestState,
           workoutPlan: {
             ...latestState.workoutPlan!,
             exercises: [...latestState.workoutPlan!.exercises],
           },
-        });
+        })
       }
 
-      pulseUiFeedback("completedSetPulseToken");
-      return;
+      pulseUiFeedback('completedSetPulseToken')
+      return
     } catch {
-      const current = getState();
+      const current = getState()
       setState({
         ...current,
         workoutSave: {
           isSaving: false,
-          errorMessage: "Connection issue. Your workout progress is still saved in this session on this device and has not synced yet. Keep this page open and retry when your network returns.",
+          errorMessage:
+            'Connection issue. Your workout progress is still saved in this session on this device and has not synced yet. Keep this page open and retry when your network returns.',
         },
-      });
+      })
     }
 
-    render();
-  };
+    render()
+  }
 
-  const persistFallbackSelection = async (selectedOptionId: string | null): Promise<void> => {
-    const state = getState();
+  const persistFallbackSelection = async (
+    selectedOptionId: string | null,
+  ): Promise<void> => {
+    const state = getState()
     if (
-      state.viewState.screen !== "exercise" ||
+      state.viewState.screen !== 'exercise' ||
       !state.workoutPlan ||
       state.workoutSave.isSaving ||
-      state.startScreen.selectedWorkoutMode === "free-mode"
+      state.startScreen.selectedWorkoutMode === 'free-mode'
     ) {
-      return;
+      return
     }
 
-    const exerciseIndex = state.viewState.exerciseIndex;
-    const currentExercisePosition = exerciseIndex + 1;
-    const nextPlan = withFallbackOptionSelected(state.workoutPlan, exerciseIndex, selectedOptionId);
-    const confirmedPlan = withFallbackOptionSelectionConfirmed(nextPlan, exerciseIndex);
-    const currentExercise = state.workoutPlan.exercises[exerciseIndex];
-    const nextExercise = confirmedPlan.exercises[exerciseIndex];
+    const exerciseIndex = state.viewState.exerciseIndex
+    const currentExercisePosition = exerciseIndex + 1
+    const nextPlan = withFallbackOptionSelected(
+      state.workoutPlan,
+      exerciseIndex,
+      selectedOptionId,
+    )
+    const confirmedPlan = withFallbackOptionSelectionConfirmed(
+      nextPlan,
+      exerciseIndex,
+    )
+    const currentExercise = state.workoutPlan.exercises[exerciseIndex]
+    const nextExercise = confirmedPlan.exercises[exerciseIndex]
 
     if (!currentExercise || !nextExercise) {
-      return;
+      return
     }
 
     if (currentExercise.completedSets.length > 0) {
-      return;
+      return
     }
 
     if (
-      currentExercise.selectedTrainingPlanExerciseVariantId === nextExercise.selectedTrainingPlanExerciseVariantId &&
+      currentExercise.selectedTrainingPlanExerciseVariantId ===
+        nextExercise.selectedTrainingPlanExerciseVariantId &&
       currentExercise.selectedVariantId === nextExercise.selectedVariantId &&
       currentExercise.selectedStationId === nextExercise.selectedStationId &&
-      currentExercise.isFallbackOptionConfirmed === nextExercise.isFallbackOptionConfirmed
+      currentExercise.isFallbackOptionConfirmed ===
+        nextExercise.isFallbackOptionConfirmed
     ) {
-      return;
+      return
     }
 
-    if (!state.activeWorkout.id || !nextExercise.selectedTrainingPlanExerciseVariantId) {
-      return;
+    if (
+      !state.activeWorkout.id ||
+      !nextExercise.selectedTrainingPlanExerciseVariantId
+    ) {
+      return
     }
 
     setState({
@@ -582,8 +649,8 @@ export const createWorkflowOrchestrator = (exercise_variants: {
         isSaving: true,
         errorMessage: null,
       },
-    });
-    render();
+    })
+    render()
 
     try {
       const response = await activeWorkoutApi.selectActiveWorkoutExerciseOption(
@@ -594,9 +661,9 @@ export const createWorkflowOrchestrator = (exercise_variants: {
             nextExercise.selectedTrainingPlanExerciseVariantId,
           selected_station_id: nextExercise.selectedStationId,
         },
-      );
+      )
 
-      const persistedPlan = applyActiveWorkoutResponse(confirmedPlan, response);
+      const persistedPlan = applyActiveWorkoutResponse(confirmedPlan, response)
       setState({
         ...getState(),
         workoutPlan: persistedPlan,
@@ -604,52 +671,57 @@ export const createWorkflowOrchestrator = (exercise_variants: {
           id: response.workout.id,
           startedAt: response.workout.started_at,
           persistedExerciseCount: countPersistedExercises(response),
-          lastSetCompletedAt: getState().activeWorkout.lastSetCompletedAt ?? null,
+          lastSetCompletedAt:
+            getState().activeWorkout.lastSetCompletedAt ?? null,
         },
         workoutSave: {
           isSaving: false,
           errorMessage: null,
         },
-      });
+      })
     } catch {
-      const current = getState();
+      const current = getState()
       setState({
         ...current,
         workoutPlan: state.workoutPlan,
         workoutSave: {
           isSaving: false,
           errorMessage:
-            "Connection issue. Your workout progress is still saved in this session on this device and has not synced yet. Keep this page open and retry when your network returns.",
+            'Connection issue. Your workout progress is still saved in this session on this device and has not synced yet. Keep this page open and retry when your network returns.',
         },
-      });
+      })
     }
 
-    render();
-  };
+    render()
+  }
 
   const persistNextExerciseTransition = async (): Promise<boolean> => {
-    const state = getState();
-    if (state.viewState.screen !== "exercise" || !state.workoutPlan || state.workoutSave.isSaving) {
-      return false;
+    const state = getState()
+    if (
+      state.viewState.screen !== 'exercise' ||
+      !state.workoutPlan ||
+      state.workoutSave.isSaving
+    ) {
+      return false
     }
 
-    const exerciseIndex = state.viewState.exerciseIndex;
-    const currentExercisePosition = exerciseIndex + 1;
-    const currentExercise = state.workoutPlan.exercises[exerciseIndex];
+    const exerciseIndex = state.viewState.exerciseIndex
+    const currentExercisePosition = exerciseIndex + 1
+    const currentExercise = state.workoutPlan.exercises[exerciseIndex]
     if (!currentExercise || currentExercise.completedSets.length === 0) {
-      return false;
+      return false
     }
 
     if (hasPendingUnilateralRightSide(currentExercise)) {
-      return false;
+      return false
     }
 
     const nextCursorPosition = Math.min(
       currentExercisePosition + 1,
       state.workoutPlan.exercises.length,
-    );
+    )
     if (!state.activeWorkout.id) {
-      return false;
+      return false
     }
 
     setState({
@@ -658,66 +730,78 @@ export const createWorkflowOrchestrator = (exercise_variants: {
         isSaving: true,
         errorMessage: null,
       },
-    });
-    render();
+    })
+    render()
 
     try {
-      const response = await activeWorkoutApi.updateActiveWorkout(state.activeWorkout.id, {
-        current_exercise_position: nextCursorPosition,
-      });
+      const response = await activeWorkoutApi.updateActiveWorkout(
+        state.activeWorkout.id,
+        {
+          current_exercise_position: nextCursorPosition,
+        },
+      )
 
-      const nextPlan = applyActiveWorkoutResponse(state.workoutPlan, response);
+      const nextPlan = applyActiveWorkoutResponse(state.workoutPlan, response)
       nextPlan.exercises.forEach((exercise, index) => {
-        exercise.isReadOnly = index < response.workout.current_exercise_position - 1;
-      });
+        exercise.isReadOnly =
+          index < response.workout.current_exercise_position - 1
+      })
 
       setState({
         ...getState(),
         workoutPlan: nextPlan,
         viewState: {
-          screen: "exercise",
+          screen: 'exercise',
           exerciseIndex: response.workout.current_exercise_position - 1,
         },
         activeWorkout: {
           id: response.workout.id,
           startedAt: response.workout.started_at,
           persistedExerciseCount: countPersistedExercises(response),
-          lastSetCompletedAt: getState().activeWorkout.lastSetCompletedAt ?? null,
+          lastSetCompletedAt:
+            getState().activeWorkout.lastSetCompletedAt ?? null,
         },
         workoutSave: {
           isSaving: false,
           errorMessage: null,
         },
-      });
-      render();
-      return true;
+      })
+      render()
+      return true
     } catch {
-      const current = getState();
+      const current = getState()
       setState({
         ...current,
         workoutSave: {
           isSaving: false,
           errorMessage:
-            "Connection issue. Your workout progress is still saved in this session on this device and has not synced yet. Keep this page open and retry when your network returns.",
+            'Connection issue. Your workout progress is still saved in this session on this device and has not synced yet. Keep this page open and retry when your network returns.',
         },
-      });
-      render();
-      return false;
+      })
+      render()
+      return false
     }
-  };
+  }
 
   const persistPreviousExerciseTransition = async (): Promise<boolean> => {
-    const state = getState();
-    if (state.viewState.screen !== "exercise" || !state.workoutPlan || state.workoutSave.isSaving) {
-      return false;
+    const state = getState()
+    if (
+      state.viewState.screen !== 'exercise' ||
+      !state.workoutPlan ||
+      state.workoutSave.isSaving
+    ) {
+      return false
     }
 
-    const exerciseIndex = state.viewState.exerciseIndex;
-    if (!state.activeWorkout.id || !canReopenPreviousExercise(state.workoutPlan, exerciseIndex)) {
-      return false;
+    const exerciseIndex = state.viewState.exerciseIndex
+    if (
+      !state.activeWorkout.id ||
+      !canReopenPreviousExercise(state.workoutPlan, exerciseIndex)
+    ) {
+      return false
     }
 
-    const previousCursorPosition = exerciseIndex;
+    const previousCursorPosition = exerciseIndex
 
     setState({
       ...state,
@@ -725,70 +809,79 @@ export const createWorkflowOrchestrator = (exercise_variants: {
         isSaving: true,
         errorMessage: null,
       },
-    });
-    render();
+    })
+    render()
 
     try {
-      const response = await activeWorkoutApi.reopenActiveWorkoutExercise(state.activeWorkout.id, {
-        current_exercise_position: previousCursorPosition,
-      });
+      const response = await activeWorkoutApi.reopenActiveWorkoutExercise(
+        state.activeWorkout.id,
+        {
+          current_exercise_position: previousCursorPosition,
+        },
+      )
 
-      const nextPlan = applyActiveWorkoutResponse(state.workoutPlan, response);
+      const nextPlan = applyActiveWorkoutResponse(state.workoutPlan, response)
       nextPlan.exercises.forEach((exercise, index) => {
-        exercise.isReadOnly = index < response.workout.current_exercise_position - 1;
-      });
+        exercise.isReadOnly =
+          index < response.workout.current_exercise_position - 1
+      })
 
       setState({
         ...getState(),
         workoutPlan: nextPlan,
         viewState: {
-          screen: "exercise",
+          screen: 'exercise',
           exerciseIndex: response.workout.current_exercise_position - 1,
         },
         activeWorkout: {
           id: response.workout.id,
           startedAt: response.workout.started_at,
           persistedExerciseCount: countPersistedExercises(response),
-          lastSetCompletedAt: getState().activeWorkout.lastSetCompletedAt ?? null,
+          lastSetCompletedAt:
+            getState().activeWorkout.lastSetCompletedAt ?? null,
         },
         workoutSave: {
           isSaving: false,
           errorMessage: null,
         },
-      });
-      render();
-      return true;
+      })
+      render()
+      return true
     } catch {
-      const current = getState();
+      const current = getState()
       setState({
         ...current,
         workoutSave: {
           isSaving: false,
           errorMessage:
-            "Connection issue. Your workout progress is still saved in this session on this device and has not synced yet. Keep this page open and retry when your network returns.",
+            'Connection issue. Your workout progress is still saved in this session on this device and has not synced yet. Keep this page open and retry when your network returns.',
         },
-      });
-      render();
-      return false;
+      })
+      render()
+      return false
     }
-  };
+  }
 
   const persistDeleteLatestSet = async (): Promise<void> => {
-    const state = getState();
-    if (state.viewState.screen !== "exercise" || !state.workoutPlan || state.workoutSave.isSaving) {
-      return;
+    const state = getState()
+    if (
+      state.viewState.screen !== 'exercise' ||
+      !state.workoutPlan ||
+      state.workoutSave.isSaving
+    ) {
+      return
     }
 
-    const exerciseIndex = state.viewState.exerciseIndex;
-    const currentExercisePosition = exerciseIndex + 1;
-    const currentExercise = state.workoutPlan.exercises[exerciseIndex];
+    const exerciseIndex = state.viewState.exerciseIndex
+    const currentExercisePosition = exerciseIndex + 1
+    const currentExercise = state.workoutPlan.exercises[exerciseIndex]
     if (!currentExercise || currentExercise.completedSets.length === 0) {
-      return;
+      return
     }
 
-    const activeWorkoutId = state.activeWorkout.id;
+    const activeWorkoutId = state.activeWorkout.id
     if (!activeWorkoutId) {
-      return;
+      return
     }
 
     setState({
@@ -797,74 +890,91 @@ export const createWorkflowOrchestrator = (exercise_variants: {
         isSaving: true,
         errorMessage: null,
       },
-    });
-    render();
+    })
+    render()
 
     try {
       const response = await activeWorkoutApi.deleteLatestActiveWorkoutSet(
         activeWorkoutId,
         currentExercisePosition,
-      );
+      )
       const nextPlan = applyActiveWorkoutResponse(
         getState().workoutPlan ?? state.workoutPlan,
         response,
-      );
+      )
       nextPlan.exercises.forEach((exercise, index) => {
-        exercise.isReadOnly = index < response.workout.current_exercise_position - 1;
-      });
+        exercise.isReadOnly =
+          index < response.workout.current_exercise_position - 1
+      })
 
       setState({
         ...getState(),
         workoutPlan: nextPlan,
         viewState: {
-          screen: "exercise",
+          screen: 'exercise',
           exerciseIndex,
         },
         activeWorkout: {
           id: response.workout.id,
           startedAt: response.workout.started_at,
           persistedExerciseCount: countPersistedExercises(response),
-          lastSetCompletedAt: getState().activeWorkout.lastSetCompletedAt ?? null,
+          lastSetCompletedAt:
+            getState().activeWorkout.lastSetCompletedAt ?? null,
         },
         workoutSave: {
           isSaving: false,
           errorMessage: null,
         },
-      });
+      })
     } catch {
-      const current = getState();
+      const current = getState()
       setState({
         ...current,
         workoutSave: {
           isSaving: false,
           errorMessage:
-            "Connection issue. Your workout progress is still saved in this session on this device and has not synced yet. Keep this page open and retry when your network returns.",
+            'Connection issue. Your workout progress is still saved in this session on this device and has not synced yet. Keep this page open and retry when your network returns.',
         },
-      });
+      })
     }
 
-    render();
-  };
+    render()
+  }
 
-  const persistSkipTransition = async (mode: "next" | "finish"): Promise<boolean> => {
-    const state = getState();
-    if (state.viewState.screen !== "exercise" || !state.workoutPlan || state.workoutSave.isSaving) {
-      return false;
+  const persistSkipTransition = async (
+    mode: 'next' | 'finish',
+  ): Promise<boolean> => {
+    const state = getState()
+    if (
+      state.viewState.screen !== 'exercise' ||
+      !state.workoutPlan ||
+      state.workoutSave.isSaving
+    ) {
+      return false
     }
 
-    const exerciseIndex = state.viewState.exerciseIndex;
-    const currentExercisePosition = exerciseIndex + 1;
-    const currentExercise = state.workoutPlan.exercises[exerciseIndex];
+    const exerciseIndex = state.viewState.exerciseIndex
+    const currentExercisePosition = exerciseIndex + 1
+    const currentExercise = state.workoutPlan.exercises[exerciseIndex]
     if (!currentExercise || !shouldConfirmForwardNavigation(currentExercise)) {
-      return false;
+      return false
     }
 
     const nextCursorPosition =
-      mode === "next" ? Math.min(currentExercisePosition + 1, state.workoutPlan.exercises.length) : currentExercisePosition;
-    const skippedAt = now();
-    const skippedPlan = withExerciseMarkedSkipped(state.workoutPlan, exerciseIndex, skippedAt);
+      mode === 'next'
+        ? Math.min(
+            currentExercisePosition + 1,
+            state.workoutPlan.exercises.length,
+          )
+        : currentExercisePosition
+    const skippedAt = now()
+    const skippedPlan = withExerciseMarkedSkipped(
+      state.workoutPlan,
+      exerciseIndex,
+      skippedAt,
+    )
     if (!state.activeWorkout.id) {
-      return false;
+      return false
     }
 
     setState({
@@ -874,8 +984,8 @@ export const createWorkflowOrchestrator = (exercise_variants: {
         isSaving: true,
         errorMessage: null,
       },
-    });
-    render();
+    })
+    render()
 
     try {
       const response = await activeWorkoutApi.skipActiveWorkoutExercise(
@@ -885,9 +995,9 @@ export const createWorkflowOrchestrator = (exercise_variants: {
           skipped_at: skippedAt,
           current_exercise_position: nextCursorPosition,
         },
-      );
+      )
 
-      const persistedPlan = applyActiveWorkoutResponse(skippedPlan, response);
+      const persistedPlan = applyActiveWorkoutResponse(skippedPlan, response)
       setState({
         ...getState(),
         workoutPlan: persistedPlan,
@@ -895,69 +1005,76 @@ export const createWorkflowOrchestrator = (exercise_variants: {
           id: response.workout.id,
           startedAt: response.workout.started_at,
           persistedExerciseCount: countPersistedExercises(response),
-          lastSetCompletedAt: getState().activeWorkout.lastSetCompletedAt ?? null,
+          lastSetCompletedAt:
+            getState().activeWorkout.lastSetCompletedAt ?? null,
         },
         workoutSave: {
           isSaving: false,
           errorMessage: null,
         },
-      });
-      render();
-      return true;
+      })
+      render()
+      return true
     } catch {
-      const current = getState();
+      const current = getState()
       setState({
         ...current,
         workoutPlan: state.workoutPlan,
         workoutSave: {
           isSaving: false,
           errorMessage:
-            "Connection issue. Your workout progress is still saved in this session on this device and has not synced yet. Keep this page open and retry when your network returns.",
+            'Connection issue. Your workout progress is still saved in this session on this device and has not synced yet. Keep this page open and retry when your network returns.',
         },
-      });
-      render();
-      return false;
+      })
+      render()
+      return false
     }
-  };
+  }
 
   const selectFallbackOption = (selectedOptionId: string | null): void => {
-    const state = getState();
+    const state = getState()
     if (
-      state.viewState.screen !== "exercise" ||
+      state.viewState.screen !== 'exercise' ||
       !state.workoutPlan ||
       state.workoutSave.isSaving ||
-      state.startScreen.selectedWorkoutMode === "free-mode"
+      state.startScreen.selectedWorkoutMode === 'free-mode'
     ) {
-      return;
+      return
     }
 
-    const exerciseIndex = state.viewState.exerciseIndex;
-    const currentExercise = state.workoutPlan.exercises[exerciseIndex];
+    const exerciseIndex = state.viewState.exerciseIndex
+    const currentExercise = state.workoutPlan.exercises[exerciseIndex]
     if (!currentExercise || currentExercise.completedSets.length > 0) {
-      return;
+      return
     }
 
-    const nextPlan = withFallbackOptionSelected(state.workoutPlan, exerciseIndex, selectedOptionId);
-    const nextExercise = nextPlan.exercises[exerciseIndex];
+    const nextPlan = withFallbackOptionSelected(
+      state.workoutPlan,
+      exerciseIndex,
+      selectedOptionId,
+    )
+    const nextExercise = nextPlan.exercises[exerciseIndex]
     if (!nextExercise) {
-      return;
+      return
     }
 
     if (
-      currentExercise.selectedTrainingPlanExerciseVariantId === nextExercise.selectedTrainingPlanExerciseVariantId &&
+      currentExercise.selectedTrainingPlanExerciseVariantId ===
+        nextExercise.selectedTrainingPlanExerciseVariantId &&
       currentExercise.selectedVariantId === nextExercise.selectedVariantId &&
       currentExercise.selectedStationId === nextExercise.selectedStationId &&
-      currentExercise.isFallbackOptionConfirmed === nextExercise.isFallbackOptionConfirmed
+      currentExercise.isFallbackOptionConfirmed ===
+        nextExercise.isFallbackOptionConfirmed
     ) {
-      return;
+      return
     }
 
     setState({
       ...state,
       workoutPlan: nextPlan,
-    });
-    render();
-  };
+    })
+    render()
+  }
 
   return {
     bootstrapStartScreen,
@@ -972,5 +1089,5 @@ export const createWorkflowOrchestrator = (exercise_variants: {
     persistSkipTransition,
     selectFallbackOption,
     persistFallbackSelection,
-  };
-};
+  }
+}

@@ -1,19 +1,19 @@
-import { buildCompletedSetHistoryModel } from "./completed-set-history";
-import type { RepetitionKind, SetTrackingMode } from "./workout-types";
+import { buildCompletedSetHistoryModel } from './completed-set-history'
+import type { RepetitionKind, SetTrackingMode } from './workout-types'
 
-export const pbSetHistoryTag = "pb-set-history";
+export const pbSetHistoryTag = 'pb-set-history'
 
 export type SetHistoryItem = {
-  setIndex: number;
-  loadValue: number | null;
-  reps: number;
-};
+  setIndex: number
+  loadValue: number | null
+  reps: number
+}
 
 export type SetHistoryState = {
-  items: SetHistoryItem[];
-  setTrackingMode?: SetTrackingMode | null;
-  repetitionKind?: RepetitionKind;
-};
+  items: SetHistoryItem[]
+  setTrackingMode?: SetTrackingMode | null
+  repetitionKind?: RepetitionKind
+}
 
 const deleteIconSvg = `
   <svg class="completed-set-delete-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -26,27 +26,27 @@ const deleteIconSvg = `
       stroke-linejoin="round"
     />
   </svg>
-`;
+`
 
 class PbSetHistoryElement extends HTMLElement {
-  #state: SetHistoryState | null = null;
-  #shadow = this.attachShadow({ mode: "open" });
+  #state: SetHistoryState | null = null
+  #shadow = this.attachShadow({ mode: 'open' })
 
   connectedCallback(): void {
-    this.#render();
+    this.#render()
   }
 
   set state(value: SetHistoryState | null) {
-    this.#state = value;
-    this.#render();
+    this.#state = value
+    this.#render()
   }
 
   get state(): SetHistoryState | null {
-    return this.#state;
+    return this.#state
   }
 
   #render(): void {
-    const state = this.#state;
+    const state = this.#state
     const historyModel = buildCompletedSetHistoryModel(
       (state?.items ?? []).map((item) => ({
         setIndex: item.setIndex,
@@ -55,7 +55,7 @@ class PbSetHistoryElement extends HTMLElement {
       })),
       state?.setTrackingMode,
       state?.repetitionKind,
-    );
+    )
 
     this.#shadow.innerHTML = `
       <style>
@@ -67,13 +67,16 @@ class PbSetHistoryElement extends HTMLElement {
       <section
         class="completed-set-list"
         aria-label="Completed set history"
-        data-history-state="${historyModel.rows.length > 0 ? "populated" : "empty"}"
+        data-history-state="${historyModel.rows.length > 0 ? 'populated' : 'empty'}"
       >
         <h4 class="set-list-subtitle">History</h4>
         <div class="completed-set-header completed-set-grid--${historyModel.mode}" aria-hidden="true">
           ${historyModel.headerCells
-            .map((cell) => `<span class="completed-set-header-cell">${cell}</span>`)
-            .join("")}
+            .map(
+              (cell) =>
+                `<span class="completed-set-header-cell">${cell}</span>`,
+            )
+            .join('')}
           <span class="completed-set-header-cell completed-set-header-cell-action" aria-hidden="true"></span>
         </div>
         ${
@@ -81,13 +84,15 @@ class PbSetHistoryElement extends HTMLElement {
             ? `<ol class="completed-set-rows">
                 ${historyModel.rows
                   .map(
-                    (row) => `<li class="completed-set-row completed-set-grid--${historyModel.mode}" aria-label="${row.ariaLabel}">
+                    (
+                      row,
+                    ) => `<li class="completed-set-row completed-set-grid--${historyModel.mode}" aria-label="${row.ariaLabel}">
                     ${row.cells
                       .map(
                         (cell, index) =>
-                          `<span class="completed-set-cell${index === 0 ? " completed-set-cell-index" : ""}">${cell}</span>`,
+                          `<span class="completed-set-cell${index === 0 ? ' completed-set-cell-index' : ''}">${cell}</span>`,
                       )
-                      .join("")}
+                      .join('')}
                     ${
                       row.canDelete
                         ? `<button type="button" class="completed-set-delete" data-ui-action="delete-latest-set" aria-label="Delete set ${row.setIndex}">${deleteIconSvg}</button>`
@@ -95,17 +100,17 @@ class PbSetHistoryElement extends HTMLElement {
                     }
                   </li>`,
                   )
-                  .join("")}
+                  .join('')}
               </ol>`
             : `<p class="completed-set-empty" role="status">No completed sets yet.</p>`
         }
       </section>
-    `;
+    `
   }
 }
 
 export const registerPbSetHistory = (): void => {
   if (!customElements.get(pbSetHistoryTag)) {
-    customElements.define(pbSetHistoryTag, PbSetHistoryElement);
+    customElements.define(pbSetHistoryTag, PbSetHistoryElement)
   }
-};
+}

@@ -1,59 +1,67 @@
-import { formatLoadWithUnitDisplay } from "./workout-load-display";
+import { formatLoadWithUnitDisplay } from './workout-load-display'
 import type {
   GymStationDetailResponse,
   GymStationExerciseGroup,
   GymStationExerciseVariantSummary,
-} from "./workout-contract";
+} from './workout-contract'
 
-export const pbStationDetailScreenTag = "pb-station-detail-screen";
+export const pbStationDetailScreenTag = 'pb-station-detail-screen'
 
 export type StationDetailScreenState = {
-  gymId: string;
-  stationId: string;
-  stationName: string | null;
-  detail: GymStationDetailResponse | null;
-  isLoading: boolean;
-  errorMessage: string | null;
-  loadProfilePopupOpen: boolean;
-  backLabel?: string;
-};
+  gymId: string
+  stationId: string
+  stationName: string | null
+  detail: GymStationDetailResponse | null
+  isLoading: boolean
+  errorMessage: string | null
+  loadProfilePopupOpen: boolean
+  backLabel?: string
+}
 
 type UiAction =
-  | "navigate-back-from-station-detail"
-  | "open-station-load-profile"
-  | "dismiss-station-load-profile"
-  | "open-station-variant-detail";
+  | 'navigate-back-from-station-detail'
+  | 'open-station-load-profile'
+  | 'dismiss-station-load-profile'
+  | 'open-station-variant-detail'
 
 const escapeHtml = (value: string): string =>
   value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
 
-const escapeAttribute = (value: string): string => escapeHtml(value).replaceAll("`", "&#96;");
+const escapeAttribute = (value: string): string =>
+  escapeHtml(value).replaceAll('`', '&#96;')
 
-const pluralize = (count: number, singular: string, plural = `${singular}s`): string =>
-  `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Math.max(0, Math.floor(count)))} ${
+const pluralize = (
+  count: number,
+  singular: string,
+  plural = `${singular}s`,
+): string =>
+  `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.max(0, Math.floor(count)))} ${
     Math.floor(count) === 1 ? singular : plural
-  }`;
+  }`
 
-const formatRepetitionKind = (variant: GymStationExerciseVariantSummary): string =>
-  variant.repetition_kind === "SECS" ? "Timed" : "Reps";
+const formatRepetitionKind = (
+  variant: GymStationExerciseVariantSummary,
+): string => (variant.repetition_kind === 'SECS' ? 'Timed' : 'Reps')
 
 const formatLoadMode = (variant: GymStationExerciseVariantSummary): string =>
-  variant.load_input_mode === "PER_SIDE" ? "Per-side load" : "Total load";
+  variant.load_input_mode === 'PER_SIDE' ? 'Per-side load' : 'Total load'
 
-const formatTrackingMode = (variant: GymStationExerciseVariantSummary): string =>
-  variant.set_tracking_mode === "UNILATERAL" ? "Unilateral" : "Bilateral";
+const formatTrackingMode = (
+  variant: GymStationExerciseVariantSummary,
+): string =>
+  variant.set_tracking_mode === 'UNILATERAL' ? 'Unilateral' : 'Bilateral'
 
 const renderVariantLinkIcon = (): string => `
   <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
     <path d="M2.75 3.5h6.5v1.5h-5v7h7v-5h1.5v6.5h-10z" fill="currentColor"></path>
     <path d="M8 2.25h5.75V8h-1.5V4.81L7.78 9.28l-1.06-1.06 4.47-4.47H8z" fill="currentColor"></path>
   </svg>
-`;
+`
 
 const renderInspectLoadsIcon = (): string => `
   <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -62,7 +70,7 @@ const renderInspectLoadsIcon = (): string => `
       fill="currentColor"
     ></path>
   </svg>
-`;
+`
 
 const compareByNameThenId = (
   leftName: string,
@@ -70,125 +78,137 @@ const compareByNameThenId = (
   rightName: string,
   rightId: string,
 ): number => {
-  const nameComparison = leftName.localeCompare(rightName);
-  return nameComparison === 0 ? leftId.localeCompare(rightId) : nameComparison;
-};
+  const nameComparison = leftName.localeCompare(rightName)
+  return nameComparison === 0 ? leftId.localeCompare(rightId) : nameComparison
+}
 
-const sortedVariantGroups = (groups: GymStationExerciseGroup[]): GymStationExerciseGroup[] =>
+const sortedVariantGroups = (
+  groups: GymStationExerciseGroup[],
+): GymStationExerciseGroup[] =>
   [...groups]
     .map((group) => ({
       ...group,
       variants: [...group.variants].sort((left, right) =>
-        compareByNameThenId(left.variant_name, left.variant_id, right.variant_name, right.variant_id),
+        compareByNameThenId(
+          left.variant_name,
+          left.variant_id,
+          right.variant_name,
+          right.variant_id,
+        ),
       ),
     }))
     .sort((left, right) =>
-      compareByNameThenId(left.exercise_name, left.exercise_id, right.exercise_name, right.exercise_id),
-    );
+      compareByNameThenId(
+        left.exercise_name,
+        left.exercise_id,
+        right.exercise_name,
+        right.exercise_id,
+      ),
+    )
 
 const formatLoadRange = (loads: number[]): string => {
   if (loads.length === 0) {
-    return "No loads provided";
+    return 'No loads provided'
   }
 
-  const sortedLoads = [...loads].sort((left, right) => left - right);
-  const first = sortedLoads[0]!;
-  const last = sortedLoads[sortedLoads.length - 1]!;
+  const sortedLoads = [...loads].sort((left, right) => left - right)
+  const first = sortedLoads[0]!
+  const last = sortedLoads[sortedLoads.length - 1]!
   if (first === last) {
-    return formatLoadWithUnitDisplay(first);
+    return formatLoadWithUnitDisplay(first)
   }
 
-  return `${formatLoadWithUnitDisplay(first)} - ${formatLoadWithUnitDisplay(last)}`;
-};
+  return `${formatLoadWithUnitDisplay(first)} - ${formatLoadWithUnitDisplay(last)}`
+}
 
 class PbStationDetailScreenElement extends HTMLElement {
   #state: StationDetailScreenState = {
-    gymId: "",
-    stationId: "",
+    gymId: '',
+    stationId: '',
     stationName: null,
     detail: null,
     isLoading: false,
     errorMessage: null,
     loadProfilePopupOpen: false,
     backLabel: undefined,
-  };
+  }
 
   connectedCallback(): void {
-    this.#render();
-    this.addEventListener("click", this.#onClick);
+    this.#render()
+    this.addEventListener('click', this.#onClick)
   }
 
   disconnectedCallback(): void {
-    this.removeEventListener("click", this.#onClick);
+    this.removeEventListener('click', this.#onClick)
   }
 
   set state(value: StationDetailScreenState) {
-    this.#state = value;
-    this.#render();
+    this.#state = value
+    this.#render()
   }
 
   get state(): StationDetailScreenState {
-    return this.#state;
+    return this.#state
   }
 
   #emitUiAction(action: UiAction, payload?: Record<string, unknown>): void {
     this.dispatchEvent(
-      new CustomEvent("pb-ui-action", {
+      new CustomEvent('pb-ui-action', {
         bubbles: true,
         composed: true,
         detail: payload ? { action, payload } : { action },
       }),
-    );
+    )
   }
 
   #onClick = (event: Event): void => {
-    const target = event.target;
+    const target = event.target
     if (!(target instanceof Element)) {
-      return;
+      return
     }
 
-    const actionElement = target.closest<HTMLElement>("[data-ui-action]");
+    const actionElement = target.closest<HTMLElement>('[data-ui-action]')
     if (!actionElement || !this.contains(actionElement)) {
-      return;
+      return
     }
 
-    const action = actionElement.dataset.uiAction as UiAction | undefined;
+    const action = actionElement.dataset.uiAction as UiAction | undefined
     if (!action) {
-      return;
+      return
     }
 
-    if (action === "open-station-variant-detail") {
-      const variantId = actionElement.dataset.variantId?.trim() ?? "";
+    if (action === 'open-station-variant-detail') {
+      const variantId = actionElement.dataset.variantId?.trim() ?? ''
       if (variantId.length === 0) {
-        return;
+        return
       }
-      this.#emitUiAction(action, { variantId });
-      return;
+      this.#emitUiAction(action, { variantId })
+      return
     }
 
-    this.#emitUiAction(action);
-  };
+    this.#emitUiAction(action)
+  }
 
   #renderStatus(): string {
     if (this.#state.isLoading) {
-      return `<p class="start-status" role="status">Loading station detail...</p>`;
+      return `<p class="start-status" role="status">Loading station detail...</p>`
     }
 
     if (this.#state.errorMessage) {
-      return `<p class="start-error" role="alert">${escapeHtml(this.#state.errorMessage)}</p>`;
+      return `<p class="start-error" role="alert">${escapeHtml(this.#state.errorMessage)}</p>`
     }
 
     if (!this.#state.detail) {
-      return `<p class="start-status" role="status">Station detail unavailable.</p>`;
+      return `<p class="start-status" role="status">Station detail unavailable.</p>`
     }
 
-    return "";
+    return ''
   }
 
   #renderLoadProfile(detail: GymStationDetailResponse): string {
-    const profile = detail.load_profile;
-    const possibleLoads = profile.possible_loads_kg;
-    const hasPossibleLoads = possibleLoads.length > 0;
+    const profile = detail.load_profile
+    const possibleLoads = profile.possible_loads_kg
+    const hasPossibleLoads = possibleLoads.length > 0
 
     return `
       <section class="station-detail-section station-load-profile-card" aria-label="Load profile">
@@ -210,7 +230,7 @@ class PbStationDetailScreenElement extends HTMLElement {
                 class="station-load-profile-inspect-button"
                 data-ui-action="open-station-load-profile"
                 aria-label="Inspect station loads"
-                ${hasPossibleLoads ? "" : "disabled"}
+                ${hasPossibleLoads ? '' : 'disabled'}
               >
                 <span class="station-load-profile-inspect-icon">${renderInspectLoadsIcon()}</span>
               </button>
@@ -218,18 +238,18 @@ class PbStationDetailScreenElement extends HTMLElement {
           </div>
         </dl>
       </section>
-    `;
+    `
   }
 
   #renderVariantGroups(detail: GymStationDetailResponse): string {
-    const groups = sortedVariantGroups(detail.suitable_variant_groups);
+    const groups = sortedVariantGroups(detail.suitable_variant_groups)
     if (groups.length === 0) {
       return `
         <section class="station-detail-section station-detail-variants" aria-labelledby="station-detail-variants-title">
           <h3 id="station-detail-variants-title" class="station-detail-section-title">Suitable variants</h3>
           <p class="start-status" role="status">No suitable variants are linked to this station.</p>
         </section>
-      `;
+      `
     }
 
     return `
@@ -237,7 +257,7 @@ class PbStationDetailScreenElement extends HTMLElement {
         <div class="station-detail-section-header">
           <div>
             <h3 id="station-detail-variants-title" class="station-detail-section-title">Suitable variants</h3>
-            <p class="station-detail-section-subtitle">${escapeHtml(pluralize(groups.length, "exercise group"))}</p>
+            <p class="station-detail-section-subtitle">${escapeHtml(pluralize(groups.length, 'exercise group'))}</p>
           </div>
         </div>
         <div class="station-detail-variant-groups">
@@ -252,7 +272,7 @@ class PbStationDetailScreenElement extends HTMLElement {
                   <ol class="station-detail-variant-list">
                     ${group.variants
                       .map((variant) => {
-                        const meta = `${formatRepetitionKind(variant)} / ${formatLoadMode(variant)} / ${formatTrackingMode(variant)}`;
+                        const meta = `${formatRepetitionKind(variant)} / ${formatLoadMode(variant)} / ${formatTrackingMode(variant)}`
                         return `
                           <li class="station-detail-variant-item">
                             <button
@@ -267,26 +287,26 @@ class PbStationDetailScreenElement extends HTMLElement {
                             </button>
                             <p class="station-detail-variant-meta">${escapeHtml(meta)}</p>
                           </li>
-                        `;
+                        `
                       })
-                      .join("")}
+                      .join('')}
                   </ol>
                 </section>
               `,
             )
-            .join("")}
+            .join('')}
         </div>
       </section>
-    `;
+    `
   }
 
   #renderLoadProfilePopup(detail: GymStationDetailResponse): string {
     if (!this.#state.loadProfilePopupOpen) {
-      return "";
+      return ''
     }
 
-    const profile = detail.load_profile;
-    const loads = profile.possible_loads_kg;
+    const profile = detail.load_profile
+    const loads = profile.possible_loads_kg
 
     return `
       <div class="station-load-profile-dialog-layer">
@@ -300,7 +320,7 @@ class PbStationDetailScreenElement extends HTMLElement {
           <header class="station-load-profile-dialog-header">
             <div>
               <h3 id="station-load-profile-dialog-title" class="station-load-profile-dialog-title">${escapeHtml(profile.name)}</h3>
-              <p class="station-load-profile-dialog-subtitle">${escapeHtml(pluralize(loads.length, "possible load"))}</p>
+              <p class="station-load-profile-dialog-subtitle">${escapeHtml(pluralize(loads.length, 'possible load'))}</p>
             </div>
             <button
               type="button"
@@ -320,18 +340,21 @@ class PbStationDetailScreenElement extends HTMLElement {
                   </li>
                 `,
               )
-              .join("")}
+              .join('')}
           </ol>
         </section>
       </div>
-    `;
+    `
   }
 
   #render(): void {
-    const detail = this.#state.detail;
-    const stationTitle = detail?.station_name?.trim() || this.#state.stationName?.trim() || "Station";
-    const subtitle = detail?.gym_name?.trim() || "Station detail";
-    const backLabel = this.#state.backLabel?.trim() || "Back to gym detail";
+    const detail = this.#state.detail
+    const stationTitle =
+      detail?.station_name?.trim() ||
+      this.#state.stationName?.trim() ||
+      'Station'
+    const subtitle = detail?.gym_name?.trim() || 'Station detail'
+    const backLabel = this.#state.backLabel?.trim() || 'Back to gym detail'
 
     this.innerHTML = `
       <div class="app-screen-shell start-screen-shell">
@@ -354,17 +377,20 @@ class PbStationDetailScreenElement extends HTMLElement {
             <p class="exercise-variant-detail-header-subtitle">${escapeHtml(subtitle)}</p>
           </header>
           ${this.#renderStatus()}
-          ${detail ? this.#renderLoadProfile(detail) : ""}
-          ${detail ? this.#renderVariantGroups(detail) : ""}
+          ${detail ? this.#renderLoadProfile(detail) : ''}
+          ${detail ? this.#renderVariantGroups(detail) : ''}
         </section>
-        ${detail ? this.#renderLoadProfilePopup(detail) : ""}
+        ${detail ? this.#renderLoadProfilePopup(detail) : ''}
       </div>
-    `;
+    `
   }
 }
 
 export const registerPbStationDetailScreen = (): void => {
   if (!customElements.get(pbStationDetailScreenTag)) {
-    customElements.define(pbStationDetailScreenTag, PbStationDetailScreenElement);
+    customElements.define(
+      pbStationDetailScreenTag,
+      PbStationDetailScreenElement,
+    )
   }
-};
+}

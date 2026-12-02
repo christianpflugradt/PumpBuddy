@@ -43,7 +43,7 @@ import type {
   WorkoutHistoryListResponse,
   WorkoutProgressResponse,
   WorkoutSummary,
-} from "./workout-contract";
+} from './workout-contract'
 import {
   parseAboutMetadata,
   parseActiveWorkoutResponse,
@@ -94,125 +94,139 @@ import {
   serializeSkipActiveWorkoutExerciseRequest,
   serializeUpdateActiveWorkoutRequest,
   serializeTrainingPlanDefinitionRequest,
-} from "./openapi-contract";
+} from './openapi-contract'
 
-export type FetchJson = <T>(input: string) => Promise<T>;
+export type FetchJson = <T>(input: string) => Promise<T>
 
 export type ActiveWorkoutApi = {
-  createWorkout?: (payload: CreateWorkoutRequest) => Promise<WorkoutSummary>;
-  createActiveWorkout: (payload: CreateActiveWorkoutRequest) => Promise<ActiveWorkoutResponse>;
+  createWorkout?: (payload: CreateWorkoutRequest) => Promise<WorkoutSummary>
+  createActiveWorkout: (
+    payload: CreateActiveWorkoutRequest,
+  ) => Promise<ActiveWorkoutResponse>
   updateActiveWorkout: (
     workoutId: string,
     payload: UpdateActiveWorkoutRequest,
-  ) => Promise<ActiveWorkoutResponse>;
+  ) => Promise<ActiveWorkoutResponse>
   selectActiveWorkoutExerciseOption: (
     workoutId: string,
     exercisePosition: number,
     payload: SelectActiveWorkoutExerciseOptionRequest,
-  ) => Promise<ActiveWorkoutResponse>;
+  ) => Promise<ActiveWorkoutResponse>
   confirmActiveWorkoutSet: (
     workoutId: string,
     exercisePosition: number,
     payload: ConfirmActiveWorkoutSetRequest,
-  ) => Promise<ActiveWorkoutResponse>;
+  ) => Promise<ActiveWorkoutResponse>
   deleteLatestActiveWorkoutSet: (
     workoutId: string,
     exercisePosition: number,
-  ) => Promise<ActiveWorkoutResponse>;
+  ) => Promise<ActiveWorkoutResponse>
   skipActiveWorkoutExercise: (
     workoutId: string,
     exercisePosition: number,
     payload: SkipActiveWorkoutExerciseRequest,
-  ) => Promise<ActiveWorkoutResponse>;
+  ) => Promise<ActiveWorkoutResponse>
   reopenActiveWorkoutExercise: (
     workoutId: string,
     payload: ReopenActiveWorkoutExerciseRequest,
-  ) => Promise<ActiveWorkoutResponse>;
-  cancelActiveWorkout: (workoutId: string) => Promise<void>;
+  ) => Promise<ActiveWorkoutResponse>
+  cancelActiveWorkout: (workoutId: string) => Promise<void>
   completeActiveWorkout: (
     workoutId: string,
     payload: CompleteActiveWorkoutRequest,
-  ) => Promise<WorkoutSummary>;
-};
+  ) => Promise<WorkoutSummary>
+}
 
 export class RequestError extends Error {
-  readonly status: number;
-  readonly body: ErrorResponse | null;
+  readonly status: number
+  readonly body: ErrorResponse | null
 
   constructor(status: number, body: ErrorResponse | null) {
     super(
-      typeof body?.message === "string" && body.message.length > 0
+      typeof body?.message === 'string' && body.message.length > 0
         ? body.message
         : `Request failed with status ${status}`,
-    );
-    this.status = status;
-    this.body = body;
+    )
+    this.status = status
+    this.body = body
   }
 }
 
-const parseErrorResponse = async (response: Response): Promise<ErrorResponse | null> => {
+const parseErrorResponse = async (
+  response: Response,
+): Promise<ErrorResponse | null> => {
   if (response.status === 204) {
-    return null;
+    return null
   }
 
-  const getHeader = response.headers?.get?.bind(response.headers);
-  const contentLength = getHeader ? getHeader("content-length") : null;
-  if (contentLength === "0") {
-    return null;
+  const getHeader = response.headers?.get?.bind(response.headers)
+  const contentLength = getHeader ? getHeader('content-length') : null
+  if (contentLength === '0') {
+    return null
   }
 
   try {
-    return parseErrorResponsePayload(await response.json());
+    return parseErrorResponsePayload(await response.json())
   } catch {
-    return null;
+    return null
   }
-};
+}
 
 const dispatchUnauthorized = (): void => {
   try {
-    if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
-      window.dispatchEvent(new CustomEvent("pb-unauthorized"));
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.dispatchEvent === 'function'
+    ) {
+      window.dispatchEvent(new CustomEvent('pb-unauthorized'))
     }
   } catch (err) {
     // best-effort: ignore errors when dispatching in non-browser environments
   }
-};
+}
 
 export const createFetchJson = (fetchImpl: typeof fetch = fetch): FetchJson => {
   return async <T>(input: string): Promise<T> => {
-    const response = await fetchImpl(input, { credentials: "same-origin" });
+    const response = await fetchImpl(input, { credentials: 'same-origin' })
 
     if (!response.ok) {
       if (response.status === 401) {
-        dispatchUnauthorized();
+        dispatchUnauthorized()
       }
-      throw new RequestError(response.status, await parseErrorResponse(response));
+      throw new RequestError(
+        response.status,
+        await parseErrorResponse(response),
+      )
     }
 
-    return (await response.json()) as T;
-  };
-};
+    return (await response.json()) as T
+  }
+}
 
-export const loadGymSummaries = async (fetchJson: FetchJson): Promise<GymSummary[]> =>
-  parseGymSummaries(await fetchJson<unknown>("/api/gyms"));
+export const loadGymSummaries = async (
+  fetchJson: FetchJson,
+): Promise<GymSummary[]> =>
+  parseGymSummaries(await fetchJson<unknown>('/api/gyms'))
 
 export const loadLoadProfileSummaries = async (
   fetchJson: FetchJson,
 ): Promise<LoadProfileSummary[]> =>
-  parseLoadProfileSummaries(await fetchJson<unknown>("/api/load-profiles"));
+  parseLoadProfileSummaries(await fetchJson<unknown>('/api/load-profiles'))
 
 export const loadExerciseSummaries = async (
   fetchJson: FetchJson,
 ): Promise<ExerciseSummary[]> =>
-  parseExerciseSummaries(await fetchJson<unknown>("/api/exercises"));
+  parseExerciseSummaries(await fetchJson<unknown>('/api/exercises'))
 
 export const loadConfiguratorExerciseVariants = async (
   fetchJson: FetchJson,
   exerciseId: string,
 ): Promise<ConfiguratorExerciseVariant[]> =>
   parseConfiguratorExerciseVariants(
-    await fetchJson<unknown>(`/api/exercises/${encodeURIComponent(exerciseId)}/variants`),
-  );
+    await fetchJson<unknown>(
+      `/api/exercises/${encodeURIComponent(exerciseId)}/variants`,
+    ),
+  )
 
 export const loadLoadProfileDetail = async (
   fetchJson: FetchJson,
@@ -222,21 +236,25 @@ export const loadLoadProfileDetail = async (
     await fetchJson<unknown>(
       `/api/load-profiles/${encodeURIComponent(loadProfileId)}`,
     ),
-  );
+  )
 
 export const loadGymDetail = async (
   fetchJson: FetchJson,
   gymId: string,
 ): Promise<GymDetailResponse> =>
-  parseGymDetailResponse(await fetchJson<unknown>(`/api/gyms/${encodeURIComponent(gymId)}`));
+  parseGymDetailResponse(
+    await fetchJson<unknown>(`/api/gyms/${encodeURIComponent(gymId)}`),
+  )
 
 export const loadConfiguratorStations = async (
   fetchJson: FetchJson,
   gymId: string,
 ): Promise<ConfiguratorStation[]> =>
   parseConfiguratorStations(
-    await fetchJson<unknown>(`/api/gyms/${encodeURIComponent(gymId)}/configurator-stations`),
-  );
+    await fetchJson<unknown>(
+      `/api/gyms/${encodeURIComponent(gymId)}/configurator-stations`,
+    ),
+  )
 
 export const loadConfiguratorStationCompatibilities = async (
   fetchJson: FetchJson,
@@ -247,7 +265,7 @@ export const loadConfiguratorStationCompatibilities = async (
     await fetchJson<unknown>(
       `/api/gyms/${encodeURIComponent(gymId)}/configurator-stations/${encodeURIComponent(stationId)}/compatibilities`,
     ),
-  );
+  )
 
 export const loadConfiguratorExerciseVariantCompatibilities = async (
   fetchJson: FetchJson,
@@ -258,7 +276,7 @@ export const loadConfiguratorExerciseVariantCompatibilities = async (
     await fetchJson<unknown>(
       `/api/exercises/${encodeURIComponent(exerciseId)}/variants/${encodeURIComponent(variantId)}/compatibilities`,
     ),
-  );
+  )
 
 export const loadStationDetail = async (
   fetchJson: FetchJson,
@@ -269,12 +287,12 @@ export const loadStationDetail = async (
     await fetchJson<unknown>(
       `/api/gyms/${encodeURIComponent(gymId)}/stations/${encodeURIComponent(stationId)}`,
     ),
-  );
+  )
 
 export const loadTrainingPlanSummaries = async (
   fetchJson: FetchJson,
 ): Promise<TrainingPlanSummary[]> =>
-  parseTrainingPlanSummaries(await fetchJson<unknown>("/api/training-plans"));
+  parseTrainingPlanSummaries(await fetchJson<unknown>('/api/training-plans'))
 
 export const createTrainingPlan = async (
   payload: TrainingPlanDefinitionRequest,
@@ -282,18 +300,24 @@ export const createTrainingPlan = async (
 ): Promise<TrainingPlanSaveResponse> =>
   submitLoadProfileRequest(
     fetchImpl,
-    "/api/training-plans",
-    "POST",
+    '/api/training-plans',
+    'POST',
     serializeTrainingPlanDefinitionRequest(payload),
     parseTrainingPlanSaveResponse,
-  );
+  )
 
 export const updateTrainingPlan = async (
   trainingPlanId: string,
   payload: TrainingPlanDefinitionRequest,
   fetchImpl: typeof fetch = fetch,
 ): Promise<TrainingPlanSaveResponse> =>
-  submitLoadProfileRequest(fetchImpl, `/api/training-plans/${encodeURIComponent(trainingPlanId)}`, "PUT", serializeTrainingPlanDefinitionRequest(payload), parseTrainingPlanSaveResponse);
+  submitLoadProfileRequest(
+    fetchImpl,
+    `/api/training-plans/${encodeURIComponent(trainingPlanId)}`,
+    'PUT',
+    serializeTrainingPlanDefinitionRequest(payload),
+    parseTrainingPlanSaveResponse,
+  )
 
 export const assessTrainingPlanSave = async (
   trainingPlanId: string,
@@ -303,25 +327,27 @@ export const assessTrainingPlanSave = async (
   submitLoadProfileRequest(
     fetchImpl,
     `/api/training-plans/${encodeURIComponent(trainingPlanId)}/save-impact`,
-    "POST",
+    'POST',
     serializeTrainingPlanDefinitionRequest(payload),
     parseTrainingPlanSaveImpactResponse,
-  );
+  )
 
-export const loadStartScreenData = async (fetchJson: FetchJson): Promise<{
-  trainingPlans: TrainingPlanSummary[];
-  gyms: GymSummary[];
+export const loadStartScreenData = async (
+  fetchJson: FetchJson,
+): Promise<{
+  trainingPlans: TrainingPlanSummary[]
+  gyms: GymSummary[]
 }> => {
   const [trainingPlans, gyms] = await Promise.all([
     loadTrainingPlanSummaries(fetchJson),
     loadGymSummaries(fetchJson),
-  ]);
+  ])
 
   return {
     trainingPlans,
     gyms,
-  };
-};
+  }
+}
 
 export const loadTrainingPlanDetail = async (
   fetchJson: FetchJson,
@@ -329,21 +355,21 @@ export const loadTrainingPlanDetail = async (
   gymId?: string | null,
   versionNumber?: number | null,
 ): Promise<TrainingPlanDetailResponse> => {
-  const encodedPlanId = encodeURIComponent(trainingPlanId);
-  const normalizedGymId = gymId?.trim() ?? "";
-  const query: string[] = [];
+  const encodedPlanId = encodeURIComponent(trainingPlanId)
+  const normalizedGymId = gymId?.trim() ?? ''
+  const query: string[] = []
   if (normalizedGymId.length > 0) {
-    query.push(`gymId=${encodeURIComponent(normalizedGymId)}`);
+    query.push(`gymId=${encodeURIComponent(normalizedGymId)}`)
   }
   if (Number.isInteger(versionNumber) && (versionNumber ?? 0) > 0) {
-    query.push(`versionNumber=${versionNumber}`);
+    query.push(`versionNumber=${versionNumber}`)
   }
   return parseTrainingPlanDetailResponse(
     await fetchJson<unknown>(
-      `/api/training-plans/${encodedPlanId}${query.length > 0 ? `?${query.join("&")}` : ""}`,
+      `/api/training-plans/${encodedPlanId}${query.length > 0 ? `?${query.join('&')}` : ''}`,
     ),
-  );
-};
+  )
+}
 
 export const loadTrainingPlanOptions = async (
   fetchJson: FetchJson,
@@ -351,56 +377,64 @@ export const loadTrainingPlanOptions = async (
   gymId: string,
   activeWorkoutId?: string | null,
 ): Promise<TrainingPlanExerciseVariantsResponse> => {
-  const query = [`gymId=${encodeURIComponent(gymId)}`];
-  const normalizedActiveWorkoutId = activeWorkoutId?.trim() ?? "";
+  const query = [`gymId=${encodeURIComponent(gymId)}`]
+  const normalizedActiveWorkoutId = activeWorkoutId?.trim() ?? ''
   if (normalizedActiveWorkoutId.length > 0) {
-    query.push(`activeWorkoutId=${encodeURIComponent(normalizedActiveWorkoutId)}`);
+    query.push(
+      `activeWorkoutId=${encodeURIComponent(normalizedActiveWorkoutId)}`,
+    )
   }
 
   return parseTrainingPlanOptionsResponse(
     await fetchJson<unknown>(
-      `/api/training-plans/${encodeURIComponent(trainingPlanId)}/options?${query.join("&")}`,
+      `/api/training-plans/${encodeURIComponent(trainingPlanId)}/options?${query.join('&')}`,
     ),
-  );
-};
+  )
+}
 
 export const isNotFoundRequestError = (error: unknown): boolean =>
   (error instanceof RequestError && error.status === 404) ||
-  (error instanceof Error && error.message.includes("status 404"));
+  (error instanceof Error && error.message.includes('status 404'))
 
 export const loadActiveWorkout = async (
   fetchJson: FetchJson,
 ): Promise<ActiveWorkoutResponse | null> => {
   try {
-    return parseActiveWorkoutResponse(await fetchJson<unknown>("/api/active-workout"));
+    return parseActiveWorkoutResponse(
+      await fetchJson<unknown>('/api/active-workout'),
+    )
   } catch (error) {
     if (isNotFoundRequestError(error)) {
-      return null;
+      return null
     }
 
-    throw error;
+    throw error
   }
-};
+}
 
-export const loadAboutMetadata = async (fetchJson: FetchJson): Promise<AboutMetadata> =>
-  parseAboutMetadata(await fetchJson<unknown>("/api/about"));
+export const loadAboutMetadata = async (
+  fetchJson: FetchJson,
+): Promise<AboutMetadata> =>
+  parseAboutMetadata(await fetchJson<unknown>('/api/about'))
 
 export const loadWorkoutHistory = async (
   fetchJson: FetchJson,
 ): Promise<WorkoutHistoryListResponse> =>
-  parseWorkoutHistoryListResponse(await fetchJson<unknown>("/api/workouts"));
+  parseWorkoutHistoryListResponse(await fetchJson<unknown>('/api/workouts'))
 
 export const loadWorkoutProgress = async (
   fetchJson: FetchJson,
 ): Promise<WorkoutProgressResponse> =>
-  parseWorkoutProgressResponse(await fetchJson<unknown>("/api/workouts/progress"));
+  parseWorkoutProgressResponse(
+    await fetchJson<unknown>('/api/workouts/progress'),
+  )
 
 export const loadWorkoutExercisesPerformance = async (
   fetchJson: FetchJson,
 ): Promise<WorkoutExercisesPerformanceResponse> =>
   parseWorkoutExercisesPerformanceResponse(
-    await fetchJson<unknown>("/api/workouts/exercises-performance"),
-  );
+    await fetchJson<unknown>('/api/workouts/exercises-performance'),
+  )
 
 export const loadWorkoutDetail = async (
   fetchJson: FetchJson,
@@ -408,57 +442,88 @@ export const loadWorkoutDetail = async (
 ): Promise<WorkoutDetailResponse> =>
   parseWorkoutDetailResponse(
     await fetchJson<unknown>(`/api/workouts/${encodeURIComponent(workoutId)}`),
-  );
+  )
 
-export const createActiveWorkoutApi = (fetchImpl: typeof fetch = fetch): ActiveWorkoutApi => {
-  const submitJson = async (input: string, method: string, payload: unknown): Promise<unknown> => {
+export const createActiveWorkoutApi = (
+  fetchImpl: typeof fetch = fetch,
+): ActiveWorkoutApi => {
+  const submitJson = async (
+    input: string,
+    method: string,
+    payload: unknown,
+  ): Promise<unknown> => {
     const response = await fetchImpl(input, {
       method,
       headers: {
-        "content-type": "application/json",
+        'content-type': 'application/json',
       },
       body: JSON.stringify(payload),
-      credentials: "same-origin",
-    });
+      credentials: 'same-origin',
+    })
 
     if (!response.ok) {
-      if (response.status === 401) dispatchUnauthorized();
-      throw new RequestError(response.status, await parseErrorResponse(response));
+      if (response.status === 401) dispatchUnauthorized()
+      throw new RequestError(
+        response.status,
+        await parseErrorResponse(response),
+      )
     }
 
-    return await response.json();
-  };
+    return await response.json()
+  }
 
-  const submitWithoutBody = async (input: string, method: string): Promise<void> => {
-    const response = await fetchImpl(input, { method, credentials: "same-origin" });
+  const submitWithoutBody = async (
+    input: string,
+    method: string,
+  ): Promise<void> => {
+    const response = await fetchImpl(input, {
+      method,
+      credentials: 'same-origin',
+    })
 
     if (!response.ok) {
-      if (response.status === 401) dispatchUnauthorized();
-      throw new RequestError(response.status, await parseErrorResponse(response));
+      if (response.status === 401) dispatchUnauthorized()
+      throw new RequestError(
+        response.status,
+        await parseErrorResponse(response),
+      )
     }
-  };
+  }
 
-  const submitWithoutBodyJson = async (input: string, method: string): Promise<unknown> => {
-    const response = await fetchImpl(input, { method, credentials: "same-origin" });
+  const submitWithoutBodyJson = async (
+    input: string,
+    method: string,
+  ): Promise<unknown> => {
+    const response = await fetchImpl(input, {
+      method,
+      credentials: 'same-origin',
+    })
 
     if (!response.ok) {
-      if (response.status === 401) dispatchUnauthorized();
-      throw new RequestError(response.status, await parseErrorResponse(response));
+      if (response.status === 401) dispatchUnauthorized()
+      throw new RequestError(
+        response.status,
+        await parseErrorResponse(response),
+      )
     }
 
-    return await response.json();
-  };
+    return await response.json()
+  }
 
   return {
     createWorkout: async (payload) =>
       parseWorkoutSummary(
-        await submitJson("/api/workouts", "POST", serializeCreateWorkoutRequest(payload)),
+        await submitJson(
+          '/api/workouts',
+          'POST',
+          serializeCreateWorkoutRequest(payload),
+        ),
       ),
     createActiveWorkout: async (payload) =>
       parseActiveWorkoutResponse(
         await submitJson(
-          "/api/active-workout",
-          "POST",
+          '/api/active-workout',
+          'POST',
           serializeCreateActiveWorkoutRequest(payload),
         ),
       ),
@@ -466,15 +531,19 @@ export const createActiveWorkoutApi = (fetchImpl: typeof fetch = fetch): ActiveW
       parseActiveWorkoutResponse(
         await submitJson(
           `/api/active-workout/${workoutId}`,
-          "PUT",
+          'PUT',
           serializeUpdateActiveWorkoutRequest(payload),
         ),
       ),
-    selectActiveWorkoutExerciseOption: async (workoutId, exercisePosition, payload) =>
+    selectActiveWorkoutExerciseOption: async (
+      workoutId,
+      exercisePosition,
+      payload,
+    ) =>
       parseActiveWorkoutResponse(
         await submitJson(
           `/api/active-workout/${workoutId}/exercises/${exercisePosition}/option`,
-          "POST",
+          'POST',
           serializeSelectActiveWorkoutExerciseOptionRequest(payload),
         ),
       ),
@@ -482,7 +551,7 @@ export const createActiveWorkoutApi = (fetchImpl: typeof fetch = fetch): ActiveW
       parseActiveWorkoutResponse(
         await submitJson(
           `/api/active-workout/${workoutId}/exercises/${exercisePosition}/sets`,
-          "POST",
+          'POST',
           serializeConfirmActiveWorkoutSetRequest(payload),
         ),
       ),
@@ -490,14 +559,14 @@ export const createActiveWorkoutApi = (fetchImpl: typeof fetch = fetch): ActiveW
       parseActiveWorkoutResponse(
         await submitWithoutBodyJson(
           `/api/active-workout/${workoutId}/exercises/${exercisePosition}/sets/latest`,
-          "DELETE",
+          'DELETE',
         ),
       ),
     skipActiveWorkoutExercise: async (workoutId, exercisePosition, payload) =>
       parseActiveWorkoutResponse(
         await submitJson(
           `/api/active-workout/${workoutId}/exercises/${exercisePosition}/skip`,
-          "POST",
+          'POST',
           serializeSkipActiveWorkoutExerciseRequest(payload),
         ),
       ),
@@ -505,22 +574,22 @@ export const createActiveWorkoutApi = (fetchImpl: typeof fetch = fetch): ActiveW
       parseActiveWorkoutResponse(
         await submitJson(
           `/api/active-workout/${workoutId}/reopen`,
-          "POST",
+          'POST',
           serializeReopenActiveWorkoutExerciseRequest(payload),
         ),
       ),
     cancelActiveWorkout: async (workoutId) =>
-      await submitWithoutBody(`/api/active-workout/${workoutId}`, "DELETE"),
+      await submitWithoutBody(`/api/active-workout/${workoutId}`, 'DELETE'),
     completeActiveWorkout: async (workoutId, payload) =>
       parseWorkoutSummary(
         await submitJson(
           `/api/active-workout/${workoutId}/complete`,
-          "POST",
+          'POST',
           serializeCompleteActiveWorkoutRequest(payload),
         ),
       ),
-  };
-};
+  }
+}
 
 const submitLoadProfileRequest = async <T>(
   fetchImpl: typeof fetch,
@@ -532,21 +601,21 @@ const submitLoadProfileRequest = async <T>(
   const response = await fetchImpl(input, {
     method,
     headers: {
-      "content-type": "application/json",
+      'content-type': 'application/json',
     },
-    credentials: "same-origin",
+    credentials: 'same-origin',
     body: JSON.stringify(payload),
-  });
+  })
 
   if (!response.ok) {
     if (response.status === 401) {
-      dispatchUnauthorized();
+      dispatchUnauthorized()
     }
-    throw new RequestError(response.status, await parseErrorResponse(response));
+    throw new RequestError(response.status, await parseErrorResponse(response))
   }
 
-  return parse(await response.json());
-};
+  return parse(await response.json())
+}
 
 export const createLoadProfile = async (
   payload: LoadProfileCreateRequest,
@@ -554,11 +623,11 @@ export const createLoadProfile = async (
 ): Promise<LoadProfileSummary> =>
   submitLoadProfileRequest(
     fetchImpl,
-    "/api/load-profiles",
-    "POST",
+    '/api/load-profiles',
+    'POST',
     serializeLoadProfileCreateRequest(payload),
     parseLoadProfileSummary,
-  );
+  )
 
 export const updateLoadProfile = async (
   loadProfileId: string,
@@ -568,10 +637,10 @@ export const updateLoadProfile = async (
   submitLoadProfileRequest(
     fetchImpl,
     `/api/load-profiles/${encodeURIComponent(loadProfileId)}`,
-    "PATCH",
+    'PATCH',
     serializeLoadProfileUpdateRequest(payload),
     parseLoadProfileSummary,
-  );
+  )
 
 export const deleteLoadProfile = async (
   loadProfileId: string,
@@ -580,18 +649,18 @@ export const deleteLoadProfile = async (
   const response = await fetchImpl(
     `/api/load-profiles/${encodeURIComponent(loadProfileId)}`,
     {
-      method: "DELETE",
-      credentials: "same-origin",
+      method: 'DELETE',
+      credentials: 'same-origin',
     },
-  );
+  )
 
   if (!response.ok) {
     if (response.status === 401) {
-      dispatchUnauthorized();
+      dispatchUnauthorized()
     }
-    throw new RequestError(response.status, await parseErrorResponse(response));
+    throw new RequestError(response.status, await parseErrorResponse(response))
   }
-};
+}
 
 export const createGym = async (
   payload: GymCreateRequest,
@@ -599,11 +668,11 @@ export const createGym = async (
 ): Promise<GymSummary> =>
   submitLoadProfileRequest(
     fetchImpl,
-    "/api/gyms",
-    "POST",
+    '/api/gyms',
+    'POST',
     serializeGymCreateRequest(payload),
     parseGymSummary,
-  );
+  )
 
 export const updateGym = async (
   gymId: string,
@@ -613,24 +682,24 @@ export const updateGym = async (
   submitLoadProfileRequest(
     fetchImpl,
     `/api/gyms/${encodeURIComponent(gymId)}`,
-    "PATCH",
+    'PATCH',
     serializeGymUpdateRequest(payload),
     parseGymSummary,
-  );
+  )
 
 export const deleteGym = async (
   gymId: string,
   fetchImpl: typeof fetch = fetch,
 ): Promise<void> => {
   const response = await fetchImpl(`/api/gyms/${encodeURIComponent(gymId)}`, {
-    method: "DELETE",
-    credentials: "same-origin",
-  });
+    method: 'DELETE',
+    credentials: 'same-origin',
+  })
   if (!response.ok) {
-    if (response.status === 401) dispatchUnauthorized();
-    throw new RequestError(response.status, await parseErrorResponse(response));
+    if (response.status === 401) dispatchUnauthorized()
+    throw new RequestError(response.status, await parseErrorResponse(response))
   }
-};
+}
 
 export const createExercise = async (
   payload: ExerciseCreateRequest,
@@ -638,11 +707,11 @@ export const createExercise = async (
 ): Promise<ExerciseSummary> =>
   submitLoadProfileRequest(
     fetchImpl,
-    "/api/exercises",
-    "POST",
+    '/api/exercises',
+    'POST',
     serializeExerciseCreateRequest(payload),
     parseExerciseSummary,
-  );
+  )
 
 export const updateExercise = async (
   exerciseId: string,
@@ -652,10 +721,10 @@ export const updateExercise = async (
   submitLoadProfileRequest(
     fetchImpl,
     `/api/exercises/${encodeURIComponent(exerciseId)}`,
-    "PATCH",
+    'PATCH',
     serializeExerciseUpdateRequest(payload),
     parseExerciseSummary,
-  );
+  )
 
 export const deleteExercise = async (
   exerciseId: string,
@@ -663,14 +732,14 @@ export const deleteExercise = async (
 ): Promise<void> => {
   const response = await fetchImpl(
     `/api/exercises/${encodeURIComponent(exerciseId)}`,
-    { method: "DELETE", credentials: "same-origin" },
-  );
+    { method: 'DELETE', credentials: 'same-origin' },
+  )
 
   if (!response.ok) {
-    if (response.status === 401) dispatchUnauthorized();
-    throw new RequestError(response.status, await parseErrorResponse(response));
+    if (response.status === 401) dispatchUnauthorized()
+    throw new RequestError(response.status, await parseErrorResponse(response))
   }
-};
+}
 
 export const createConfiguratorExerciseVariant = async (
   exerciseId: string,
@@ -678,9 +747,12 @@ export const createConfiguratorExerciseVariant = async (
   fetchImpl: typeof fetch = fetch,
 ): Promise<ConfiguratorExerciseVariant> =>
   submitLoadProfileRequest(
-    fetchImpl, `/api/exercises/${encodeURIComponent(exerciseId)}/variants`, "POST",
-    serializeConfiguratorExerciseVariantCreateRequest(payload), parseConfiguratorExerciseVariant,
-  );
+    fetchImpl,
+    `/api/exercises/${encodeURIComponent(exerciseId)}/variants`,
+    'POST',
+    serializeConfiguratorExerciseVariantCreateRequest(payload),
+    parseConfiguratorExerciseVariant,
+  )
 
 export const updateConfiguratorExerciseVariant = async (
   exerciseId: string,
@@ -689,23 +761,67 @@ export const updateConfiguratorExerciseVariant = async (
   fetchImpl: typeof fetch = fetch,
 ): Promise<ConfiguratorExerciseVariant> =>
   submitLoadProfileRequest(
-    fetchImpl, `/api/exercises/${encodeURIComponent(exerciseId)}/variants/${encodeURIComponent(variantId)}`, "PATCH",
-    serializeConfiguratorExerciseVariantUpdateRequest(payload), parseConfiguratorExerciseVariant,
-  );
+    fetchImpl,
+    `/api/exercises/${encodeURIComponent(exerciseId)}/variants/${encodeURIComponent(variantId)}`,
+    'PATCH',
+    serializeConfiguratorExerciseVariantUpdateRequest(payload),
+    parseConfiguratorExerciseVariant,
+  )
 
 export const deleteConfiguratorExerciseVariant = async (
-  exerciseId: string, variantId: string, fetchImpl: typeof fetch = fetch,
+  exerciseId: string,
+  variantId: string,
+  fetchImpl: typeof fetch = fetch,
 ): Promise<void> => {
-  const response = await fetchImpl(`/api/exercises/${encodeURIComponent(exerciseId)}/variants/${encodeURIComponent(variantId)}`, { method: "DELETE", credentials: "same-origin" });
-  if (!response.ok) { if (response.status === 401) dispatchUnauthorized(); throw new RequestError(response.status, await parseErrorResponse(response)); }
-};
+  const response = await fetchImpl(
+    `/api/exercises/${encodeURIComponent(exerciseId)}/variants/${encodeURIComponent(variantId)}`,
+    { method: 'DELETE', credentials: 'same-origin' },
+  )
+  if (!response.ok) {
+    if (response.status === 401) dispatchUnauthorized()
+    throw new RequestError(response.status, await parseErrorResponse(response))
+  }
+}
 
-export const createConfiguratorStation = async (gymId: string, payload: ConfiguratorStationCreateRequest, fetchImpl: typeof fetch = fetch): Promise<ConfiguratorStation> => submitLoadProfileRequest(fetchImpl, `/api/gyms/${encodeURIComponent(gymId)}/configurator-stations`, "POST", serializeConfiguratorStationCreateRequest(payload), parseConfiguratorStation);
-export const updateConfiguratorStation = async (gymId: string, stationId: string, payload: ConfiguratorStationUpdateRequest, fetchImpl: typeof fetch = fetch): Promise<ConfiguratorStation> => submitLoadProfileRequest(fetchImpl, `/api/gyms/${encodeURIComponent(gymId)}/configurator-stations/${encodeURIComponent(stationId)}`, "PATCH", serializeConfiguratorStationUpdateRequest(payload), parseConfiguratorStation);
-export const deleteConfiguratorStation = async (gymId: string, stationId: string, fetchImpl: typeof fetch = fetch): Promise<void> => {
-  const response = await fetchImpl(`/api/gyms/${encodeURIComponent(gymId)}/configurator-stations/${encodeURIComponent(stationId)}`, { method: "DELETE", credentials: "same-origin" });
-  if (!response.ok) { if (response.status === 401) dispatchUnauthorized(); throw new RequestError(response.status, await parseErrorResponse(response)); }
-};
+export const createConfiguratorStation = async (
+  gymId: string,
+  payload: ConfiguratorStationCreateRequest,
+  fetchImpl: typeof fetch = fetch,
+): Promise<ConfiguratorStation> =>
+  submitLoadProfileRequest(
+    fetchImpl,
+    `/api/gyms/${encodeURIComponent(gymId)}/configurator-stations`,
+    'POST',
+    serializeConfiguratorStationCreateRequest(payload),
+    parseConfiguratorStation,
+  )
+export const updateConfiguratorStation = async (
+  gymId: string,
+  stationId: string,
+  payload: ConfiguratorStationUpdateRequest,
+  fetchImpl: typeof fetch = fetch,
+): Promise<ConfiguratorStation> =>
+  submitLoadProfileRequest(
+    fetchImpl,
+    `/api/gyms/${encodeURIComponent(gymId)}/configurator-stations/${encodeURIComponent(stationId)}`,
+    'PATCH',
+    serializeConfiguratorStationUpdateRequest(payload),
+    parseConfiguratorStation,
+  )
+export const deleteConfiguratorStation = async (
+  gymId: string,
+  stationId: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<void> => {
+  const response = await fetchImpl(
+    `/api/gyms/${encodeURIComponent(gymId)}/configurator-stations/${encodeURIComponent(stationId)}`,
+    { method: 'DELETE', credentials: 'same-origin' },
+  )
+  if (!response.ok) {
+    if (response.status === 401) dispatchUnauthorized()
+    throw new RequestError(response.status, await parseErrorResponse(response))
+  }
+}
 export const reconcileConfiguratorStationCompatibilities = async (
   gymId: string,
   stationId: string,
@@ -715,10 +831,10 @@ export const reconcileConfiguratorStationCompatibilities = async (
   submitLoadProfileRequest(
     fetchImpl,
     `/api/gyms/${encodeURIComponent(gymId)}/configurator-stations/${encodeURIComponent(stationId)}/compatibilities`,
-    "PUT",
+    'PUT',
     serializeConfiguratorStationCompatibilitySelectionRequest(payload),
     parseConfiguratorStationCompatibilityResponse,
-  );
+  )
 
 export const reconcileConfiguratorExerciseVariantCompatibilities = async (
   exerciseId: string,
@@ -729,7 +845,7 @@ export const reconcileConfiguratorExerciseVariantCompatibilities = async (
   submitLoadProfileRequest(
     fetchImpl,
     `/api/exercises/${encodeURIComponent(exerciseId)}/variants/${encodeURIComponent(variantId)}/compatibilities`,
-    "PUT",
+    'PUT',
     serializeConfiguratorExerciseVariantCompatibilitySelectionRequest(payload),
     parseConfiguratorExerciseVariantCompatibilityResponse,
-  );
+  )
