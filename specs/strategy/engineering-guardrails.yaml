@@ -22,6 +22,10 @@ maintainability_rules:
     - preserve_separation_between_transport_business_persistence_layers
     - split_files_when_responsibilities_mix_or_file_becomes_default_dumping_ground
     - preserve_security_model_during_refactors
+    - renderer_periodic_updates_patch_text_or_attributes_in_place
+    - renderer_periodic_updates_covered_by_dom_identity_test
+  forbidden:
+    - renderer_screen_rerender_on_timer_tick
   flexible:
     - exact_module_names
     - exact_directory_depth
