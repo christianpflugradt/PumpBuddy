@@ -67,8 +67,7 @@ Pre-commit rules must stay fast (a total of about two seconds): slower rules run
 | release-candidate-backend | release |
 | release-candidate-renderer | release |
 
-The shared open-source-software rules `workflow-syntax` and `shell-scripts` complement
-these local rules; Local Rules contain only PumpBuddy-specific requirements.
+The shared repository-conventions rule `workflow-syntax` checks GitHub Actions workflows.
 
 Backend runs Clippy for all targets/features and the complete native suite,
 including Testcontainers PostgreSQL integration tests. The renderer rule checks
@@ -77,7 +76,9 @@ and merged coverage. The architecture check recognizes both quote styles in impo
 and direct listener registrations.
 
 Framework retains Pydantic project/example contracts and cross-file consistency.
-Shell scripts are linted by the imported `shell-scripts` Rule.
+The imported shell ruleset checks the POSIX shell stack, lint, inline suppressions
+and format of tracked scripts. ShellCheck reads `.shellcheckrc`, and shfmt reads
+the POSIX dialect and simplification settings from `.editorconfig`.
 The imported Python ruleset uses Ruff for lint and formatting and basedpyright
 for type checks. It also checks that Python dependencies are declared in
 `pyproject.toml` and locked in `uv.lock`. The imported TypeScript ruleset

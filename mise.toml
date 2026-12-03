@@ -5,6 +5,7 @@ include = [
   "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/releasable-open-source-software/mise.toml?ref=cf19a7f0d82a7ba445ab6e889943b8bd37ddf766",
   "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/python/mise.toml?ref=e09ed026fd0842cfccdeeb62229ea8f1bd219993",
   "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/typescript/mise.toml?ref=b41b565d010a5b96c54e6aa1b7923f94fdec4757",
+  "git::https://github.com/christianpflugradt/repository-catalog.git//rulesets/shell/mise.toml?ref=e09ed026fd0842cfccdeeb62229ea8f1bd219993",
 ]
 
 [task_config]
