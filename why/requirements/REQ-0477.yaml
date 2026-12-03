@@ -1,0 +1,6 @@
+id: REQ-0477
+name: Repetition progression coverage
+description: Coverage must count distinct earlier workouts per set index for the variant, station and side and only for
+  repetition-counted variants.
+rationale: The gate needs data per set.
+area: progression

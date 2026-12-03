@@ -1,0 +1,6 @@
+id: REQ-0356
+name: Load profile detail previews the capped loads
+description: The load profile detail must return its definition and the distinct, ascending possible loads in kilograms
+  capped at the maximum load of the user, using the same expansion as workout execution.
+rationale: A user must be able to verify the loads a workout will offer before using the profile.
+area: catalog

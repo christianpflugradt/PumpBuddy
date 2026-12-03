@@ -1,0 +1,5 @@
+id: REQ-0626
+name: Inline blank-login validation
+description: Submitting the sign-in form with a blank login must show 'Login is required.' inline and emit no event.
+rationale: The user gets immediate feedback.
+area: access

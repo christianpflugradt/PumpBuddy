@@ -1,0 +1,5 @@
+id: REQ-0629
+name: Initial focus on login field
+description: A ready sign-in form must focus the login field unless another element already has focus.
+rationale: The user can start typing immediately.
+area: access

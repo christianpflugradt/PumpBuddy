@@ -1,0 +1,6 @@
+id: REQ-0620
+name: App mount is announced
+description: After mounting the app root the shell must dispatch a bubbling, composed pb-app-mounted event carrying the
+  root.
+rationale: Other code can attach to the mounted root without polling.
+area: interface

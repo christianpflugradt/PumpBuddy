@@ -1,0 +1,5 @@
+id: REQ-0631
+name: Workout is the only accent entry
+description: In the workout-mode side menu only the Workout entry must carry the main-workout emphasis.
+rationale: Starting a workout is the primary task of the app.
+area: interface

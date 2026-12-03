@@ -1,0 +1,6 @@
+id: REQ-0355
+name: Load profiles list non-inactive profiles first
+description: The load profile list must carry a station count and sort non-inactive profiles alphabetically by name, ignoring
+  case, before inactive profiles.
+rationale: Current profiles must be easy to find.
+area: catalog

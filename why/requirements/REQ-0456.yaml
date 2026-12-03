@@ -1,0 +1,8 @@
+id: REQ-0456
+name: Malformed definitions and caps
+description: Expansion must fail with a conflict for an unknown kind, an empty value list, a non-positive step, an unknown
+  unit or a negative or non-finite cap.
+rationale: Failures must be explicit.
+area: catalog
+decisions:
+- DEC-0405

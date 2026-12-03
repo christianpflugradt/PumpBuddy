@@ -1,0 +1,8 @@
+id: REQ-0601
+name: Single application host
+description: The renderer entry point must register the application shell and ensure exactly one application shell element
+  exists in the document, reusing an existing one.
+rationale: A single host keeps one authentication gate and one app instance per page.
+area: interface
+decisions:
+- DEC-0601

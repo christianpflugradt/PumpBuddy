@@ -1,0 +1,7 @@
+id: REQ-0663
+name: Password change failure feedback
+description: After a failed password save the screen must return to the read-only view and show the error message.
+rationale: The user learns why the change failed.
+area: access
+decisions:
+- DEC-0603

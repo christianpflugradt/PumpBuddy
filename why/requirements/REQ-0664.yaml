@@ -1,0 +1,5 @@
+id: REQ-0664
+name: Password drafts are not retained
+description: Leaving password edit mode must discard all three password drafts.
+rationale: Secrets must not linger in the UI.
+area: security

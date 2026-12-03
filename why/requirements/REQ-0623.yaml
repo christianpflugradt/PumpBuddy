@@ -1,0 +1,6 @@
+id: REQ-0623
+name: Password is masked and can be revealed
+description: The sign-in password field must be masked by default and a toggle button must switch between masked and visible,
+  updating its icon, label and title.
+rationale: Users on small screens need to verify what they typed without exposing it by default.
+area: access

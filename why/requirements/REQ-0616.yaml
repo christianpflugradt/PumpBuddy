@@ -1,0 +1,5 @@
+id: REQ-0616
+name: Logout tolerates request failure
+description: A failing logout request must not prevent the logout from completing.
+rationale: The user must always be able to leave the app, for example when offline.
+area: access

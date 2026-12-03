@@ -1,0 +1,7 @@
+id: REQ-0602
+name: Session probe on start
+description: On start the shell must check the session with a GET to the session endpoint that sends same-origin credentials.
+rationale: The browser-managed session decides whether the user may enter the app.
+area: access
+decisions:
+- DEC-0602

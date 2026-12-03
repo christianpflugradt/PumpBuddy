@@ -1,0 +1,6 @@
+id: REQ-0367
+name: Compatibility submissions must be valid
+description: Reconciling the variants of a station or the stations of an exercise variant must reject identifiers that are
+  not UUIDs or that contain duplicates as a validation error before changing anything.
+rationale: Malformed submissions must never alter stored compatibilities.
+area: catalog

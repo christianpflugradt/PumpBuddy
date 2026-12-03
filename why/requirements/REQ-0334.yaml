@@ -1,0 +1,8 @@
+id: REQ-0334
+name: New password has at least 8 characters
+description: A password change must be rejected (400 with a message at the API, nothing changed) when the new password has
+  fewer than 8 Unicode characters and accepted at exactly 8.
+rationale: Short passwords must not be accepted.
+area: access
+decisions:
+- DEC-0106

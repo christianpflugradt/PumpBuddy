@@ -1,0 +1,5 @@
+id: REQ-0409
+name: Favorite gym preference storage
+description: The favorite gym must be stored as one preference row per user and key, and clearing it must remove that row.
+rationale: The preference stays durable and user scoped.
+area: access

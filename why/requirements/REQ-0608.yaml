@@ -1,0 +1,6 @@
+id: REQ-0608
+name: Login request format
+description: Submitting credentials must POST a JSON body with the trimmed login and the unmodified password to the login
+  endpoint, sending same-origin credentials.
+rationale: Whitespace around a login is a typing slip while a password must be kept exact.
+area: access

@@ -1,0 +1,5 @@
+id: REQ-0455
+name: Capped expansion
+description: Expansion with a caller cap must drop loads above it and may return an empty list.
+rationale: A profile above the user's maximum simply offers nothing.
+area: catalog

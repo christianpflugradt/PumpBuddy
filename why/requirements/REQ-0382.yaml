@@ -1,0 +1,6 @@
+id: REQ-0382
+name: A selected gym must exist
+description: Reading the current version of a plan with a selected gym must report the gym as not found when it does not
+  exist for the user, and a blank gym identifier must be treated as no gym.
+rationale: Availability can only be assessed for a real gym of the user.
+area: catalog

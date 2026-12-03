@@ -1,0 +1,6 @@
+id: REQ-0364
+name: Station names are required and unique within a gym
+description: Creating or renaming a station must reject a blank name as a validation error, must store the trimmed name
+  and must fail as a conflict when another station of the same gym has that name.
+rationale: Stations of one gym must be distinguishable by name.
+area: catalog

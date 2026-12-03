@@ -1,0 +1,7 @@
+id: REQ-0453
+name: Formula expansion cap
+description: A formula must expand from its minimum in steps up to and including a cap of 300 kg when no caller cap applies.
+rationale: Expansion must terminate.
+area: catalog
+decisions:
+- DEC-0405

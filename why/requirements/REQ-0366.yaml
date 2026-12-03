@@ -1,0 +1,10 @@
+id: REQ-0366
+name: Station lifecycle restricts load profile changes and deletion
+description: A new station must start as a draft whose load profile may change, to a profile that is not inactive, and which
+  may be deleted; an active or inactive station may only be renamed and attempts to change its load profile or delete it
+  must be refused as a conflict.
+rationale: Active stations are referenced by history and must stay stable.
+area: catalog
+decisions:
+- DEC-0304
+- DEC-0406

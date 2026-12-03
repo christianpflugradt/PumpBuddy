@@ -1,0 +1,6 @@
+id: REQ-0373
+name: Allowed variants are unique within a plan
+description: A training plan definition must be rejected as a validation error when a variant identifier is blank or occurs
+  more than once in the plan.
+rationale: Option rows identify variants unambiguously.
+area: catalog

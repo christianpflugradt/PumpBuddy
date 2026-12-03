@@ -1,0 +1,5 @@
+id: REQ-0429
+name: Stationless options
+description: A stationless variant must appear as an option for any configured gym without a station.
+rationale: Bodyweight work needs no equipment.
+area: catalog

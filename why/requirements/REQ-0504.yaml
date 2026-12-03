@@ -1,0 +1,7 @@
+id: REQ-0504
+name: Missing average
+description: A missing average must classify as not enough data with the gray tone.
+rationale: No data must not look like a result.
+area: progression
+decisions:
+- DEC-0501

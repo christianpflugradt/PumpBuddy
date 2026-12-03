@@ -1,0 +1,8 @@
+id: REQ-0652
+name: Saved edit shows the new value
+description: After a successful save of display name, favorite gym or max load the screen must leave edit mode and show
+  the saved value.
+rationale: The user gets confirmation by seeing the result.
+area: access
+decisions:
+- DEC-0603

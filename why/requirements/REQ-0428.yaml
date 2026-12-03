@@ -1,0 +1,6 @@
+id: REQ-0428
+name: Station-bound options need compatibility
+description: A configured-gym option for a station-requiring variant must exist only for stations of that gym with an enabled
+  compatibility.
+rationale: Options must be realizable in the selected gym.
+area: catalog

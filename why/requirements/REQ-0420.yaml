@@ -1,0 +1,5 @@
+id: REQ-0420
+name: Missing active workout
+description: Updating, completing or cancelling an active workout that does not exist for the user must fail with not found.
+rationale: Callers distinguish missing from conflicting.
+area: workout

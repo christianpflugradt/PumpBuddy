@@ -1,0 +1,6 @@
+id: REQ-0607
+name: Offline start offers sign-in
+description: When the session check cannot reach the server the shell must show the sign-in form with the message 'Network
+  error. Please sign in when online.'.
+rationale: The user needs to know that connectivity, not credentials, is the problem.
+area: access

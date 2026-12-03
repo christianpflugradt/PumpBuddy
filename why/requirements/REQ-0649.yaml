@@ -1,0 +1,6 @@
+id: REQ-0649
+name: Settings profile fields
+description: The settings screen must show user login, registration date (long US date), display name, favorite gym, max
+  load in kg and a masked password, in that order.
+rationale: These are the profile attributes the user manages.
+area: access

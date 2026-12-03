@@ -1,0 +1,10 @@
+id: REQ-0345
+name: Exercise lifecycle restricts deletion and structure
+description: A new exercise must start as a draft; an exercise may be renamed in every status but deleted only while it
+  is a draft that no plan references; a variant may change its structure or be deleted only while it is a draft, otherwise
+  the request must be refused as a conflict.
+rationale: Historically relevant reference data must not be destroyed or reinterpreted.
+area: catalog
+decisions:
+- DEC-0304
+- DEC-0406

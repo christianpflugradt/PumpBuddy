@@ -1,0 +1,8 @@
+id: REQ-0377
+name: Save impact uses the save policy
+description: The assessment of whether a save creates a new version must apply the same validation and policy as the save
+  itself, and must report a missing plan as not found.
+rationale: The editor must warn about exactly the versions a save will create.
+area: catalog
+decisions:
+- DEC-0303

@@ -1,0 +1,5 @@
+id: REQ-0659
+name: Unchanged max load is not saved
+description: Saving an unchanged max load must close the editor without a save request.
+rationale: Saves must reflect a real change.
+area: access

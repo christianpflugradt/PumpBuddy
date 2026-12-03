@@ -1,0 +1,6 @@
+id: REQ-0645
+name: Draft-only changes keep the screen
+description: A state change that only touches the configurator draft or exit guard must keep the rendered screen instead
+  of rebuilding it.
+rationale: Rebuilding would drop focus and unsaved input.
+area: interface

@@ -1,0 +1,5 @@
+id: REQ-0325
+name: Display name is limited to 120 characters
+description: A profile update must reject a display name longer than 120 characters and accept one of exactly 120.
+rationale: Bounded input keeps the user interface and storage predictable.
+area: access

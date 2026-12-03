@@ -1,0 +1,5 @@
+id: REQ-0508
+name: Availability labels
+description: Availability must serialize as AVAILABLE and NOT_ENOUGH_DATA.
+rationale: The API and renderer share these identifiers.
+area: contract

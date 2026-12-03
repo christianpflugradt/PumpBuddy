@@ -1,0 +1,6 @@
+id: REQ-0422
+name: Workout keeps its plan version
+description: Updating and completing an active workout must stay bound to the plan version it started on even when a newer
+  version exists.
+rationale: Edits to a plan must not rewrite a running session.
+area: workout

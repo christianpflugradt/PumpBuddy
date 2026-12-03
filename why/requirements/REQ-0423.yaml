@@ -1,0 +1,7 @@
+id: REQ-0423
+name: Live plan guidance
+description: Guidance must be stored per plan and exercise outside plan versions and must survive new versions.
+rationale: Guidance is advisory and editable at any time.
+area: catalog
+decisions:
+- DEC-0407

@@ -1,0 +1,5 @@
+id: REQ-0605
+name: Missing session shows sign-in
+description: When the session check answers 401 the shell must show the sign-in form without an error message.
+rationale: An unauthenticated visit is a normal case, not an error.
+area: access

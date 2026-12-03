@@ -1,0 +1,6 @@
+id: REQ-0417
+name: Database enforces the single active workout
+description: The database must reject a second unfinished workout of one user, and completing the first must allow a new
+  one.
+rationale: Races between requests must not produce two active workouts.
+area: storage

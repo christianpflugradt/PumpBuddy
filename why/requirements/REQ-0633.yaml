@@ -1,0 +1,7 @@
+id: REQ-0633
+name: Configurator menu has no utility exits
+description: The side menu in configurator mode must not offer Settings, About or Log out.
+rationale: Leaving the configurator happens only through the neutral return entry.
+area: interface
+decisions:
+- DEC-0604

@@ -1,0 +1,5 @@
+id: REQ-0349
+name: Load profile definition has a known kind
+description: A load profile definition whose kind is neither fixed_list nor formula must be rejected as a validation error.
+rationale: Only the two kinds can be expanded into selectable loads.
+area: catalog

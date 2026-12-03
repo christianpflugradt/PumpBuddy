@@ -1,0 +1,6 @@
+id: REQ-0475
+name: Widening history scopes
+description: Historical lookup must support variant, gym and station equality and inequality scopes so wider scopes can
+  be queried in turn.
+rationale: Suggestions fall back step by step.
+area: progression

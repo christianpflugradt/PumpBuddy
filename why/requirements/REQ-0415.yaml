@@ -1,0 +1,5 @@
+id: REQ-0415
+name: Side-menu count saturation
+description: A side-menu count at the maximum integer must stay there when incremented.
+rationale: Counting must never overflow.
+area: access

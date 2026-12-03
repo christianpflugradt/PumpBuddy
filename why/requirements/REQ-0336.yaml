@@ -1,0 +1,6 @@
+id: REQ-0336
+name: Wrong current password is rejected generically
+description: A password change with a wrong current password must fail as a current-password mismatch, must not rotate the
+  secret and must count as a failed attempt.
+rationale: Re-authentication protects against use of a hijacked session.
+area: access

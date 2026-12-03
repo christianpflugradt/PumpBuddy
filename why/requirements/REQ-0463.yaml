@@ -1,0 +1,5 @@
+id: REQ-0463
+name: Malformed selection ids
+description: Optional selection ids that are not valid UUIDs must be stored as null instead of failing the write.
+rationale: Placeholders must not break saves.
+area: workout

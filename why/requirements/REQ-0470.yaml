@@ -1,0 +1,5 @@
+id: REQ-0470
+name: Baseline keys
+description: The historical baseline of an exercise must be the maximum score of the same variant and station.
+rationale: Comparisons must be like with like.
+area: progression

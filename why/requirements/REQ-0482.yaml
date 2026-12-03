@@ -1,0 +1,5 @@
+id: REQ-0482
+name: No HTTP dependency
+description: Persistence code must not reference the HTTP layer.
+rationale: Layers stay separable.
+area: engineering

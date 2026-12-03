@@ -1,0 +1,6 @@
+id: REQ-0469
+name: Score written at completion
+description: A performance score must be written only when the workout is completed and deterministically from the recorded
+  sets.
+rationale: Scores are completion results.
+area: progression

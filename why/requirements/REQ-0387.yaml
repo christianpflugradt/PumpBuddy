@@ -1,0 +1,9 @@
+id: REQ-0387
+name: Live guidance overlays the plan detail
+description: A plan detail must give each exercise its stored default guidance, give each variant its override when present
+  and otherwise the default as effective guidance, and take the repetition range and target sets of the variant from the
+  effective guidance.
+rationale: Advisory targets are live and must show the latest saved values.
+area: catalog
+decisions:
+- DEC-0305

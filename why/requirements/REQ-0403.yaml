@@ -1,0 +1,7 @@
+id: REQ-0403
+name: Session revocation records a reason
+description: Revoking a session must store the revocation time and the given reason on the session row.
+rationale: The reason distinguishes logout from credential rotation in audits.
+area: access
+decisions:
+- DEC-0403

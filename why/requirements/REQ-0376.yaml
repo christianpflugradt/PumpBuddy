@@ -1,0 +1,8 @@
+id: REQ-0376
+name: Only structural changes create a plan version
+description: Saving a training plan must create a new version when exercises are added, removed, replaced or reordered or
+  when an allowed variant is removed, and must update in place when only the name changes or variants are added.
+rationale: Workouts keep the plan context they started with, while harmless edits need no new version.
+area: catalog
+decisions:
+- DEC-0303

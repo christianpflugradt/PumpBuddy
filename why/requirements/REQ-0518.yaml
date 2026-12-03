@@ -1,0 +1,7 @@
+id: REQ-0518
+name: Station status labels
+description: Station statuses must serialize as new, active and inactive.
+rationale: They match persisted values.
+area: catalog
+decisions:
+- DEC-0406

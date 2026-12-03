@@ -1,0 +1,6 @@
+id: REQ-0346
+name: Persistence outcomes keep their meaning
+description: Conflicts and not-found outcomes reported by persistence for exercise and variant writes must reach the caller
+  as conflict and not found, and other persistence failures must stay internal failures.
+rationale: Callers must be able to tell a rule violation from a fault.
+area: catalog

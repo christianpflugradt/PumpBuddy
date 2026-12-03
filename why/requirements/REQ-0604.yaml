@@ -1,0 +1,6 @@
+id: REQ-0604
+name: Valid session mounts the app
+description: When the session check succeeds the shell must mount the app root and hand it the session user parsed from
+  the response.
+rationale: The app needs the profile for greetings, settings and preferences.
+area: access

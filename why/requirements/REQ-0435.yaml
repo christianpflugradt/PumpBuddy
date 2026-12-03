@@ -1,0 +1,5 @@
+id: REQ-0435
+name: Station detail load preview
+description: Station detail must expand the profile loads capped by the user's maximum load.
+rationale: Previews must match execution.
+area: catalog

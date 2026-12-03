@@ -1,0 +1,5 @@
+id: REQ-0636
+name: Log out always emits logout
+description: The Log out entry must emit the logout action regardless of the active screen.
+rationale: Logging out must never be swallowed as a 'current screen' entry.
+area: access

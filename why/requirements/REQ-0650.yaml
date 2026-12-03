@@ -1,0 +1,6 @@
+id: REQ-0650
+name: Settings fallbacks
+description: Without a session user the settings screen must show 'Unavailable' for profile values and 'Not set' for gym
+  and max load.
+rationale: An absent profile must not break the screen.
+area: access

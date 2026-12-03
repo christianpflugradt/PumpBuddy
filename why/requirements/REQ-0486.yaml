@@ -1,0 +1,5 @@
+id: REQ-0486
+name: Transaction begin failure
+description: A transaction that cannot start must return a persistence error instead of continuing.
+rationale: No partial write follows a failed begin.
+area: storage

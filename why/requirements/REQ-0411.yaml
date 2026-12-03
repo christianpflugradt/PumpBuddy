@@ -1,0 +1,5 @@
+id: REQ-0411
+name: Maximum load default
+description: A missing, blank, unparsable, non-positive or non-finite maximum load preference must read as 200 kg.
+rationale: Callers always get a usable cap.
+area: access

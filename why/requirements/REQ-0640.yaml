@@ -1,0 +1,6 @@
+id: REQ-0640
+name: Settings and About host the menu
+description: The Settings and About screens must each contain the side menu whose toggle opens it and whose entries emit
+  the navigation and logout actions.
+rationale: Every shell screen must allow navigating away.
+area: interface

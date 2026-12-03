@@ -1,0 +1,7 @@
+id: REQ-0462
+name: Free-mode workout storage
+description: A workout without gym must be stored with null gym and no workout mode column and must stay readable.
+rationale: The mode is derived, never duplicated.
+area: workout
+decisions:
+- DEC-0404

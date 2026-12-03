@@ -1,0 +1,6 @@
+id: REQ-0464
+name: Progress merge keeps rows
+description: Merging progress must not complete the current exercise and must not delete exercise rows omitted from the
+  payload.
+rationale: A partial payload must not destroy history.
+area: workout

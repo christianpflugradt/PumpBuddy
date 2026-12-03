@@ -1,0 +1,5 @@
+id: REQ-0454
+name: Minimum above cap
+description: An uncapped formula whose minimum exceeds 300 kg must fail with a conflict.
+rationale: The profile offers no usable load.
+area: catalog

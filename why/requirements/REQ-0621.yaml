@@ -1,0 +1,8 @@
+id: REQ-0621
+name: No credential persistence in the renderer
+description: The renderer must not store passwords or session tokens in web storage and must not send authorization or cookie
+  headers itself; authentication relies on same-origin credentials.
+rationale: Scripts must never be able to read a session secret.
+area: security
+decisions:
+- DEC-0602

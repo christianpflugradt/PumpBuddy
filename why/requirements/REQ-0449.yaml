@@ -1,0 +1,8 @@
+id: REQ-0449
+name: Definition shape in the database
+description: The database must reject a profile whose definition has an unknown kind, an empty value list or a formula step
+  that is not positive.
+rationale: Malformed definitions would fail later expansion.
+area: storage
+decisions:
+- DEC-0405

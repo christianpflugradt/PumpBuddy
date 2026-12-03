@@ -1,0 +1,6 @@
+id: REQ-0611
+name: Generic sign-in failure message
+description: Any other failed login response, or a failed login request, must show 'Unable to sign in. Try again.' on the
+  sign-in form.
+rationale: Server or network faults must not be reported as wrong credentials.
+area: access

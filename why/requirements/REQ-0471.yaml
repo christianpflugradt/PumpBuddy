@@ -1,0 +1,5 @@
+id: REQ-0471
+name: Baseline window bounds
+description: The baseline window must include its lower bound and exclude its upper bound.
+rationale: Boundaries must be unambiguous.
+area: progression

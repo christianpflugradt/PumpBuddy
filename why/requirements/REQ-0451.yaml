@@ -1,0 +1,7 @@
+id: REQ-0451
+name: Loads sorted and distinct
+description: Expanded profile loads must be kilograms, sorted ascending without duplicates.
+rationale: Callers snap to a clean list.
+area: catalog
+decisions:
+- DEC-0405

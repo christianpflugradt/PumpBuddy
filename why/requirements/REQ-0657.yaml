@@ -1,0 +1,5 @@
+id: REQ-0657
+name: Max load validation
+description: A max load must be a whole number from 100 to 999 kg, otherwise an inline message is shown and no save is requested.
+rationale: Only plausible values may bound suggested loads.
+area: access

@@ -1,0 +1,5 @@
+id: REQ-0619
+name: Disconnected shell ignores events
+description: A shell element removed from the document must stop reacting to the unauthorized and logout events.
+rationale: Detached elements must not trigger sessions checks or logout requests.
+area: interface

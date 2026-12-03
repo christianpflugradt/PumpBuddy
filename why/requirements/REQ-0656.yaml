@@ -1,0 +1,6 @@
+id: REQ-0656
+name: Favorite gym choices
+description: The favorite gym editor must offer all gyms plus 'No favorite gym' and allow saving only when the selection
+  differs from the current one.
+rationale: Avoids pointless saves and allows clearing.
+area: access

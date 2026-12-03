@@ -1,0 +1,5 @@
+id: REQ-0452
+name: Pound conversion
+description: Profile values in LBS must be converted to kilograms with the factor 0.45359237.
+rationale: Canonical loads are kilograms.
+area: catalog

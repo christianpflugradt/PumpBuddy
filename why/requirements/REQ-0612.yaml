@@ -1,0 +1,6 @@
+id: REQ-0612
+name: Sign-in form locked while submitting
+description: While a login request is pending the sign-in form must disable its fields and its submit button, and enable
+  them again once the attempt fails.
+rationale: This prevents duplicate submissions and shows progress.
+area: access

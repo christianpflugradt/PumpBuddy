@@ -1,0 +1,5 @@
+id: REQ-0651
+name: Registration date is read-only
+description: The registration date row must offer no edit control.
+rationale: The date is a fact, not a preference.
+area: access

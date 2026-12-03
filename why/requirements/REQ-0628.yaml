@@ -1,0 +1,6 @@
+id: REQ-0628
+name: Sign-in loading presentation
+description: In the loading state the sign-in form must disable fields, toggle and submit button, and label the button 'Signing
+  in...'.
+rationale: The user sees that the attempt is in progress.
+area: access

@@ -1,0 +1,8 @@
+id: REQ-0654
+name: Failed save keeps the edit open
+description: When a save of display name, favorite gym or max load fails the screen must stay in edit mode with the draft
+  and show the error message.
+rationale: The user can retry without retyping.
+area: access
+decisions:
+- DEC-0603

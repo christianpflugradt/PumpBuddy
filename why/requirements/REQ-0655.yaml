@@ -1,0 +1,5 @@
+id: REQ-0655
+name: Display name must not be blank
+description: A blank display name must not be savable.
+rationale: Every account needs a name to show.
+area: access

@@ -1,0 +1,6 @@
+id: REQ-0328
+name: Favorite gym can be cleared
+description: A profile update must be able to clear the favorite gym, after which the session reports none, and an update
+  that leaves the favorite gym out must keep the stored value.
+rationale: Users must be able to undo a preference without side effects on omitted fields.
+area: access

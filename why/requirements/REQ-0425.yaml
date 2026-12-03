@@ -1,0 +1,8 @@
+id: REQ-0425
+name: Guidance validated before write
+description: Guidance with non-positive values, an inverted repetition range or duplicate identifiers must be refused with
+  a conflict before anything is written.
+rationale: Bad guidance must not corrupt stored state.
+area: catalog
+decisions:
+- DEC-0407

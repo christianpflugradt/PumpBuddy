@@ -1,0 +1,5 @@
+id: REQ-0615
+name: Logout request
+description: Logging out must POST to the logout endpoint with same-origin credentials.
+rationale: The server must invalidate the session, not only the page.
+area: access

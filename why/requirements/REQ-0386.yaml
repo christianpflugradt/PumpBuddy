@@ -1,0 +1,7 @@
+id: REQ-0386
+name: A plan is executable when every exercise is
+description: A plan with a selected gym must be executable with status green and a summary only when it has at least one
+  exercise and every exercise has an executable variant, and otherwise be not executable with status red and a summary counting
+  exercises without one.
+rationale: A workout may only start where every exercise can be realized.
+area: catalog

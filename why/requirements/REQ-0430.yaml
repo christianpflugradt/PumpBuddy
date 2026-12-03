@@ -1,0 +1,5 @@
+id: REQ-0430
+name: Option loads capped by maximum load
+description: Station profile loads offered in options must not exceed the user's maximum load.
+rationale: Users must not be offered loads they cannot lift.
+area: catalog

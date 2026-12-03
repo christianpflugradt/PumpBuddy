@@ -1,0 +1,5 @@
+id: REQ-0644
+name: Start screen receives the session user
+description: The app root must pass the session user to the start screen so that it can greet the user.
+rationale: The greeting makes the app personal.
+area: interface

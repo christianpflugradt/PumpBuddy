@@ -1,0 +1,5 @@
+id: REQ-0509
+name: Tone order
+description: Tones must rank GREEN, YELLOW, RED, GRAY, with unknown tones last.
+rationale: Listings use one order.
+area: progression

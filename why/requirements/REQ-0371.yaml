@@ -1,0 +1,6 @@
+id: REQ-0371
+name: Plan exercises are unique and non-blank
+description: A training plan definition must be rejected as a validation error when an exercise identifier is blank or occurs
+  twice.
+rationale: An exercise can appear in a plan once.
+area: catalog

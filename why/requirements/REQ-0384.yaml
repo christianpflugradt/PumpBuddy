@@ -1,0 +1,6 @@
+id: REQ-0384
+name: Variant availability follows station compatibility
+description: In a plan detail with a selected gym a variant must be available when it needs no station or has at least one
+  compatible station, otherwise not available, and only available station-requiring variants may list their stations.
+rationale: Users must see which variants they can really perform in the gym.
+area: catalog

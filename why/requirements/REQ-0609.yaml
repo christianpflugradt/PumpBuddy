@@ -1,0 +1,5 @@
+id: REQ-0609
+name: Blank login is never sent
+description: A submission whose login is empty after trimming must not call the backend and must show 'Login is required.'.
+rationale: Rejecting it locally avoids a pointless request.
+area: access

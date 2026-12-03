@@ -1,0 +1,5 @@
+id: REQ-0610
+name: Rejected credentials message
+description: A 401 answer to a login request must show 'Invalid login or password.' on the sign-in form.
+rationale: The user must learn that the credentials were wrong without revealing which one.
+area: access

@@ -1,0 +1,7 @@
+id: REQ-0437
+name: Cross-user references rejected
+description: The database must reject a reference from one user's row to another user's row through composite foreign keys.
+rationale: Isolation must hold below the repository layer.
+area: storage
+decisions:
+- DEC-0401

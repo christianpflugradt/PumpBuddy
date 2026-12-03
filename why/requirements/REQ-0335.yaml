@@ -1,0 +1,5 @@
+id: REQ-0335
+name: New access key must be confirmed
+description: A password change must reject a confirmation that differs from the new password as a validation error.
+rationale: Typing errors must not lock a user out of their account.
+area: access

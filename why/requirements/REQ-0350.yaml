@@ -1,0 +1,6 @@
+id: REQ-0350
+name: Fixed list definitions need values
+description: A fixed_list definition must be rejected as a validation error when it has no values, an empty list of values
+  or any min or step.
+rationale: A fixed list must name its loads and nothing else.
+area: catalog

@@ -1,0 +1,7 @@
+id: REQ-0438
+name: Repository entry points take a user
+description: Repository entry points must require a user id and no entry point may fall back to a default user.
+rationale: A forgotten user id must not leak data.
+area: security
+decisions:
+- DEC-0401

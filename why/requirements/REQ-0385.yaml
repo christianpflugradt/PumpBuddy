@@ -1,0 +1,6 @@
+id: REQ-0385
+name: Exercise execution status is green, yellow or red
+description: The execution status of a plan exercise must be green when all configured variants are executable, yellow when
+  only some are and red when none is or none is configured.
+rationale: The traffic light summarizes realizability at a glance.
+area: catalog

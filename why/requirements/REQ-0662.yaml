@@ -1,0 +1,8 @@
+id: REQ-0662
+name: Password change success feedback
+description: After a successful password save the screen must return to the masked read-only view and show 'Password updated
+  successfully.'.
+rationale: The user needs confirmation.
+area: access
+decisions:
+- DEC-0603

@@ -1,0 +1,5 @@
+id: REQ-0485
+name: Error classification
+description: Logged errors must carry a kind naming the sqlx error class and the SQLSTATE or none.
+rationale: Operators separate pool, decode and constraint failures.
+area: engineering

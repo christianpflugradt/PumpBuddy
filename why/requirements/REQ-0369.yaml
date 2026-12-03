@@ -1,0 +1,6 @@
+id: REQ-0369
+name: Compatibility is replaced as a complete selection
+description: Reconciling compatibilities must replace the enabled set of a station or variant by the submitted set in one
+  atomic step, must reject identifiers of other users without changing the stored set and must return the resulting selection.
+rationale: A partial result would leave workouts with inconsistent equipment options.
+area: catalog

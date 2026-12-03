@@ -1,0 +1,6 @@
+id: REQ-0625
+name: Form submit emits auth-submit
+description: Submitting the sign-in form with a login must emit a pb-ui-action auth-submit event carrying the trimmed login
+  and the password.
+rationale: The gate performs the request while the form stays free of backend code.
+area: access

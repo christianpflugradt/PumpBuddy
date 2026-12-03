@@ -1,0 +1,7 @@
+id: REQ-0502
+name: Yellow tone in the stable band
+description: An average from 0.95 through 1.03 inclusive must classify as available with the yellow tone.
+rationale: Stable performance is a band.
+area: progression
+decisions:
+- DEC-0501

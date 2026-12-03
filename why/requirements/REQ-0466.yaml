@@ -1,0 +1,5 @@
+id: REQ-0466
+name: Completion times preserved
+description: Merging must keep completion times of other exercises and sets.
+rationale: Timestamps record when work happened.
+area: workout

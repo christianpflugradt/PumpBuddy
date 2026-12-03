@@ -1,0 +1,6 @@
+id: REQ-0340
+name: Access keys are stored as salted Argon2 hashes
+description: Access keys must be stored and verified only as Argon2 hashes with a random salt per hash, so that equal keys
+  yield different hashes and verification accepts only the original key.
+rationale: Stored keys must resist offline guessing.
+area: security

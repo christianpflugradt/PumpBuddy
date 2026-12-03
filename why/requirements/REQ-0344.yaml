@@ -1,0 +1,8 @@
+id: REQ-0344
+name: Exercises and variants are user- and parent-scoped
+description: Reading, changing or deleting an exercise must find only exercises of the authenticated user, and a variant
+  must be found only under its own exercise; anything else must be reported as not found.
+rationale: Users must not see or probe data of other users or mismatched parents.
+area: catalog
+decisions:
+- DEC-0401

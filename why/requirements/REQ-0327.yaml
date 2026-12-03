@@ -1,0 +1,8 @@
+id: REQ-0327
+name: Favorite gym must belong to the user
+description: A profile update must reject a favorite gym that does not exist for the user as a validation error and must
+  leave the stored preference unchanged.
+rationale: Users must not reference or probe gyms of other users.
+area: access
+decisions:
+- DEC-0401

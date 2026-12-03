@@ -1,0 +1,5 @@
+id: REQ-0653
+name: Discard restores previous value
+description: Discarding an edit of display name, favorite gym or max load must leave edit mode and show the previous value.
+rationale: Users can back out without side effects.
+area: access

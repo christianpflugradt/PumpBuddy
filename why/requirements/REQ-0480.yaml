@@ -1,0 +1,7 @@
+id: REQ-0480
+name: Station profile loads user scoped
+description: Station profile loads must be returned only for a station of the user, optionally of a given gym.
+rationale: Isolation.
+area: security
+decisions:
+- DEC-0401

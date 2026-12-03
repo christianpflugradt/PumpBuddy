@@ -1,0 +1,7 @@
+id: REQ-0332
+name: Malformed middle-click counts read as zero
+description: Stored side-menu counts that are blank, malformed, not a JSON object or hold a negative or non-integer count
+  must read as zero counts and be replaced by well-formed counts on the next increment, and a missing field must count as
+  zero.
+rationale: A damaged preference must never break the session.
+area: access

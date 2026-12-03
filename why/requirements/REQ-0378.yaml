@@ -1,0 +1,8 @@
+id: REQ-0378
+name: Save passes the version decision to persistence
+description: Saving an existing plan must pass the decided version flag to persistence and must report a missing plan as
+  not found.
+rationale: The decision of the application layer must be the one that is stored.
+area: catalog
+decisions:
+- DEC-0303

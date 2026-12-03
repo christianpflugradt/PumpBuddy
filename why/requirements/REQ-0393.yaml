@@ -1,0 +1,6 @@
+id: REQ-0393
+name: Build timestamps render as UTC minutes
+description: A build timestamp given as RFC 3339 or as Unix epoch seconds must render as `YYYY-MM-DD HH:MM UTC` in UTC,
+  an already rendered value must be kept and anything else must render as 1970-01-01 00:00 UTC.
+rationale: The About screen needs one unambiguous timestamp format.
+area: delivery

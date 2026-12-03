@@ -1,0 +1,6 @@
+id: REQ-0388
+name: Variant options follow the workout's plan version
+description: Listing the variant options of a plan for a gym must use the plan version of the given active workout when
+  an active workout identifier is supplied, and the latest version when it is blank or absent.
+rationale: A running workout must keep the plan context it started with.
+area: catalog

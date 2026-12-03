@@ -1,0 +1,6 @@
+id: REQ-0648
+name: Unknown variant shows unavailable context
+description: Opening a variant detail whose variant is unknown must still render the screen and show that the variant context
+  is unavailable.
+rationale: A stale link must degrade gracefully.
+area: interface

@@ -1,0 +1,5 @@
+id: REQ-0627
+name: Sign-in error display
+description: The sign-in form must show the error message given in its state.
+rationale: Failures must be visible where the user acts.
+area: access

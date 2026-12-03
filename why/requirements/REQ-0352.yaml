@@ -1,0 +1,6 @@
+id: REQ-0352
+name: Unit and definition change together
+description: An update of a load profile must supply weight unit and definition both or neither; supplying only one must
+  be rejected as a validation error.
+rationale: A definition is only meaningful in its unit.
+area: catalog

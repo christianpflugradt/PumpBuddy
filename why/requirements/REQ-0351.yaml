@@ -1,0 +1,6 @@
+id: REQ-0351
+name: Formula definitions need a minimum and a positive step
+description: A formula definition must be rejected as a validation error when min or step is missing, when it carries values,
+  when min is negative or when step is not greater than zero.
+rationale: A formula that cannot enumerate loads would break weight selection.
+area: catalog

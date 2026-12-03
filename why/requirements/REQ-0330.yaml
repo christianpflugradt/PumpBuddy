@@ -1,0 +1,6 @@
+id: REQ-0330
+name: Profile update returns the stored profile
+description: A profile update must persist display name, favorite gym and maximum load and return the resulting session,
+  which later session reads must repeat.
+rationale: The settings screen must show what is actually stored.
+area: access

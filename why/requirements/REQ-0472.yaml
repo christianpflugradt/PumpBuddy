@@ -1,0 +1,5 @@
+id: REQ-0472
+name: Baseline fallback
+description: The baseline must fall back to 180 days when the last 30 days hold no score.
+rationale: Long pauses still compare.
+area: progression

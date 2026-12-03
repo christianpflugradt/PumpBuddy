@@ -1,0 +1,6 @@
+id: REQ-0483
+name: Failures located in logs
+description: A failed SQL operation must be logged with an operation name from its caller module and line and an entity
+  name inferred from the module.
+rationale: Operators find the failing statement.
+area: engineering

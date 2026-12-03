@@ -1,0 +1,9 @@
+id: REQ-0339
+name: Password change revokes every session
+description: A successful password change must revoke all sessions of the user, including the one that issued the change,
+  with the reason password_change in the transaction that rotates the secret.
+rationale: A changed password must end all existing access immediately.
+area: security
+decisions:
+- DEC-0301
+- DEC-0403

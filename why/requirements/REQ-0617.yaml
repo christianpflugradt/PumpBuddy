@@ -1,0 +1,5 @@
+id: REQ-0617
+name: Logout event returns to sign-in
+description: On the logout event the shell must log out, discard the mounted app and run the session check again.
+rationale: No data of the previous user may remain visible after logout.
+area: access

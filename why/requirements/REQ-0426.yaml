@@ -1,0 +1,5 @@
+id: REQ-0426
+name: Every plan exercise has a variant
+description: Saving or creating a plan must fail with a conflict when an exercise lists no allowed variant.
+rationale: An exercise without variant cannot be executed.
+area: catalog

@@ -1,0 +1,8 @@
+id: REQ-0380
+name: Replacing overrides needs confirmation of their count
+description: Saving guidance for a plan that has variant overrides must be rejected as a validation error unless the submitted
+  replace_existing_variant_override_count equals the stored override count, and nothing may be persisted on rejection.
+rationale: An editor must not silently discard overrides that changed since it loaded them.
+area: catalog
+decisions:
+- DEC-0305

@@ -1,0 +1,6 @@
+id: REQ-0363
+name: Gym list carries metadata and lists the favorite first
+description: The gym list must carry station count and last visit for each gym and must place the favorite gym of the user
+  first, then the others by name ignoring case.
+rationale: Users find their usual gym quickly.
+area: catalog

@@ -1,0 +1,5 @@
+id: REQ-0658
+name: Unset max load display
+description: An unset max load must show 'Not set' and start the editor empty.
+rationale: No value is invented for the user.
+area: access

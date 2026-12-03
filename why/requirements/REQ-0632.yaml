@@ -1,0 +1,8 @@
+id: REQ-0632
+name: Configurator navigation menu entries
+description: The side menu in configurator mode must list Back to Workout first, then Load Profiles, Exercises, Training
+  Plans and Gyms, each emitting its own navigation action.
+rationale: The configurator has its own sections.
+area: interface
+decisions:
+- DEC-0604

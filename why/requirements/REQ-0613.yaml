@@ -1,0 +1,5 @@
+id: REQ-0613
+name: Successful login opens the app
+description: After a successful login the shell must load the session user and mount the app root with it.
+rationale: The user lands in the app with the profile of the account that just signed in.
+area: access

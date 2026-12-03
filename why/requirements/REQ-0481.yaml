@@ -1,0 +1,7 @@
+id: REQ-0481
+name: No ORM
+description: The backend must access PostgreSQL through sqlx with explicit SQL and declare no ORM dependency.
+rationale: Explicit SQL keeps behavior reviewable.
+area: engineering
+decisions:
+- DEC-0408

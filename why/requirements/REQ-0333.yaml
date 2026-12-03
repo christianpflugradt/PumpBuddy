@@ -1,0 +1,6 @@
+id: REQ-0333
+name: Password change requires all three fields
+description: A password change must reject an empty current password, new password or confirmation as a validation error
+  naming the field.
+rationale: An incomplete submission cannot be a deliberate change of the access key.
+area: access

@@ -1,0 +1,6 @@
+id: REQ-0603
+name: Loading placeholder while verifying
+description: While the session is being verified the shell must show a loading placeholder and neither the app nor the sign-in
+  form.
+rationale: Showing neither avoids flashing app data or a login form to a user who is already signed in.
+area: access

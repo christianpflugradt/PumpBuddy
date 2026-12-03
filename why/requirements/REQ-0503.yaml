@@ -1,0 +1,7 @@
+id: REQ-0503
+name: Green tone above the upper threshold
+description: An average above 1.03 must classify as available with the green tone.
+rationale: Higher sessions need a distinct category.
+area: progression
+decisions:
+- DEC-0501

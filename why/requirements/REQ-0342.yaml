@@ -1,0 +1,6 @@
+id: REQ-0342
+name: Entity name is required and trimmed
+description: Creating, renaming or updating an exercise, an exercise variant, a load profile or a gym must reject a blank
+  name as a validation error and must store the name without leading and trailing whitespace.
+rationale: Entries are identified to the user by their name.
+area: catalog

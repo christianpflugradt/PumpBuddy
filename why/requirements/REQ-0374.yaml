@@ -1,0 +1,6 @@
+id: REQ-0374
+name: Allowed variants belong to their exercise
+description: A training plan definition must be rejected as a validation error unless every allowed variant belongs to its
+  submitted exercise and to the user, and nothing may be persisted.
+rationale: Plans must not reference foreign or mismatched reference data.
+area: catalog

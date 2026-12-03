@@ -1,0 +1,6 @@
+id: REQ-0614
+name: Only the submit action triggers login
+description: The auth gate must start a login request only for the auth-submit action of the sign-in form and ignore other
+  UI actions.
+rationale: Stray form actions such as the password toggle must not send credentials.
+area: access

@@ -1,0 +1,9 @@
+id: REQ-0359
+name: Gym lifecycle
+description: A created gym must be stored with status new (draft), may be renamed in every status without changing it, and
+  may be deleted only while it is a draft, otherwise the deletion must be refused as a conflict.
+rationale: Gyms referenced by history must stay stable.
+area: catalog
+decisions:
+- DEC-0304
+- DEC-0406

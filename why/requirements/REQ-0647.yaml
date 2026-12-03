@@ -1,0 +1,5 @@
+id: REQ-0647
+name: Settings screen is fed from state
+description: The app root must pass the session user and the known gyms to the settings screen.
+rationale: Settings show the profile and the gym choices.
+area: interface

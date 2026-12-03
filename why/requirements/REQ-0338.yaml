@@ -1,0 +1,6 @@
+id: REQ-0338
+name: Password change replaces the access key
+description: A successful password change must replace the active secret with a freshly salted hash of the new password,
+  after which only the new password verifies, and must clear the failure state of that user.
+rationale: The old key must stop working and the user must not stay penalized for earlier typos.
+area: access

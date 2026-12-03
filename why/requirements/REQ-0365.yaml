@@ -1,0 +1,9 @@
+id: REQ-0365
+name: Stations need a usable load profile
+description: A station must be created with a load profile of the same user that is not inactive; any other profile must
+  be reported as not found.
+rationale: A station defines the loads of an exercise and needs a live profile.
+area: catalog
+decisions:
+- DEC-0304
+- DEC-0406

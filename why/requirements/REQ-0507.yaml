@@ -1,0 +1,5 @@
+id: REQ-0507
+name: Tone labels
+description: Tones must serialize as GREEN, YELLOW, RED and GRAY.
+rationale: The API and renderer share these identifiers.
+area: contract

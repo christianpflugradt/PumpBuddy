@@ -1,0 +1,11 @@
+id: REQ-0353
+name: Load profile lifecycle restricts definition changes and deletion
+description: A new load profile must be stored as a draft with the definition of its kind that may be changed and deleted
+  unless a station references it; an active or inactive profile may only be renamed, and attempts to change its unit or
+  definition or to delete it must be refused as a conflict.
+rationale: Active profiles are referenced by history and must stay stable.
+area: catalog
+decisions:
+- DEC-0304
+- DEC-0405
+- DEC-0406

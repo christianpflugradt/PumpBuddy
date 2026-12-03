@@ -1,0 +1,5 @@
+id: REQ-0624
+name: Password manager hints
+description: The sign-in form must mark the login field as username and the password field as current-password.
+rationale: Password managers can fill the form reliably.
+area: access

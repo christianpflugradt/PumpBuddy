@@ -1,0 +1,9 @@
+id: REQ-0348
+name: Load profile and gym names are unique per user
+description: Creating or renaming a load profile or a gym must fail as a conflict when the same user already has another
+  entry of that kind with the same name after trimming and ignoring case, while a different user may use that name and an
+  entry may keep its own name.
+rationale: Duplicate names would make entries indistinguishable for the user.
+area: catalog
+decisions:
+- DEC-0401

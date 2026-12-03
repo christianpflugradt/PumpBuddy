@@ -1,0 +1,5 @@
+id: REQ-0465
+name: Reopening an exercise
+description: Reopening an earlier exercise must clear its completion time, and advancing again must write a new one.
+rationale: Completion reflects the last pass.
+area: workout

@@ -1,0 +1,5 @@
+id: REQ-0641
+name: Each view state selects its screen
+description: The app root must render the screen that belongs to the current view state.
+rationale: The view state is the single source of truth for what the user sees.
+area: interface

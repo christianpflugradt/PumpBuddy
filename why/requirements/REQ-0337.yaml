@@ -1,0 +1,9 @@
+id: REQ-0337
+name: Wrong current passwords are throttled
+description: Current-password failures must be counted per user in a namespace separate from login attempts with the same
+  threshold and lockout as login, and while locked every change must fail as a current-password mismatch even with the correct
+  password.
+rationale: A stolen session must not be usable to guess the current password.
+area: security
+decisions:
+- DEC-0302

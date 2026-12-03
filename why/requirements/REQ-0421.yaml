@@ -1,0 +1,6 @@
+id: REQ-0421
+name: Immutable ordered plan versions
+description: A structural plan save must create the next version number holding its exercises in the saved order and leave
+  earlier versions untouched.
+rationale: Workouts reference concrete versions.
+area: catalog

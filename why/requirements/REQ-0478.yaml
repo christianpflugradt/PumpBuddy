@@ -1,0 +1,5 @@
+id: REQ-0478
+name: Repetition progression history
+description: History samples must come from earlier workouts of the same variant, station, side and set index, newest first.
+rationale: Weighted progression needs recent samples.
+area: progression

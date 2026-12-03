@@ -1,0 +1,6 @@
+id: REQ-0643
+name: Missing workout plan fallback
+description: When a workout screen is requested without a workout plan the app root must show the start screen with the
+  message 'Unable to render the workout plan.'.
+rationale: The user must not land on a broken screen.
+area: interface

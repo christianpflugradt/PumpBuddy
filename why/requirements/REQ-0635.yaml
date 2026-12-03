@@ -1,0 +1,7 @@
+id: REQ-0635
+name: Navigation entry closes menu and emits action
+description: Choosing another entry must close the menu and emit one pb-ui-action event carrying the entry's action.
+rationale: The shell routes on the action while the menu holds only its own open state.
+area: interface
+decisions:
+- DEC-0601

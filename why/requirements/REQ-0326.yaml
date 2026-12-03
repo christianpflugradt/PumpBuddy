@@ -1,0 +1,5 @@
+id: REQ-0326
+name: Favorite gym must be a UUID
+description: A profile update that sets a favorite gym must reject a blank or non-UUID value as a validation error.
+rationale: Malformed identifiers must not reach persistence.
+area: access

@@ -1,0 +1,5 @@
+id: REQ-0639
+name: Escape closes the menu
+description: While open, pressing Escape must close the menu.
+rationale: Keyboard users need a way out.
+area: interface

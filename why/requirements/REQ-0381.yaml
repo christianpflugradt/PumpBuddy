@@ -1,0 +1,6 @@
+id: REQ-0381
+name: Plans are visible only to their owner
+description: Reading a training plan must report a plan that is not in the list of the user as not found before loading
+  any detail, and an unknown version number as version not found.
+rationale: Plans belong to one user and unowned ids must not be probed.
+area: catalog

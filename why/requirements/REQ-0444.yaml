@@ -1,0 +1,7 @@
+id: REQ-0444
+name: Lifecycle status values
+description: Status of exercises, variants, gyms, load profiles and stations must be limited to new, active and inactive.
+rationale: Lifecycle rules depend on a closed set.
+area: storage
+decisions:
+- DEC-0406

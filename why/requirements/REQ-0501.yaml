@@ -1,0 +1,7 @@
+id: REQ-0501
+name: Red tone below the lower threshold
+description: An average below 0.95 must classify as available with the red tone.
+rationale: Lower sessions need a distinct category.
+area: progression
+decisions:
+- DEC-0501

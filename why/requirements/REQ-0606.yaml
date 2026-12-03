@@ -1,0 +1,6 @@
+id: REQ-0606
+name: Unverifiable session offers sign-in
+description: When the session check fails with any status other than 401 the shell must show the sign-in form with the message
+  'Unable to verify session. Please sign in.'.
+rationale: The user can still recover by signing in when the check is inconclusive.
+area: access

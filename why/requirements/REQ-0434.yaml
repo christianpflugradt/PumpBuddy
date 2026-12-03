@@ -1,0 +1,5 @@
+id: REQ-0434
+name: Gym detail projection
+description: Gym detail must group variants by exercise with sorted station options and omit disabled compatibilities.
+rationale: Users see what the gym supports.
+area: catalog

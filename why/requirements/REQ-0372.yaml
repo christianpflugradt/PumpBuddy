@@ -1,0 +1,5 @@
+id: REQ-0372
+name: Each plan exercise needs an allowed variant
+description: A training plan definition must be rejected as a validation error when an exercise has no allowed variant.
+rationale: A plan exercise without options could never be performed.
+area: catalog

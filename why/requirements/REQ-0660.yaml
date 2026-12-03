@@ -1,0 +1,5 @@
+id: REQ-0660
+name: Password minimum length
+description: A new password shorter than 8 characters must show a message and block saving.
+rationale: Weak passwords are rejected early.
+area: security

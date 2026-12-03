@@ -1,0 +1,5 @@
+id: REQ-0661
+name: Password confirmation must match
+description: A confirmation that differs from the new password must show a message and block saving.
+rationale: Prevents locking oneself out with a typo.
+area: security

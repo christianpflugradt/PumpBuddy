@@ -1,0 +1,6 @@
+id: REQ-0630
+name: Workout navigation menu entries
+description: The side menu in workout mode must list, in this order, Workout, Progress, History, Exercises, Training Plans,
+  Gyms, Configurator, Settings, About and Log out, grouped with dividers.
+rationale: A stable order builds muscle memory.
+area: interface

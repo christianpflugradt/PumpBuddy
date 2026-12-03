@@ -1,0 +1,7 @@
+id: REQ-0618
+name: Unauthorized event returns to sign-in
+description: On the unauthorized event the shell must discard the mounted app and run the session check again.
+rationale: An expired session anywhere in the app must lead the user back to the sign-in flow.
+area: access
+decisions:
+- DEC-0602

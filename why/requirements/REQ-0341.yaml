@@ -1,0 +1,8 @@
+id: REQ-0341
+name: Secrets never appear in results
+description: The authenticated session returned by the application services must contain no access key, key hash, session
+  token or token hash.
+rationale: Profile data is serialized to the client and must not carry secrets.
+area: security
+test_exemption: 'Structural property: the AuthenticatedSession type has no secret fields, which the compiler enforces for
+  every construction.'

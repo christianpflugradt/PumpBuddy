@@ -1,0 +1,5 @@
+id: REQ-0638
+name: Outside press closes the menu
+description: While open, a pointer press outside the panel and toggle must close the menu.
+rationale: Dismissing by tapping away is expected on touch devices.
+area: interface

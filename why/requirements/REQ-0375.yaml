@@ -1,0 +1,6 @@
+id: REQ-0375
+name: Guidance is validated before saving
+description: Submitted guidance must be rejected as a validation error before anything is persisted when a value is not
+  positive, a minimum repetition count exceeds the maximum, or an exercise or variant identifier is blank or repeated.
+rationale: Invalid targets must not be stored.
+area: catalog

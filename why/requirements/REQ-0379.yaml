@@ -1,0 +1,8 @@
+id: REQ-0379
+name: Guidance is stored live after the definition
+description: When a create or save request carries guidance, it must be stored for the plan after the definition, and when
+  it carries none the stored guidance must stay untouched.
+rationale: Guidance is mutable advice outside the immutable versions.
+area: catalog
+decisions:
+- DEC-0305

@@ -1,0 +1,5 @@
+id: REQ-0634
+name: Active entry only closes the menu
+description: The menu entry of the screen currently shown must close the menu and emit no navigation event.
+rationale: Navigating to the current screen would reset it for no gain.
+area: interface

@@ -1,0 +1,8 @@
+id: REQ-0424
+name: Sparse variant overrides
+description: A variant override must be stored only when its values differ from the exercise default, and an all-null override
+  of non-null defaults must be kept.
+rationale: Row presence is what means overriding.
+area: catalog
+decisions:
+- DEC-0407

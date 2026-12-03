@@ -1,0 +1,6 @@
+id: REQ-0622
+name: Sign-in form content
+description: The sign-in form must offer a login field, a password field and a Sign in submit button inside a region labelled
+  'Sign in'.
+rationale: These are the minimum controls to authenticate.
+area: access

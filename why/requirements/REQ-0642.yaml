@@ -1,0 +1,5 @@
+id: REQ-0642
+name: Empty app root without state
+description: The app root must render nothing while it has no state.
+rationale: Nothing may be shown before state exists.
+area: interface

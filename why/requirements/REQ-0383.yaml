@@ -1,0 +1,6 @@
+id: REQ-0383
+name: Execution metadata needs the current version and a gym
+description: A plan detail must carry execution status, availability and compatible stations only for the current version
+  with a selected gym, and must omit them otherwise.
+rationale: Historical versions and gym-less views have no executable meaning.
+area: catalog

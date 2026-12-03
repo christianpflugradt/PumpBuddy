@@ -1,0 +1,5 @@
+id: REQ-0370
+name: Training plan name is required
+description: Creating or saving a training plan must reject a blank name as a validation error without persisting anything.
+rationale: Plans are chosen by name.
+area: catalog

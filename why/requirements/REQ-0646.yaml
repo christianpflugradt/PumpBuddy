@@ -1,0 +1,6 @@
+id: REQ-0646
+name: Exercise screen updates in place
+description: When the state changes for the exercise already shown the app root must update that screen in place, keeping
+  its controls, focus and picker scroll position.
+rationale: A rebuild during a set would disturb input.
+area: interface

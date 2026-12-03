@@ -1,0 +1,6 @@
+id: REQ-0637
+name: Menu state exposed to assistive technology
+description: The menu toggle must expose aria-expanded and a label of Open or Close navigation menu, point to the panel
+  with aria-controls, and the closed menu must be aria-hidden.
+rationale: Screen reader users must be able to operate the menu.
+area: interface

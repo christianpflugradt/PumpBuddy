@@ -1,0 +1,7 @@
+id: REQ-0510
+name: Repetition kind normalization
+description: Repetition kind must be SECS only for the exact value SECS and REPS for anything else.
+rationale: Every consumer reads the same vocabulary.
+area: catalog
+decisions:
+- DEC-0502

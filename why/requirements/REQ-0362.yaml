@@ -1,0 +1,8 @@
+id: REQ-0362
+name: Catalog reads are user-scoped
+description: Reads and writes of gyms, stations, station loads and load profiles must find only those of the authenticated
+  user, and a foreign or missing item must be reported as not found.
+rationale: Users must never see or change another user's data.
+area: catalog
+decisions:
+- DEC-0401

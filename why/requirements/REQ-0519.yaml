@@ -1,0 +1,7 @@
+id: REQ-0519
+name: Domain independence
+description: The domain model must not depend on any other backend module.
+rationale: All layers share it, so it must not depend on them.
+area: engineering
+test_exemption: The component-consistency check rejects any Rust dependency that depends_on of COMP-0004 does not declare,
+  and it declares none.
