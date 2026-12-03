@@ -154,16 +154,4 @@ pub fn map_persistence_error(error: crate::persistence::PersistenceError) -> Api
 }
 
 #[cfg(test)]
-mod tests {
-    use super::{ApiError, map_persistence_error};
-
-    #[test]
-    fn map_persistence_error_converts_non_database_errors_to_internal() {
-        match map_persistence_error(crate::persistence::PersistenceError::Sqlx(
-            sqlx::Error::RowNotFound,
-        )) {
-            ApiError::Internal => {}
-            other => panic!("unexpected error: {other:?}"),
-        }
-    }
-}
+mod tests;
