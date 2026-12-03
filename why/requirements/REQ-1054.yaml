@@ -1,0 +1,7 @@
+id: REQ-1054
+name: Generated models behind one adapter
+description: Only the openapi-contract module may import the generated OpenAPI models.
+rationale: Hand-written wire models would drift from the contract.
+area: contract
+decisions:
+- DEC-1001

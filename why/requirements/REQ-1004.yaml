@@ -1,0 +1,8 @@
+id: REQ-1004
+name: Session cookie as sole credential
+description: The API client must authenticate requests through the session cookie only and must not attach an authorization
+  header or any token to a request.
+rationale: Credentials that are handled in renderer code could leak or outlive the session.
+area: contract
+decisions:
+- DEC-1002

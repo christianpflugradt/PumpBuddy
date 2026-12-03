@@ -1,0 +1,6 @@
+id: REQ-1046
+name: Retain omitted session fields
+description: Merging must retain every current optional field the refreshed session user omits and must let a refreshed
+  value, including a null favorite gym, replace the current one.
+rationale: Partial refreshes must neither lose nor keep stale values.
+area: access

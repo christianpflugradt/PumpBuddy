@@ -1,0 +1,6 @@
+id: REQ-1003
+name: Body-less write requests
+description: A write request without a payload, such as cancelling an active workout, must send only its method and same-origin
+  credentials, with no body and no content type.
+rationale: A request that declares a body it does not have is malformed.
+area: contract

@@ -1,0 +1,5 @@
+id: REQ-0980
+name: Assessment failure
+description: When the impact assessment fails, the editor must show the failure and send no save request.
+rationale: A save without knowing its impact must not happen.
+area: catalog

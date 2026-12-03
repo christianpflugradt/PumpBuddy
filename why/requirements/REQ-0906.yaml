@@ -1,0 +1,6 @@
+id: REQ-0906
+name: Load profile and exercise search
+description: The load profile list and the exercise list must filter their rows by a case-insensitive match of the search
+  text against the name.
+rationale: Users find entries in long lists.
+area: interface

@@ -1,0 +1,6 @@
+id: REQ-0921
+name: Duplicate name rejected
+description: The load profile, gym and exercise editors must reject, ignoring case and surrounding spaces, a name that another
+  entry of the same type already uses.
+rationale: Names identify entries and must be unique per user.
+area: catalog

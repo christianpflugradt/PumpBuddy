@@ -1,0 +1,7 @@
+id: REQ-0964
+name: Focus restore respects the user
+description: Restoring focus after a re-render must not take focus from a different field the user has moved to.
+rationale: Focus restoration must not fight the user.
+area: interface
+decisions:
+- DEC-0903

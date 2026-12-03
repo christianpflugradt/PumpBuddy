@@ -1,0 +1,6 @@
+id: REQ-0972
+name: Plan editor requirements
+description: The training plan editor must refuse to save without a name, without an exercise, or with an exercise that
+  has no variant.
+rationale: Saved plans must stay valid.
+area: catalog

@@ -1,0 +1,7 @@
+id: REQ-0898
+name: Irregular consistency rating
+description: The Progress screen must rate consistency as "Irregular" when fewer than four workouts exist in the last 30
+  days, when any local day contains more than one workout, or when any gap between training days, including the gaps to
+  the window edges, exceeds 10 days.
+rationale: Too few, clustered or widely spaced workouts do not form a regular rhythm.
+area: insights

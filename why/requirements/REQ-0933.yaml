@@ -1,0 +1,7 @@
+id: REQ-0933
+name: Historical saves carry only the name
+description: Saving an active or inactive entry must send a request containing only its name.
+rationale: Definition and structure must stay unchanged once history may depend on them.
+area: catalog
+decisions:
+- DEC-0902

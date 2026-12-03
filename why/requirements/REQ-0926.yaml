@@ -1,0 +1,5 @@
+id: REQ-0926
+name: Controls locked while saving
+description: While a save or delete is pending, an editor must disable its inputs and must not submit a second request.
+rationale: Duplicate requests must not be possible.
+area: interface

@@ -1,0 +1,7 @@
+id: REQ-1012
+name: List responses must be arrays
+description: A list endpoint response that is not a JSON array must be rejected with a type error instead of being accepted.
+rationale: A response that violates the contract must not reach the screens.
+area: contract
+decisions:
+- DEC-1001

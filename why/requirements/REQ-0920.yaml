@@ -1,0 +1,5 @@
+id: REQ-0920
+name: Blank name rejected
+description: Every configurator editor must refuse to save an entry whose name is blank and must show a required-name message.
+rationale: Unnamed entries cannot be told apart.
+area: catalog

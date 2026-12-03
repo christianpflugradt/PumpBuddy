@@ -1,0 +1,6 @@
+id: REQ-0969
+name: Plan creation requirements
+description: Creating a training plan must require a name, an initial exercise and at least one allowed variant and must
+  show which is missing.
+rationale: A plan needs a minimal valid structure.
+area: catalog

@@ -1,0 +1,6 @@
+id: REQ-1024
+name: Training plan save and assessment
+description: Creating a training plan must post, updating must send a PUT to the plan, and assessing the save impact must
+  post to the save-impact path, each with the same serialized plan definition.
+rationale: The impact shown to the user must be computed from the definition that would be saved.
+area: contract

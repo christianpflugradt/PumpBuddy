@@ -1,0 +1,5 @@
+id: REQ-1034
+name: About metadata read
+description: Loading the about metadata must request the about endpoint and return the parsed metadata.
+rationale: The about screen shows backend-owned metadata.
+area: contract

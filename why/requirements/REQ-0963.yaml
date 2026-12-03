@@ -1,0 +1,7 @@
+id: REQ-0963
+name: Typing keeps focus and caret
+description: Typing in a configurator text field must keep focus and caret position although the screen re-renders.
+rationale: Users must be able to type continuously.
+area: interface
+decisions:
+- DEC-0903

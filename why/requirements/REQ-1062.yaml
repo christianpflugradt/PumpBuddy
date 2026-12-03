@@ -1,0 +1,7 @@
+id: REQ-1062
+name: Empty load input text
+description: A missing or non-finite load must be displayed as empty text in an input.
+rationale: An input must not show placeholder symbols.
+area: interface
+decisions:
+- DEC-1004

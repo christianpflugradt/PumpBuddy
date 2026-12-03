@@ -1,0 +1,7 @@
+id: REQ-1021
+name: Active workout lifecycle commands
+description: Starting an active workout must post to the active workout collection, repositioning must send a PUT to the
+  workout, and completing must post to its complete path and return the parsed workout summary, with timestamps serialized
+  as ISO strings.
+rationale: The lifecycle of a workout is driven only through these endpoints.
+area: contract

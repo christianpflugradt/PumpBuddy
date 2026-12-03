@@ -1,0 +1,5 @@
+id: REQ-0894
+name: Plan exercise detail without a gym
+description: Without a selected gym the plan exercise detail must show no availability labels and no station rows.
+rationale: Availability only has meaning for a concrete gym.
+area: catalog

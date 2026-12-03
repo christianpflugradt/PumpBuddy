@@ -1,0 +1,8 @@
+id: REQ-0978
+name: Override replacement confirmation
+description: Saving changed guidance that replaces existing variant exceptions must first confirm and name the number of
+  exceptions replaced.
+rationale: Users must see that exceptions are lost.
+area: catalog
+decisions:
+- DEC-0905

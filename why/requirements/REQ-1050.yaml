@@ -1,0 +1,8 @@
+id: REQ-1050
+name: Side menu click request names the API screen
+description: The side menu middle click request must name the screen in the API spelling, training_plans for the training
+  plans screen and the screen's own name for every other screen.
+rationale: The backend accepts only its own screen names.
+area: access
+decisions:
+- DEC-1003

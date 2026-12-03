@@ -1,0 +1,7 @@
+id: REQ-1074
+name: Incomplete unilateral sets have no volume
+description: A unilateral set index with only one completed side must contribute no volume.
+rationale: The set is not yet complete.
+area: workout
+decisions:
+- DEC-1004

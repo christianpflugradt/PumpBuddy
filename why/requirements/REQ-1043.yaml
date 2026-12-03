@@ -1,0 +1,8 @@
+id: REQ-1043
+name: Side menu counts taken only when present
+description: Parsing a session must take over the side menu counts only when the payload carries them and must normalize
+  them.
+rationale: A session without counts must not erase counts the renderer already knows.
+area: access
+decisions:
+- DEC-1003

@@ -1,0 +1,10 @@
+id: REQ-0965
+name: Editor input architecture
+description: Every configurator editor screen must import and create a TextInputBinding and must not register input listeners
+  directly.
+rationale: One shared mechanism keeps typing behavior uniform.
+area: interface
+decisions:
+- DEC-0903
+test_exemption: The architecture check renderer/scripts/check-editor-input-architecture.mjs runs in the renderer check and
+  fails on a violation, and tools/governance/test_editor_input_architecture.py regression-tests that check.

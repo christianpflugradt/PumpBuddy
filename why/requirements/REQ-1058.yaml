@@ -1,0 +1,7 @@
+id: REQ-1058
+name: Side menu count key spellings
+description: The training plans click count must be read under either the hyphenated or the underscored key.
+rationale: The renderer and the API spell the key differently.
+area: interface
+decisions:
+- DEC-1003

@@ -1,0 +1,5 @@
+id: REQ-1016
+name: Absent active workout
+description: Loading the active workout must return null when the backend answers 404.
+rationale: No active workout is a normal state, not a failure.
+area: contract

@@ -1,0 +1,6 @@
+id: REQ-0944
+name: Editor loading, error and not-found
+description: An editor must replace its form with a loading message, the error message, or a not-found message while it
+  has no entry to edit.
+rationale: Users must not edit a form that has no data.
+area: interface

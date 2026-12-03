@@ -1,0 +1,7 @@
+id: REQ-1060
+name: Non-object side menu counts
+description: A side menu count payload that is not an object must yield zero counts for all screens.
+rationale: The menu must remain usable on a corrupt payload.
+area: interface
+decisions:
+- DEC-1003

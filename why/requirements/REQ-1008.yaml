@@ -1,0 +1,6 @@
+id: REQ-1008
+name: Unreadable error body
+description: The error body of a request error must be null when the response has no content, declares a content length
+  of zero or does not contain valid JSON.
+rationale: A failure must still surface as a request error when its body cannot be read.
+area: contract

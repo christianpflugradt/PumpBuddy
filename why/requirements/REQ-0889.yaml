@@ -1,0 +1,6 @@
+id: REQ-0889
+name: Plan detail navigation
+description: Activating an exercise card must emit an open-training-plan-exercise-detail action with the plan exercise id,
+  and the back button must emit a navigate-back-from-training-plan-detail action.
+rationale: The user can drill into an exercise and return.
+area: interface

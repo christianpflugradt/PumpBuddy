@@ -1,0 +1,5 @@
+id: REQ-0908
+name: No-match message for searches
+description: A searchable list must show a no-match message instead of rows when no entry matches the search text.
+rationale: An empty result must not look like a failure or a missing list.
+area: interface

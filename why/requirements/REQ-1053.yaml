@@ -1,0 +1,6 @@
+id: REQ-1053
+name: Direct workout set serialization
+description: The set of an exercise in a directly created workout must contain the repetition kind and value only when they
+  are set.
+rationale: Absent values must not be sent as nulls.
+area: workout

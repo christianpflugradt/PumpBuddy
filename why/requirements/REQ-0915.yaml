@@ -1,0 +1,5 @@
+id: REQ-0915
+name: Overview row navigation
+description: Activating an overview row must report the navigation action of the management screen that owns that inventory.
+rationale: The overview is a hub into the management screens.
+area: interface

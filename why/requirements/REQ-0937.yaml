@@ -1,0 +1,5 @@
+id: REQ-0937
+name: Fixed list needs a value
+description: A fixed load list without any value must show an add-a-value message and must not be saved.
+rationale: A profile without loads is unusable.
+area: catalog

@@ -1,0 +1,6 @@
+id: REQ-1013
+name: Training plan detail query
+description: The training plan detail request must add a gym filter only when the trimmed gym id is not empty and a version
+  filter only when the version number is a positive integer.
+rationale: Meaningless filters would change which plan version or gym realization the backend returns.
+area: contract

@@ -1,0 +1,5 @@
+id: REQ-0909
+name: Exercise row variant count
+description: Each exercise row must show its variant count with singular or plural wording.
+rationale: Users see how much an exercise contains without opening it.
+area: catalog

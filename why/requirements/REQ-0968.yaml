@@ -1,0 +1,7 @@
+id: REQ-0968
+name: Transient input is no draft
+description: Picker searches and an open, uncommitted guidance dialog must not make an editor dirty.
+rationale: Unsaved scratch input must not block leaving.
+area: interface
+decisions:
+- DEC-0904

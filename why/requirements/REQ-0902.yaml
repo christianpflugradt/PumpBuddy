@@ -1,0 +1,5 @@
+id: REQ-0902
+name: No label for unknown status
+description: The lifecycle status element must render no label when its value is missing or not one of new, active or inactive.
+rationale: A wrong label would misstate what the user may do with an entry.
+area: interface

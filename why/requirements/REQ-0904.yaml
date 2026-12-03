@@ -1,0 +1,6 @@
+id: REQ-0904
+name: Lifecycle status on list rows
+description: Each row of the load profile, gym and exercise lists must show the entry name together with its lifecycle status
+  label.
+rationale: Users must see the state of an entry without opening it.
+area: interface

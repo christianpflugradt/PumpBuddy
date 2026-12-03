@@ -1,0 +1,7 @@
+id: REQ-1064
+name: Load unit suffix
+description: A load shown with its unit must append kg to the rounded load.
+rationale: Loads are always shown in kilograms.
+area: interface
+decisions:
+- DEC-1004

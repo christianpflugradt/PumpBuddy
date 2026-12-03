@@ -1,0 +1,5 @@
+id: REQ-0970
+name: Plan create request
+description: Creating a training plan must send the trimmed name and the initial exercise with its chosen allowed variants.
+rationale: The backend receives the complete initial definition.
+area: catalog

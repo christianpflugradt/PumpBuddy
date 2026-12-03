@@ -1,0 +1,5 @@
+id: REQ-1038
+name: Load profile list read
+description: Loading the load profile summaries must request the load profiles collection and return the parsed list.
+rationale: The configurator lists load profiles from this endpoint.
+area: contract

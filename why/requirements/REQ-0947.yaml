@@ -1,0 +1,8 @@
+id: REQ-0947
+name: Variant structure editable only as draft
+description: The variant editor must offer station requirement, load input, set tracking and repetition kind for editing
+  only while the variant is a Draft.
+rationale: Structure changes would alter the meaning of recorded sets.
+area: catalog
+decisions:
+- DEC-0902

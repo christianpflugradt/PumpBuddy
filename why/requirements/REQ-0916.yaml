@@ -1,0 +1,5 @@
+id: REQ-0916
+name: Overview Configure control
+description: The Configure control of the overview must open the configurator side menu.
+rationale: Users reach every management screen from the overview.
+area: interface

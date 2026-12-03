@@ -1,0 +1,5 @@
+id: REQ-0979
+name: Declining the save confirmation
+description: Declining the save confirmation must keep the edited draft and send no save request.
+rationale: Users can reconsider without losing input.
+area: interface

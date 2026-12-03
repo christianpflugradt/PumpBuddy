@@ -1,0 +1,6 @@
+id: REQ-1028
+name: Variant compatibility reconciliation
+description: Reconciling the compatibility of a variant must send the complete selected station id set in one PUT to the
+  variant compatibilities path and parse the response.
+rationale: Replacing the whole set in one request avoids partial updates.
+area: contract

@@ -1,0 +1,7 @@
+id: REQ-1073
+name: Unilateral volume averages sides
+description: The volume of a unilateral set index must be the average of its left and right volume.
+rationale: One logical set is counted once, not twice.
+area: workout
+decisions:
+- DEC-1004

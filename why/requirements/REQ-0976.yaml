@@ -1,0 +1,8 @@
+id: REQ-0976
+name: New version confirmation
+description: When the assessment says the change creates a new training plan version, the editor must explain that previous
+  versions remain unchanged and save only after confirmation.
+rationale: Plan versions are immutable and users must know a new one is created.
+area: catalog
+decisions:
+- DEC-0905

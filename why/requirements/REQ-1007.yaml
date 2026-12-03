@@ -1,0 +1,6 @@
+id: REQ-1007
+name: Request error message
+description: The message of a request error must be the message of the error body when it is not empty and otherwise state
+  the HTTP status of the failed request.
+rationale: Every failure must be readable even when the backend sends no message.
+area: contract

@@ -1,0 +1,6 @@
+id: REQ-0895
+name: Plan exercise detail with a selected gym
+description: With a selected gym each variant must show whether it is available, list compatible stations with their load
+  range under "Available at", and show "Not available in this gym" when none is compatible.
+rationale: The user sees where the variant can be performed.
+area: catalog

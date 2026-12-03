@@ -1,0 +1,7 @@
+id: REQ-1010
+name: No announcement for other failures
+description: A failure status other than 401 must not dispatch the pb-unauthorized event.
+rationale: Ordinary failures must not sign the user out.
+area: contract
+decisions:
+- DEC-1002

@@ -1,0 +1,6 @@
+id: REQ-0951
+name: Compatibility picker filtering
+description: The variant compatibility picker must filter stations by station or gym name, and the station compatibility
+  picker must filter variants by exercise or variant name.
+rationale: Users find an option in a long list.
+area: interface

@@ -1,0 +1,8 @@
+id: REQ-0967
+name: Editors report draft state
+description: Each editor must report through configurator-draft-state-changed whether its input differs from the stored
+  or initial state, and must report clean again when the input is reverted.
+rationale: The exit guard must trigger only for real changes.
+area: interface
+decisions:
+- DEC-0904

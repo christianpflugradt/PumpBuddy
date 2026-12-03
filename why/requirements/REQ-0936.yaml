@@ -1,0 +1,6 @@
+id: REQ-0936
+name: Unreadable fixed value
+description: A fixed load list containing a token that is not a number must show a message naming that token and must not
+  be saved.
+rationale: Users must know which value to fix.
+area: catalog

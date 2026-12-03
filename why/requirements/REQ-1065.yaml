@@ -1,0 +1,7 @@
+id: REQ-1065
+name: Count rows of non-unilateral exercises
+description: The logical set count of an exercise that is not unilateral must equal the number of its completed rows.
+rationale: Each row of such an exercise is a whole set.
+area: workout
+decisions:
+- DEC-1004

@@ -1,0 +1,5 @@
+id: REQ-1036
+name: Gym detail read
+description: Loading a gym detail must request the gym by its encoded id and return the parsed detail.
+rationale: The detail must belong to the requested gym.
+area: contract

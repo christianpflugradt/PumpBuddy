@@ -1,0 +1,8 @@
+id: REQ-0931
+name: Historical rename needs confirmation
+description: Renaming an active or inactive load profile, gym, exercise, variant or station must first show a warning about
+  historical workouts and must save only after the user confirms.
+rationale: A rename can change how past workouts read.
+area: catalog
+decisions:
+- DEC-0902

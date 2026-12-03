@@ -1,0 +1,7 @@
+id: REQ-1011
+name: Parsed timestamps as ISO strings
+description: Parsed responses must expose their timestamps as ISO 8601 strings and must contain no date objects.
+rationale: Renderer state must stay serializable and comparable.
+area: contract
+decisions:
+- DEC-1001

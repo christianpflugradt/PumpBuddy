@@ -1,0 +1,5 @@
+id: REQ-1031
+name: Workout detail read
+description: Loading a workout detail must request the workout by its encoded id and return the parsed detail.
+rationale: The detail screen shows exactly the requested workout.
+area: contract

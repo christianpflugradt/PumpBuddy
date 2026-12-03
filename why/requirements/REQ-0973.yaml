@@ -1,0 +1,5 @@
+id: REQ-0973
+name: Last variant protected
+description: The training plan editor must not allow removing the last variant of an exercise.
+rationale: An exercise without variants is not executable.
+area: catalog

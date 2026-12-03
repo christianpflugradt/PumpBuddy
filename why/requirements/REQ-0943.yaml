@@ -1,0 +1,6 @@
+id: REQ-0943
+name: Unsaved input survives refresh
+description: An editor must keep the user's unsaved input when its host supplies fresh state for the same entry, and must
+  reset to the new entry's values when another entry is supplied.
+rationale: Background refreshes must not discard typing.
+area: interface

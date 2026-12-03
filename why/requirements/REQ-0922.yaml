@@ -1,0 +1,6 @@
+id: REQ-0922
+name: Validation feedback after interaction
+description: A new load profile form must show no validation message until the user has interacted with a field, and must
+  then show a specific message per field.
+rationale: Users are not told off before they start typing.
+area: interface

@@ -1,0 +1,6 @@
+id: REQ-0985
+name: Reorder plan exercises
+description: The training plan editor must let the user reorder exercises in a reorder view without saving, and must send
+  the visible order on save.
+rationale: Order defines the workout sequence.
+area: catalog

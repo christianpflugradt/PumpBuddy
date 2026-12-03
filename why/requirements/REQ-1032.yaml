@@ -1,0 +1,5 @@
+id: REQ-1032
+name: Workout progress read
+description: Loading the workout progress must request the progress endpoint and return the parsed response.
+rationale: The progress screen draws from this endpoint.
+area: contract

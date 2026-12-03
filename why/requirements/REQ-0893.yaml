@@ -1,0 +1,6 @@
+id: REQ-0893
+name: Plan exercise position
+description: The plan exercise detail must state the position of the exercise in the plan as an ordinal such as "1st Exercise
+  in Plan".
+rationale: The user sees where the exercise sits in the plan.
+area: catalog

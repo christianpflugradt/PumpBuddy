@@ -1,0 +1,5 @@
+id: REQ-1017
+name: Other active workout failures propagate
+description: Loading the active workout must rethrow every failure that is not a 404.
+rationale: A failed load must not be mistaken for the absence of a workout.
+area: contract

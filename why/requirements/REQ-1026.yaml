@@ -1,0 +1,6 @@
+id: REQ-1026
+name: Catalog deletion
+description: The API client must delete gyms, exercises, variants, stations and load profiles with a body-less DELETE to
+  the item path.
+rationale: The contract defines deletion without a payload.
+area: contract

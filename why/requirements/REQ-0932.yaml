@@ -1,0 +1,6 @@
+id: REQ-0932
+name: Declining the rename warning sends nothing
+description: Choosing Keep Editing in a historical rename warning must close the warning, keep the edited name and send
+  no save request.
+rationale: Users can reconsider without losing input.
+area: interface

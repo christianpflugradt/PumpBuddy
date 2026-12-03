@@ -1,0 +1,5 @@
+id: REQ-1015
+name: Start screen data loaded concurrently
+description: Loading the start screen data must request training plans and gyms concurrently and return both lists.
+rationale: The start screen should not wait for two requests in sequence.
+area: contract

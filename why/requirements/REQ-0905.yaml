@@ -1,0 +1,6 @@
+id: REQ-0905
+name: Load profile row summary
+description: Each load profile row must summarize its definition kind, weight unit and usage as the number of stations or
+  Not used.
+rationale: Users can judge a profile's behavior and impact without opening it.
+area: catalog

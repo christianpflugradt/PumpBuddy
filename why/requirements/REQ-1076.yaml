@@ -1,0 +1,8 @@
+id: REQ-1076
+name: Workout plan volume
+description: The volume of a workout plan must be the sum of the volumes of its exercises using each exercise's repetition
+  kind.
+rationale: The completion screen shows the total.
+area: workout
+decisions:
+- DEC-1004

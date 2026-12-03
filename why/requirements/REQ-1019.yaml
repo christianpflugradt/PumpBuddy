@@ -1,0 +1,6 @@
+id: REQ-1019
+name: Delete latest set
+description: Deleting the latest set must send a body-less DELETE to the latest-set path of the exercise and parse the response
+  as the active workout.
+rationale: The backend decides which persisted set is the latest.
+area: contract

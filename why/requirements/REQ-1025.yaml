@@ -1,0 +1,6 @@
+id: REQ-1025
+name: Catalog creation and update methods
+description: The API client must create gyms, exercises, variants, stations and load profiles with POST to their collection
+  and update them with PATCH to the item, sending JSON and parsing the response as the entity.
+rationale: These are the methods that the contract defines for the catalog.
+area: contract

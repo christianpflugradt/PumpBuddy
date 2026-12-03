@@ -1,0 +1,6 @@
+id: REQ-0955
+name: Draft station needs a load profile
+description: A Draft station must require a chosen load profile, offer only draft and active profiles, and send trimmed
+  name and profile id when created.
+rationale: A station without a load profile cannot offer loads.
+area: catalog

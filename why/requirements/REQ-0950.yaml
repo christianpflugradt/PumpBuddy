@@ -1,0 +1,8 @@
+id: REQ-0950
+name: Staged compatibility selection
+description: The compatibility pickers of variants and stations must stage selections locally and send them in one request
+  only on Save, and Cancel or Escape must discard them.
+rationale: Compatibility changes take effect only when confirmed.
+area: catalog
+decisions:
+- DEC-0907

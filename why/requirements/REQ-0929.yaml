@@ -1,0 +1,6 @@
+id: REQ-0929
+name: Gym deletion confirmation
+description: Deleting a Draft Gym that has stations must first ask for confirmation naming the number of stations that will
+  be deleted, and must send nothing until confirmed.
+rationale: Users must see the cascade before it happens.
+area: catalog

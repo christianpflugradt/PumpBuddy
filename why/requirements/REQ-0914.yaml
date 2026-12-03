@@ -1,0 +1,6 @@
+id: REQ-0914
+name: Overview inventory counts
+description: The configurator overview must list load profiles, exercises, exercise variants, training plans, gyms and stations,
+  each with its count.
+rationale: Users see the size of their setup at a glance.
+area: interface

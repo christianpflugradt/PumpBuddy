@@ -1,0 +1,5 @@
+id: REQ-1040
+name: No session user without identity
+description: Parsing a session response whose user lacks a string id or a string display name must yield no session user.
+rationale: A user without identity cannot be shown or addressed.
+area: access

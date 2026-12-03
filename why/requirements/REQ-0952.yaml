@@ -1,0 +1,6 @@
+id: REQ-0952
+name: Compatibility save failure
+description: When saving compatibilities fails, the picker must stay open, keep the staged selection and show the failure
+  message.
+rationale: Users can retry without redoing the selection.
+area: interface

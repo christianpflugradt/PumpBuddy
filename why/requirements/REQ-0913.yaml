@@ -1,0 +1,5 @@
+id: REQ-0913
+name: Opening an entry reports its identity
+description: Activating a row on a configurator list screen must report the open action together with the id of that entry.
+rationale: The host must know which entry to load.
+area: interface

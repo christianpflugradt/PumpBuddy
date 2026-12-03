@@ -1,0 +1,5 @@
+id: REQ-1035
+name: Gym list read
+description: Loading the gym summaries must request the gyms collection and return the parsed list.
+rationale: Gym lists show the metadata that the backend computes.
+area: contract

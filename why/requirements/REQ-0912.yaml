@@ -1,0 +1,5 @@
+id: REQ-0912
+name: Create entry on list screens
+description: Each configurator list screen must offer a New control that starts creating an entry of that type.
+rationale: Creation must be discoverable from the list.
+area: interface

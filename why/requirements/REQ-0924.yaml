@@ -1,0 +1,6 @@
+id: REQ-0924
+name: Names trimmed in create requests
+description: The gym, exercise, station and load profile editors must send the name without surrounding spaces when creating
+  an entry.
+rationale: Stored names must not carry stray whitespace.
+area: catalog

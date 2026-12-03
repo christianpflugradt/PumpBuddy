@@ -1,0 +1,8 @@
+id: REQ-0977
+name: Plan rename confirmation
+description: Renaming a training plan must first warn that historical workouts may be understood differently and save only
+  after confirmation.
+rationale: A rename can change how past workouts read.
+area: catalog
+decisions:
+- DEC-0905

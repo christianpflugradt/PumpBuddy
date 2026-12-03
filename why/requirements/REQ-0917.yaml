@@ -1,0 +1,5 @@
+id: REQ-0917
+name: Overview loading and error
+description: The overview must show a loading status while loading and an alert with the error message when loading failed.
+rationale: Users must not read zero counts as real data.
+area: interface

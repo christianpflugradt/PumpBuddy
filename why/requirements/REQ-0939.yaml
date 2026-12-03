@@ -1,0 +1,6 @@
+id: REQ-0939
+name: Draft value summary
+description: While a Draft load profile has readable fixed values, the editor must show their count and their range in the
+  weight unit.
+rationale: Users verify the entered loads at a glance.
+area: catalog

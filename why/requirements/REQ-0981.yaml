@@ -1,0 +1,6 @@
+id: REQ-0981
+name: Guidance validation
+description: Guidance values must be positive whole numbers, repetition bounds must be given both or neither, and the minimum
+  must not exceed the maximum.
+rationale: Invalid guidance would mislead the workout.
+area: catalog

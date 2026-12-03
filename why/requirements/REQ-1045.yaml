@@ -1,0 +1,6 @@
+id: REQ-1045
+name: Keep identity on blank refresh
+description: Merging must keep the current id and display name when the refreshed id is empty or the refreshed display name
+  is blank.
+rationale: A partial refresh must not blank the identity.
+area: access

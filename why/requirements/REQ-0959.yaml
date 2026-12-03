@@ -1,0 +1,7 @@
+id: REQ-0959
+name: Dialog takes focus
+description: Opening a dialog or picker must move keyboard focus to its initial control.
+rationale: Keyboard users continue inside the dialog.
+area: interface
+decisions:
+- DEC-0906

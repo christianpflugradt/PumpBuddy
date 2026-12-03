@@ -1,0 +1,6 @@
+id: REQ-0896
+name: Plan exercise detail navigation
+description: The plan exercise detail must emit an open-training-plan-exercise-variant-detail action for a variant, an open-training-plan-exercise-station-detail
+  action for a station and a navigate-back-from-training-plan-exercise-detail action for the back button.
+rationale: The user can drill into variants and stations and return.
+area: interface

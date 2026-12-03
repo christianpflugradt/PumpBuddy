@@ -1,0 +1,6 @@
+id: REQ-0928
+name: Deletion request carries identity
+description: Deleting a Draft must report the delete action with the id of the entry, and with the parent id where the entry
+  belongs to a gym or exercise.
+rationale: The host must delete exactly the shown entry.
+area: catalog

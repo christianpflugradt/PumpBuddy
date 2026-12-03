@@ -1,0 +1,5 @@
+id: REQ-0982
+name: Blank guidance saved as null
+description: Blank guidance fields must be saved as null values.
+rationale: Guidance is optional.
+area: catalog

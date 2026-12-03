@@ -1,0 +1,5 @@
+id: REQ-1039
+name: No session user when unauthenticated
+description: Parsing a session response that is not authenticated must yield no session user.
+rationale: An unauthenticated session must never look like a signed-in user.
+area: access

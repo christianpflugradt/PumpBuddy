@@ -1,0 +1,8 @@
+id: REQ-0957
+name: Historical station read-only
+description: For an active or inactive station the editor must show gym, load profile and status as read-only and offer
+  only the name for editing.
+rationale: The load behavior of used stations must not change.
+area: catalog
+decisions:
+- DEC-0902

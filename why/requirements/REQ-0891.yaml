@@ -1,0 +1,5 @@
+id: REQ-0891
+name: Plan exercise variants
+description: The plan exercise detail must list every variant configured for the exercise.
+rationale: The user sees all allowed alternatives for the exercise.
+area: catalog

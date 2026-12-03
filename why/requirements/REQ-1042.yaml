@@ -1,0 +1,5 @@
+id: REQ-1042
+name: Favorite gym absent or cleared
+description: Parsing a session must keep an explicit null favorite gym as null and must leave an absent favorite gym absent.
+rationale: Clearing the favorite gym differs from not knowing it.
+area: access

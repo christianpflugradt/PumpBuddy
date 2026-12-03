@@ -1,0 +1,7 @@
+id: REQ-1072
+name: Volume needs a positive load
+description: A set without a finite load above zero must contribute no volume.
+rationale: Unloaded sets carry no weight volume.
+area: workout
+decisions:
+- DEC-1004

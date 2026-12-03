@@ -1,0 +1,8 @@
+id: REQ-0940
+name: Historical load profile read-only
+description: For an active or inactive load profile the editor must show weight unit and definition as read-only and offer
+  only the name for editing.
+rationale: Changing loads would alter the meaning of recorded workouts.
+area: catalog
+decisions:
+- DEC-0902

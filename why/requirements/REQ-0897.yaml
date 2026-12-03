@@ -1,0 +1,6 @@
+id: REQ-0897
+name: Plan exercise detail loading, error and empty state
+description: The plan exercise detail must show a loading status while loading, the error message after a failed load and
+  "Training plan exercise detail unavailable." without detail.
+rationale: The user must know why content may be missing.
+area: catalog

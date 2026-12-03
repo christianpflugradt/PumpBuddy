@@ -1,0 +1,5 @@
+id: REQ-0956
+name: Inactive profile on a draft station
+description: A Draft station whose load profile is inactive must require choosing another profile before it can be saved.
+rationale: Inactive profiles must not be newly assigned.
+area: catalog

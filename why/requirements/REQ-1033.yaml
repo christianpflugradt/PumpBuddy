@@ -1,0 +1,5 @@
+id: REQ-1033
+name: Exercises performance read
+description: Loading the exercises performance must request the exercises performance endpoint and return the parsed response.
+rationale: The exercises screen draws from this endpoint.
+area: contract

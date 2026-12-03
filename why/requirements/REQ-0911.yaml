@@ -1,0 +1,6 @@
+id: REQ-0911
+name: List loading, error and empty states
+description: Each configurator list screen must show a loading message while loading, the error message when loading failed,
+  and an empty-state message when it has no entries.
+rationale: Users must know whether data is coming, failed or absent.
+area: interface

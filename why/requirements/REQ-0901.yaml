@@ -1,0 +1,8 @@
+id: REQ-0901
+name: Draft label for the new status
+description: Every configurator screen must show the persisted lifecycle value new as Draft, active as Active and inactive
+  as Inactive, and must never show the raw value new.
+rationale: Users know the lifecycle in product language, not in storage values.
+area: catalog
+decisions:
+- DEC-0901

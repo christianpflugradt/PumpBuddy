@@ -1,0 +1,8 @@
+id: REQ-1077
+name: Workout detail volume
+description: The volume of a workout detail must use the repetition kind of each set line, falling back to the exercise's
+  and finally to repetitions.
+rationale: History must compute the same volume as the live workout.
+area: workout
+decisions:
+- DEC-1004

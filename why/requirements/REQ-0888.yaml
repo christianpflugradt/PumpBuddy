@@ -1,0 +1,6 @@
+id: REQ-0888
+name: Historical plan versions
+description: For a version that is not current the training plan detail must show its exercises without gym selection and
+  without execution status.
+rationale: Old versions are history and cannot be executed.
+area: catalog

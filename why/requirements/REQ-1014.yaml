@@ -1,0 +1,6 @@
+id: REQ-1014
+name: Training plan options query
+description: The training plan options request must always name the gym and must add the active workout id only when its
+  trimmed value is not empty.
+rationale: Options are realized per gym, and only a resumed workout scopes them further.
+area: contract

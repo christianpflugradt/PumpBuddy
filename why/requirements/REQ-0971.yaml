@@ -1,0 +1,6 @@
+id: REQ-0971
+name: Plan create pickers
+description: The plan creation pickers must be searchable, offer only variants of the chosen exercise and not offer an already
+  chosen variant again.
+rationale: Plans must not contain foreign or duplicate variants.
+area: catalog

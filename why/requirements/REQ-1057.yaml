@@ -1,0 +1,7 @@
+id: REQ-1057
+name: Missing side menu count is zero
+description: A screen without a stored click count must count as zero.
+rationale: New users and new screens start without history.
+area: interface
+decisions:
+- DEC-1003

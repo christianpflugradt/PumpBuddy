@@ -1,0 +1,7 @@
+id: REQ-1067
+name: Unilateral rows default to left
+description: In a unilateral exercise a row that is not marked right must count as its left side.
+rationale: Rows without a side belong to the first side.
+area: workout
+decisions:
+- DEC-1004

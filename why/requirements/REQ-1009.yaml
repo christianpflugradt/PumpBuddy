@@ -1,0 +1,8 @@
+id: REQ-1009
+name: Unauthorized announcement
+description: Every client call that receives a 401 response, whether it reads, submits a payload, submits without a body
+  or deletes, must dispatch exactly one pb-unauthorized event on the window and then raise its request error.
+rationale: The application shell must end an expired session no matter which call discovered it.
+area: contract
+decisions:
+- DEC-1002

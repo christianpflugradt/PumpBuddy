@@ -1,0 +1,7 @@
+id: REQ-1069
+name: Set volume formula
+description: The volume of a set must be its load times its repetitions and the volume of an exercise the sum over its sets.
+rationale: Volume is the shared measure of work.
+area: workout
+decisions:
+- DEC-1004

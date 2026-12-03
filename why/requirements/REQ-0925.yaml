@@ -1,0 +1,5 @@
+id: REQ-0925
+name: Save failure shown in place
+description: When a save is rejected, the editor must stay open, keep the user's input and show the failure message.
+rationale: Users can correct the input and retry.
+area: interface

@@ -1,0 +1,6 @@
+id: REQ-0918
+name: Configurator header
+description: The configurator header must render its title, an optional context line and an optional banner image with an
+  accessible name.
+rationale: Screens share one recognizable header.
+area: interface

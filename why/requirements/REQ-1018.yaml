@@ -1,0 +1,6 @@
+id: REQ-1018
+name: Confirmed set payload
+description: Confirming a set must post only the load value and repetition value of the set to the exercise scoped sets
+  path of the active workout, and the response must be parsed as the active workout.
+rationale: The backend owns set index and side, so the renderer must not send them.
+area: contract

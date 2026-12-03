@@ -1,0 +1,8 @@
+id: REQ-0975
+name: Save impact assessed first
+description: Saving a training plan must first request an impact assessment for the full definition and must save directly
+  when the assessment shows no confirmation is needed.
+rationale: Users confirm only meaningful consequences.
+area: catalog
+decisions:
+- DEC-0905

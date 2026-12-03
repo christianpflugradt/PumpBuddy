@@ -1,0 +1,6 @@
+id: REQ-1037
+name: Station detail read
+description: Loading a station detail must request the station through its encoded gym and station ids and return the parsed
+  detail.
+rationale: A station is only valid within its gym.
+area: contract

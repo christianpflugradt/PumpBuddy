@@ -1,0 +1,8 @@
+id: REQ-1002
+name: JSON write request shape
+description: Every write request that carries a payload must send the serialized payload as a JSON body with a JSON content
+  type and same-origin credentials.
+rationale: The backend can only parse payloads that declare their format and can only authorize them with the session.
+area: contract
+decisions:
+- DEC-1002

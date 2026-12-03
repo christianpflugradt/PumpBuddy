@@ -1,0 +1,7 @@
+id: REQ-0962
+name: Focus fallback after dialog
+description: When the opener no longer exists or is unusable, closing a dialog must focus the given fallback control.
+rationale: Focus must never be lost to the page body.
+area: interface
+decisions:
+- DEC-0906

@@ -1,0 +1,5 @@
+id: REQ-1022
+name: Cancel active workout
+description: Cancelling an active workout must send a DELETE to the workout and resolve without reading a response body.
+rationale: The cancel endpoint answers without content.
+area: contract

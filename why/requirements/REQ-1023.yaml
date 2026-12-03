@@ -1,0 +1,6 @@
+id: REQ-1023
+name: Direct workout creation
+description: Creating a workout directly must post its payload to the workouts collection and return the parsed workout
+  summary.
+rationale: A finished workout can be saved without an active workout.
+area: contract

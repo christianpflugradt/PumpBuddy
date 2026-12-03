@@ -1,0 +1,5 @@
+id: REQ-0953
+name: Picker locked while saving
+description: A compatibility picker must stay open and ignore every dismissal path while its save request is pending.
+rationale: The outcome of a pending save must not be hidden.
+area: interface

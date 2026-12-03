@@ -1,0 +1,7 @@
+id: REQ-0961
+name: Escape closes dialog
+description: Escape in an open dialog must dismiss it and return focus to the control that opened it.
+rationale: Keyboard users leave dialogs the expected way.
+area: interface
+decisions:
+- DEC-0906

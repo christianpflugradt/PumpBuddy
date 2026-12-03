@@ -1,0 +1,6 @@
+id: REQ-0984
+name: Variant guidance exceptions
+description: A variant must inherit its exercise's guidance shown in its dialog, and a stored exception must be clearable
+  to inherit again.
+rationale: Exceptions stay small and reversible.
+area: catalog

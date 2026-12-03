@@ -1,0 +1,6 @@
+id: REQ-0941
+name: Load profile create request
+description: Creating a load profile must send the trimmed name, the weight unit, defaulting to KG, and the definition as
+  a fixed list or as a formula with minimum and step.
+rationale: The backend receives the complete definition.
+area: catalog

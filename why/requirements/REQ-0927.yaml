@@ -1,0 +1,8 @@
+id: REQ-0927
+name: Deletion only for drafts
+description: The load profile, gym, exercise, variant and station editors must offer deletion only while the entry is a
+  Draft.
+rationale: Active and inactive entries may be referenced by workout history.
+area: catalog
+decisions:
+- DEC-0902

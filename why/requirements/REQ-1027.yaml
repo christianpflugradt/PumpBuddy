@@ -1,0 +1,6 @@
+id: REQ-1027
+name: Station compatibility reconciliation
+description: Reconciling the compatibility of a station must send the complete selected variant id set in one PUT to the
+  station compatibilities path and parse the response.
+rationale: Replacing the whole set in one request avoids partial updates.
+area: contract

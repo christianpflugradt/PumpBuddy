@@ -1,0 +1,5 @@
+id: REQ-0935
+name: Fixed list separators
+description: A fixed load list must accept values separated by spaces, commas or line breaks.
+rationale: Users paste or type lists in their own style.
+area: catalog

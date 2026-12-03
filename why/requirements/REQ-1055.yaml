@@ -1,0 +1,8 @@
+id: REQ-1055
+name: Navigation action to middle screen
+description: A side menu navigation action must resolve to its adaptive middle screen for progress, history, exercises,
+  training plans and gyms and to nothing for any other action.
+rationale: Only these screens take part in adaptive ordering.
+area: interface
+decisions:
+- DEC-1003

@@ -1,0 +1,8 @@
+id: REQ-1001
+name: Same-origin credentials on reads
+description: Every read request of the renderer API client must be sent with same-origin credentials so that the session
+  cookie accompanies it.
+rationale: The backend identifies the user only through the session.
+area: contract
+decisions:
+- DEC-1002

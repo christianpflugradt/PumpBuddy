@@ -1,0 +1,6 @@
+id: REQ-0946
+name: Variants inside the exercise editor
+description: The exercise editor must list the exercise's variants with status, station requirement and repetition kind,
+  and must report creating a variant and opening one with the exercise id.
+rationale: Variants are managed within their exercise.
+area: catalog

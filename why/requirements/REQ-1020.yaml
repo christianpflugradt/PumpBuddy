@@ -1,0 +1,6 @@
+id: REQ-1020
+name: Exercise scoped commands
+description: Selecting an exercise option, skipping an exercise and reopening an exercise must post their serialized payloads
+  to the option, skip and reopen paths of the active workout and parse the active workout response.
+rationale: Each command must reach the endpoint that implements it.
+area: contract

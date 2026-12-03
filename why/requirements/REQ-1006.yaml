@@ -1,0 +1,6 @@
+id: REQ-1006
+name: Request error carries status and body
+description: A response with a failure status must raise a request error that carries the HTTP status and the parsed error
+  body of the response.
+rationale: Callers need the status and the backend message to react and to inform the user.
+area: contract

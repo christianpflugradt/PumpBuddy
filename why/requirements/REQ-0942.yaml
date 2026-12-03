@@ -1,0 +1,6 @@
+id: REQ-0942
+name: Save enabled only for valid changes
+description: The save control of a load profile editor in edit mode must be enabled only while the name and definition are
+  valid and differ from the stored ones.
+rationale: Users must not submit no-ops or invalid input.
+area: interface

@@ -1,0 +1,5 @@
+id: REQ-0938
+name: Formula validation
+description: A formula load definition must require a numeric minimum and a positive step and must not be saved otherwise.
+rationale: A non-positive step cannot generate loads.
+area: catalog

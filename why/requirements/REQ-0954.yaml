@@ -1,0 +1,5 @@
+id: REQ-0954
+name: Picker toggle keeps position
+description: Toggling an option in a compatibility picker must keep the list scroll position and keep focus on that option.
+rationale: Users must not lose their place in long lists.
+area: interface

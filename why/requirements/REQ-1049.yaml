@@ -1,0 +1,5 @@
+id: REQ-1049
+name: Password change serialization
+description: The password change request must carry the current, the new and the confirmed new password.
+rationale: The backend validates all three.
+area: access

@@ -1,0 +1,6 @@
+id: REQ-0945
+name: Stations inside the gym editor
+description: The gym editor must list the gym's stations with their load profile and lifecycle status and must offer creating
+  a station and opening one, each reported with the gym id.
+rationale: Stations are managed within their gym.
+area: catalog

@@ -1,0 +1,8 @@
+id: REQ-1071
+name: Repetitions rounded down
+description: Repetitions must be rounded down when computing volume, and a set without at least one whole repetition must
+  have no volume.
+rationale: Only whole repetitions count.
+area: workout
+decisions:
+- DEC-1004

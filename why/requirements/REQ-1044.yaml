@@ -1,0 +1,5 @@
+id: REQ-1044
+name: Keep session user without refresh
+description: Merging with no refreshed session user must return the current session user unchanged.
+rationale: A failed refresh must not sign the user out.
+area: access

@@ -1,0 +1,6 @@
+id: REQ-0958
+name: Station compatibility summary
+description: The station editor must list the enabled compatible variants with their exercise name, show an empty state,
+  show loading and error states, and offer editing only when the data is available.
+rationale: Users see which variants a station supports.
+area: catalog

@@ -1,0 +1,6 @@
+id: REQ-0948
+name: Draft variant request
+description: Saving a Draft variant must send its name together with station requirement, load input mode, set tracking
+  mode and repetition kind.
+rationale: The backend receives the complete variant definition.
+area: catalog

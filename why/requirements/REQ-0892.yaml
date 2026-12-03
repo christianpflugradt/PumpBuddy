@@ -1,0 +1,6 @@
+id: REQ-0892
+name: Plan exercise target formatting
+description: A variant of the plan exercise detail must show its target as sets and repetitions or seconds, as a range,
+  "at least" or "at most" depending on the bounds, and no target line when none is configured.
+rationale: The user sees what the plan asks for.
+area: catalog

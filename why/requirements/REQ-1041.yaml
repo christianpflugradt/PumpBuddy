@@ -1,0 +1,8 @@
+id: REQ-1041
+name: Session user mapping
+description: Parsing an authenticated session must map id, display name, maximum load, login, registration date, favorite
+  gym and side menu counts into the renderer session user, and must leave out profile fields the session does not provide.
+rationale: Screens must not mistake a missing field for a value.
+area: access
+decisions:
+- DEC-1001

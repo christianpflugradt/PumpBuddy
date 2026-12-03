@@ -1,0 +1,7 @@
+id: REQ-1063
+name: Dash for missing load
+description: A missing or non-finite load must be displayed as a dash when shown with a unit.
+rationale: Readers should see that no load was recorded.
+area: interface
+decisions:
+- DEC-1004

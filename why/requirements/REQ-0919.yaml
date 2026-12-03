@@ -1,0 +1,5 @@
+id: REQ-0919
+name: User text is rendered as text
+description: Configurator screens must render user-supplied names and titles as text, never as markup.
+rationale: A name containing markup must not alter the page.
+area: interface

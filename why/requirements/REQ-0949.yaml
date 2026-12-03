@@ -1,0 +1,6 @@
+id: REQ-0949
+name: Compatible stations of a variant
+description: The variant editor must show compatible stations, grouped by gym with a count and able to open a station, only
+  for variants that require a station.
+rationale: Stationless variants have no station compatibility.
+area: catalog

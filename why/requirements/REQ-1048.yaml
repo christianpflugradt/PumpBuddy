@@ -1,0 +1,6 @@
+id: REQ-1048
+name: Profile update serialization
+description: The profile update request must carry the display name and the maximum load and favorite gym only when provided,
+  including an explicit null favorite gym.
+rationale: Omitted fields must not overwrite stored preferences.
+area: access

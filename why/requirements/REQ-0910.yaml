@@ -1,0 +1,5 @@
+id: REQ-0910
+name: Training plan row summary
+description: Each training plan row must show the plan name and its exercise count with singular or plural wording.
+rationale: Users recognize a plan and its size from the list.
+area: catalog

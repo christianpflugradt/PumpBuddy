@@ -1,0 +1,8 @@
+id: REQ-1075
+name: Tracking mode inference
+description: When an exercise names no tracking mode, volume must treat it as unilateral if any row is left or right and
+  otherwise as bilateral, and an explicit mode must always win.
+rationale: Older data may lack the mode.
+area: workout
+decisions:
+- DEC-1004

@@ -1,0 +1,8 @@
+id: REQ-1061
+name: Rounded load display
+description: A load must be displayed rounded to two decimal places with trailing zeros removed and whole numbers shown
+  without decimals.
+rationale: Every screen must show the same load text.
+area: interface
+decisions:
+- DEC-1004

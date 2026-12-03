@@ -1,0 +1,6 @@
+id: REQ-1052
+name: Active workout start serialization
+description: The start request of an active workout must carry the start time as an ISO string and a null gym id for a workout
+  without a gym.
+rationale: The workout mode is derived from the gym id at the boundary.
+area: workout

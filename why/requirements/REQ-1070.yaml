@@ -1,0 +1,7 @@
+id: REQ-1070
+name: Timed set volume
+description: The volume of a set measured in seconds must equal its load regardless of its seconds.
+rationale: Seconds are not repetitions.
+area: workout
+decisions:
+- DEC-1004

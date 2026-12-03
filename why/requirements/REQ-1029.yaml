@@ -1,0 +1,5 @@
+id: REQ-1029
+name: Variant compatibility read
+description: Loading the compatibility of a variant must request the compatibilities path of the variant and parse the response.
+rationale: The configurator needs the enabled and eligible stations of a variant.
+area: contract

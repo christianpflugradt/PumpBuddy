@@ -1,0 +1,6 @@
+id: REQ-1005
+name: Encoded identifiers in resource paths
+description: The API client must percent-encode identifiers of catalog, training plan and workout history resources before
+  placing them in a request path.
+rationale: An unencoded identifier could change which resource a request addresses.
+area: contract

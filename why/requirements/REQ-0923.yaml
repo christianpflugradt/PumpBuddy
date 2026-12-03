@@ -1,0 +1,6 @@
+id: REQ-0923
+name: Accessible invalid state
+description: A required field that is invalid must expose aria-invalid true and link its visible error message through aria-describedby,
+  and must not link an error that is not shown.
+rationale: Assistive technology must report what is wrong.
+area: interface

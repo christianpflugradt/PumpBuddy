@@ -1,0 +1,7 @@
+id: REQ-0960
+name: Dialog traps Tab
+description: While a dialog is open, Tab and Shift+Tab must cycle among the visible focusable controls of the dialog only.
+rationale: Focus must not leak behind a modal.
+area: interface
+decisions:
+- DEC-0906

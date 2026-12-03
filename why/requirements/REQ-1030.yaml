@@ -1,0 +1,5 @@
+id: REQ-1030
+name: Workout history read
+description: Loading the workout history must request the workouts collection and return the parsed list.
+rationale: The history screen lists all finished workouts.
+area: contract

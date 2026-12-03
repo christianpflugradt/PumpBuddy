@@ -1,0 +1,6 @@
+id: REQ-0983
+name: Guidance staged until plan save
+description: Committing the guidance dialog must change only the local draft, and guidance must be sent only with the plan
+  save.
+rationale: The plan is persisted as one definition.
+area: catalog

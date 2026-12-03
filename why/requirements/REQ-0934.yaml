@@ -1,0 +1,6 @@
+id: REQ-0934
+name: Case-only name edits are no change
+description: The gym, exercise and station editors must treat a name that differs from the stored one only by letter case
+  as unchanged for dirty state and for the rename warning.
+rationale: A case-only edit must not raise a historical warning or an exit guard.
+area: catalog

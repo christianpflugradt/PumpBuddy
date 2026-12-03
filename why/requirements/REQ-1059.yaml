@@ -1,0 +1,7 @@
+id: REQ-1059
+name: Invalid side menu counts reset
+description: When any side menu click count is not a non-negative safe integer, all counts must be reset to zero.
+rationale: A corrupt count must not skew the menu order partially.
+area: interface
+decisions:
+- DEC-1003

@@ -1,0 +1,8 @@
+id: REQ-1066
+name: Count complete unilateral pairs
+description: The logical set count of a unilateral exercise must count a set index only when both its left and right side
+  are completed.
+rationale: A unilateral set is done only after both sides.
+area: workout
+decisions:
+- DEC-1004

@@ -1,0 +1,5 @@
+id: REQ-0974
+name: Exercise picker excludes plan exercises
+description: The exercise picker of the training plan editor must offer only exercises not yet in the plan.
+rationale: An exercise appears once per plan.
+area: catalog

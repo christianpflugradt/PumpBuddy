@@ -1,0 +1,7 @@
+id: REQ-0966
+name: Exit guard dialog
+description: The exit guard must ask Discard changes? and offer Continue Editing and Discard Changes.
+rationale: Users decide explicitly before losing input.
+area: interface
+decisions:
+- DEC-0904

@@ -1,0 +1,6 @@
+id: REQ-0903
+name: Inactive entries subdued in lists
+description: List screens for load profiles, gyms and exercises must render inactive entries with subdued styling and must
+  not subdue draft or active entries.
+rationale: Users can tell retired entries from usable ones at a glance.
+area: interface
