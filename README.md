@@ -49,7 +49,7 @@ mise exec -- please sync --yes
 ```
 
 `mise run format` rewrites Rust, Python, shell, JavaScript and TypeScript sources.
-The hooks check formatting with `format-rust`, `python-format`, `shell-format`
+The hooks check formatting with `rust-format`, `python-format`, `shell-format`
 and `typescript-format`. `mise run verify` runs the deterministic
 checks and stops at the first blocker. Use `mise exec -- make check` for the full manual run and `mise exec -- git commit` /
 `mise exec -- git push` so hooks inherit the same configured tools without shell
@@ -123,6 +123,9 @@ setup`. Regenerate the models after editing the contract:
 ```bash
 make refresh-api-clients
 ```
+
+The backend generator uses [Rust model templates](tools/openapi/rust) to emit
+models that pass the shared Clippy rules.
 
 The renderer generation target checks the generated TypeScript and emits its
 ES modules and matching declaration files together. Vite loads the modules,

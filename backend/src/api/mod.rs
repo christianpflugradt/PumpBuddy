@@ -9,7 +9,7 @@ mod session;
 
 use crate::persistence::DomainRepository;
 
-pub use error::{map_persistence_error, ApiError};
+pub use error::{ApiError, map_persistence_error};
 pub use router::app_router;
 
 #[derive(Clone)]

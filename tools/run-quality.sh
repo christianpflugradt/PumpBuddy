@@ -39,7 +39,6 @@ backend)
   verify_toolchain
   require_models
   docker image inspect postgres:18-alpine >/dev/null
-  TESTCONTAINERS_COMMAND=remove cargo clippy --offline --locked --manifest-path backend/Cargo.toml --all-targets --all-features -- -D warnings
   if [ "${BACKEND_CHECK_WITH_COVERAGE:-0}" = "1" ]; then
     tools/check-backend-coverage.sh
   else

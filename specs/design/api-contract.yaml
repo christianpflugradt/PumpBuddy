@@ -145,6 +145,8 @@ info:
     Note: the 2026-09-11 reverse Configurator compatibility contract adds
     Variant-scoped retrieval and complete-set Station reconciliation using the
     existing Exercise Variant to Equipment Station compatibility relation.
+    The Rust model template preserves endpoint and payload definitions while
+    generating Clippy-compatible backend models.
 paths:
   /auth/login:
     post:

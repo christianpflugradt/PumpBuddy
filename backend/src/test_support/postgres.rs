@@ -1,17 +1,15 @@
-#![allow(dead_code)]
-
 use super::test_runtime::{TESTCONTAINERS_POSTGRES_IMAGE_NAME, TESTCONTAINERS_POSTGRES_IMAGE_TAG};
 use sqlx::{
-    postgres::{PgConnectOptions, PgPoolOptions, PgSslMode},
     PgPool,
+    postgres::{PgConnectOptions, PgPoolOptions, PgSslMode},
 };
 use std::{env, path::PathBuf, str::FromStr, sync::OnceLock};
 use testcontainers::{
-    core::{wait::WaitFor, IntoContainerPort},
-    runners::AsyncRunner,
     ContainerAsync, GenericImage, ImageExt,
+    core::{IntoContainerPort, wait::WaitFor},
+    runners::AsyncRunner,
 };
-use tokio::time::{sleep, timeout, Duration};
+use tokio::time::{Duration, sleep, timeout};
 
 const TEST_DB_CONNECT_ATTEMPT_TIMEOUT: Duration = Duration::from_secs(5);
 const TEST_DB_CONNECT_TOTAL_TIMEOUT: Duration = Duration::from_secs(30);
@@ -74,20 +72,7 @@ pub fn test_db_lock() -> &'static tokio::sync::Mutex<()> {
     LOCK.get_or_init(|| tokio::sync::Mutex::new(()))
 }
 
-pub fn test_lock() -> &'static tokio::sync::Mutex<()> {
-    test_db_lock()
-}
-
-pub async fn resolve_test_database_url() -> String {
-    match ensure_testcontainer_database_url().await {
-        Ok(url) => url,
-        Err(err) => panic!(
-            "PostgreSQL-backed tests require a usable Docker runtime for Testcontainers; external database URLs are not supported: {err}"
-        ),
-    }
-}
-
-async fn ensure_testcontainer_database_url() -> Result<String, TestDatabaseError> {
+pub(super) async fn ensure_testcontainer_database_url() -> Result<String, TestDatabaseError> {
     if !docker_socket_exists() {
         return Err(TestDatabaseError::MissingRuntime(
             "PostgreSQL test runtime unavailable. Ensure Docker is running with an accessible socket for Testcontainers."

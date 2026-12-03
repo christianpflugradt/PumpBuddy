@@ -1,14 +1,16 @@
 use crate::domain::{
-    normalize_repetition_kind, NewWorkoutSet, WorkoutExercisesPerformanceGroup,
+    NewWorkoutSet, REPETITION_KIND_REPS, WorkoutExercisesPerformanceGroup,
     WorkoutExercisesPerformanceRow, WorkoutExercisesPersonalRecordEntry,
     WorkoutExercisesPersonalRecords12m, WorkoutExercisesScoreTrend30d,
     WorkoutExercisesScoreTrendPoint, WorkoutExercisesStrengthMetricMode,
-    WorkoutExercisesStrengthPoint, WorkoutExercisesStrengthProgression12m, REPETITION_KIND_REPS,
+    WorkoutExercisesStrengthPoint, WorkoutExercisesStrengthProgression12m,
+    normalize_repetition_kind,
 };
 use crate::performance::{
-    classify_average_with_scored_entry_gate, tone_rank, MIN_SCORED_ENTRIES_FOR_TONE_CLASSIFICATION,
-    PERFORMANCE_TONE_ORDER,
+    MIN_SCORED_ENTRIES_FOR_TONE_CLASSIFICATION, PERFORMANCE_TONE_ORDER,
+    classify_average_with_scored_entry_gate, tone_rank,
 };
+use num_traits::AsPrimitive;
 use std::collections::{HashMap, HashSet};
 
 const LOAD_MILLI_SCALE: i128 = 1_000;
@@ -83,13 +85,7 @@ enum PerformanceScoreFormula {
 }
 
 fn saturating_i128_to_i32(value: i128) -> i32 {
-    if value <= i32::MIN as i128 {
-        i32::MIN
-    } else if value >= i32::MAX as i128 {
-        i32::MAX
-    } else {
-        value as i32
-    }
+    i32::try_from(value).unwrap_or(if value < 0 { i32::MIN } else { i32::MAX })
 }
 
 fn sum_weighted_score(sets: &[NewWorkoutSet]) -> Option<i32> {
@@ -102,8 +98,9 @@ fn sum_weighted_score(sets: &[NewWorkoutSet]) -> Option<i32> {
             continue;
         };
 
-        let load_milli = (load_kg * LOAD_MILLI_SCALE as f64).round() as i128;
-        total_milli += load_milli * repetition_value as i128;
+        let scale: f64 = LOAD_MILLI_SCALE.as_();
+        let load_milli: i128 = (load_kg * scale).round().as_();
+        total_milli += load_milli * i128::from(repetition_value);
         has_weighted_data = true;
     }
 
@@ -120,7 +117,7 @@ fn sum_total_repetition_value(sets: &[NewWorkoutSet]) -> Option<i32> {
 
     for set in sets {
         if let Some(repetition_value) = set.repetition_value {
-            total += repetition_value as i128;
+            total += i128::from(repetition_value);
             has_repetition_data = true;
         }
     }
@@ -182,14 +179,14 @@ fn compute_progress_ratio(score: Option<i32>, baseline: Option<i32>) -> Option<f
     }
 
     Some(
-        (score as f64 / baseline as f64)
+        (f64::from(score) / f64::from(baseline))
             .clamp(MIN_WORKOUT_PROGRESS_RATIO, MAX_WORKOUT_PROGRESS_RATIO),
     )
 }
 
 fn format_load_kg(load_kg: f64) -> String {
     if (load_kg.fract()).abs() <= f64::EPSILON {
-        format!("{:.0}", load_kg)
+        format!("{load_kg:.0}")
     } else {
         let mut text = format!("{load_kg:.3}");
         while text.ends_with('0') {
@@ -230,7 +227,7 @@ fn first_set_display(summary: Option<&FirstSetSummary>, repetition_kind: &str) -
 }
 
 fn estimate_epley_1rm(load_kg: f64, reps: i32) -> f64 {
-    load_kg * (1.0 + (reps as f64 / 30.0))
+    load_kg * (1.0 + (f64::from(reps) / 30.0))
 }
 
 fn resolve_station_label(station_label: Option<&str>) -> String {
@@ -332,7 +329,7 @@ fn derive_strength_progression_by_variant(
                 .entry(session.station_id.clone())
                 .or_insert_with(|| session.occurred_at.clone());
             if session.occurred_at > *latest {
-                *latest = session.occurred_at.clone();
+                latest.clone_from(&session.occurred_at);
             }
         }
 
@@ -347,13 +344,12 @@ fn derive_strength_progression_by_variant(
                     })
                 },
             )
-            .map(|(station_id, _)| station_id)
-            .unwrap_or(None);
+            .and_then(|(station_id, _)| station_id);
 
-        let repetition_kind = sessions
-            .first()
-            .map(|session| session.repetition_kind.clone())
-            .unwrap_or_else(|| REPETITION_KIND_REPS.to_owned());
+        let repetition_kind = sessions.first().map_or_else(
+            || REPETITION_KIND_REPS.to_owned(),
+            |session| session.repetition_kind.clone(),
+        );
         let has_any_load = sessions.iter().any(|session| session.max_load_kg.is_some());
 
         let mut metric_modes = Vec::new();
@@ -412,7 +408,7 @@ fn derive_strength_progression_by_variant(
                     .filter_map(|session| {
                         session.max_reps.map(|value| WorkoutExercisesStrengthPoint {
                             occurred_at: session.occurred_at.clone(),
-                            value: value as f64,
+                            value: f64::from(value),
                             station_id: session.station_id.clone(),
                             station_label: Some(session.station_label.clone()),
                             is_primary_station: Some(session.station_id == primary_station_id),
@@ -461,7 +457,7 @@ fn derive_strength_progression_by_variant(
                         .max_seconds
                         .map(|value| WorkoutExercisesStrengthPoint {
                             occurred_at: session.occurred_at.clone(),
-                            value: value as f64,
+                            value: f64::from(value),
                             station_id: session.station_id.clone(),
                             station_label: Some(session.station_label.clone()),
                             is_primary_station: Some(session.station_id == primary_station_id),
@@ -531,7 +527,7 @@ fn derive_personal_records_by_variant(
                 else {
                     continue;
                 };
-                let load_key = (load_kg * LOAD_BUCKET_PRECISION).round() as i64;
+                let load_key: i64 = (load_kg * LOAD_BUCKET_PRECISION).round().as_();
                 let Some(existing) = best_by_load.get(&load_key).copied() else {
                     best_by_load.insert(load_key, row);
                     continue;
@@ -736,8 +732,9 @@ pub(crate) fn build_workout_exercises_performance_groups(
             station_selection.scored_sample_count += 1;
         }
         if sample.completed_at_ordering > station_selection.most_recent_completed_at_ordering {
-            station_selection.most_recent_completed_at_ordering =
-                sample.completed_at_ordering.clone();
+            station_selection
+                .most_recent_completed_at_ordering
+                .clone_from(&sample.completed_at_ordering);
         }
 
         samples_by_variant_station
@@ -773,13 +770,14 @@ pub(crate) fn build_workout_exercises_performance_groups(
             .unwrap_or_default();
         let scored_values: Vec<f64> = selected_samples
             .iter()
-            .filter_map(|sample| sample.progress_score())
+            .filter_map(ExercisePerformanceSample::progress_score)
             .collect();
 
         let selected_station_average_score_30d = if scored_values.is_empty() {
             None
         } else {
-            Some(scored_values.iter().sum::<f64>() / scored_values.len() as f64)
+            let count: f64 = scored_values.len().as_();
+            Some(scored_values.iter().sum::<f64>() / count)
         };
         let classification = classify_average_with_scored_entry_gate(
             selected_station_average_score_30d,
@@ -815,7 +813,9 @@ pub(crate) fn build_workout_exercises_performance_groups(
 
         let variant_session_count_30d = session_counts_by_variant
             .get(&variant_id)
-            .map_or(0_i32, |workout_ids| workout_ids.len() as i32);
+            .map_or(0_i32, |workout_ids| {
+                i32::try_from(workout_ids.len()).unwrap_or(i32::MAX)
+            });
 
         rows.push(WorkoutExercisesPerformanceRow {
             variant_id: variant_id.clone(),
@@ -878,8 +878,8 @@ pub(crate) fn build_workout_exercises_performance_groups(
 #[cfg(test)]
 mod tests {
     use super::{
-        build_workout_exercises_performance_groups, compute_performance_score, first_set_display,
-        FirstSetSummary,
+        FirstSetSummary, build_workout_exercises_performance_groups, compute_performance_score,
+        first_set_display,
     };
     use crate::domain::NewWorkoutSet;
     use std::collections::HashMap;

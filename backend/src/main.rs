@@ -1,11 +1,11 @@
 use pumpbuddy_backend::{
-    api::{app_router, print_help, AppState},
+    api::{AppState, app_router, print_help},
     application::build_metadata::current_build_metadata,
     persistence::DomainRepository,
 };
 use sqlx::postgres::PgPoolOptions;
 use std::{env, net::SocketAddr};
-use time::{format_description::well_known::Rfc3339, OffsetDateTime};
+use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 
 const MAX_LOG_VALUE_LEN: usize = 180;
 
@@ -76,18 +76,15 @@ async fn main() {
             std::process::exit(2);
         });
 
-    let database_url = match env::var("DATABASE_URL") {
-        Ok(value) => value,
-        Err(_) => {
-            log_event(
-                "backend_startup_failed",
-                &[
-                    ("application_version", build_metadata.app_version.to_owned()),
-                    ("reason", "missing_database_url".to_owned()),
-                ],
-            );
-            std::process::exit(2);
-        }
+    let Ok(database_url) = env::var("DATABASE_URL") else {
+        log_event(
+            "backend_startup_failed",
+            &[
+                ("application_version", build_metadata.app_version.to_owned()),
+                ("reason", "missing_database_url".to_owned()),
+            ],
+        );
+        std::process::exit(2);
     };
 
     let db_pool = PgPoolOptions::new()

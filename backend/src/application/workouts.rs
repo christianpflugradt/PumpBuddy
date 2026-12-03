@@ -16,7 +16,7 @@ use crate::{
     },
     workout_metrics, workout_progression,
     workout_suggestion_logic::{
-        self, snap_to_profile_load, HistoricalProgressionSample, SuggestedSetInput,
+        self, HistoricalProgressionSample, SuggestedSetInput, snap_to_profile_load,
     },
 };
 use std::collections::{HashMap, HashSet};
@@ -557,7 +557,7 @@ pub(crate) async fn complete_active_workout(
             let mut next =
                 new_workout_exercise_from_active(exercise, exercise.completed_sets.clone(), false);
             if exercise.skipped_at.is_some() {
-                next.completed_at = exercise.skipped_at.clone();
+                next.completed_at.clone_from(&exercise.skipped_at);
             }
             next
         })
@@ -605,20 +605,20 @@ fn validate_exercise_position(exercise_position: i32) -> Result<(), WorkoutValid
 }
 
 fn validate_set_draft(draft: ActiveWorkoutSetDraft) -> Result<(), WorkoutValidationError> {
-    if let Some(load_value) = draft.load_value {
-        if !load_value.is_finite() || load_value < 0.0 {
-            return Err(WorkoutValidationError::Validation(
-                "set.load_value must be a non-negative finite number when provided".to_owned(),
-            ));
-        }
+    if let Some(load_value) = draft.load_value
+        && (!load_value.is_finite() || load_value < 0.0)
+    {
+        return Err(WorkoutValidationError::Validation(
+            "set.load_value must be a non-negative finite number when provided".to_owned(),
+        ));
     }
 
-    if let Some(repetition_value) = draft.repetition_value {
-        if repetition_value < 1 {
-            return Err(WorkoutValidationError::Validation(
-                "set.repetition_value must be greater than 0 when provided".to_owned(),
-            ));
-        }
+    if let Some(repetition_value) = draft.repetition_value
+        && repetition_value < 1
+    {
+        return Err(WorkoutValidationError::Validation(
+            "set.repetition_value must be greater than 0 when provided".to_owned(),
+        ));
     }
 
     Ok(())
@@ -807,34 +807,35 @@ async fn assemble_active_workout_exercise(
     } else {
         None
     };
-    let weighted_progression_history =
-        if workout_suggestion_logic::can_use_weighted_reps_progression(
-            &exercise.repetition_kind,
-            enough_data_for_reps_progression,
-            exercise.effective_guidance.rep_min,
-            exercise.effective_guidance.rep_max,
-        ) {
-            repository
-                .fetch_reps_progression_history_for_user(RepsProgressionHistoryQuery {
-                    user_id: user_id.to_owned(),
-                    current_workout_id: workout.id.clone(),
-                    exercise_id: exercise.exercise_id.clone(),
-                    selected_variant_id: exercise.selected_variant_id.clone(),
-                    selected_station_id: exercise.selected_station_id.clone(),
-                    requested_set_side: suggested_side.clone(),
-                    set_index: idx,
-                })
-                .await
-                .map_err(WorkoutValidationError::Persistence)?
-                .into_iter()
-                .map(|sample| HistoricalProgressionSample {
-                    reps: sample.reps,
-                    load_value: sample.load_value,
-                })
-                .collect::<Vec<_>>()
-        } else {
-            Vec::new()
-        };
+    let weighted_progression_history = if workout_suggestion_logic::weighted_progression_rep_bounds(
+        &exercise.repetition_kind,
+        enough_data_for_reps_progression,
+        exercise.effective_guidance.rep_min,
+        exercise.effective_guidance.rep_max,
+    )
+    .is_some()
+    {
+        repository
+            .fetch_reps_progression_history_for_user(RepsProgressionHistoryQuery {
+                user_id: user_id.to_owned(),
+                current_workout_id: workout.id.clone(),
+                exercise_id: exercise.exercise_id.clone(),
+                selected_variant_id: exercise.selected_variant_id.clone(),
+                selected_station_id: exercise.selected_station_id.clone(),
+                requested_set_side: suggested_side.clone(),
+                set_index: idx,
+            })
+            .await
+            .map_err(WorkoutValidationError::Persistence)?
+            .into_iter()
+            .map(|sample| HistoricalProgressionSample {
+                reps: sample.reps,
+                load_value: sample.load_value,
+            })
+            .collect::<Vec<_>>()
+    } else {
+        Vec::new()
+    };
     let suggested_set = workout_suggestion_logic::build_suggested_set(SuggestedSetInput {
         repetition_kind: &exercise.repetition_kind,
         selected_station_id: exercise.selected_station_id.as_deref(),
@@ -895,20 +896,16 @@ async fn evaluate_historical_suggestion_rules(
     context: HistoricalSuggestionRuleContext<'_>,
 ) -> Result<Option<ActiveWorkoutSet>, WorkoutValidationError> {
     let HistoricalSuggestionRuleContext {
-        user_id,
-        current_workout_id,
-        exercise_id,
         selected_variant_id,
         selected_station_id,
         requested_set_side,
         idx,
-        last_current,
-        repetition_kind,
+        ref last_current,
+        ..
     } = context;
-    let allow_null_load = selected_station_id.is_none();
 
     if idx <= 0 {
-        return Ok(last_current);
+        return Ok(context.last_current);
     }
 
     if selected_variant_id.is_none() {
@@ -917,20 +914,16 @@ async fn evaluate_historical_suggestion_rules(
                 .as_ref()
                 .is_some_and(|set| set.set_side == "LEFT" && set.set_index == idx)
         {
-            return Ok(last_current);
+            return Ok(context.last_current);
         }
-        return Ok(last_current);
+        return Ok(context.last_current);
     }
 
     if let (Some(variant_id), Some(station_id)) = (selected_variant_id, selected_station_id) {
         let exact = fetch_latest_historical_suggestion(
             repository,
-            user_id,
-            current_workout_id,
-            exercise_id,
+            &context,
             idx,
-            allow_null_load,
-            repetition_kind,
             HistoricalSuggestionQueryScope {
                 variant_eq: Some(variant_id.to_owned()),
                 station_eq: Some(station_id.to_owned()),
@@ -945,12 +938,8 @@ async fn evaluate_historical_suggestion_rules(
     } else if let Some(variant_id) = selected_variant_id {
         let stationless_exact = fetch_latest_historical_suggestion(
             repository,
-            user_id,
-            current_workout_id,
-            exercise_id,
+            &context,
             idx,
-            allow_null_load,
-            repetition_kind,
             HistoricalSuggestionQueryScope {
                 variant_eq: Some(variant_id.to_owned()),
                 station_is_null_only: true,
@@ -969,10 +958,10 @@ async fn evaluate_historical_suggestion_rules(
             .as_ref()
             .is_some_and(|set| set.set_side == "LEFT" && set.set_index == idx)
     {
-        return Ok(last_current);
+        return Ok(context.last_current);
     }
     if last_current.is_some() {
-        return Ok(last_current);
+        return Ok(context.last_current);
     }
 
     if idx != 1 || requested_set_side == "RIGHT" {
@@ -982,12 +971,8 @@ async fn evaluate_historical_suggestion_rules(
     if let (Some(variant_id), Some(station_id)) = (selected_variant_id, selected_station_id) {
         let rule_2 = fetch_latest_historical_suggestion(
             repository,
-            user_id,
-            current_workout_id,
-            exercise_id,
+            &context,
             1,
-            allow_null_load,
-            repetition_kind,
             HistoricalSuggestionQueryScope {
                 variant_eq: Some(variant_id.to_owned()),
                 station_ne: Some(station_id.to_owned()),
@@ -1004,12 +989,8 @@ async fn evaluate_historical_suggestion_rules(
     if let Some(variant_id) = selected_variant_id {
         let rule_3 = fetch_latest_historical_suggestion(
             repository,
-            user_id,
-            current_workout_id,
-            exercise_id,
+            &context,
             1,
-            allow_null_load,
-            repetition_kind,
             HistoricalSuggestionQueryScope {
                 variant_eq: Some(variant_id.to_owned()),
                 set_side_eq: Some(requested_set_side.to_owned()),
@@ -1025,12 +1006,8 @@ async fn evaluate_historical_suggestion_rules(
     if let (Some(variant_id), Some(station_id)) = (selected_variant_id, selected_station_id) {
         let rule_4 = fetch_latest_historical_suggestion(
             repository,
-            user_id,
-            current_workout_id,
-            exercise_id,
+            &context,
             1,
-            allow_null_load,
-            repetition_kind,
             HistoricalSuggestionQueryScope {
                 variant_ne: Some(variant_id.to_owned()),
                 station_eq: Some(station_id.to_owned()),
@@ -1047,12 +1024,8 @@ async fn evaluate_historical_suggestion_rules(
     if let (Some(variant_id), Some(station_id)) = (selected_variant_id, selected_station_id) {
         let rule_5 = fetch_latest_historical_suggestion(
             repository,
-            user_id,
-            current_workout_id,
-            exercise_id,
+            &context,
             1,
-            allow_null_load,
-            repetition_kind,
             HistoricalSuggestionQueryScope {
                 variant_ne: Some(variant_id.to_owned()),
                 station_ne: Some(station_id.to_owned()),
@@ -1068,12 +1041,8 @@ async fn evaluate_historical_suggestion_rules(
 
     fetch_latest_historical_suggestion(
         repository,
-        user_id,
-        current_workout_id,
-        exercise_id,
+        &context,
         1,
-        allow_null_load,
-        repetition_kind,
         HistoricalSuggestionQueryScope {
             set_side_eq: Some(requested_set_side.to_owned()),
             ..HistoricalSuggestionQueryScope::default()
@@ -1082,25 +1051,20 @@ async fn evaluate_historical_suggestion_rules(
     .await
 }
 
-#[allow(clippy::too_many_arguments)]
 async fn fetch_latest_historical_suggestion(
     repository: &(impl WorkoutRepository + ?Sized),
-    user_id: &str,
-    current_workout_id: &str,
-    exercise_id: &str,
+    context: &HistoricalSuggestionRuleContext<'_>,
     set_index: i32,
-    allow_null_load: bool,
-    repetition_kind: &str,
     scope: HistoricalSuggestionQueryScope,
 ) -> Result<Option<ActiveWorkoutSet>, WorkoutValidationError> {
     let candidate = repository
         .fetch_latest_historical_suggestion_for_user(HistoricalSuggestionQuery {
-            user_id: user_id.to_owned(),
-            current_workout_id: current_workout_id.to_owned(),
-            exercise_id: exercise_id.to_owned(),
+            user_id: context.user_id.to_owned(),
+            current_workout_id: context.current_workout_id.to_owned(),
+            exercise_id: context.exercise_id.to_owned(),
             set_index,
-            allow_null_load,
-            repetition_kind: repetition_kind.to_owned(),
+            allow_null_load: context.selected_station_id.is_none(),
+            repetition_kind: context.repetition_kind.to_owned(),
             scope,
         })
         .await
@@ -1161,7 +1125,7 @@ async fn configured_gym_default_exercises_for_start(
     new_workout: &NewWorkout,
     user_id: &str,
 ) -> Result<Vec<NewWorkoutExercise>, WorkoutValidationError> {
-    let Some(gym_id) = derived_configured_gym_id(&new_workout.gym_id) else {
+    let Some(gym_id) = derived_configured_gym_id(new_workout.gym_id.as_deref()) else {
         return Ok(Vec::new());
     };
 
@@ -1333,7 +1297,7 @@ fn validate_option_selectable_exercise(
     active_workout: &ActiveWorkout,
     exercise: &ActiveWorkoutExercise,
 ) -> Result<(), WorkoutValidationError> {
-    if derived_configured_gym_id(&active_workout.gym_id).is_none() {
+    if derived_configured_gym_id(active_workout.gym_id.as_deref()).is_none() {
         return Err(WorkoutValidationError::Validation(
             "Exercise options can be selected only in configured-gym mode".to_owned(),
         ));
@@ -1422,8 +1386,13 @@ fn validate_confirmable_exercise(
     active_workout: &ActiveWorkout,
     exercise: &ActiveWorkoutExercise,
 ) -> Result<(), WorkoutValidationError> {
-    if derived_configured_gym_id(&active_workout.gym_id).is_some()
-        && trimmed(&exercise.selected_training_plan_exercise_variant_id).is_none()
+    if derived_configured_gym_id(active_workout.gym_id.as_deref()).is_some()
+        && trimmed(
+            exercise
+                .selected_training_plan_exercise_variant_id
+                .as_deref(),
+        )
+        .is_none()
     {
         return Err(WorkoutValidationError::Validation(
             "Configured-gym exercise option must be selected before confirming a set".to_owned(),
@@ -1453,13 +1422,13 @@ async fn canonical_confirmed_load(
     };
 
     let input_mode = exercise.load_input_mode.as_deref().unwrap_or("TOTAL");
-    let Some(station_id) = trimmed(&exercise.selected_station_id) else {
+    let Some(station_id) = trimmed(exercise.selected_station_id.as_deref()) else {
         return Ok(Some(match input_mode {
             "PER_SIDE" => input_load_value * 2.0,
             _ => input_load_value,
         }));
     };
-    let Some(gym_id) = derived_configured_gym_id(&active_workout.gym_id) else {
+    let Some(gym_id) = derived_configured_gym_id(active_workout.gym_id.as_deref()) else {
         return Ok(Some(match input_mode {
             "PER_SIDE" => input_load_value * 2.0,
             _ => input_load_value,
@@ -1886,16 +1855,15 @@ fn validate_active_workout_set_semantics(
                 _ => {}
             }
 
-            if let Some(metadata) = selected_metadata {
-                if set
+            if let Some(metadata) = selected_metadata
+                && set
                     .repetition_kind
                     .as_deref()
                     .is_some_and(|kind| kind != metadata.repetition_kind)
-                {
-                    return Err(WorkoutValidationError::Validation(
-                        "set.repetition_kind must match selected variant metadata".to_owned(),
-                    ));
-                }
+            {
+                return Err(WorkoutValidationError::Validation(
+                    "set.repetition_kind must match selected variant metadata".to_owned(),
+                ));
             }
         }
 
@@ -2023,7 +1991,7 @@ async fn fetch_configured_gym_variant_context(
     new_workout: &NewWorkout,
     user_id: &str,
 ) -> Result<Option<ConfiguredGymVariantContext>, WorkoutValidationError> {
-    let Some(gym_id) = derived_configured_gym_id(&new_workout.gym_id) else {
+    let Some(gym_id) = derived_configured_gym_id(new_workout.gym_id.as_deref()) else {
         return Ok(None);
     };
 
@@ -2062,7 +2030,7 @@ async fn fetch_configured_gym_variant_context_for_active_workout(
     new_workout: &NewWorkout,
     user_id: &str,
 ) -> Result<Option<ConfiguredGymVariantContext>, WorkoutValidationError> {
-    let Some(gym_id) = derived_configured_gym_id(&new_workout.gym_id) else {
+    let Some(gym_id) = derived_configured_gym_id(new_workout.gym_id.as_deref()) else {
         return Ok(None);
     };
 
@@ -2133,12 +2101,14 @@ fn validate_selected_variant_context(
     };
 
     for exercise in &new_workout.exercises {
-        let Some(training_plan_exercise_variant_id) =
-            trimmed(&exercise.selected_training_plan_exercise_variant_id)
-        else {
+        let Some(training_plan_exercise_variant_id) = trimmed(
+            exercise
+                .selected_training_plan_exercise_variant_id
+                .as_deref(),
+        ) else {
             continue;
         };
-        let Some(variant_id) = trimmed(&exercise.selected_variant_id) else {
+        let Some(variant_id) = trimmed(exercise.selected_variant_id.as_deref()) else {
             continue;
         };
 
@@ -2168,7 +2138,7 @@ fn validate_selected_variant_context(
             .iter()
             .any(|metadata| metadata.variant_id == variant_id && metadata.station_id.is_some());
 
-        let Some(station_id) = trimmed(&exercise.selected_station_id) else {
+        let Some(station_id) = trimmed(exercise.selected_station_id.as_deref()) else {
             if require_station_for_station_required_variants && requires_station {
                 return Err(WorkoutValidationError::Validation(
                     "selected_station_id is required for station-required selected_training_plan_exercise_variant_id"
@@ -2195,9 +2165,12 @@ fn selected_variant_metadata<'a>(
     variant_context: &'a ConfiguredGymVariantContext,
     exercise: &NewWorkoutExercise,
 ) -> Option<&'a ConfiguredGymVariantMetadata> {
-    let training_plan_exercise_variant_id =
-        trimmed(&exercise.selected_training_plan_exercise_variant_id)?;
-    let variant_id = trimmed(&exercise.selected_variant_id)?;
+    let training_plan_exercise_variant_id = trimmed(
+        exercise
+            .selected_training_plan_exercise_variant_id
+            .as_deref(),
+    )?;
+    let variant_id = trimmed(exercise.selected_variant_id.as_deref())?;
     let key = (
         exercise.training_plan_exercise_id.clone(),
         training_plan_exercise_variant_id.to_owned(),
@@ -2214,7 +2187,7 @@ async fn validate_configured_gym_start_realizability(
     new_workout: &NewWorkout,
     user_id: &str,
 ) -> Result<(), WorkoutValidationError> {
-    let Some(gym_id) = derived_configured_gym_id(&new_workout.gym_id) else {
+    let Some(gym_id) = derived_configured_gym_id(new_workout.gym_id.as_deref()) else {
         return Ok(());
     };
 
@@ -2302,7 +2275,7 @@ async fn validate_configured_gym_profile_loads(
             continue;
         }
 
-        let Some(station_id) = trimmed(&exercise.selected_station_id) else {
+        let Some(station_id) = trimmed(exercise.selected_station_id.as_deref()) else {
             continue;
         };
 
@@ -2352,9 +2325,10 @@ async fn validate_configured_gym_profile_loads(
 
             let is_per_side = selected_variant_metadata(variant_context, exercise)
                 .is_some_and(|metadata| metadata.load_input_mode == "PER_SIDE");
-            let profile_candidate = match is_per_side {
-                true => load_canonical_kg / 2.0,
-                false => load_canonical_kg,
+            let profile_candidate = if is_per_side {
+                load_canonical_kg / 2.0
+            } else {
+                load_canonical_kg
             };
 
             let snapped =
@@ -2398,52 +2372,39 @@ async fn validate_configured_gym_profile_loads(
     Ok(())
 }
 
-fn derived_configured_gym_id(gym_id: &Option<String>) -> Option<&str> {
+fn derived_configured_gym_id(gym_id: Option<&str>) -> Option<&str> {
     // Workout mode is derived from gym_id: no value means free mode.
-    gym_id
-        .as_deref()
-        .map(str::trim)
-        .filter(|value| !value.is_empty())
+    trimmed(gym_id)
 }
 
-fn trimmed(value: &Option<String>) -> Option<&str> {
-    let candidate = value.as_deref()?.trim();
-    if candidate.is_empty() {
-        None
-    } else {
-        Some(candidate)
-    }
-}
-
-#[cfg(test)]
-fn trimmed_str(value: &Option<String>) -> Option<&str> {
-    let candidate = value.as_deref()?.trim();
-    if candidate.is_empty() {
-        None
-    } else {
-        Some(candidate)
-    }
+fn trimmed(value: Option<&str>) -> Option<&str> {
+    value.map(str::trim).filter(|value| !value.is_empty())
 }
 
 #[cfg(test)]
 fn has_selection_changed(existing: &ActiveWorkoutExercise, next: &NewWorkoutExercise) -> bool {
-    trimmed_str(&existing.selected_training_plan_exercise_variant_id)
-        != trimmed_str(&next.selected_training_plan_exercise_variant_id)
-        || trimmed_str(&existing.selected_variant_id) != trimmed_str(&next.selected_variant_id)
-        || trimmed_str(&existing.selected_station_id) != trimmed_str(&next.selected_station_id)
+    trimmed(
+        existing
+            .selected_training_plan_exercise_variant_id
+            .as_deref(),
+    ) != trimmed(next.selected_training_plan_exercise_variant_id.as_deref())
+        || trimmed(existing.selected_variant_id.as_deref())
+            != trimmed(next.selected_variant_id.as_deref())
+        || trimmed(existing.selected_station_id.as_deref())
+            != trimmed(next.selected_station_id.as_deref())
 }
 
 #[cfg(test)]
 mod tests {
     use super::{
-        assemble_workout_detail, assemble_workout_summary, completed_sets_after_confirm,
-        completed_sets_after_latest_delete, fetch_active_workout,
+        ActiveWorkoutOptionSelectionCommand, ActiveWorkoutSetDraft, ConfiguredGymVariantContext,
+        WorkoutValidationError, assemble_workout_detail, assemble_workout_summary,
+        completed_sets_after_confirm, completed_sets_after_latest_delete, fetch_active_workout,
         fetch_configured_gym_variant_context, historical_candidate_to_set,
         select_active_workout_exercise_option, validate_active_workout,
         validate_active_workout_set_sides, validate_active_workout_start,
         validate_configured_gym_profile_loads, validate_exercises_match_training_plan,
-        validate_fallback_selection_lock, ActiveWorkoutOptionSelectionCommand,
-        ActiveWorkoutSetDraft, ConfiguredGymVariantContext, WorkoutValidationError,
+        validate_fallback_selection_lock,
     };
     use crate::{
         domain::{
@@ -2452,8 +2413,8 @@ mod tests {
             WorkoutDetailHero,
         },
         persistence::{
-            new_repository, HistoricalSuggestionCandidate, PersistenceError,
-            TrainingPlanRepository, WorkoutDetailReadModel, WorkoutSummaryReadModel,
+            HistoricalSuggestionCandidate, PersistenceError, TrainingPlanRepository,
+            WorkoutDetailReadModel, WorkoutSummaryReadModel, new_repository,
         },
         test_support::{
             connect_with_retry, reset_test_database, resolve_test_database_url, test_db_lock,
@@ -3197,9 +3158,11 @@ mod tests {
                 );
                 assert_eq!(selected_gym_id, "00000000-0000-0000-0000-000000009001");
                 assert_eq!(missing_exercises.len(), 4);
-                assert!(missing_exercises
-                    .iter()
-                    .all(|exercise| exercise.reason == "no_realizable_option_in_selected_gym"));
+                assert!(
+                    missing_exercises
+                        .iter()
+                        .all(|exercise| exercise.reason == "no_realizable_option_in_selected_gym")
+                );
                 assert!(missing_exercises.windows(2).all(|window| {
                     let left = &window[0];
                     let right = &window[1];
@@ -3359,8 +3322,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn validate_active_workout_start_rejects_station_required_option_without_selected_station_id(
-    ) {
+    async fn validate_active_workout_start_rejects_station_required_option_without_selected_station_id()
+     {
         let _guard = test_db_lock().lock().await;
         let pool = require_pool().await;
 
@@ -3466,8 +3429,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn configured_gym_profile_load_validation_rejects_off_profile_canonical_total_for_per_side_variant(
-    ) {
+    async fn configured_gym_profile_load_validation_rejects_off_profile_canonical_total_for_per_side_variant()
+     {
         let _guard = test_db_lock().lock().await;
         let pool = require_pool().await;
 
@@ -3503,8 +3466,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn active_workout_selection_consistency_rejects_null_set_loads_for_station_based_configured_gym(
-    ) {
+    async fn active_workout_selection_consistency_rejects_null_set_loads_for_station_based_configured_gym()
+     {
         let _guard = test_db_lock().lock().await;
         let pool = require_pool().await;
 
@@ -3534,8 +3497,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn active_workout_selection_consistency_allows_null_set_loads_for_stationless_configured_gym(
-    ) {
+    async fn active_workout_selection_consistency_allows_null_set_loads_for_stationless_configured_gym()
+     {
         let _guard = test_db_lock().lock().await;
         let pool = require_pool().await;
 
@@ -3661,8 +3624,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn active_workout_selection_consistency_allows_fallback_change_before_first_completed_set(
-    ) {
+    async fn active_workout_selection_consistency_allows_fallback_change_before_first_completed_set()
+     {
         let _guard = test_db_lock().lock().await;
         let pool = require_pool().await;
 
@@ -3742,8 +3705,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn active_workout_selection_consistency_rejects_fallback_change_after_first_completed_set(
-    ) {
+    async fn active_workout_selection_consistency_rejects_fallback_change_after_first_completed_set()
+     {
         let _guard = test_db_lock().lock().await;
         let pool = require_pool().await;
 

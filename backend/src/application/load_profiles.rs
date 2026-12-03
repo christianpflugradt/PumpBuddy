@@ -109,7 +109,7 @@ fn map_persistence_error(error: PersistenceError) -> LoadProfileServiceError {
     match error {
         PersistenceError::Conflict(message) => LoadProfileServiceError::Conflict(message),
         PersistenceError::NotFound(message) => LoadProfileServiceError::NotFound(message),
-        other => LoadProfileServiceError::Persistence(other),
+        other @ PersistenceError::Sqlx(_) => LoadProfileServiceError::Persistence(other),
     }
 }
 

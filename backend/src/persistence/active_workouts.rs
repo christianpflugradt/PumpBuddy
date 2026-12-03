@@ -1,10 +1,11 @@
 use super::{
-    logging, workouts, ActiveWorkoutExerciseReadModel, ActiveWorkoutReadModel, DomainRepository,
+    ActiveWorkoutExerciseReadModel, ActiveWorkoutReadModel, DomainRepository,
     NoLoadPriorRepetitionQuery, PersistenceError, RepsProgressionHistoryQuery,
-    RepsProgressionHistorySample,
+    RepsProgressionHistorySample, logging, workouts,
 };
 use crate::domain::{
-    normalize_repetition_kind, CompletedActiveWorkoutSet, NewWorkout, NewWorkoutExercise,
+    CompletedActiveWorkoutSet, NewWorkout, NewWorkoutExercise, NewWorkoutSet,
+    normalize_repetition_kind,
 };
 use crate::workout_metrics;
 use sqlx::Row;
@@ -14,7 +15,6 @@ use uuid::Uuid;
 const ACTIVE_WORKOUT_CONFLICT_MESSAGE: &str = "An active workout already exists";
 const ACTIVE_WORKOUT_UNIQUE_INDEX: &str = "workouts_single_active_per_user_unique";
 
-#[allow(clippy::too_many_arguments)]
 pub(super) async fn fetch_reps_progression_history(
     repository: &DomainRepository,
     query: RepsProgressionHistoryQuery,
@@ -583,20 +583,22 @@ async fn merge_active_workout_progress(
                 normalized_workout.completed_at.as_deref(),
                 exercise,
             ) {
-                exercise.completed_at = normalized_workout.completed_at.clone();
+                exercise
+                    .completed_at
+                    .clone_from(&normalized_workout.completed_at);
             }
         }
 
         for set in &mut exercise.sets {
-            if set.completed_at.is_none() {
-                if let Some(completed_at) = existing_completed_at_by_set.get(&(
+            if set.completed_at.is_none()
+                && let Some(completed_at) = existing_completed_at_by_set.get(&(
                     exercise.training_plan_exercise_id.clone(),
                     exercise.position,
                     set.set_index,
                     set.set_side.clone(),
-                )) {
-                    set.completed_at = Some(completed_at.clone());
-                }
+                ))
+            {
+                set.completed_at = Some(completed_at.clone());
             }
         }
     }
@@ -629,38 +631,8 @@ async fn merge_active_workout_progress(
         ));
     }
 
-    let selected_variant_ids: Vec<Uuid> = normalized_workout
-        .exercises
-        .iter()
-        .filter_map(|exercise| {
-            exercise
-                .selected_variant_id
-                .as_deref()
-                .and_then(|id| id.parse().ok())
-        })
-        .collect();
-
-    let repetition_kind_by_variant_id: HashMap<Uuid, String> = if selected_variant_ids.is_empty() {
-        HashMap::new()
-    } else {
-        let rows = sqlx::query(
-            "SELECT id, repetition_kind
-             FROM exercise_variants
-             WHERE id = ANY($1::uuid[])",
-        )
-        .bind(&selected_variant_ids)
-        .fetch_all(&mut *tx)
-        .await?;
-
-        rows.into_iter()
-            .map(|row| {
-                (
-                    row.get::<Uuid, _>("id"),
-                    row.get::<String, _>("repetition_kind"),
-                )
-            })
-            .collect()
-    };
+    let repetition_kind_by_variant_id =
+        selected_variant_repetition_kinds(&mut tx, &normalized_workout.exercises).await?;
 
     let write_completion_scores = normalized_workout.completed_at.is_some();
 
@@ -684,8 +656,9 @@ async fn merge_active_workout_progress(
         let selected_repetition_kind = selected_variant_uuid
             .as_ref()
             .and_then(|variant_id| repetition_kind_by_variant_id.get(variant_id))
-            .map(|kind| normalize_repetition_kind(Some(kind.as_str())))
-            .unwrap_or(crate::domain::REPETITION_KIND_REPS);
+            .map_or(crate::domain::REPETITION_KIND_REPS, |kind| {
+                normalize_repetition_kind(Some(kind.as_str()))
+            });
         let completion_transition_marks_exercise_completed = exercise.completed_at.is_some()
             || (exercise.skipped_at.is_none() && !exercise.sets.is_empty());
         let performance_score =
@@ -790,105 +763,148 @@ async fn merge_active_workout_progress(
             .get::<String, _>("id")
         };
 
-        let existing_set_rows = sqlx::query(
-            "SELECT
-                id::text AS id,
-                set_index,
-                set_side
-             FROM workout_sets
-             WHERE workout_exercise_id = $1::uuid
-               AND user_id = $2::uuid",
-        )
-        .bind(&workout_exercise_id)
-        .bind(user_id)
-        .fetch_all(&mut *tx)
-        .await?;
+        merge_workout_sets(&mut tx, &workout_exercise_id, user_id, &exercise.sets).await?;
+    }
 
-        let mut existing_set_id_by_key: HashMap<(i32, String), String> = HashMap::new();
-        for row in existing_set_rows {
-            existing_set_id_by_key.insert(
-                (
-                    row.get::<i32, _>("set_index"),
-                    row.get::<String, _>("set_side"),
-                ),
-                row.get::<String, _>("id"),
-            );
-        }
+    logging::commit_transaction(tx, "merge_active_workout_progress", "active_workout").await?;
+    Ok(())
+}
 
-        for set in &exercise.sets {
-            let set_key = (set.set_index, set.set_side.clone());
-            if let Some(existing_set_id) = existing_set_id_by_key.remove(&set_key) {
-                sqlx::query(
-                    "UPDATE workout_sets
-                     SET repetition_value = $2,
-                         load_display_value = $3,
-                         load_display_unit = $4,
-                         load_canonical_kg = $5,
-                         completed_at = COALESCE($6::timestamptz, completed_at, NOW())
-                     WHERE id = $1::uuid
-                       AND user_id = $7::uuid",
-                )
-                .bind(&existing_set_id)
-                .bind(set.repetition_value)
-                .bind(set.load_display_value)
-                .bind(&set.load_display_unit)
-                .bind(set.load_canonical_kg)
-                .bind(set.completed_at.as_deref())
-                .bind(user_id)
-                .execute(&mut *tx)
-                .await?;
-            } else {
-                sqlx::query(
-                    "INSERT INTO workout_sets (
-                        workout_exercise_id,
-                        set_index,
-                        set_side,
-                        repetition_value,
-                        load_display_value,
-                        load_display_unit,
-                        load_canonical_kg,
-                        completed_at,
-                        user_id
-                     )
-                     VALUES (
-                        $1::uuid,
-                        $2,
-                        $3,
-                        $4,
-                        $5,
-                        $6,
-                        $7,
-                        COALESCE($8::timestamptz, NOW()),
-                        $9::uuid
-                     )",
-                )
-                .bind(&workout_exercise_id)
-                .bind(set.set_index)
-                .bind(&set.set_side)
-                .bind(set.repetition_value)
-                .bind(set.load_display_value)
-                .bind(&set.load_display_unit)
-                .bind(set.load_canonical_kg)
-                .bind(set.completed_at.as_deref())
-                .bind(user_id)
-                .execute(&mut *tx)
-                .await?;
-            }
-        }
+async fn selected_variant_repetition_kinds(
+    connection: &mut sqlx::PgConnection,
+    exercises: &[NewWorkoutExercise],
+) -> Result<HashMap<Uuid, String>, PersistenceError> {
+    let selected_variant_ids: Vec<Uuid> = exercises
+        .iter()
+        .filter_map(|exercise| {
+            exercise
+                .selected_variant_id
+                .as_deref()
+                .and_then(|id| id.parse().ok())
+        })
+        .collect();
 
-        for stale_set_id in existing_set_id_by_key.into_values() {
+    if selected_variant_ids.is_empty() {
+        return Ok(HashMap::new());
+    }
+
+    let rows = sqlx::query(
+        "SELECT id, repetition_kind
+         FROM exercise_variants
+         WHERE id = ANY($1::uuid[])",
+    )
+    .bind(&selected_variant_ids)
+    .fetch_all(connection)
+    .await?;
+
+    Ok(rows
+        .into_iter()
+        .map(|row| (row.get("id"), row.get("repetition_kind")))
+        .collect())
+}
+
+async fn merge_workout_sets(
+    connection: &mut sqlx::PgConnection,
+    workout_exercise_id: &str,
+    user_id: &str,
+    sets: &[NewWorkoutSet],
+) -> Result<(), PersistenceError> {
+    let existing_set_rows = sqlx::query(
+        "SELECT
+            id::text AS id,
+            set_index,
+            set_side
+         FROM workout_sets
+         WHERE workout_exercise_id = $1::uuid
+           AND user_id = $2::uuid",
+    )
+    .bind(workout_exercise_id)
+    .bind(user_id)
+    .fetch_all(&mut *connection)
+    .await?;
+
+    let mut existing_set_id_by_key: HashMap<(i32, String), String> = HashMap::new();
+    for row in existing_set_rows {
+        existing_set_id_by_key.insert(
+            (
+                row.get::<i32, _>("set_index"),
+                row.get::<String, _>("set_side"),
+            ),
+            row.get::<String, _>("id"),
+        );
+    }
+
+    for set in sets {
+        let set_key = (set.set_index, set.set_side.clone());
+        if let Some(existing_set_id) = existing_set_id_by_key.remove(&set_key) {
             sqlx::query(
-                "DELETE FROM workout_sets
+                "UPDATE workout_sets
+                 SET repetition_value = $2,
+                     load_display_value = $3,
+                     load_display_unit = $4,
+                     load_canonical_kg = $5,
+                     completed_at = COALESCE($6::timestamptz, completed_at, NOW())
                  WHERE id = $1::uuid
-                   AND user_id = $2::uuid",
+                   AND user_id = $7::uuid",
             )
-            .bind(stale_set_id)
+            .bind(&existing_set_id)
+            .bind(set.repetition_value)
+            .bind(set.load_display_value)
+            .bind(&set.load_display_unit)
+            .bind(set.load_canonical_kg)
+            .bind(set.completed_at.as_deref())
             .bind(user_id)
-            .execute(&mut *tx)
+            .execute(&mut *connection)
+            .await?;
+        } else {
+            sqlx::query(
+                "INSERT INTO workout_sets (
+                    workout_exercise_id,
+                    set_index,
+                    set_side,
+                    repetition_value,
+                    load_display_value,
+                    load_display_unit,
+                    load_canonical_kg,
+                    completed_at,
+                    user_id
+                 )
+                 VALUES (
+                    $1::uuid,
+                    $2,
+                    $3,
+                    $4,
+                    $5,
+                    $6,
+                    $7,
+                    COALESCE($8::timestamptz, NOW()),
+                    $9::uuid
+                 )",
+            )
+            .bind(workout_exercise_id)
+            .bind(set.set_index)
+            .bind(&set.set_side)
+            .bind(set.repetition_value)
+            .bind(set.load_display_value)
+            .bind(&set.load_display_unit)
+            .bind(set.load_canonical_kg)
+            .bind(set.completed_at.as_deref())
+            .bind(user_id)
+            .execute(&mut *connection)
             .await?;
         }
     }
 
-    logging::commit_transaction(tx, "merge_active_workout_progress", "active_workout").await?;
+    for stale_set_id in existing_set_id_by_key.into_values() {
+        sqlx::query(
+            "DELETE FROM workout_sets
+             WHERE id = $1::uuid
+               AND user_id = $2::uuid",
+        )
+        .bind(stale_set_id)
+        .bind(user_id)
+        .execute(&mut *connection)
+        .await?;
+    }
     Ok(())
 }

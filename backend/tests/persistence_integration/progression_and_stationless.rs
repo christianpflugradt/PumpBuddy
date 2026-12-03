@@ -9,8 +9,8 @@ async fn reps_gate_routes_fallback_per_exercise_without_blocking_eligible_progre
             .create_workout(&NewWorkout {
                 training_plan_id: "30000000-0000-0000-0000-000000000002".to_owned(),
                 gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-                started_at: Some(format!("2026-03-2{}T08:00:00Z", index)),
-                completed_at: Some(format!("2026-03-2{}T08:20:00Z", index)),
+                started_at: Some(format!("2026-03-2{index}T08:00:00Z")),
+                completed_at: Some(format!("2026-03-2{index}T08:20:00Z")),
                 current_exercise_position: None,
                 exercises: vec![NewWorkoutExercise {
                     training_plan_exercise_id: "32000000-0000-0000-0000-000000000007".to_owned(),
@@ -32,7 +32,7 @@ async fn reps_gate_routes_fallback_per_exercise_without_blocking_eligible_progre
                         load_display_value: Some(30.0),
                         load_display_unit: "kg".to_owned(),
                         load_canonical_kg: Some(30.0),
-                        completed_at: Some(format!("2026-03-2{}T08:10:00Z", index)),
+                        completed_at: Some(format!("2026-03-2{index}T08:10:00Z")),
                     }],
                 }],
             })
@@ -45,8 +45,8 @@ async fn reps_gate_routes_fallback_per_exercise_without_blocking_eligible_progre
             .create_workout(&NewWorkout {
                 training_plan_id: "30000000-0000-0000-0000-000000000002".to_owned(),
                 gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-                started_at: Some(format!("2026-03-2{}T08:00:00Z", index)),
-                completed_at: Some(format!("2026-03-2{}T08:20:00Z", index)),
+                started_at: Some(format!("2026-03-2{index}T08:00:00Z")),
+                completed_at: Some(format!("2026-03-2{index}T08:20:00Z")),
                 current_exercise_position: None,
                 exercises: vec![NewWorkoutExercise {
                     training_plan_exercise_id: "32000000-0000-0000-0000-000000000007".to_owned(),
@@ -143,13 +143,13 @@ async fn reps_gate_routes_fallback_per_exercise_without_blocking_eligible_progre
         .expect("active workout create should succeed");
 
     let first_exercise = &created.exercises[0];
-    assert!(first_exercise.completed_sets.is_empty());
+    assert_eq!(first_exercise.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
     assert_eq!(first_exercise.suggested_set.load_value, 30.0);
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(7));
 
     let second_exercise = &created.exercises[1];
-    assert!(second_exercise.completed_sets.is_empty());
-    assert!((second_exercise.suggested_set.load_value - 18.1436948).abs() < 1e-9);
+    assert_eq!(second_exercise.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
+    assert!((second_exercise.suggested_set.load_value - 18.143_694_8).abs() < 1e-9);
     assert_eq!(second_exercise.suggested_set.repetition_value, Some(8));
 }
 
@@ -185,8 +185,8 @@ async fn weighted_reps_progression_uses_three_five_window_for_loadless_options()
             .create_workout(&NewWorkout {
                 training_plan_id: "30000000-0000-0000-0000-000000000001".to_owned(),
                 gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-                started_at: Some(format!("2026-03-1{}T09:00:00Z", index)),
-                completed_at: Some(format!("2026-03-1{}T09:20:00Z", index)),
+                started_at: Some(format!("2026-03-1{index}T09:00:00Z")),
+                completed_at: Some(format!("2026-03-1{index}T09:20:00Z")),
                 current_exercise_position: None,
                 exercises: vec![NewWorkoutExercise {
                     training_plan_exercise_id: "32000000-0000-0000-0000-000000000004".to_owned(),
@@ -208,7 +208,7 @@ async fn weighted_reps_progression_uses_three_five_window_for_loadless_options()
                         load_display_value: None,
                         load_display_unit: "kg".to_owned(),
                         load_canonical_kg: None,
-                        completed_at: Some(format!("2026-03-1{}T09:10:00Z", index)),
+                        completed_at: Some(format!("2026-03-1{index}T09:10:00Z")),
                     }],
                 }],
             })
@@ -372,8 +372,8 @@ async fn null_rep_bounds_disable_weighted_progression_and_keep_legacy_fallback()
             .create_workout(&NewWorkout {
                 training_plan_id: "30000000-0000-0000-0000-000000000001".to_owned(),
                 gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-                started_at: Some(format!("2026-03-2{}T09:00:00Z", index)),
-                completed_at: Some(format!("2026-03-2{}T09:20:00Z", index)),
+                started_at: Some(format!("2026-03-2{index}T09:00:00Z")),
+                completed_at: Some(format!("2026-03-2{index}T09:20:00Z")),
                 current_exercise_position: None,
                 exercises: vec![NewWorkoutExercise {
                     training_plan_exercise_id: "32000000-0000-0000-0000-000000000004".to_owned(),
@@ -395,7 +395,7 @@ async fn null_rep_bounds_disable_weighted_progression_and_keep_legacy_fallback()
                         load_display_value: None,
                         load_display_unit: "kg".to_owned(),
                         load_canonical_kg: None,
-                        completed_at: Some(format!("2026-03-2{}T09:10:00Z", index)),
+                        completed_at: Some(format!("2026-03-2{index}T09:10:00Z")),
                     }],
                 }],
             })
@@ -508,7 +508,7 @@ async fn stationless_history_uses_latest_reps_for_nordic_curl_suggestion() {
         .iter()
         .find(|exercise| exercise.position == 3)
         .expect("nordic curl exercise should exist");
-    assert!(nordic_curl.completed_sets.is_empty());
+    assert_eq!(nordic_curl.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
     assert_eq!(nordic_curl.suggested_set.repetition_value, Some(11));
     assert_eq!(nordic_curl.suggested_set.load_value, 10.0);
 }
@@ -900,7 +900,7 @@ async fn secs_variant_suggestion_omits_repetition_value() {
         .iter()
         .find(|exercise| exercise.position == 6)
         .expect("plank exercise should exist");
-    assert!(plank.completed_sets.is_empty());
+    assert_eq!(plank.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
     assert_eq!(plank.suggested_set.repetition_value, None);
     assert_eq!(plank.suggested_set.load_value, 10.0);
 }

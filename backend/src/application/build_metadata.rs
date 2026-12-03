@@ -1,5 +1,5 @@
 use serde::Serialize;
-use time::{format_description::well_known::Rfc3339, OffsetDateTime};
+use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 
 const APP_VERSION: &str = env!("PUMPBUDDY_APP_VERSION");
 const BUILD_COMMIT: &str = env!("PUMPBUDDY_BUILD_COMMIT");
@@ -21,11 +21,13 @@ const BUILD_METADATA: BuildMetadata = BuildMetadata {
     channel: CHANNEL,
 };
 
+#[must_use]
 pub fn current_build_metadata() -> BuildMetadata {
     BUILD_METADATA
 }
 
 impl BuildMetadata {
+    #[must_use]
     pub fn short_commit_hash(self) -> String {
         if self.commit_hash.len() <= 7 {
             return self.commit_hash.to_owned();
@@ -35,6 +37,7 @@ impl BuildMetadata {
     }
 }
 
+#[must_use]
 pub fn render_timestamp_utc(timestamp: &str) -> String {
     let normalized = timestamp.trim();
 
@@ -50,18 +53,18 @@ pub fn render_timestamp_utc(timestamp: &str) -> String {
         );
     }
 
-    if let Ok(epoch_seconds) = normalized.parse::<i64>() {
-        if let Ok(parsed) = OffsetDateTime::from_unix_timestamp(epoch_seconds) {
-            let utc = parsed.to_offset(time::UtcOffset::UTC);
-            return format!(
-                "{:04}-{:02}-{:02} {:02}:{:02} UTC",
-                utc.year(),
-                u8::from(utc.month()),
-                utc.day(),
-                utc.hour(),
-                utc.minute()
-            );
-        }
+    if let Ok(epoch_seconds) = normalized.parse::<i64>()
+        && let Ok(parsed) = OffsetDateTime::from_unix_timestamp(epoch_seconds)
+    {
+        let utc = parsed.to_offset(time::UtcOffset::UTC);
+        return format!(
+            "{:04}-{:02}-{:02} {:02}:{:02} UTC",
+            utc.year(),
+            u8::from(utc.month()),
+            utc.day(),
+            utc.hour(),
+            utc.minute()
+        );
     }
 
     if normalized.ends_with(" UTC") {

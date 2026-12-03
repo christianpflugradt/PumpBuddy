@@ -40,7 +40,6 @@ pub(crate) async fn get_gym_detail(
         .ok_or_else(|| GymServiceError::NotFound("Gym not found".to_owned()))
 }
 
-#[allow(dead_code)]
 pub(crate) async fn create_gym(
     repository: &(impl GymRepository + ?Sized),
     user_id: &str,
@@ -64,7 +63,6 @@ pub(crate) async fn create_gym(
         .map_err(map_persistence_error)
 }
 
-#[allow(dead_code)]
 pub(crate) async fn update_gym(
     repository: &(impl GymRepository + ?Sized),
     gym_id: &str,
@@ -89,7 +87,6 @@ pub(crate) async fn update_gym(
         .map_err(map_persistence_error)
 }
 
-#[allow(dead_code)]
 pub(crate) async fn delete_gym(
     repository: &(impl GymRepository + ?Sized),
     gym_id: &str,
@@ -292,16 +289,14 @@ pub(crate) async fn reconcile_configurator_exercise_variant_compatibilities(
         .await
 }
 
-#[allow(dead_code)]
 fn map_persistence_error(error: PersistenceError) -> GymServiceError {
     match error {
         PersistenceError::Conflict(message) => GymServiceError::Conflict(message),
         PersistenceError::NotFound(message) => GymServiceError::NotFound(message),
-        other => GymServiceError::Persistence(other),
+        other @ PersistenceError::Sqlx(_) => GymServiceError::Persistence(other),
     }
 }
 
-#[allow(dead_code)]
 fn normalize_name(name: &mut String) -> Result<(), GymServiceError> {
     *name = name.trim().to_owned();
     if name.is_empty() {
@@ -313,8 +308,8 @@ fn normalize_name(name: &mut String) -> Result<(), GymServiceError> {
 #[cfg(test)]
 mod tests {
     use super::{
-        create_gym, delete_gym, get_gym_detail, reconcile_configurator_station_compatibilities,
-        update_gym, GymServiceError,
+        GymServiceError, create_gym, delete_gym, get_gym_detail,
+        reconcile_configurator_station_compatibilities, update_gym,
     };
     use crate::{
         domain::{GymDetail, GymStationDetail, GymSummary, GymUpdate, NewGym},
@@ -327,173 +322,195 @@ mod tests {
     }
 
     impl GymRepository for FakeGymRepository {
-        async fn fetch_gym_summaries_for_user_with_favorite(
+        fn fetch_gym_summaries_for_user_with_favorite(
             &self,
             _user_id: &str,
             _favorite_gym_id: Option<&str>,
-        ) -> Result<Vec<GymSummary>, PersistenceError> {
-            Ok(Vec::new())
+        ) -> impl std::future::Future<Output = Result<Vec<GymSummary>, PersistenceError>> {
+            std::future::ready({ Ok(Vec::new()) })
         }
 
-        async fn fetch_gym_detail_for_user(
+        fn fetch_gym_detail_for_user(
             &self,
             _gym_id: &str,
             _user_id: &str,
-        ) -> Result<Option<GymDetail>, PersistenceError> {
-            Ok(self.detail.clone())
+        ) -> impl std::future::Future<Output = Result<Option<GymDetail>, PersistenceError>>
+        {
+            std::future::ready({ Ok(self.detail.clone()) })
         }
 
-        async fn gym_name_exists_for_user(
+        fn gym_name_exists_for_user(
             &self,
             user_id: &str,
             name: &str,
             excluding_id: Option<&str>,
-        ) -> Result<bool, PersistenceError> {
-            Ok(user_id == "user-a"
-                && name.eq_ignore_ascii_case("duplicate")
-                && excluding_id != Some("duplicate-gym"))
-        }
-
-        async fn create_gym_for_user(
-            &self,
-            _user_id: &str,
-            new_gym: &NewGym,
-        ) -> Result<GymSummary, PersistenceError> {
-            Ok(GymSummary {
-                id: "new-gym".to_owned(),
-                name: new_gym.name.clone(),
-                status: "new".to_owned(),
-                station_count: 0,
-                last_visited_at: None,
+        ) -> impl std::future::Future<Output = Result<bool, PersistenceError>> {
+            std::future::ready({
+                Ok(user_id == "user-a"
+                    && name.eq_ignore_ascii_case("duplicate")
+                    && excluding_id != Some("duplicate-gym"))
             })
         }
 
-        async fn update_gym_for_user(
+        fn create_gym_for_user(
+            &self,
+            _user_id: &str,
+            new_gym: &NewGym,
+        ) -> impl std::future::Future<Output = Result<GymSummary, PersistenceError>> {
+            std::future::ready({
+                Ok(GymSummary {
+                    id: "new-gym".to_owned(),
+                    name: new_gym.name.clone(),
+                    status: "new".to_owned(),
+                    station_count: 0,
+                    last_visited_at: None,
+                })
+            })
+        }
+
+        fn update_gym_for_user(
             &self,
             gym_id: &str,
             _user_id: &str,
             update: &GymUpdate,
-        ) -> Result<GymSummary, PersistenceError> {
-            Ok(GymSummary {
-                id: gym_id.to_owned(),
-                name: update.name.clone(),
-                status: self.update_status.clone(),
-                station_count: 0,
-                last_visited_at: None,
+        ) -> impl std::future::Future<Output = Result<GymSummary, PersistenceError>> {
+            std::future::ready({
+                Ok(GymSummary {
+                    id: gym_id.to_owned(),
+                    name: update.name.clone(),
+                    status: self.update_status.clone(),
+                    station_count: 0,
+                    last_visited_at: None,
+                })
             })
         }
 
-        async fn delete_gym_for_user(
+        fn delete_gym_for_user(
             &self,
             gym_id: &str,
             _user_id: &str,
-        ) -> Result<(), PersistenceError> {
-            match gym_id {
-                "new-gym" => Ok(()),
-                "active-gym" | "inactive-gym" => Err(PersistenceError::Conflict(
-                    "Only draft gyms can be deleted".to_owned(),
-                )),
-                _ => Err(PersistenceError::NotFound("Gym not found".to_owned())),
-            }
+        ) -> impl std::future::Future<Output = Result<(), PersistenceError>> {
+            std::future::ready({
+                match gym_id {
+                    "new-gym" => Ok(()),
+                    "active-gym" | "inactive-gym" => Err(PersistenceError::Conflict(
+                        "Only draft gyms can be deleted".to_owned(),
+                    )),
+                    _ => Err(PersistenceError::NotFound("Gym not found".to_owned())),
+                }
+            })
         }
 
-        async fn fetch_gym_station_detail_for_user(
+        fn fetch_gym_station_detail_for_user(
             &self,
             _gym_id: &str,
             _station_id: &str,
             _user_id: &str,
-        ) -> Result<Option<GymStationDetail>, PersistenceError> {
-            Ok(None)
+        ) -> impl std::future::Future<Output = Result<Option<GymStationDetail>, PersistenceError>>
+        {
+            std::future::ready({ Ok(None) })
         }
 
-        async fn fetch_configurator_station_for_user(
+        fn fetch_configurator_station_for_user(
             &self,
             _gym_id: &str,
             _station_id: &str,
             _user_id: &str,
-        ) -> Result<Option<crate::domain::ConfiguratorStation>, PersistenceError> {
-            Ok(None)
+        ) -> impl std::future::Future<
+            Output = Result<Option<crate::domain::ConfiguratorStation>, PersistenceError>,
+        > {
+            std::future::ready({ Ok(None) })
         }
-        async fn fetch_configurator_stations_for_user(
+        fn fetch_configurator_stations_for_user(
             &self,
             _gym_id: &str,
             _user_id: &str,
-        ) -> Result<Option<Vec<crate::domain::ConfiguratorStation>>, PersistenceError> {
-            Ok(Some(Vec::new()))
+        ) -> impl std::future::Future<
+            Output = Result<Option<Vec<crate::domain::ConfiguratorStation>>, PersistenceError>,
+        > {
+            std::future::ready({ Ok(Some(Vec::new())) })
         }
-        async fn station_name_exists_for_user(
+        fn station_name_exists_for_user(
             &self,
             _gym_id: &str,
             _user_id: &str,
             _name: &str,
             _excluding_id: Option<&str>,
-        ) -> Result<bool, PersistenceError> {
-            Ok(false)
+        ) -> impl std::future::Future<Output = Result<bool, PersistenceError>> {
+            std::future::ready({ Ok(false) })
         }
-        async fn create_configurator_station_for_user(
+        fn create_configurator_station_for_user(
             &self,
             _gym_id: &str,
             _user_id: &str,
             _station: &crate::domain::NewConfiguratorStation,
-        ) -> Result<crate::domain::ConfiguratorStation, PersistenceError> {
-            Err(PersistenceError::NotFound("Station not found".to_owned()))
+        ) -> impl std::future::Future<
+            Output = Result<crate::domain::ConfiguratorStation, PersistenceError>,
+        > {
+            std::future::ready({ Err(PersistenceError::NotFound("Station not found".to_owned())) })
         }
-        async fn update_configurator_station_for_user(
+        fn update_configurator_station_for_user(
             &self,
             _gym_id: &str,
             _station_id: &str,
             _user_id: &str,
             _update: &crate::domain::ConfiguratorStationUpdate,
-        ) -> Result<crate::domain::ConfiguratorStation, PersistenceError> {
-            Err(PersistenceError::NotFound("Station not found".to_owned()))
-        }
-        async fn delete_configurator_station_for_user(
-            &self,
-            _gym_id: &str,
-            _station_id: &str,
-            _user_id: &str,
-        ) -> Result<(), PersistenceError> {
-            Err(PersistenceError::NotFound("Station not found".to_owned()))
-        }
-        async fn fetch_configurator_station_compatibilities_for_user(
-            &self,
-            _gym_id: &str,
-            _station_id: &str,
-            _user_id: &str,
-        ) -> Result<
-            Option<crate::domain::ConfiguratorStationCompatibilitySelection>,
-            PersistenceError,
+        ) -> impl std::future::Future<
+            Output = Result<crate::domain::ConfiguratorStation, PersistenceError>,
         > {
-            Ok(None)
+            std::future::ready({ Err(PersistenceError::NotFound("Station not found".to_owned())) })
         }
-        async fn reconcile_configurator_station_compatibilities_for_user(
+        fn delete_configurator_station_for_user(
+            &self,
+            _gym_id: &str,
+            _station_id: &str,
+            _user_id: &str,
+        ) -> impl std::future::Future<Output = Result<(), PersistenceError>> {
+            std::future::ready({ Err(PersistenceError::NotFound("Station not found".to_owned())) })
+        }
+        fn fetch_configurator_station_compatibilities_for_user(
+            &self,
+            _gym_id: &str,
+            _station_id: &str,
+            _user_id: &str,
+        ) -> impl std::future::Future<
+            Output = Result<
+                Option<crate::domain::ConfiguratorStationCompatibilitySelection>,
+                PersistenceError,
+            >,
+        > {
+            std::future::ready({ Ok(None) })
+        }
+        fn reconcile_configurator_station_compatibilities_for_user(
             &self,
             _gym_id: &str,
             _station_id: &str,
             _user_id: &str,
             _variant_ids: &[uuid::Uuid],
-        ) -> Result<(), PersistenceError> {
-            Ok(())
+        ) -> impl std::future::Future<Output = Result<(), PersistenceError>> {
+            std::future::ready({ Ok(()) })
         }
-        async fn fetch_configurator_exercise_variant_compatibilities_for_user(
+        fn fetch_configurator_exercise_variant_compatibilities_for_user(
             &self,
             _exercise_id: &str,
             _variant_id: &str,
             _user_id: &str,
-        ) -> Result<
-            Option<crate::domain::ConfiguratorExerciseVariantCompatibilitySelection>,
-            PersistenceError,
+        ) -> impl std::future::Future<
+            Output = Result<
+                Option<crate::domain::ConfiguratorExerciseVariantCompatibilitySelection>,
+                PersistenceError,
+            >,
         > {
-            Ok(None)
+            std::future::ready({ Ok(None) })
         }
-        async fn reconcile_configurator_exercise_variant_compatibilities_for_user(
+        fn reconcile_configurator_exercise_variant_compatibilities_for_user(
             &self,
             _exercise_id: &str,
             _variant_id: &str,
             _user_id: &str,
             _station_ids: &[uuid::Uuid],
-        ) -> Result<(), PersistenceError> {
-            Ok(())
+        ) -> impl std::future::Future<Output = Result<(), PersistenceError>> {
+            std::future::ready({ Ok(()) })
         }
     }
 
@@ -552,15 +569,17 @@ mod tests {
             Err(GymServiceError::Conflict(message)) if message == "Gym name already exists"
         ));
 
-        assert!(create_gym(
-            &repository,
-            "user-b",
-            NewGym {
-                name: "Duplicate".to_owned(),
-            },
-        )
-        .await
-        .is_ok());
+        assert!(
+            create_gym(
+                &repository,
+                "user-b",
+                NewGym {
+                    name: "Duplicate".to_owned(),
+                },
+            )
+            .await
+            .is_ok()
+        );
     }
 
     #[tokio::test]

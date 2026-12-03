@@ -1,20 +1,20 @@
 mod support;
 
-use self::support::{test_lock, TestDatabase};
+use self::support::{TestDatabase, test_lock};
 use argon2::{
-    password_hash::{PasswordHash, SaltString},
     Argon2, PasswordHasher, PasswordVerifier,
+    password_hash::{PasswordHash, SaltString},
 };
 use axum::{
-    body::{to_bytes, Body},
+    body::{Body, to_bytes},
     http::{HeaderMap, Request, StatusCode},
 };
 use pumpbuddy_backend::{
-    api::{app_router, AppState},
+    api::{AppState, app_router},
     persistence::DomainRepository,
 };
 use rand::rngs::OsRng;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use sqlx::{PgPool, Row};
 use std::net::SocketAddr;
 use tower::ServiceExt;
@@ -278,7 +278,7 @@ async fn auth_and_protected_unauthorized_responses_use_empty_401_bodies() {
     )
     .await;
     assert_eq!(invalid_login_status, StatusCode::UNAUTHORIZED);
-    assert!(invalid_login_body.is_empty());
+    assert_eq!(invalid_login_body, [] as [u8; 0]);
 
     let (invalid_password_status, invalid_password_body) = response(
         app.clone(),
@@ -297,7 +297,7 @@ async fn auth_and_protected_unauthorized_responses_use_empty_401_bodies() {
     )
     .await;
     assert_eq!(invalid_password_status, StatusCode::UNAUTHORIZED);
-    assert!(invalid_password_body.is_empty());
+    assert_eq!(invalid_password_body, [] as [u8; 0]);
 
     let (session_status, session_body) = response(
         app.clone(),
@@ -309,7 +309,7 @@ async fn auth_and_protected_unauthorized_responses_use_empty_401_bodies() {
     )
     .await;
     assert_eq!(session_status, StatusCode::UNAUTHORIZED);
-    assert!(session_body.is_empty());
+    assert_eq!(session_body, [] as [u8; 0]);
 
     let (protected_status, protected_body) = response(
         app,
@@ -321,7 +321,7 @@ async fn auth_and_protected_unauthorized_responses_use_empty_401_bodies() {
     )
     .await;
     assert_eq!(protected_status, StatusCode::UNAUTHORIZED);
-    assert!(protected_body.is_empty());
+    assert_eq!(protected_body, [] as [u8; 0]);
 }
 
 #[tokio::test]
@@ -356,7 +356,7 @@ async fn auth_login_throttles_repeated_failed_attempts_and_keeps_401_generic() {
         .await;
 
         assert_eq!(status, StatusCode::UNAUTHORIZED);
-        assert!(body.is_empty());
+        assert_eq!(body, [] as [u8; 0]);
     }
 
     let (blocked_status, blocked_body) = response(
@@ -376,7 +376,7 @@ async fn auth_login_throttles_repeated_failed_attempts_and_keeps_401_generic() {
     )
     .await;
     assert_eq!(blocked_status, StatusCode::UNAUTHORIZED);
-    assert!(blocked_body.is_empty());
+    assert_eq!(blocked_body, [] as [u8; 0]);
 
     let principal_row = sqlx::query(
         "SELECT blocked_until::text AS blocked_until
@@ -471,7 +471,7 @@ async fn auth_login_success_resets_login_failure_state() {
     )
     .await;
     assert_eq!(post_reset_status, StatusCode::UNAUTHORIZED);
-    assert!(post_reset_body.is_empty());
+    assert_eq!(post_reset_body, [] as [u8; 0]);
 
     let principal_failures: i32 = sqlx::query(
         "SELECT failure_count AS failure_count
@@ -517,7 +517,7 @@ async fn auth_login_does_not_throttle_valid_principal_after_unknown_login_spray(
         )
         .await;
         assert_eq!(status, StatusCode::UNAUTHORIZED);
-        assert!(body.is_empty());
+        assert_eq!(body, [] as [u8; 0]);
     }
 
     let (success_status, _) = response(
@@ -585,7 +585,7 @@ async fn auth_login_ignores_public_forwarding_headers_without_ip_attempt_rows() 
         )
         .await;
         assert_eq!(status, StatusCode::UNAUTHORIZED);
-        assert!(body.is_empty());
+        assert_eq!(body, [] as [u8; 0]);
     }
 
     let (success_status, _) = response(
@@ -668,7 +668,7 @@ async fn auth_logout_revokes_active_session_and_prevents_reuse() {
     )
     .await;
     assert_eq!(logout_status, StatusCode::NO_CONTENT);
-    assert!(logout_body.is_empty());
+    assert_eq!(logout_body, [] as [u8; 0]);
 
     let clear_cookie = logout_headers
         .get("set-cookie")
@@ -711,7 +711,7 @@ async fn auth_logout_revokes_active_session_and_prevents_reuse() {
     )
     .await;
     assert_eq!(session_status, StatusCode::UNAUTHORIZED);
-    assert!(session_body.is_empty());
+    assert_eq!(session_body, [] as [u8; 0]);
 }
 
 #[tokio::test]
@@ -1612,7 +1612,7 @@ async fn auth_password_post_accepts_new_password_with_exactly_8_characters() {
     )
     .await;
     assert_eq!(status, StatusCode::NO_CONTENT);
-    assert!(body.is_empty());
+    assert_eq!(body, [] as [u8; 0]);
 
     let clear_cookie = headers
         .get("set-cookie")
@@ -1646,7 +1646,7 @@ async fn auth_password_post_accepts_new_password_with_exactly_8_characters() {
     )
     .await;
     assert_eq!(protected_status, StatusCode::UNAUTHORIZED);
-    assert!(protected_body.is_empty());
+    assert_eq!(protected_body, [] as [u8; 0]);
 
     let row = sqlx::query(
         "SELECT
@@ -1689,12 +1689,16 @@ async fn auth_password_post_accepts_new_password_with_exactly_8_characters() {
 
     let parsed_hash = PasswordHash::new(&secret_hash).expect("hash should parse");
     let argon2 = Argon2::default();
-    assert!(argon2
-        .verify_password(new_password.as_bytes(), &parsed_hash)
-        .is_ok());
-    assert!(argon2
-        .verify_password(current_password.as_bytes(), &parsed_hash)
-        .is_err());
+    assert!(
+        argon2
+            .verify_password(new_password.as_bytes(), &parsed_hash)
+            .is_ok()
+    );
+    assert!(
+        argon2
+            .verify_password(current_password.as_bytes(), &parsed_hash)
+            .is_err()
+    );
 }
 
 #[tokio::test]
@@ -1734,7 +1738,7 @@ async fn auth_password_post_revokes_all_existing_sessions_after_successful_rotat
     )
     .await;
     assert_eq!(status, StatusCode::NO_CONTENT);
-    assert!(body.is_empty());
+    assert_eq!(body, [] as [u8; 0]);
 
     let clear_cookie = headers
         .get("set-cookie")
@@ -1758,7 +1762,7 @@ async fn auth_password_post_revokes_all_existing_sessions_after_successful_rotat
         )
         .await;
         assert_eq!(protected_status, StatusCode::UNAUTHORIZED);
-        assert!(protected_body.is_empty());
+        assert_eq!(protected_body, [] as [u8; 0]);
     }
 
     let row = sqlx::query(

@@ -1,18 +1,18 @@
 mod support;
 
-use self::support::{test_lock, TestDatabase};
-use argon2::{password_hash::SaltString, Argon2, PasswordHasher};
+use self::support::{TestDatabase, test_lock};
+use argon2::{Argon2, PasswordHasher, password_hash::SaltString};
 use axum::{
-    body::{to_bytes, Body},
+    body::{Body, to_bytes},
     http::{Request, StatusCode},
 };
 use pumpbuddy_backend::application::auth::login_with_credentials;
 use pumpbuddy_backend::{
-    api::{app_router, AppState},
+    api::{AppState, app_router},
     persistence::DomainRepository,
 };
 use rand::rngs::OsRng;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use sqlx::{PgPool, Row};
 use tower::ServiceExt;
 
@@ -525,9 +525,11 @@ async fn gym_routes_return_list_metadata_and_detail_projection() {
         .expect("possible loads should be array");
     assert_eq!(possible_loads.first(), Some(&json!(20.0)));
     assert_eq!(possible_loads.last(), Some(&json!(200.0)));
-    assert!(possible_loads
-        .iter()
-        .all(|load| load.as_f64().is_some_and(|value| value <= 200.0 + 1e-9)));
+    assert!(
+        possible_loads
+            .iter()
+            .all(|load| load.as_f64().is_some_and(|value| value <= 200.0 + 1e-9))
+    );
     let station_groups = station_body["suitable_variant_groups"]
         .as_array()
         .expect("station variant groups should be array");
@@ -697,19 +699,21 @@ async fn gym_write_routes_enforce_authenticated_draft_lifecycle() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert!(gyms
-        .as_array()
-        .expect("gym list should be an array")
-        .iter()
-        .any(|gym| { gym["id"] == json!(gym_id) && gym["status"] == json!("new") }));
-    assert!(gyms
-        .as_array()
-        .expect("gym list should be an array")
-        .iter()
-        .any(|gym| {
-            gym["id"] == json!("50000000-0000-0000-0000-000000000001")
-                && gym["status"] == json!("active")
-        }));
+    assert!(
+        gyms.as_array()
+            .expect("gym list should be an array")
+            .iter()
+            .any(|gym| { gym["id"] == json!(gym_id) && gym["status"] == json!("new") })
+    );
+    assert!(
+        gyms.as_array()
+            .expect("gym list should be an array")
+            .iter()
+            .any(|gym| {
+                gym["id"] == json!("50000000-0000-0000-0000-000000000001")
+                    && gym["status"] == json!("active")
+            })
+    );
 
     let (status, inactive) = json_response(
         app.clone(),
@@ -912,12 +916,14 @@ async fn configurator_station_routes_enforce_scope_validation_lifecycle_and_prof
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert!(stations
-        .as_array()
-        .expect("station list should be an array")
-        .iter()
-        .any(|station| station["id"] == json!(draft_station_id)
-            && station["gym_id"] == json!(gym_id),));
+    assert!(
+        stations
+            .as_array()
+            .expect("station list should be an array")
+            .iter()
+            .any(|station| station["id"] == json!(draft_station_id)
+                && station["gym_id"] == json!(gym_id),)
+    );
 
     for (payload, expected_status) in [
         (
@@ -1317,9 +1323,11 @@ async fn load_profile_routes_list_user_scoped_summaries_with_inactive_rows_last(
     assert_eq!(inactive["status"], json!("inactive"));
     assert_eq!(inactive["station_count"], json!(1));
 
-    assert!(!load_profiles
-        .iter()
-        .any(|profile| profile["name"] == json!("Foreign Configurator Profile")));
+    assert!(
+        !load_profiles
+            .iter()
+            .any(|profile| profile["name"] == json!("Foreign Configurator Profile"))
+    );
 
     let lowercase_alpha_position = array_entry_position(load_profiles, "alpha configurator active");
     let stable_tie_position = load_profiles
@@ -1590,14 +1598,14 @@ async fn load_profile_detail_route_returns_persisted_definition_and_capped_previ
         .as_array()
         .expect("formula possible loads should be array");
     let expected_formula_loads = [
-        20.41165665,
-        40.8233133,
-        61.23496995,
-        81.6466266,
-        102.05828325,
-        122.4699399,
-        142.88159655,
-        163.2932532,
+        20.411_656_65,
+        40.823_313_3,
+        61.234_969_95,
+        81.646_626_6,
+        102.058_283_25,
+        122.469_939_9,
+        142.881_596_55,
+        163.293_253_2,
     ];
     assert_eq!(formula_loads.len(), expected_formula_loads.len());
     for (actual, expected) in formula_loads.iter().zip(expected_formula_loads) {
@@ -3926,11 +3934,13 @@ async fn configurator_exercise_variant_compatibility_routes_reconcile_complete_s
     .await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(initial["exercise_id"], json!(exercise_id));
-    assert!(initial["eligible_stations"]
-        .as_array()
-        .expect("eligible stations should be an array")
-        .iter()
-        .any(|station| station["station_id"] == json!(station_id)));
+    assert!(
+        initial["eligible_stations"]
+            .as_array()
+            .expect("eligible stations should be an array")
+            .iter()
+            .any(|station| station["station_id"] == json!(station_id))
+    );
 
     let (status, reconciled) = json_response(
         app.clone(),

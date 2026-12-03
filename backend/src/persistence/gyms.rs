@@ -1,4 +1,4 @@
-use super::{logging, DomainRepository, PersistenceError};
+use super::{DomainRepository, PersistenceError, logging};
 use crate::domain::{
     ConfiguratorExerciseVariantCompatibilitySelection,
     ConfiguratorExerciseVariantCompatibilityStation, ConfiguratorStation,
@@ -8,7 +8,7 @@ use crate::domain::{
     GymStationExerciseGroup, GymStationExerciseVariantSummary, GymStationOption, GymStationSummary,
     GymSummary, GymUpdate, NewConfiguratorStation, NewGym,
 };
-use sqlx::{postgres::PgRow, Row};
+use sqlx::{Row, postgres::PgRow};
 use uuid::Uuid;
 
 pub(super) async fn fetch_gym_summaries_for_user(
@@ -68,7 +68,7 @@ pub(super) async fn fetch_configurator_station_for_user(
 ) -> Result<Option<ConfiguratorStation>, PersistenceError> {
     let row = sqlx::query("SELECT es.id::text AS id, es.gym_id::text AS gym_id, es.name, es.status, lp.id::text AS load_profile_id, lp.name AS load_profile_name, lp.status AS load_profile_status FROM equipment_stations es JOIN gyms g ON g.id = es.gym_id AND g.user_id = $3::uuid JOIN load_profiles lp ON lp.id = es.load_profile_id AND lp.user_id = $3::uuid WHERE es.gym_id = $1::uuid AND es.id = $2::uuid AND es.user_id = $3::uuid")
         .bind(gym_id).bind(station_id).bind(user_id).fetch_optional(&repository.pool).await?;
-    Ok(row.map(configurator_station_from_row))
+    Ok(row.as_ref().map(configurator_station_from_row))
 }
 
 pub(super) async fn fetch_configurator_stations_for_user(
@@ -90,9 +90,7 @@ pub(super) async fn fetch_configurator_stations_for_user(
     let rows = sqlx::query("SELECT es.id::text AS id, es.gym_id::text AS gym_id, es.name, es.status, lp.id::text AS load_profile_id, lp.name AS load_profile_name, lp.status AS load_profile_status FROM equipment_stations es JOIN load_profiles lp ON lp.id = es.load_profile_id AND lp.user_id = $2::uuid WHERE es.gym_id = $1::uuid AND es.user_id = $2::uuid ORDER BY lower(es.name), es.name, es.id")
         .bind(gym_id).bind(user_id).fetch_all(&repository.pool).await?;
     Ok(Some(
-        rows.into_iter()
-            .map(configurator_station_from_row)
-            .collect(),
+        rows.iter().map(configurator_station_from_row).collect(),
     ))
 }
 
@@ -120,7 +118,7 @@ pub(super) async fn create_configurator_station_for_user(
         Ok(result) if result.rows_affected() == 0 => {
             return Err(PersistenceError::NotFound(
                 "Gym or active load profile not found".to_owned(),
-            ))
+            ));
         }
         Ok(_) => {}
         Err(error) => return Err(map_station_write_sqlx_error(error)?),
@@ -301,7 +299,7 @@ pub(super) async fn reconcile_configurator_station_compatibilities_for_user(
     .bind(user_id)
     .fetch_one(&mut *tx)
     .await?;
-    if eligible_count != variant_ids.len() as i64 {
+    if usize::try_from(eligible_count) != Ok(variant_ids.len()) {
         logging::rollback_transaction(
             tx,
             "reconcile_configurator_station_compatibilities",
@@ -437,7 +435,7 @@ pub(super) async fn reconcile_configurator_exercise_variant_compatibilities_for_
     .bind(user_id)
     .fetch_one(&mut *tx)
     .await?;
-    if eligible_count != station_ids.len() as i64 {
+    if usize::try_from(eligible_count) != Ok(station_ids.len()) {
         logging::rollback_transaction(
             tx,
             "reconcile_configurator_exercise_variant_compatibilities",
@@ -560,7 +558,7 @@ async fn fetch_configurator_station_compatibility_variants(
         .collect())
 }
 
-fn configurator_station_from_row(row: PgRow) -> ConfiguratorStation {
+fn configurator_station_from_row(row: &PgRow) -> ConfiguratorStation {
     ConfiguratorStation {
         id: row.get("id"),
         gym_id: row.get("gym_id"),
@@ -575,12 +573,12 @@ fn configurator_station_from_row(row: PgRow) -> ConfiguratorStation {
 }
 
 fn map_station_write_sqlx_error(error: sqlx::Error) -> Result<PersistenceError, PersistenceError> {
-    if let sqlx::Error::Database(db_error) = &error {
-        if db_error.code().as_deref() == Some("23505") {
-            return Ok(PersistenceError::Conflict(
-                "Station name already exists in this gym".to_owned(),
-            ));
-        }
+    if let sqlx::Error::Database(db_error) = &error
+        && db_error.code().as_deref() == Some("23505")
+    {
+        return Ok(PersistenceError::Conflict(
+            "Station name already exists in this gym".to_owned(),
+        ));
     }
     Err(PersistenceError::Sqlx(error))
 }
@@ -774,7 +772,7 @@ pub(super) async fn fetch_gym_detail_for_user(
         station_count: gym.get("station_count"),
         last_visited_at: gym.get("last_visited_at"),
         stations,
-        exercise_groups: group_gym_exercise_rows(exercise_rows),
+        exercise_groups: group_gym_exercise_rows(exercise_rows)?,
     }))
 }
 
@@ -820,12 +818,12 @@ async fn fetch_gym_summary_for_user(
 }
 
 fn map_gym_write_sqlx_error(error: sqlx::Error) -> Result<PersistenceError, PersistenceError> {
-    if let sqlx::Error::Database(db_error) = &error {
-        if db_error.code().as_deref() == Some("23505") {
-            return Ok(PersistenceError::Conflict(
-                "Gym name already exists".to_owned(),
-            ));
-        }
+    if let sqlx::Error::Database(db_error) = &error
+        && db_error.code().as_deref() == Some("23505")
+    {
+        return Ok(PersistenceError::Conflict(
+            "Gym name already exists".to_owned(),
+        ));
     }
 
     Err(PersistenceError::Sqlx(error))
@@ -901,7 +899,7 @@ pub(super) async fn fetch_gym_station_detail_for_user(
             definition_kind,
             possible_loads_kg,
         },
-        suitable_variant_groups: group_gym_station_exercise_rows(variant_rows),
+        suitable_variant_groups: group_gym_station_exercise_rows(variant_rows)?,
     }))
 }
 
@@ -1047,7 +1045,7 @@ async fn fetch_gym_station_exercise_variant_rows(
     Ok(rows)
 }
 
-fn group_gym_exercise_rows(rows: Vec<PgRow>) -> Vec<GymExerciseGroup> {
+fn group_gym_exercise_rows(rows: Vec<PgRow>) -> Result<Vec<GymExerciseGroup>, PersistenceError> {
     let mut groups: Vec<GymExerciseGroup> = Vec::new();
 
     for row in rows {
@@ -1068,7 +1066,9 @@ fn group_gym_exercise_rows(rows: Vec<PgRow>) -> Vec<GymExerciseGroup> {
             });
         }
 
-        let group = groups.last_mut().expect("group should exist");
+        let group = groups
+            .last_mut()
+            .ok_or_else(|| sqlx::Error::Protocol("group should exist".to_owned()))?;
         if group
             .variants
             .last()
@@ -1087,13 +1087,11 @@ fn group_gym_exercise_rows(rows: Vec<PgRow>) -> Vec<GymExerciseGroup> {
         }
 
         if let Some(station_id) = row.get::<Option<String>, _>("station_id") {
-            let station_name = row
-                .get::<Option<String>, _>("station_name")
-                .expect("station rows should include station_name");
+            let station_name = row.try_get("station_name")?;
             group
                 .variants
                 .last_mut()
-                .expect("variant should exist")
+                .ok_or_else(|| sqlx::Error::Protocol("variant should exist".to_owned()))?
                 .station_options
                 .push(GymStationOption {
                     station_id,
@@ -1116,10 +1114,12 @@ fn group_gym_exercise_rows(rows: Vec<PgRow>) -> Vec<GymExerciseGroup> {
         }
     }
 
-    groups
+    Ok(groups)
 }
 
-fn group_gym_station_exercise_rows(rows: Vec<PgRow>) -> Vec<GymStationExerciseGroup> {
+fn group_gym_station_exercise_rows(
+    rows: Vec<PgRow>,
+) -> Result<Vec<GymStationExerciseGroup>, PersistenceError> {
     let mut groups: Vec<GymStationExerciseGroup> = Vec::new();
 
     for row in rows {
@@ -1139,7 +1139,7 @@ fn group_gym_station_exercise_rows(rows: Vec<PgRow>) -> Vec<GymStationExerciseGr
 
         groups
             .last_mut()
-            .expect("group should exist")
+            .ok_or_else(|| sqlx::Error::Protocol("group should exist".to_owned()))?
             .variants
             .push(GymStationExerciseVariantSummary {
                 variant_id: row.get("variant_id"),
@@ -1150,5 +1150,5 @@ fn group_gym_station_exercise_rows(rows: Vec<PgRow>) -> Vec<GymStationExerciseGr
             });
     }
 
-    groups
+    Ok(groups)
 }

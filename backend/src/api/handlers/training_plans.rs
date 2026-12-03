@@ -1,45 +1,40 @@
 use axum::{
-    extract::{Extension, Path, Query, State},
     Json,
+    extract::{Extension, Path, Query, State},
 };
 
-use crate::api::boundary::{
-    load_input_mode, repetition_kind, set_tracking_mode, EnumTranslationError, LoadInputMode,
-    RepetitionKind, SetTrackingMode,
-};
-use crate::api::models::{
-    training_plan_guidance_values_response, GymStationOptionResponse,
-    TrainingPlanDefinitionRequest, TrainingPlanDetailExecutionStatusResponse,
-    TrainingPlanDetailQuery, TrainingPlanDetailResponse, TrainingPlanExerciseDetailResponse,
-    TrainingPlanExerciseExecutionStatusResponse, TrainingPlanExerciseVariantDetailResponse,
-    TrainingPlanExerciseVariantSummaryResponse, TrainingPlanExerciseVariantsQuery,
-    TrainingPlanExerciseVariantsResponse, TrainingPlanSaveImpactResponse, TrainingPlanSaveResponse,
-    TrainingPlanSummaryResponse, TrainingPlanVariantAvailabilityResponse,
-    TrainingPlanVariantLoadInputModeResponse, TrainingPlanVariantRepetitionKindResponse,
-    TrainingPlanVariantSetTrackingModeResponse,
-    TrainingPlanVersionSummary as TrainingPlanVersionSummaryResponse,
-};
-use crate::api::session::AuthenticatedSession;
 use crate::api::ApiError;
 use crate::api::AppState;
+use crate::api::boundary::{
+    EnumTranslationError, LoadInputMode, RepetitionKind, SetTrackingMode, load_input_mode,
+    repetition_kind, set_tracking_mode,
+};
+use crate::api::models::{
+    GymStationOptionResponse, TrainingPlanDefinitionRequest,
+    TrainingPlanDetailExecutionStatusResponse, TrainingPlanDetailQuery, TrainingPlanDetailResponse,
+    TrainingPlanExerciseDetailResponse, TrainingPlanExerciseExecutionStatusResponse,
+    TrainingPlanExerciseVariantDetailResponse, TrainingPlanExerciseVariantSummaryResponse,
+    TrainingPlanExerciseVariantsQuery, TrainingPlanExerciseVariantsResponse,
+    TrainingPlanSaveImpactResponse, TrainingPlanSaveResponse, TrainingPlanSummaryResponse,
+    TrainingPlanVariantAvailabilityResponse, TrainingPlanVariantLoadInputModeResponse,
+    TrainingPlanVariantRepetitionKindResponse, TrainingPlanVariantSetTrackingModeResponse,
+    TrainingPlanVersionSummary as TrainingPlanVersionSummaryResponse,
+    training_plan_guidance_values_response,
+};
+use crate::api::session::AuthenticatedSession;
 use crate::application::training_plans::{
-    assess_training_plan_save as assess_training_plan_save_service,
+    TrainingPlanServiceError, assess_training_plan_save as assess_training_plan_save_service,
     create_training_plan as create_training_plan_service,
     get_training_plan as get_training_plan_service,
     list_training_plan_exercise_variants as list_training_plan_exercise_variants_service,
     list_training_plans as list_training_plans_service,
-    save_training_plan as save_training_plan_service, TrainingPlanServiceError,
+    save_training_plan as save_training_plan_service,
 };
 use crate::domain::{
     ConfiguredGymTrainingPlanExerciseVariantOption, TrainingPlanDetailExercise,
     TrainingPlanExecutionStatus, TrainingPlanExerciseVariantDetail,
     TrainingPlanVariantAvailability,
 };
-
-fn map_enum_translation_error(error: EnumTranslationError) -> ApiError {
-    eprintln!("{error}");
-    ApiError::Internal
-}
 
 pub(crate) async fn assess_training_plan_save(
     State(state): State<AppState>,
@@ -269,8 +264,11 @@ fn training_plan_exercise_variant_detail_response(
             .collect(),
         guidance_override: variant
             .guidance_override
-            .map(training_plan_guidance_values_response),
-        effective_guidance: training_plan_guidance_values_response(variant.effective_guidance),
+            .as_ref()
+            .map(|values| Box::new(training_plan_guidance_values_response(values))),
+        effective_guidance: Box::new(training_plan_guidance_values_response(
+            &variant.effective_guidance,
+        )),
     })
 }
 
@@ -286,7 +284,9 @@ fn training_plan_exercise_detail_response(
         execution_status: exercise
             .execution_status
             .map(training_plan_exercise_status_response),
-        default_guidance: training_plan_guidance_values_response(exercise.default_guidance),
+        default_guidance: Box::new(training_plan_guidance_values_response(
+            &exercise.default_guidance,
+        )),
         variants: exercise
             .variants
             .into_iter()
@@ -341,8 +341,7 @@ pub(crate) async fn list_training_plan_exercise_variants(
         exercise_variants: exercise_variants
             .into_iter()
             .map(training_plan_exercise_variant_response)
-            .collect::<Result<Vec<_>, _>>()
-            .map_err(map_enum_translation_error)?,
+            .collect::<Result<Vec<_>, _>>()?,
     }))
 }
 
@@ -385,8 +384,7 @@ pub(crate) async fn get_training_plan(
             .exercises
             .into_iter()
             .map(training_plan_exercise_detail_response)
-            .collect::<Result<Vec<_>, _>>()
-            .map_err(map_enum_translation_error)?,
+            .collect::<Result<Vec<_>, _>>()?,
     }))
 }
 

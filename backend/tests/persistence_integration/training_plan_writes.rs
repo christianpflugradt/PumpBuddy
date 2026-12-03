@@ -108,7 +108,7 @@ async fn training_plan_guidance_is_live_sparse_and_excluded_from_versions() {
         .await
         .expect("guidance read should succeed")
         .expect("plan should exist");
-    assert!(stored.exercises[0].variant_overrides.is_empty());
+    assert_eq!(stored.exercises[0].variant_overrides, [] as [pumpbuddy_backend::domain::TrainingPlanExerciseVariantGuidanceOverride; 0]);
     let override_count: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM training_plan_exercise_variant_guidance_overrides
          WHERE training_plan_id = $1::uuid",

@@ -12,6 +12,7 @@ pub enum PerformanceToneCategory {
 }
 
 impl PerformanceToneCategory {
+    #[must_use]
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Green => "GREEN",
@@ -29,6 +30,7 @@ pub enum PerformanceAvailability {
 }
 
 impl PerformanceAvailability {
+    #[must_use]
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Available => "AVAILABLE",
@@ -44,11 +46,13 @@ pub struct PerformanceClassification {
 }
 
 impl PerformanceClassification {
+    #[must_use]
     pub fn is_available(self) -> bool {
         self.availability == PerformanceAvailability::Available
     }
 }
 
+#[must_use]
 pub fn classify_average(average: Option<f64>) -> PerformanceClassification {
     match average {
         None => PerformanceClassification {
@@ -70,6 +74,7 @@ pub fn classify_average(average: Option<f64>) -> PerformanceClassification {
     }
 }
 
+#[must_use]
 pub fn classify_average_with_scored_entry_gate(
     average: Option<f64>,
     scored_entry_count: usize,
@@ -85,6 +90,7 @@ pub fn classify_average_with_scored_entry_gate(
     classify_average(average)
 }
 
+#[must_use]
 pub fn tone_rank(tone: &str) -> i32 {
     match tone {
         "GREEN" => 0,
@@ -98,8 +104,8 @@ pub fn tone_rank(tone: &str) -> i32 {
 #[cfg(test)]
 mod tests {
     use super::{
-        classify_average, classify_average_with_scored_entry_gate, PerformanceAvailability,
-        PerformanceToneCategory, MIN_SCORED_ENTRIES_FOR_TONE_CLASSIFICATION,
+        MIN_SCORED_ENTRIES_FOR_TONE_CLASSIFICATION, PerformanceAvailability,
+        PerformanceToneCategory, classify_average, classify_average_with_scored_entry_gate,
     };
 
     #[test]

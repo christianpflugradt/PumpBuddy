@@ -25,13 +25,12 @@ impl FakeRepository {
         }
     }
 
-    async fn fetch_training_plan_detail_for_user(
-        &self,
+    fn fetch_training_plan_detail_for_user(
         training_plan_id: &str,
         _selected_version_number: Option<i32>,
         _selected_gym_id: Option<&str>,
         _user_id: &str,
-    ) -> Result<Option<TrainingPlanDetail>, PersistenceError> {
+    ) -> TrainingPlanDetail {
         if training_plan_id == "00000000-0000-0000-0000-000000000201" {
             let exercises = (1..=5)
                 .map(|i| crate::domain::TrainingPlanDetailExercise {
@@ -47,7 +46,7 @@ impl FakeRepository {
                 })
                 .collect();
 
-            Ok(Some(TrainingPlanDetail {
+            TrainingPlanDetail {
                 id: training_plan_id.to_owned(),
                 name: "Push Day".to_owned(),
                 selected_version_number: 1,
@@ -60,9 +59,9 @@ impl FakeRepository {
                 execution_status: None,
                 execution_summary: None,
                 exercises,
-            }))
+            }
         } else {
-            Ok(Some(TrainingPlanDetail {
+            TrainingPlanDetail {
                 id: training_plan_id.to_owned(),
                 name: "Pull Day".to_owned(),
                 selected_version_number: 1,
@@ -75,15 +74,12 @@ impl FakeRepository {
                 execution_status: None,
                 execution_summary: None,
                 exercises: vec![],
-            }))
+            }
         }
     }
 
-    async fn fetch_training_plan_summaries_for_user(
-        &self,
-        _user_id: &str,
-    ) -> Result<Vec<TrainingPlanSummary>, PersistenceError> {
-        Ok(vec![
+    fn fetch_training_plan_summaries_for_user(_user_id: &str) -> Vec<TrainingPlanSummary> {
+        vec![
             TrainingPlanSummary {
                 id: "201".to_owned(),
                 name: "Push Day".to_owned(),
@@ -98,29 +94,25 @@ impl FakeRepository {
                 last_completed_at: None,
                 start_selection_rank: 2,
             },
-        ])
+        ]
     }
 
-    async fn fetch_gym_summaries_for_user(
-        &self,
-        _user_id: &str,
-    ) -> Result<Vec<GymSummary>, PersistenceError> {
-        Ok(vec![GymSummary {
+    fn fetch_gym_summaries_for_user(_user_id: &str) -> Vec<GymSummary> {
+        vec![GymSummary {
             id: "00000000-0000-0000-0000-000000000101".to_owned(),
             name: "Countryside".to_owned(),
             status: "active".to_owned(),
             station_count: 2,
             last_visited_at: None,
-        }])
+        }]
     }
 
-    async fn fetch_training_plan_exercise_variant_summaries_for_user(
-        &self,
+    fn fetch_training_plan_exercise_variant_summaries_for_user(
         _training_plan_id: &str,
         _gym_id: &str,
         _user_id: &str,
-    ) -> Result<Vec<ConfiguredGymTrainingPlanExerciseVariantOption>, PersistenceError> {
-        Ok(vec![ConfiguredGymTrainingPlanExerciseVariantOption {
+    ) -> Vec<ConfiguredGymTrainingPlanExerciseVariantOption> {
+        vec![ConfiguredGymTrainingPlanExerciseVariantOption {
             id: "opt1".to_string(),
             training_plan_exercise_id: "e1".to_string(),
             exercise_name: "Exercise 1".to_string(),
@@ -139,7 +131,7 @@ impl FakeRepository {
             suggested_start_load_kg: Some(10.0),
             last_completed_at: None,
             fallback_selection_rank: 1,
-        }])
+        }]
     }
 
     async fn create_workout_for_user(
@@ -201,8 +193,13 @@ impl FakeRepository {
     ) -> Result<Option<WorkoutSummary>, PersistenceError> {
         let workouts = self.workouts.lock().await;
         if let Some(w) = workouts.get(workout_id) {
-            let exercise_count = w.exercises.len() as i64;
-            let completed_set_count = w.exercises.iter().map(|ex| ex.sets.len() as i64).sum();
+            let exercise_count =
+                i64::try_from(w.exercises.len()).expect("test exercise count fits in i64");
+            let completed_set_count = w
+                .exercises
+                .iter()
+                .map(|ex| i64::try_from(ex.sets.len()).expect("test set count fits in i64"))
+                .sum();
             Ok(Some(WorkoutSummary {
                 id: w.id.clone(),
                 training_plan_id: w.training_plan_id.clone(),
@@ -229,67 +226,53 @@ impl FakeRepository {
 
 #[tokio::test]
 async fn fetch_training_plan_detail_hydrates_ordered_exercises() {
-    let repository = FakeRepository::new();
-    let plan = repository
-        .fetch_training_plan_detail_for_user(
-            "00000000-0000-0000-0000-000000000201",
-            None,
-            None,
-            "00000000-0000-0000-0000-000000000001",
-        )
-        .await
-        .expect("fetch training plan should succeed")
-        .expect("push day training plan should exist");
+    let plan = FakeRepository::fetch_training_plan_detail_for_user(
+        "00000000-0000-0000-0000-000000000201",
+        None,
+        None,
+        "00000000-0000-0000-0000-000000000001",
+    );
 
     // basic structure checks only — detailed DB-backed semantics are covered by
     // integration tests in `backend/tests/persistence_integration.rs`.
-    assert!(!plan.name.is_empty());
-    assert!(!plan.exercises.is_empty());
-    assert!(plan
-        .exercises
-        .iter()
-        .all(|exercise| !exercise.exercise_name.is_empty()));
+    assert_ne!(plan.name, "");
+    assert_eq!(plan.exercises.len(), 5);
+    assert!(
+        plan.exercises
+            .iter()
+            .all(|exercise| !exercise.exercise_name.is_empty())
+    );
 }
 
 #[tokio::test]
 async fn fetch_training_plan_summaries_returns_seed_plans() {
-    let repository = FakeRepository::new();
-    let plans = repository
-        .fetch_training_plan_summaries_for_user("00000000-0000-0000-0000-000000000001")
-        .await
-        .expect("fetch training plan summaries should succeed");
+    let plans = FakeRepository::fetch_training_plan_summaries_for_user(
+        "00000000-0000-0000-0000-000000000001",
+    );
 
     // keep a lightweight assertion that summaries are returned — exact seeded
     // values are asserted by integration tests.
-    assert!(!plans.is_empty());
+    assert_eq!(plans.len(), 2);
 }
 
 #[tokio::test]
 async fn fetch_gym_summaries_returns_seed_gyms_in_stable_order() {
-    let repository = FakeRepository::new();
-    let gyms = repository
-        .fetch_gym_summaries_for_user("00000000-0000-0000-0000-000000000001")
-        .await
-        .expect("fetch gym summaries should succeed");
+    let gyms = FakeRepository::fetch_gym_summaries_for_user("00000000-0000-0000-0000-000000000001");
 
     // only assert the fake repository returns a stable list shape — exact
     // ordering and seeded ids are validated by integration tests.
-    assert!(!gyms.is_empty());
+    assert_eq!(gyms.len(), 1);
 }
 
 #[tokio::test]
 async fn fetch_training_plan_exercise_variant_summaries_returns_gym_specific_options() {
-    let repository = FakeRepository::new();
-    let options = repository
-        .fetch_training_plan_exercise_variant_summaries_for_user(
-            "00000000-0000-0000-0000-000000000201",
-            "00000000-0000-0000-0000-000000000101",
-            "00000000-0000-0000-0000-000000000001",
-        )
-        .await
-        .expect("fetch option summaries should succeed");
+    let options = FakeRepository::fetch_training_plan_exercise_variant_summaries_for_user(
+        "00000000-0000-0000-0000-000000000201",
+        "00000000-0000-0000-0000-000000000101",
+        "00000000-0000-0000-0000-000000000001",
+    );
 
-    assert!(!options.is_empty());
+    assert_eq!(options.len(), 1);
     assert!(options.iter().any(|option| !option.variant_name.is_empty()));
 }
 

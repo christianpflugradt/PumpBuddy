@@ -86,9 +86,8 @@ fn invalid_enum(field: &'static str, value: &str) -> EnumTranslationError {
 #[cfg(test)]
 mod tests {
     use super::{
-        load_input_mode, load_input_mode_optional, repetition_kind, repetition_kind_optional,
-        set_tracking_mode, set_tracking_mode_optional, LoadInputMode, RepetitionKind,
-        SetTrackingMode,
+        LoadInputMode, RepetitionKind, SetTrackingMode, load_input_mode, load_input_mode_optional,
+        repetition_kind, repetition_kind_optional, set_tracking_mode, set_tracking_mode_optional,
     };
 
     #[test]

@@ -1,8 +1,8 @@
-use axum::{extract::State, Extension, Json};
+use axum::{Extension, Json, extract::State};
 
+use crate::api::AppState;
 use crate::api::models::AboutMetadataResponse;
 use crate::api::session::AuthenticatedSession;
-use crate::api::AppState;
 use crate::application::build_metadata::{current_build_metadata, render_timestamp_utc};
 
 pub(crate) async fn get_about_metadata(

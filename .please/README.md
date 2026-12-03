@@ -57,9 +57,8 @@ Pre-commit rules must stay fast (a total of about two seconds): slower rules run
 
 | Rule | Execution points |
 | --- | --- |
-| format-rust | pre-commit, pre-push, check |
 | framework | pre-push, check |
-| backend-quality | pre-push, check |
+| backend-tests | pre-push, check |
 | renderer-tests | pre-push, check |
 | api-contract | pre-push, check |
 | bootstrap-secret-handoff | pre-push, check |
@@ -69,11 +68,15 @@ Pre-commit rules must stay fast (a total of about two seconds): slower rules run
 
 The shared repository-conventions rule `workflow-syntax` checks GitHub Actions workflows.
 
-Backend runs Clippy for all targets/features and the complete native suite,
-including Testcontainers PostgreSQL integration tests. The renderer rule checks
+The backend test rule runs the complete native suite, including Testcontainers
+PostgreSQL integration tests. The renderer rule checks
 the editor-input architecture, unit coverage, instrumented build, browser smoke
 and merged coverage. The architecture check recognizes both quote styles in imports
 and direct listener registrations.
+
+The imported Rust ruleset checks the Cargo stack, Clippy lints, inline
+suppressions, default rustfmt formatting and unused dependencies. It discovers
+the backend crate from its tracked Cargo manifest.
 
 Framework retains Pydantic project/example contracts and cross-file consistency.
 The imported shell ruleset checks the POSIX shell stack, lint, inline suppressions
@@ -92,7 +95,7 @@ build checks share the build resource; the renderer check runs alongside them. A
 successful candidate build and verifies archives before transfer and publication. Targeted backend/renderer Makefile
 checks expect dependencies and generated models prepared beforehand.
 
-Cargo tests and Clippy select locked offline mode. npm fallback execution is
+Cargo tests run offline with the lockfile. Clippy uses the lockfile. npm fallback execution is
 offline. PostgreSQL runs locally with synthetic credentials; browser APIs are
 mocked. Preparation caches test dependencies. Docker release builds may download
 build dependencies. Dependency vulnerabilities are not checked in CI: the daily

@@ -16,7 +16,7 @@ fn map(error: PersistenceError) -> ExerciseServiceError {
     match error {
         PersistenceError::Conflict(m) => ExerciseServiceError::Conflict(m),
         PersistenceError::NotFound(m) => ExerciseServiceError::NotFound(m),
-        other => ExerciseServiceError::Persistence(other),
+        other @ PersistenceError::Sqlx(_) => ExerciseServiceError::Persistence(other),
     }
 }
 fn name(name: &mut String) -> Result<(), ExerciseServiceError> {

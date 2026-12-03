@@ -432,7 +432,7 @@ async fn training_plan_option_summaries_are_definition_derived_and_deterministic
         .await
         .expect("repeat push-day option summary query should succeed");
 
-    assert!(!first_fetch.is_empty());
+    assert_ne!(first_fetch, [] as [pumpbuddy_backend::domain::ConfiguredGymTrainingPlanExerciseVariantOption; 0]);
     assert_eq!(first_fetch, second_fetch);
 
     let mut previous_position = i32::MIN;
@@ -440,10 +440,10 @@ async fn training_plan_option_summaries_are_definition_derived_and_deterministic
         assert!(option.exercise_position >= previous_position);
         previous_position = option.exercise_position;
         if option.station_id.is_none() {
-            assert!(option.station_profile_loads_kg.is_empty());
+            assert_eq!(option.station_profile_loads_kg, [] as [f64; 0]);
             assert_eq!(option.suggested_start_load_kg, None);
         } else {
-            assert!(!option.station_profile_loads_kg.is_empty());
+            assert_ne!(option.station_profile_loads_kg, [] as [f64; 0]);
             assert!(option.suggested_start_load_kg.is_some());
         }
         assert!(option
@@ -482,7 +482,7 @@ async fn option_read_path_includes_stationless_options_for_configured_gym_realiz
     );
     assert_eq!(stationless_option.station_id, None);
     assert_eq!(stationless_option.station_name, None);
-    assert!(stationless_option.station_profile_loads_kg.is_empty());
+    assert_eq!(stationless_option.station_profile_loads_kg, [] as [f64; 0]);
     assert_eq!(stationless_option.suggested_start_load_kg, None);
 }
 
@@ -508,7 +508,7 @@ async fn training_plan_option_summaries_for_user_match_seeded_defaults() {
         .await
         .expect("user-scoped option summary query should succeed");
 
-    assert!(!actual.is_empty());
+    assert_ne!(actual, [] as [pumpbuddy_backend::domain::ConfiguredGymTrainingPlanExerciseVariantOption; 0]);
     assert_eq!(actual, expected);
 }
 
@@ -543,7 +543,7 @@ async fn training_plan_option_summaries_for_user_clamp_profile_loads_to_configur
         .find(|option| option.station_id.as_deref() == Some("50000000-0000-0000-0000-000000000001"))
         .expect("barbell formula station option should be present");
 
-    assert!(!barbell_formula_option.station_profile_loads_kg.is_empty());
+    assert_ne!(barbell_formula_option.station_profile_loads_kg, [] as [f64; 0]);
     assert!(barbell_formula_option
         .station_profile_loads_kg
         .iter()
@@ -595,7 +595,7 @@ async fn formula_profile_option_loads_are_deterministic_finite_sorted_and_capped
     );
 
     let loads = &first_formula_option.station_profile_loads_kg;
-    assert!(!loads.is_empty());
+    assert_ne!(loads.as_slice(), [0.0_f64; 0]);
     assert_eq!(loads.first().copied(), Some(20.0));
     assert_eq!(loads.last().copied(), Some(200.0));
     assert!(loads.iter().all(|load| load.is_finite()));
@@ -626,7 +626,7 @@ async fn formula_profile_option_loads_with_zero_min_include_200kg_by_default() {
         .expect("chest-supported lever row formula station should be present");
 
     let loads = &formula_option.station_profile_loads_kg;
-    assert!(!loads.is_empty());
+    assert_ne!(loads.as_slice(), [0.0_f64; 0]);
     assert!((loads[0] - 0.0).abs() <= 1e-9);
     assert!((loads[loads.len() - 1] - 200.0).abs() <= 1e-9);
     assert!(loads.iter().all(|load| load.is_finite()));
@@ -652,16 +652,16 @@ async fn seeded_variant_option_parity_and_ordering() {
         .await
         .expect("seeded option query should succeed");
 
-    assert!(!options_for_user.is_empty());
+    assert_ne!(options_for_user, [] as [pumpbuddy_backend::domain::ConfiguredGymTrainingPlanExerciseVariantOption; 0]);
 
     let mut variants_by_position: BTreeMap<i32, Vec<String>> = BTreeMap::new();
     let mut option_ids_by_position: BTreeMap<i32, Vec<String>> = BTreeMap::new();
     for option in options_for_user {
         if option.station_id.is_none() {
-            assert!(option.station_profile_loads_kg.is_empty());
+            assert_eq!(option.station_profile_loads_kg, [] as [f64; 0]);
             assert_eq!(option.suggested_start_load_kg, None);
         } else {
-            assert!(!option.station_profile_loads_kg.is_empty());
+            assert_ne!(option.station_profile_loads_kg, [] as [f64; 0]);
             assert!(option.suggested_start_load_kg.is_some());
         }
         assert!(option
@@ -909,7 +909,7 @@ async fn gym_detail_projection_groups_sorted_station_suitability() {
         nordic_curl.station_availability,
         GymStationAvailability::Stationless
     );
-    assert!(nordic_curl.station_options.is_empty());
+    assert_eq!(nordic_curl.station_options, [] as [pumpbuddy_backend::domain::GymStationOption; 0]);
 
     let bench_press = detail
         .exercise_groups
@@ -1125,7 +1125,7 @@ async fn station_detail_projection_uses_user_max_load_preference_for_formula_pro
         .expect("station detail query should succeed")
         .expect("seeded station should be visible");
     let clamped_loads = &clamped_detail.load_profile.possible_loads_kg;
-    assert!(!clamped_loads.is_empty());
+    assert_ne!(clamped_loads.as_slice(), [0.0_f64; 0]);
     assert_eq!(clamped_loads.first().copied(), Some(20.0));
     assert_eq!(clamped_loads.last().copied(), Some(180.0));
     assert!(clamped_loads.iter().all(|load| *load <= 180.0 + 1e-9));
@@ -1141,7 +1141,7 @@ async fn station_detail_projection_uses_user_max_load_preference_for_formula_pro
         .expect("station detail query above 300kg should succeed")
         .expect("seeded station should be visible");
     let expanded_loads = &expanded_detail.load_profile.possible_loads_kg;
-    assert!(!expanded_loads.is_empty());
+    assert_ne!(expanded_loads.as_slice(), [0.0_f64; 0]);
     assert_eq!(expanded_loads.first().copied(), Some(20.0));
     assert_eq!(expanded_loads.last().copied(), Some(375.0));
     assert!(expanded_loads.iter().any(|load| *load > 300.0 + 1e-9));
@@ -1303,7 +1303,7 @@ async fn station_profile_load_lookup_for_user_excludes_foreign_user_station() {
         .fetch_station_profile_loads_for_user("6f000000-0000-0000-0000-000000000001", DEV_USER_ID)
         .await
         .expect("dev user lookup should succeed");
-    assert!(hidden_from_dev.is_empty());
+    assert_eq!(hidden_from_dev, [] as [f64; 0]);
 
     let visible_for_owner = repository
         .fetch_station_profile_loads_for_user("6f000000-0000-0000-0000-000000000001", USER_B_ID)

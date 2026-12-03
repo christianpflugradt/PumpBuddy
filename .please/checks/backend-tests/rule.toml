@@ -1,7 +1,7 @@
-id = "backend-quality"
+id = "backend-tests"
 version = "1.0"
-name = "Backend quality"
-description = "The backend has no Clippy warnings and all backend tests pass"
+name = "Backend tests"
+description = "All backend tests pass"
 run_at = ["pre-push", "check"]
 
 [check]

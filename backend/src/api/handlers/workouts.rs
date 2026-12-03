@@ -1,11 +1,12 @@
 use axum::{
+    Json,
     extract::{Extension, Path, State},
     http::StatusCode,
     response::IntoResponse,
-    Json,
 };
 
 use crate::application::workouts::{
+    MissingExerciseRealizability, WorkoutValidationError,
     cancel_active_workout as cancel_active_workout_service,
     complete_active_workout as complete_active_workout_service,
     confirm_active_workout_set as confirm_active_workout_set_service,
@@ -20,24 +21,22 @@ use crate::application::workouts::{
     reopen_active_workout_exercise as reopen_active_workout_exercise_service,
     select_active_workout_exercise_option as select_active_workout_exercise_option_service,
     skip_active_workout_exercise as skip_active_workout_exercise_service,
-    update_active_workout as update_active_workout_service, MissingExerciseRealizability,
-    WorkoutValidationError,
+    update_active_workout as update_active_workout_service,
 };
 
-use crate::api::boundary::EnumTranslationError;
+use crate::api::AppState;
 use crate::api::error::{ErrorDetails, MissingExerciseDetail};
 use crate::api::models::{
-    active_workout_response, workout_detail_response, workout_exercises_performance_response,
-    workout_history_list_response, workout_progress_response, workout_summary_response,
     ActiveWorkoutResponse, ConfirmActiveWorkoutSetRequest, CreateActiveWorkoutRequest,
     CreateWorkoutRequest, ReopenActiveWorkoutExerciseRequest,
     SelectActiveWorkoutExerciseOptionRequest, SkipActiveWorkoutExerciseRequest,
     UpdateActiveWorkoutRequest, WorkoutDetailResponse, WorkoutExercisesPerformanceResponse,
     WorkoutHistoryListResponse, WorkoutProgressResponse, WorkoutSummaryResponse,
+    active_workout_response, workout_detail_response, workout_exercises_performance_response,
+    workout_history_list_response, workout_progress_response, workout_summary_response,
 };
 use crate::api::session::AuthenticatedSession;
-use crate::api::AppState;
-use crate::api::{map_persistence_error, ApiError};
+use crate::api::{ApiError, map_persistence_error};
 
 fn missing_exercise_detail(
     missing_exercise: MissingExerciseRealizability,
@@ -92,11 +91,6 @@ fn session_user_id(session: &AuthenticatedSession) -> String {
     session.user_id.clone()
 }
 
-fn map_enum_translation_error(error: EnumTranslationError) -> ApiError {
-    eprintln!("{error}");
-    ApiError::Internal
-}
-
 pub(crate) async fn list_workouts(
     State(state): State<AppState>,
     Extension(session): Extension<AuthenticatedSession>,
@@ -130,9 +124,7 @@ pub(crate) async fn get_workout_exercises_performance(
         .await
         .map_err(map_workout_validation_error)?;
 
-    Ok(Json(
-        workout_exercises_performance_response(groups).map_err(map_enum_translation_error)?,
-    ))
+    Ok(Json(workout_exercises_performance_response(groups)?))
 }
 
 pub(crate) async fn get_workout_summary(
@@ -158,9 +150,7 @@ pub(crate) async fn get_workout_detail(
         .await
         .map_err(map_workout_validation_error)?;
 
-    Ok(Json(
-        workout_detail_response(detail).map_err(map_enum_translation_error)?,
-    ))
+    Ok(Json(workout_detail_response(detail)?))
 }
 
 pub(crate) async fn create_workout(
@@ -186,9 +176,7 @@ pub(crate) async fn get_active_workout(
         .await
         .map_err(map_workout_validation_error)?;
 
-    Ok(Json(
-        active_workout_response(workout).map_err(map_enum_translation_error)?,
-    ))
+    Ok(Json(active_workout_response(workout)?))
 }
 
 pub(crate) async fn create_active_workout(
@@ -202,10 +190,7 @@ pub(crate) async fn create_active_workout(
         .await
         .map_err(map_workout_validation_error)?;
 
-    Ok((
-        StatusCode::CREATED,
-        Json(active_workout_response(created).map_err(map_enum_translation_error)?),
-    ))
+    Ok((StatusCode::CREATED, Json(active_workout_response(created)?)))
 }
 
 pub(crate) async fn update_active_workout(
@@ -221,9 +206,7 @@ pub(crate) async fn update_active_workout(
         .await
         .map_err(map_workout_validation_error)?;
 
-    Ok(Json(
-        active_workout_response(updated).map_err(map_enum_translation_error)?,
-    ))
+    Ok(Json(active_workout_response(updated)?))
 }
 
 pub(crate) async fn select_active_workout_exercise_option(
@@ -245,9 +228,7 @@ pub(crate) async fn select_active_workout_exercise_option(
     .await
     .map_err(map_workout_validation_error)?;
 
-    Ok(Json(
-        active_workout_response(updated).map_err(map_enum_translation_error)?,
-    ))
+    Ok(Json(active_workout_response(updated)?))
 }
 
 pub(crate) async fn confirm_active_workout_set(
@@ -269,9 +250,7 @@ pub(crate) async fn confirm_active_workout_set(
     .await
     .map_err(map_workout_validation_error)?;
 
-    Ok(Json(
-        active_workout_response(updated).map_err(map_enum_translation_error)?,
-    ))
+    Ok(Json(active_workout_response(updated)?))
 }
 
 pub(crate) async fn delete_latest_active_workout_set(
@@ -290,9 +269,7 @@ pub(crate) async fn delete_latest_active_workout_set(
     .await
     .map_err(map_workout_validation_error)?;
 
-    Ok(Json(
-        active_workout_response(updated).map_err(map_enum_translation_error)?,
-    ))
+    Ok(Json(active_workout_response(updated)?))
 }
 
 pub(crate) async fn skip_active_workout_exercise(
@@ -314,9 +291,7 @@ pub(crate) async fn skip_active_workout_exercise(
     .await
     .map_err(map_workout_validation_error)?;
 
-    Ok(Json(
-        active_workout_response(updated).map_err(map_enum_translation_error)?,
-    ))
+    Ok(Json(active_workout_response(updated)?))
 }
 
 pub(crate) async fn reopen_active_workout_exercise(
@@ -333,9 +308,7 @@ pub(crate) async fn reopen_active_workout_exercise(
             .await
             .map_err(map_workout_validation_error)?;
 
-    Ok(Json(
-        active_workout_response(updated).map_err(map_enum_translation_error)?,
-    ))
+    Ok(Json(active_workout_response(updated)?))
 }
 
 pub(crate) async fn complete_active_workout(

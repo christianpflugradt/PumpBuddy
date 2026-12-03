@@ -1,7 +1,7 @@
 use super::{
     DomainRepository, PersistenceError, RepsProgressionCoverage, RepsProgressionCoverageQuery,
 };
-use crate::domain::{normalize_repetition_kind, REPETITION_KIND_REPS};
+use crate::domain::{REPETITION_KIND_REPS, normalize_repetition_kind};
 use sqlx::Row;
 use std::collections::HashMap;
 

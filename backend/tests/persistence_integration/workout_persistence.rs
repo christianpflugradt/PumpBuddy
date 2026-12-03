@@ -462,7 +462,7 @@ async fn active_workout_persistence_supports_resume_and_completion() {
         created.exercises[0].suggested_set.repetition_value,
         Some(10)
     );
-    assert!(created.exercises[1].completed_sets.is_empty());
+    assert_eq!(created.exercises[1].completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
     let initial_exercise_one_id: String = sqlx::query(
         "SELECT id::text AS id
          FROM workout_exercises
@@ -557,7 +557,7 @@ async fn active_workout_persistence_supports_resume_and_completion() {
     assert_eq!(updated.exercises.len(), 6);
     assert_eq!(updated.current_exercise_position, 2);
     assert_eq!(updated.exercises[1].completed_sets.len(), 1);
-    assert!((updated.exercises[1].suggested_set.load_value - 18.1436948).abs() < 1e-9);
+    assert!((updated.exercises[1].suggested_set.load_value - 18.143_694_8).abs() < 1e-9);
     assert_eq!(updated.exercises[1].suggested_set.repetition_value, Some(8));
     assert_station_snapshot(
         &updated,
@@ -639,101 +639,7 @@ async fn active_workout_persistence_supports_resume_and_completion() {
     let completion_summary = repository
         .complete_active_workout(
             &created.id,
-            &NewWorkout {
-                training_plan_id: initial.training_plan_id.clone(),
-                gym_id: initial.gym_id.clone(),
-                started_at: initial.started_at.clone(),
-                completed_at: Some("2026-02-01T09:30:00Z".to_owned()),
-                current_exercise_position: Some(3),
-                exercises: vec![
-                    initial.exercises[0].clone(),
-                    second_confirmed_exercise,
-                    NewWorkoutExercise {
-                        training_plan_exercise_id: "32000000-0000-0000-0000-000000000009"
-                            .to_owned(),
-                        position: 3,
-                        selected_variant_id: Some(
-                            "20000000-0000-0000-0000-000000000010".to_owned(),
-                        ),
-                        selected_station_id: Some(
-                            "50000000-0000-0000-0000-000000000009".to_owned(),
-                        ),
-                        selected_training_plan_exercise_variant_id: Some(
-                            "33000000-0000-0000-0000-00000000000a".to_owned(),
-                        ),
-                        load_input_mode: None,
-                        set_tracking_mode: None,
-                        skipped_at: None,
-                        completed_at: None,
-                        sets: vec![NewWorkoutSet {
-                            set_index: 1,
-                            set_side: "BILATERAL".to_owned(),
-                            repetition_kind: None,
-                            repetition_value: Some(12),
-                            load_display_value: Some(25.0),
-                            load_display_unit: "kg".to_owned(),
-                            load_canonical_kg: Some(25.0),
-                            completed_at: Some("2026-02-01T09:20:00Z".to_owned()),
-                        }],
-                    },
-                    NewWorkoutExercise {
-                        training_plan_exercise_id: "32000000-0000-0000-0000-00000000000a"
-                            .to_owned(),
-                        position: 4,
-                        selected_variant_id: Some(
-                            "20000000-0000-0000-0000-000000000012".to_owned(),
-                        ),
-                        selected_station_id: Some(
-                            "50000000-0000-0000-0000-000000000001".to_owned(),
-                        ),
-                        selected_training_plan_exercise_variant_id: Some(
-                            "33000000-0000-0000-0000-00000000000c".to_owned(),
-                        ),
-                        load_input_mode: None,
-                        set_tracking_mode: None,
-                        skipped_at: None,
-                        completed_at: None,
-                        sets: vec![NewWorkoutSet {
-                            set_index: 1,
-                            set_side: "BILATERAL".to_owned(),
-                            repetition_kind: None,
-                            repetition_value: Some(8),
-                            load_display_value: Some(30.0),
-                            load_display_unit: "kg".to_owned(),
-                            load_canonical_kg: Some(30.0),
-                            completed_at: Some("2026-02-01T09:24:00Z".to_owned()),
-                        }],
-                    },
-                    NewWorkoutExercise {
-                        training_plan_exercise_id: "32000000-0000-0000-0000-00000000000b"
-                            .to_owned(),
-                        position: 5,
-                        selected_variant_id: Some(
-                            "20000000-0000-0000-0000-000000000014".to_owned(),
-                        ),
-                        selected_station_id: Some(
-                            "50000000-0000-0000-0000-000000000009".to_owned(),
-                        ),
-                        selected_training_plan_exercise_variant_id: Some(
-                            "33000000-0000-0000-0000-00000000000e".to_owned(),
-                        ),
-                        load_input_mode: None,
-                        set_tracking_mode: None,
-                        skipped_at: None,
-                        completed_at: None,
-                        sets: vec![NewWorkoutSet {
-                            set_index: 1,
-                            set_side: "BILATERAL".to_owned(),
-                            repetition_kind: None,
-                            repetition_value: Some(12),
-                            load_display_value: Some(35.0),
-                            load_display_unit: "kg".to_owned(),
-                            load_canonical_kg: Some(35.0),
-                            completed_at: Some("2026-02-01T09:28:00Z".to_owned()),
-                        }],
-                    },
-                ],
-            },
+            &completed_resumed_workout(&initial, second_confirmed_exercise),
         )
         .await
         .expect("active workout completion should succeed");
@@ -814,4 +720,105 @@ async fn active_workout_persistence_supports_resume_and_completion() {
         .expect("fallback active workout query should succeed")
         .expect("the second unfinished workout should remain active");
     assert_eq!(fallback_active.id, second.id);
+}
+
+fn completed_resumed_workout(
+    initial: &NewWorkout,
+    second_confirmed_exercise: NewWorkoutExercise,
+) -> NewWorkout {
+NewWorkout {
+    training_plan_id: initial.training_plan_id.clone(),
+    gym_id: initial.gym_id.clone(),
+    started_at: initial.started_at.clone(),
+    completed_at: Some("2026-02-01T09:30:00Z".to_owned()),
+    current_exercise_position: Some(3),
+    exercises: vec![
+        initial.exercises[0].clone(),
+        second_confirmed_exercise,
+        NewWorkoutExercise {
+            training_plan_exercise_id: "32000000-0000-0000-0000-000000000009"
+                .to_owned(),
+            position: 3,
+            selected_variant_id: Some(
+                "20000000-0000-0000-0000-000000000010".to_owned(),
+            ),
+            selected_station_id: Some(
+                "50000000-0000-0000-0000-000000000009".to_owned(),
+            ),
+            selected_training_plan_exercise_variant_id: Some(
+                "33000000-0000-0000-0000-00000000000a".to_owned(),
+            ),
+            load_input_mode: None,
+            set_tracking_mode: None,
+            skipped_at: None,
+            completed_at: None,
+            sets: vec![NewWorkoutSet {
+                set_index: 1,
+                set_side: "BILATERAL".to_owned(),
+                repetition_kind: None,
+                repetition_value: Some(12),
+                load_display_value: Some(25.0),
+                load_display_unit: "kg".to_owned(),
+                load_canonical_kg: Some(25.0),
+                completed_at: Some("2026-02-01T09:20:00Z".to_owned()),
+            }],
+        },
+        NewWorkoutExercise {
+            training_plan_exercise_id: "32000000-0000-0000-0000-00000000000a"
+                .to_owned(),
+            position: 4,
+            selected_variant_id: Some(
+                "20000000-0000-0000-0000-000000000012".to_owned(),
+            ),
+            selected_station_id: Some(
+                "50000000-0000-0000-0000-000000000001".to_owned(),
+            ),
+            selected_training_plan_exercise_variant_id: Some(
+                "33000000-0000-0000-0000-00000000000c".to_owned(),
+            ),
+            load_input_mode: None,
+            set_tracking_mode: None,
+            skipped_at: None,
+            completed_at: None,
+            sets: vec![NewWorkoutSet {
+                set_index: 1,
+                set_side: "BILATERAL".to_owned(),
+                repetition_kind: None,
+                repetition_value: Some(8),
+                load_display_value: Some(30.0),
+                load_display_unit: "kg".to_owned(),
+                load_canonical_kg: Some(30.0),
+                completed_at: Some("2026-02-01T09:24:00Z".to_owned()),
+            }],
+        },
+        NewWorkoutExercise {
+            training_plan_exercise_id: "32000000-0000-0000-0000-00000000000b"
+                .to_owned(),
+            position: 5,
+            selected_variant_id: Some(
+                "20000000-0000-0000-0000-000000000014".to_owned(),
+            ),
+            selected_station_id: Some(
+                "50000000-0000-0000-0000-000000000009".to_owned(),
+            ),
+            selected_training_plan_exercise_variant_id: Some(
+                "33000000-0000-0000-0000-00000000000e".to_owned(),
+            ),
+            load_input_mode: None,
+            set_tracking_mode: None,
+            skipped_at: None,
+            completed_at: None,
+            sets: vec![NewWorkoutSet {
+                set_index: 1,
+                set_side: "BILATERAL".to_owned(),
+                repetition_kind: None,
+                repetition_value: Some(12),
+                load_display_value: Some(35.0),
+                load_display_unit: "kg".to_owned(),
+                load_canonical_kg: Some(35.0),
+                completed_at: Some("2026-02-01T09:28:00Z".to_owned()),
+            }],
+        },
+    ],
+}
 }

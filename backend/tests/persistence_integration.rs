@@ -1,9 +1,9 @@
 mod support;
 
-use self::support::{active_workout_fixture, test_lock, TestDatabase};
+use self::support::{TestDatabase, test_lock};
 use pumpbuddy_backend::application::workouts::{
-    fetch_active_workout_by_id_from_repository, fetch_active_workout_from_repository,
-    fetch_workout_summary_from_repository, WorkoutValidationError,
+    WorkoutValidationError, fetch_active_workout_by_id_from_repository,
+    fetch_active_workout_from_repository, fetch_workout_summary_from_repository,
 };
 use pumpbuddy_backend::domain::{
     GymStationAvailability, GymUpdate, NewGym, NewWorkout, NewWorkoutExercise, NewWorkoutSet,
@@ -23,10 +23,8 @@ fn persistence_error_from_validation(
         WorkoutValidationError::NotFound(message) => {
             pumpbuddy_backend::persistence::PersistenceError::NotFound(message)
         }
-        WorkoutValidationError::Validation(message) => {
-            pumpbuddy_backend::persistence::PersistenceError::Conflict(message)
-        }
-        WorkoutValidationError::ConfiguredGymStartBlocked { message, .. } => {
+        WorkoutValidationError::Validation(message)
+        | WorkoutValidationError::ConfiguredGymStartBlocked { message, .. } => {
             pumpbuddy_backend::persistence::PersistenceError::Conflict(message)
         }
         WorkoutValidationError::Internal => {
@@ -396,3 +394,36 @@ include!("persistence_integration/suggestion_engine.rs");
 include!("persistence_integration/progression_and_stationless.rs");
 include!("persistence_integration/durability_and_cancel.rs");
 include!("persistence_integration/training_plan_writes.rs");
+
+fn active_workout_fixture() -> NewWorkout {
+    NewWorkout {
+        training_plan_id: "30000000-0000-0000-0000-000000000002".to_owned(),
+        gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
+        started_at: Some("2026-02-01T09:00:00Z".to_owned()),
+        completed_at: None,
+        current_exercise_position: Some(1),
+        exercises: vec![NewWorkoutExercise {
+            training_plan_exercise_id: "32000000-0000-0000-0000-000000000007".to_owned(),
+            position: 1,
+            selected_variant_id: Some("20000000-0000-0000-0000-00000000000e".to_owned()),
+            selected_station_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
+            selected_training_plan_exercise_variant_id: Some(
+                "33000000-0000-0000-0000-000000000008".to_owned(),
+            ),
+            load_input_mode: None,
+            set_tracking_mode: None,
+            skipped_at: None,
+            completed_at: None,
+            sets: vec![NewWorkoutSet {
+                set_index: 1,
+                set_side: "BILATERAL".to_owned(),
+                repetition_kind: None,
+                repetition_value: Some(10),
+                load_display_value: Some(20.0),
+                load_display_unit: "kg".to_owned(),
+                load_canonical_kg: Some(20.0),
+                completed_at: Some("2026-02-01T09:05:00Z".to_owned()),
+            }],
+        }],
+    }
+}

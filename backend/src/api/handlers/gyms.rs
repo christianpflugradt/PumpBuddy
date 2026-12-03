@@ -1,12 +1,14 @@
 use axum::{
-    extract::{rejection::JsonRejection, Path, State},
-    http::StatusCode,
     Extension, Json,
+    extract::{Path, State, rejection::JsonRejection},
+    http::StatusCode,
 };
 
+use crate::api::ApiError;
+use crate::api::AppState;
 use crate::api::boundary::{
-    load_input_mode, repetition_kind, set_tracking_mode, EnumTranslationError, LoadInputMode,
-    RepetitionKind, SetTrackingMode,
+    EnumTranslationError, LoadInputMode, RepetitionKind, SetTrackingMode, load_input_mode,
+    repetition_kind, set_tracking_mode,
 };
 use crate::api::models::{
     ConfiguratorExerciseVariantCompatibilityResponse,
@@ -21,10 +23,8 @@ use crate::api::models::{
     GymStationOptionResponse, GymStationSummaryResponse, GymSummaryResponse, GymWriteRequest,
 };
 use crate::api::session::AuthenticatedSession;
-use crate::api::ApiError;
-use crate::api::AppState;
 use crate::application::gyms::{
-    create_configurator_station as create_configurator_station_service,
+    GymServiceError, create_configurator_station as create_configurator_station_service,
     create_gym as create_gym_service,
     delete_configurator_station as delete_configurator_station_service,
     delete_gym as delete_gym_service,
@@ -38,7 +38,7 @@ use crate::application::gyms::{
     reconcile_configurator_exercise_variant_compatibilities as reconcile_configurator_exercise_variant_compatibilities_service,
     reconcile_configurator_station_compatibilities as reconcile_configurator_station_compatibilities_service,
     update_configurator_station as update_configurator_station_service,
-    update_gym as update_gym_service, GymServiceError,
+    update_gym as update_gym_service,
 };
 use crate::domain::{
     ConfiguratorExerciseVariantCompatibilitySelection,
@@ -47,11 +47,6 @@ use crate::domain::{
     GymExerciseGroup, GymExerciseVariantSummary, GymLoadProfileSummary, GymStationAvailability,
     GymStationDetail, GymStationExerciseGroup, GymStationExerciseVariantSummary, GymSummary,
 };
-
-fn map_enum_translation_error(error: EnumTranslationError) -> ApiError {
-    eprintln!("{error}");
-    ApiError::Internal
-}
 
 fn map_gym_service_error(error: GymServiceError) -> ApiError {
     match error {
@@ -481,8 +476,7 @@ pub(crate) async fn list_gyms(
     Ok(Json(
         gyms.into_iter()
             .map(gym_summary_response)
-            .collect::<Result<Vec<_>, _>>()
-            .map_err(map_enum_translation_error)?,
+            .collect::<Result<Vec<_>, _>>()?,
     ))
 }
 
@@ -497,10 +491,7 @@ pub(crate) async fn create_gym(
     let gym = create_gym_service(&state.repository, &session.user_id, payload.into_new_gym())
         .await
         .map_err(map_gym_service_error)?;
-    Ok((
-        StatusCode::CREATED,
-        Json(gym_summary_response(gym).map_err(map_enum_translation_error)?),
-    ))
+    Ok((StatusCode::CREATED, Json(gym_summary_response(gym)?)))
 }
 
 pub(crate) async fn update_gym(
@@ -520,9 +511,7 @@ pub(crate) async fn update_gym(
     )
     .await
     .map_err(map_gym_service_error)?;
-    Ok(Json(
-        gym_summary_response(gym).map_err(map_enum_translation_error)?,
-    ))
+    Ok(Json(gym_summary_response(gym)?))
 }
 
 pub(crate) async fn delete_gym(
@@ -546,9 +535,7 @@ pub(crate) async fn get_gym_detail(
         .await
         .map_err(map_gym_service_error)?;
 
-    Ok(Json(
-        gym_detail_response(gym).map_err(map_enum_translation_error)?,
-    ))
+    Ok(Json(gym_detail_response(gym)?))
 }
 
 pub(crate) async fn get_gym_station_detail(
@@ -561,9 +548,7 @@ pub(crate) async fn get_gym_station_detail(
         .await
         .map_err(map_gym_service_error)?;
 
-    Ok(Json(
-        gym_station_detail_response(station).map_err(map_enum_translation_error)?,
-    ))
+    Ok(Json(gym_station_detail_response(station)?))
 }
 
 pub(crate) async fn create_configurator_station(
@@ -585,7 +570,7 @@ pub(crate) async fn create_configurator_station(
     .map_err(map_gym_service_error)?;
     Ok((
         StatusCode::CREATED,
-        Json(configurator_station_response(station).map_err(map_enum_translation_error)?),
+        Json(configurator_station_response(station)?),
     ))
 }
 pub(crate) async fn list_configurator_stations(
@@ -600,8 +585,7 @@ pub(crate) async fn list_configurator_stations(
         stations
             .into_iter()
             .map(configurator_station_response)
-            .collect::<Result<Vec<_>, _>>()
-            .map_err(map_enum_translation_error)?,
+            .collect::<Result<Vec<_>, _>>()?,
     ))
 }
 pub(crate) async fn get_configurator_station(
@@ -613,9 +597,7 @@ pub(crate) async fn get_configurator_station(
         get_configurator_station_service(&state.repository, &gym_id, &station_id, &session.user_id)
             .await
             .map_err(map_gym_service_error)?;
-    Ok(Json(
-        configurator_station_response(station).map_err(map_enum_translation_error)?,
-    ))
+    Ok(Json(configurator_station_response(station)?))
 }
 pub(crate) async fn update_configurator_station(
     State(state): State<AppState>,
@@ -635,9 +617,7 @@ pub(crate) async fn update_configurator_station(
     )
     .await
     .map_err(map_gym_service_error)?;
-    Ok(Json(
-        configurator_station_response(station).map_err(map_enum_translation_error)?,
-    ))
+    Ok(Json(configurator_station_response(station)?))
 }
 pub(crate) async fn delete_configurator_station(
     State(state): State<AppState>,
@@ -663,10 +643,9 @@ pub(crate) async fn get_configurator_station_compatibilities(
     )
     .await
     .map_err(map_gym_service_error)?;
-    Ok(Json(
-        configurator_station_compatibility_response(selection)
-            .map_err(map_enum_translation_error)?,
-    ))
+    Ok(Json(configurator_station_compatibility_response(
+        selection,
+    )?))
 }
 
 pub(crate) async fn reconcile_configurator_station_compatibilities(
@@ -687,10 +666,9 @@ pub(crate) async fn reconcile_configurator_station_compatibilities(
     )
     .await
     .map_err(map_gym_service_error)?;
-    Ok(Json(
-        configurator_station_compatibility_response(selection)
-            .map_err(map_enum_translation_error)?,
-    ))
+    Ok(Json(configurator_station_compatibility_response(
+        selection,
+    )?))
 }
 
 pub(crate) async fn get_configurator_exercise_variant_compatibilities(

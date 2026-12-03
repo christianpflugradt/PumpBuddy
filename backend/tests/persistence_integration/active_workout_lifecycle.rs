@@ -1306,7 +1306,7 @@ async fn active_workout_response_includes_completed_set_history_and_backend_sugg
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(8));
 
     let historical_suggestion = &created.exercises[2];
-    assert!(historical_suggestion.completed_sets.is_empty());
+    assert_eq!(historical_suggestion.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
     assert_eq!(historical_suggestion.suggested_set.load_value, 10.0);
     assert_eq!(
         historical_suggestion.suggested_set.repetition_value,
@@ -1314,7 +1314,7 @@ async fn active_workout_response_includes_completed_set_history_and_backend_sugg
     );
 
     let fallback_suggestion = &created.exercises[3];
-    assert!(fallback_suggestion.completed_sets.is_empty());
+    assert_eq!(fallback_suggestion.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
     assert_eq!(fallback_suggestion.suggested_set.load_value, 10.0);
     assert_eq!(fallback_suggestion.suggested_set.repetition_value, Some(10));
 }

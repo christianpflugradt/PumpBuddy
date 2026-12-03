@@ -1,3 +1,4 @@
+use num_traits::{AsPrimitive, ToPrimitive};
 use std::collections::HashMap;
 
 const MIN_COVERAGE_RATIO: f64 = 0.80;
@@ -28,7 +29,9 @@ pub(crate) fn has_required_coverage(
 
     (1..=max_set_index).all(|set_index| {
         let covered = *coverage_by_set_index.get(&set_index).unwrap_or(&0);
-        let ratio = covered as f64 / matched_workout_count as f64;
+        let covered: f64 = covered.as_();
+        let count: f64 = matched_workout_count.as_();
+        let ratio = covered / count;
         ratio + f64::EPSILON >= MIN_COVERAGE_RATIO
     })
 }
@@ -61,7 +64,7 @@ pub(crate) fn compute_workout_progress(
                 return None;
             }
 
-            let ratio = score as f64 / baseline as f64;
+            let ratio = f64::from(score) / f64::from(baseline);
             Some(ratio.clamp(MIN_WORKOUT_PROGRESS_RATIO, MAX_WORKOUT_PROGRESS_RATIO))
         })
         .collect();
@@ -70,7 +73,7 @@ pub(crate) fn compute_workout_progress(
         return None;
     }
 
-    Some(clamped_ratios.iter().sum::<f64>() / clamped_ratios.len() as f64)
+    Some(clamped_ratios.iter().sum::<f64>() / clamped_ratios.len().to_f64()?)
 }
 
 pub(crate) fn enough_data_for_load_progression() -> bool {
@@ -82,8 +85,8 @@ mod tests {
     use std::collections::HashMap;
 
     use super::{
-        compute_workout_progress, enough_data_for_load_progression, enough_data_for_progression,
-        has_required_coverage, ProgressionEntryPoint,
+        ProgressionEntryPoint, compute_workout_progress, enough_data_for_load_progression,
+        enough_data_for_progression, has_required_coverage,
     };
 
     #[test]

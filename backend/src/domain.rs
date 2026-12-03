@@ -53,6 +53,7 @@ pub enum StationStatus {
 }
 
 impl StationStatus {
+    #[must_use]
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::New => "new",
@@ -362,10 +363,10 @@ impl TrainingPlanGuidanceValues {
         {
             return Err("guidance values must be positive when provided".to_owned());
         }
-        if let (Some(rep_min), Some(rep_max)) = (self.rep_min, self.rep_max) {
-            if rep_min > rep_max {
-                return Err("guidance rep_min must not exceed rep_max".to_owned());
-            }
+        if let (Some(rep_min), Some(rep_max)) = (self.rep_min, self.rep_max)
+            && rep_min > rep_max
+        {
+            return Err("guidance rep_min must not exceed rep_max".to_owned());
         }
         Ok(())
     }
@@ -456,8 +457,8 @@ pub struct TrainingPlanExerciseVariantDetail {
 
 /// Read projection for a training-plan exercise variant resolved for one configured gym.
 ///
-/// The underlying TrainingPlanExerciseVariant remains gym-agnostic. Station fields and
-/// profile loads are derived from ExerciseVariant.requires_station plus compatibility rows
+/// The underlying `TrainingPlanExerciseVariant` remains gym-agnostic. Station fields and
+/// profile loads are derived from `ExerciseVariant.requires_station` plus compatibility rows
 /// for the selected gym, then mapped to the existing API contract response shape at the
 /// boundary.
 #[derive(Debug, Clone, PartialEq)]
@@ -741,9 +742,13 @@ impl NewWorkout {
         let configured_gym_mode = self.has_derived_configured_gym_mode();
 
         for exercise in &self.exercises {
-            let has_option = has_value(&exercise.selected_training_plan_exercise_variant_id);
-            let has_variant = has_value(&exercise.selected_variant_id);
-            let has_station = has_value(&exercise.selected_station_id);
+            let has_option = has_value(
+                exercise
+                    .selected_training_plan_exercise_variant_id
+                    .as_deref(),
+            );
+            let has_variant = has_value(exercise.selected_variant_id.as_deref());
+            let has_station = has_value(exercise.selected_station_id.as_deref());
 
             if configured_gym_mode {
                 if !has_option {
@@ -811,6 +816,7 @@ pub struct NewWorkoutSet {
 pub const REPETITION_KIND_REPS: &str = "REPS";
 pub const REPETITION_KIND_SECS: &str = "SECS";
 
+#[must_use]
 pub fn normalize_repetition_kind(kind: Option<&str>) -> &'static str {
     match kind {
         Some(REPETITION_KIND_SECS) => REPETITION_KIND_SECS,
@@ -818,8 +824,6 @@ pub fn normalize_repetition_kind(kind: Option<&str>) -> &'static str {
     }
 }
 
-fn has_value(value: &Option<String>) -> bool {
-    value
-        .as_ref()
-        .is_some_and(|candidate| !candidate.trim().is_empty())
+fn has_value(value: Option<&str>) -> bool {
+    value.is_some_and(|candidate| !candidate.trim().is_empty())
 }

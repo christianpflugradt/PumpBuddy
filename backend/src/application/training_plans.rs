@@ -1,8 +1,9 @@
 use crate::{
     domain::{
         ConfiguredGymTrainingPlanExerciseVariantOption, TrainingPlanDefinition, TrainingPlanDetail,
-        TrainingPlanExecutionStatus, TrainingPlanGuidance, TrainingPlanSaveRequest,
-        TrainingPlanSaveResult, TrainingPlanSummary, TrainingPlanVariantAvailability,
+        TrainingPlanExecutionStatus, TrainingPlanGuidance, TrainingPlanGuidanceValues,
+        TrainingPlanSaveRequest, TrainingPlanSaveResult, TrainingPlanSummary,
+        TrainingPlanVariantAvailability,
     },
     persistence::{PersistenceError, TrainingPlanRepository},
 };
@@ -267,18 +268,17 @@ pub(crate) async fn get_training_plan(
         .versions
         .iter()
         .any(|version| version.is_current && version.version_number == plan.selected_version_number)
+        && let Some(gym_id) = selected_gym_id
     {
-        if let Some(gym_id) = selected_gym_id {
-            let gym_exists = repository
-                .training_plan_detail_gym_exists_for_user(gym_id, user_id)
-                .await
-                .map_err(TrainingPlanServiceError::Persistence)?;
+        let gym_exists = repository
+            .training_plan_detail_gym_exists_for_user(gym_id, user_id)
+            .await
+            .map_err(TrainingPlanServiceError::Persistence)?;
 
-            if !gym_exists {
-                return Err(TrainingPlanServiceError::NotFound(
-                    "Gym not found".to_owned(),
-                ));
-            }
+        if !gym_exists {
+            return Err(TrainingPlanServiceError::NotFound(
+                "Gym not found".to_owned(),
+            ));
         }
     }
 
@@ -301,7 +301,10 @@ fn apply_live_guidance(
             .exercises
             .iter()
             .find(|item| item.exercise_id == exercise.exercise_id);
-        exercise.default_guidance = stored.map(|item| item.defaults.clone()).unwrap_or_default();
+        exercise.default_guidance = stored
+            .map_or_else(TrainingPlanGuidanceValues::default, |item| {
+                item.defaults.clone()
+            });
         for variant in &mut exercise.variants {
             variant.guidance_override = stored.and_then(|item| {
                 item.variant_overrides
@@ -372,7 +375,7 @@ fn apply_training_plan_execution_metadata(mut plan: TrainingPlanDetail) -> Train
         ));
     }
 
-    let total_exercise_count = plan.exercises.len() as i32;
+    let total_exercise_count = i32::try_from(plan.exercises.len()).unwrap_or(i32::MAX);
     let is_executable =
         total_exercise_count > 0 && executable_exercise_count == total_exercise_count;
     let unavailable_exercise_count = total_exercise_count - executable_exercise_count;
@@ -429,9 +432,8 @@ fn status_for_counts(executable_count: i32, configured_count: i32) -> TrainingPl
 #[cfg(test)]
 mod tests {
     use super::{
-        assess_training_plan_save, create_training_plan, get_training_plan,
-        is_version_producing_change, list_training_plan_exercise_variants,
-        TrainingPlanServiceError,
+        TrainingPlanServiceError, assess_training_plan_save, create_training_plan,
+        get_training_plan, is_version_producing_change, list_training_plan_exercise_variants,
     };
     use crate::{
         domain::{
@@ -479,92 +481,106 @@ mod tests {
     }
 
     impl TrainingPlanRepository for FakeTrainingPlanRepository {
-        async fn training_plan_definition_is_valid_for_user(
+        fn training_plan_definition_is_valid_for_user(
             &self,
             _definition: &TrainingPlanDefinition,
             _user_id: &str,
-        ) -> Result<bool, PersistenceError> {
-            Ok(self.definition_valid)
+        ) -> impl std::future::Future<Output = Result<bool, PersistenceError>> {
+            std::future::ready({ Ok(self.definition_valid) })
         }
 
-        async fn fetch_current_training_plan_definition_for_user(
+        fn fetch_current_training_plan_definition_for_user(
             &self,
             _training_plan_id: &str,
             _user_id: &str,
-        ) -> Result<Option<TrainingPlanDefinition>, PersistenceError> {
-            Ok(self.current_definition.clone())
+        ) -> impl std::future::Future<Output = Result<Option<TrainingPlanDefinition>, PersistenceError>>
+        {
+            std::future::ready({ Ok(self.current_definition.clone()) })
         }
 
-        async fn fetch_training_plan_summaries_for_user(
+        fn fetch_training_plan_summaries_for_user(
             &self,
             _user_id: &str,
-        ) -> Result<Vec<TrainingPlanSummary>, PersistenceError> {
-            Ok(self.summaries.clone())
+        ) -> impl std::future::Future<Output = Result<Vec<TrainingPlanSummary>, PersistenceError>>
+        {
+            std::future::ready({ Ok(self.summaries.clone()) })
         }
 
-        async fn fetch_training_plan_detail_for_user(
+        fn fetch_training_plan_detail_for_user(
             &self,
             _training_plan_id: &str,
             _selected_version_number: Option<i32>,
             _selected_gym_id: Option<&str>,
             _user_id: &str,
-        ) -> Result<Option<TrainingPlanDetail>, PersistenceError> {
-            self.detail_calls.fetch_add(1, Ordering::SeqCst);
-            Ok(self.detail.clone())
+        ) -> impl std::future::Future<Output = Result<Option<TrainingPlanDetail>, PersistenceError>>
+        {
+            std::future::ready({
+                self.detail_calls.fetch_add(1, Ordering::SeqCst);
+                Ok(self.detail.clone())
+            })
         }
 
-        async fn fetch_training_plan_guidance_for_user(
+        fn fetch_training_plan_guidance_for_user(
             &self,
             _training_plan_id: &str,
             _user_id: &str,
-        ) -> Result<Option<TrainingPlanGuidance>, PersistenceError> {
-            Ok(Some(TrainingPlanGuidance::default()))
+        ) -> impl std::future::Future<Output = Result<Option<TrainingPlanGuidance>, PersistenceError>>
+        {
+            std::future::ready({ Ok(Some(TrainingPlanGuidance::default())) })
         }
 
-        async fn training_plan_detail_gym_exists_for_user(
+        fn training_plan_detail_gym_exists_for_user(
             &self,
             gym_id: &str,
             _user_id: &str,
-        ) -> Result<bool, PersistenceError> {
-            Ok(gym_id == "visible-gym")
+        ) -> impl std::future::Future<Output = Result<bool, PersistenceError>> {
+            std::future::ready({ Ok(gym_id == "visible-gym") })
         }
 
-        async fn fetch_training_plan_exercise_variant_summaries_for_user(
+        fn fetch_training_plan_exercise_variant_summaries_for_user(
             &self,
             _training_plan_id: &str,
             _gym_id: &str,
             _user_id: &str,
-        ) -> Result<Vec<ConfiguredGymTrainingPlanExerciseVariantOption>, PersistenceError> {
-            self.latest_options_calls.fetch_add(1, Ordering::SeqCst);
-            Ok(Vec::new())
+        ) -> impl std::future::Future<
+            Output = Result<Vec<ConfiguredGymTrainingPlanExerciseVariantOption>, PersistenceError>,
+        > {
+            std::future::ready({
+                self.latest_options_calls.fetch_add(1, Ordering::SeqCst);
+                Ok(Vec::new())
+            })
         }
 
-        async fn fetch_training_plan_exercise_variant_summaries_for_active_workout_for_user(
+        fn fetch_training_plan_exercise_variant_summaries_for_active_workout_for_user(
             &self,
             _training_plan_id: &str,
             _active_workout_id: &str,
             _gym_id: &str,
             _user_id: &str,
-        ) -> Result<Vec<ConfiguredGymTrainingPlanExerciseVariantOption>, PersistenceError> {
-            self.active_workout_options_calls
-                .fetch_add(1, Ordering::SeqCst);
-            Ok(Vec::new())
+        ) -> impl std::future::Future<
+            Output = Result<Vec<ConfiguredGymTrainingPlanExerciseVariantOption>, PersistenceError>,
+        > {
+            std::future::ready({
+                self.active_workout_options_calls
+                    .fetch_add(1, Ordering::SeqCst);
+                Ok(Vec::new())
+            })
         }
 
-        async fn fetch_training_plan_exercise_ids_for_user(
+        fn fetch_training_plan_exercise_ids_for_user(
             &self,
             _training_plan_id: &str,
             _user_id: &str,
-        ) -> Result<HashSet<String>, PersistenceError> {
-            Ok(HashSet::new())
+        ) -> impl std::future::Future<Output = Result<HashSet<String>, PersistenceError>> {
+            std::future::ready({ Ok(HashSet::new()) })
         }
 
-        async fn fetch_training_plan_exercise_count_for_user(
+        fn fetch_training_plan_exercise_count_for_user(
             &self,
             _training_plan_id: &str,
             _user_id: &str,
-        ) -> Result<i64, PersistenceError> {
-            Ok(0)
+        ) -> impl std::future::Future<Output = Result<i64, PersistenceError>> {
+            std::future::ready({ Ok(0) })
         }
     }
 

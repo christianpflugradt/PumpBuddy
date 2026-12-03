@@ -1,0 +1,16 @@
+purpose: Keep the backend tests passing.
+problem: Failing tests reach main unnoticed and surface only in CI or in production.
+value: The complete backend suite runs before every push.
+conditions:
+  - statement: The complete backend test suite passes, including the PostgreSQL integration tests.
+    rationale: One run covers the full suite.
+  - statement: Cargo runs offline with a locked dependency set.
+    rationale: Checks never install or update dependencies.
+success_criteria:
+  - A failing test fails the rule.
+  - Missing generated API models fail with a hint to prepare them.
+out_of_scope:
+  - description: Dependency vulnerabilities.
+limitations:
+  - Needs a Docker daemon and prepared dependencies, because checks never install anything.
+placement: Local, because the backend suite uses the project's PostgreSQL integration tests.

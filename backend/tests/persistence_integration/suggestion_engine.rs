@@ -1,41 +1,41 @@
 #[derive(Clone, Copy)]
-struct OwnedSuggestionReferenceIds {
-    exercise_id: &'static str,
-    variant_id: &'static str,
-    training_plan_id: &'static str,
-    training_plan_version_id: &'static str,
-    training_plan_exercise_id: &'static str,
-    load_profile_id: &'static str,
-    gym_id: &'static str,
-    station_id: &'static str,
+struct OwnedSuggestionReferences {
+    exercise: &'static str,
+    variant: &'static str,
+    training_plan: &'static str,
+    training_plan_version: &'static str,
+    training_plan_exercise: &'static str,
+    load_profile: &'static str,
+    gym: &'static str,
+    station: &'static str,
 }
 
 const USER_A_ID: &str = "00000000-0000-0000-0000-000000000011";
-const USER_A_SUGGESTION_IDS: OwnedSuggestionReferenceIds = OwnedSuggestionReferenceIds {
-    exercise_id: "19000000-0000-0000-0000-000000000911",
-    variant_id: "29000000-0000-0000-0000-000000000911",
-    training_plan_id: "39000000-0000-0000-0000-000000000901",
-    training_plan_version_id: "39100000-0000-0000-0000-000000000901",
-    training_plan_exercise_id: "39200000-0000-0000-0000-000000000901",
-    load_profile_id: "49000000-0000-0000-0000-000000000911",
-    gym_id: "59000000-0000-0000-0000-000000000911",
-    station_id: "59100000-0000-0000-0000-000000000911",
+const USER_A_SUGGESTION_IDS: OwnedSuggestionReferences = OwnedSuggestionReferences {
+    exercise: "19000000-0000-0000-0000-000000000911",
+    variant: "29000000-0000-0000-0000-000000000911",
+    training_plan: "39000000-0000-0000-0000-000000000901",
+    training_plan_version: "39100000-0000-0000-0000-000000000901",
+    training_plan_exercise: "39200000-0000-0000-0000-000000000901",
+    load_profile: "49000000-0000-0000-0000-000000000911",
+    gym: "59000000-0000-0000-0000-000000000911",
+    station: "59100000-0000-0000-0000-000000000911",
 };
-const USER_B_SUGGESTION_IDS: OwnedSuggestionReferenceIds = OwnedSuggestionReferenceIds {
-    exercise_id: "19000000-0000-0000-0000-000000000912",
-    variant_id: "29000000-0000-0000-0000-000000000912",
-    training_plan_id: "39000000-0000-0000-0000-000000000912",
-    training_plan_version_id: "39100000-0000-0000-0000-000000000912",
-    training_plan_exercise_id: "39200000-0000-0000-0000-000000000912",
-    load_profile_id: "49000000-0000-0000-0000-000000000912",
-    gym_id: "59000000-0000-0000-0000-000000000912",
-    station_id: "59100000-0000-0000-0000-000000000912",
+const USER_B_SUGGESTION_IDS: OwnedSuggestionReferences = OwnedSuggestionReferences {
+    exercise: "19000000-0000-0000-0000-000000000912",
+    variant: "29000000-0000-0000-0000-000000000912",
+    training_plan: "39000000-0000-0000-0000-000000000912",
+    training_plan_version: "39100000-0000-0000-0000-000000000912",
+    training_plan_exercise: "39200000-0000-0000-0000-000000000912",
+    load_profile: "49000000-0000-0000-0000-000000000912",
+    gym: "59000000-0000-0000-0000-000000000912",
+    station: "59100000-0000-0000-0000-000000000912",
 };
 
 async fn insert_owned_suggestion_reference_fixture(
     pool: &sqlx::PgPool,
     user_id: &str,
-    ids: OwnedSuggestionReferenceIds,
+    ids: OwnedSuggestionReferences,
     label: &str,
 ) {
     sqlx::query(
@@ -43,7 +43,7 @@ async fn insert_owned_suggestion_reference_fixture(
          VALUES ($1::uuid, $2::uuid, $3)
          ON CONFLICT (id) DO NOTHING",
     )
-    .bind(ids.exercise_id)
+    .bind(ids.exercise)
     .bind(user_id)
     .bind(format!("{label} Suggestion Exercise"))
     .execute(pool)
@@ -64,8 +64,8 @@ async fn insert_owned_suggestion_reference_fixture(
          VALUES ($1::uuid, $2::uuid, $3, TRUE, 'TOTAL', 'BILATERAL', 'REPS', $4::uuid)
          ON CONFLICT (id) DO NOTHING",
     )
-    .bind(ids.variant_id)
-    .bind(ids.exercise_id)
+    .bind(ids.variant)
+    .bind(ids.exercise)
     .bind(format!("{label} Suggestion Variant"))
     .bind(user_id)
     .execute(pool)
@@ -77,7 +77,7 @@ async fn insert_owned_suggestion_reference_fixture(
          VALUES ($1::uuid, $2::uuid, $3)
          ON CONFLICT (id) DO NOTHING",
     )
-    .bind(ids.training_plan_id)
+    .bind(ids.training_plan)
     .bind(user_id)
     .bind(format!("{label} Suggestion Plan"))
     .execute(pool)
@@ -89,8 +89,8 @@ async fn insert_owned_suggestion_reference_fixture(
          VALUES ($1::uuid, $2::uuid, 1, $3::uuid)
          ON CONFLICT (id) DO NOTHING",
     )
-    .bind(ids.training_plan_version_id)
-    .bind(ids.training_plan_id)
+    .bind(ids.training_plan_version)
+    .bind(ids.training_plan)
     .bind(user_id)
     .execute(pool)
     .await
@@ -107,9 +107,9 @@ async fn insert_owned_suggestion_reference_fixture(
          VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, 1)
          ON CONFLICT (id) DO NOTHING",
     )
-    .bind(ids.training_plan_exercise_id)
-    .bind(ids.training_plan_version_id)
-    .bind(ids.exercise_id)
+    .bind(ids.training_plan_exercise)
+    .bind(ids.training_plan_version)
+    .bind(ids.exercise)
     .bind(user_id)
     .execute(pool)
     .await
@@ -120,7 +120,7 @@ async fn insert_owned_suggestion_reference_fixture(
          VALUES ($1::uuid, $2::uuid, $3, 'KG', $4::jsonb)
          ON CONFLICT (id) DO NOTHING",
     )
-    .bind(ids.load_profile_id)
+    .bind(ids.load_profile)
     .bind(user_id)
     .bind(format!("{label} Suggestion Profile"))
     .bind(r#"{"kind":"fixed_list","values":[5,10,15,20]}"#)
@@ -133,7 +133,7 @@ async fn insert_owned_suggestion_reference_fixture(
          VALUES ($1::uuid, $2::uuid, $3)
          ON CONFLICT (id) DO NOTHING",
     )
-    .bind(ids.gym_id)
+    .bind(ids.gym)
     .bind(user_id)
     .bind(format!("{label} Suggestion Gym"))
     .execute(pool)
@@ -145,11 +145,11 @@ async fn insert_owned_suggestion_reference_fixture(
          VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid)
          ON CONFLICT (id) DO NOTHING",
     )
-    .bind(ids.station_id)
+    .bind(ids.station)
     .bind(user_id)
-    .bind(ids.gym_id)
+    .bind(ids.gym)
     .bind(format!("{label} Suggestion Station"))
-    .bind(ids.load_profile_id)
+    .bind(ids.load_profile)
     .execute(pool)
     .await
     .expect("owned suggestion station should insert");
@@ -719,7 +719,7 @@ async fn suggestions_rule_2_idx_one_prefers_newest_same_variant_same_gym_other_s
         .expect("active workout create should succeed");
 
     let first_exercise = &created.exercises[0];
-    assert!(first_exercise.completed_sets.is_empty());
+    assert_eq!(first_exercise.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
     assert_eq!(first_exercise.suggested_set.load_value, 35.0);
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(6));
 }
@@ -919,7 +919,7 @@ async fn suggestions_history_scope_ignores_different_exercise_even_when_newer() 
         .expect("active workout create should succeed");
 
     let first_exercise = &created.exercises[0];
-    assert!(first_exercise.completed_sets.is_empty());
+    assert_eq!(first_exercise.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
     assert_eq!(first_exercise.suggested_set.load_value, 37.5);
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(7));
 }
@@ -941,18 +941,18 @@ async fn suggestions_history_scope_ignores_other_user_history() {
     repository
         .create_workout_for_user(
             &NewWorkout {
-                training_plan_id: USER_A_SUGGESTION_IDS.training_plan_id.to_owned(),
-                gym_id: Some(USER_A_SUGGESTION_IDS.gym_id.to_owned()),
+                training_plan_id: USER_A_SUGGESTION_IDS.training_plan.to_owned(),
+                gym_id: Some(USER_A_SUGGESTION_IDS.gym.to_owned()),
                 started_at: Some("2026-01-30T09:00:00Z".to_owned()),
                 completed_at: Some("2026-01-30T09:25:00Z".to_owned()),
                 current_exercise_position: None,
                 exercises: vec![NewWorkoutExercise {
                     training_plan_exercise_id: USER_A_SUGGESTION_IDS
-                        .training_plan_exercise_id
+                        .training_plan_exercise
                         .to_owned(),
                     position: 1,
-                    selected_variant_id: Some(USER_A_SUGGESTION_IDS.variant_id.to_owned()),
-                    selected_station_id: Some(USER_A_SUGGESTION_IDS.station_id.to_owned()),
+                    selected_variant_id: Some(USER_A_SUGGESTION_IDS.variant.to_owned()),
+                    selected_station_id: Some(USER_A_SUGGESTION_IDS.station.to_owned()),
                     selected_training_plan_exercise_variant_id: None,
                     load_input_mode: None,
                     set_tracking_mode: None,
@@ -997,7 +997,7 @@ async fn suggestions_history_scope_ignores_other_user_history() {
         .expect("active workout create should succeed");
 
     let first_exercise = &created.exercises[0];
-    assert!(first_exercise.completed_sets.is_empty());
+    assert_eq!(first_exercise.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
     assert_eq!(first_exercise.suggested_set.load_value, 20.0);
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(10));
 }
@@ -1084,7 +1084,7 @@ async fn suggestions_rule_3_idx_one_uses_same_variant_other_gym_when_same_gym_mi
         .expect("active workout create should succeed");
 
     let first_exercise = &created.exercises[0];
-    assert!(first_exercise.completed_sets.is_empty());
+    assert_eq!(first_exercise.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
     assert_eq!(first_exercise.suggested_set.load_value, 50.0);
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(5));
 }
@@ -1149,7 +1149,7 @@ async fn suggestions_rule_4_idx_one_uses_same_station_other_variant_when_variant
         .expect("active workout create should succeed");
 
     let first_exercise = &created.exercises[0];
-    assert!(first_exercise.completed_sets.is_empty());
+    assert_eq!(first_exercise.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
     assert_eq!(first_exercise.suggested_set.load_value, 32.5);
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(7));
 }
@@ -1214,7 +1214,7 @@ async fn suggestions_rule_5_idx_one_uses_same_gym_other_station_other_variant_hi
         .expect("active workout create should succeed");
 
     let first_exercise = &created.exercises[0];
-    assert!(first_exercise.completed_sets.is_empty());
+    assert_eq!(first_exercise.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
     assert_eq!(first_exercise.suggested_set.load_value, 37.5);
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(6));
 }
@@ -1302,7 +1302,7 @@ async fn suggestions_rule_6_idx_one_uses_other_gym_exercise_history_when_scoped_
         .expect("active workout create should succeed");
 
     let first_exercise = &created.exercises[0];
-    assert!(first_exercise.completed_sets.is_empty());
+    assert_eq!(first_exercise.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
     assert_eq!(first_exercise.suggested_set.load_value, 55.0);
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(4));
 }
@@ -1370,7 +1370,7 @@ async fn suggestions_explicitly_cover_current_workout_and_global_fallback_paths(
         .iter()
         .find(|exercise| exercise.position == 2)
         .expect("position-2 exercise should be present");
-    assert!(second_exercise.completed_sets.is_empty());
+    assert_eq!(second_exercise.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
     assert_eq!(second_exercise.suggested_set.load_value, 10.0);
     assert_eq!(second_exercise.suggested_set.repetition_value, Some(10));
 }
@@ -1554,7 +1554,7 @@ async fn suggestions_rule_order_prefers_same_gym_variant_before_other_gym_varian
         .expect("active workout create should succeed");
 
     let first_exercise = &created.exercises[0];
-    assert!(first_exercise.completed_sets.is_empty());
+    assert_eq!(first_exercise.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
     assert_eq!(first_exercise.suggested_set.load_value, 50.0);
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(5));
 }
@@ -1608,18 +1608,18 @@ async fn suggestions_history_scope_ignores_other_users_candidates() {
     repository
         .create_workout_for_user(
             &NewWorkout {
-                training_plan_id: USER_B_SUGGESTION_IDS.training_plan_id.to_owned(),
-                gym_id: Some(USER_B_SUGGESTION_IDS.gym_id.to_owned()),
+                training_plan_id: USER_B_SUGGESTION_IDS.training_plan.to_owned(),
+                gym_id: Some(USER_B_SUGGESTION_IDS.gym.to_owned()),
                 started_at: Some("2026-01-21T09:00:00Z".to_owned()),
                 completed_at: Some("2026-01-21T09:25:00Z".to_owned()),
                 current_exercise_position: None,
                 exercises: vec![NewWorkoutExercise {
                     training_plan_exercise_id: USER_B_SUGGESTION_IDS
-                        .training_plan_exercise_id
+                        .training_plan_exercise
                         .to_owned(),
                     position: 1,
-                    selected_variant_id: Some(USER_B_SUGGESTION_IDS.variant_id.to_owned()),
-                    selected_station_id: Some(USER_B_SUGGESTION_IDS.station_id.to_owned()),
+                    selected_variant_id: Some(USER_B_SUGGESTION_IDS.variant.to_owned()),
+                    selected_station_id: Some(USER_B_SUGGESTION_IDS.station.to_owned()),
                     selected_training_plan_exercise_variant_id: None,
                     load_input_mode: None,
                     set_tracking_mode: None,
@@ -1664,7 +1664,7 @@ async fn suggestions_history_scope_ignores_other_users_candidates() {
         .expect("active workout create should succeed");
 
     let first_exercise = &created.exercises[0];
-    assert!(first_exercise.completed_sets.is_empty());
+    assert_eq!(first_exercise.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
     assert_eq!(first_exercise.suggested_set.load_value, 30.0);
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(8));
 }
@@ -1761,7 +1761,7 @@ async fn suggestions_history_scope_prefers_newest_matching_candidate() {
         .expect("active workout create should succeed");
 
     let first_exercise = &created.exercises[0];
-    assert!(first_exercise.completed_sets.is_empty());
+    assert_eq!(first_exercise.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
     assert_eq!(first_exercise.suggested_set.load_value, 35.0);
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(6));
 }
@@ -1798,7 +1798,7 @@ async fn configured_gym_without_history_uses_station_profile_start_suggestion() 
         .expect("active workout create should succeed");
 
     let first_exercise = &created.exercises[0];
-    assert!(first_exercise.completed_sets.is_empty());
+    assert_eq!(first_exercise.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
     assert_eq!(first_exercise.suggested_set.load_value, 20.0);
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(10));
 }
@@ -1873,8 +1873,8 @@ async fn reps_gate_falls_back_when_variant_station_history_coverage_is_below_thr
             .create_workout(&NewWorkout {
                 training_plan_id: "30000000-0000-0000-0000-000000000002".to_owned(),
                 gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-                started_at: Some(format!("2026-03-1{}T08:00:00Z", index)),
-                completed_at: Some(format!("2026-03-1{}T08:20:00Z", index)),
+                started_at: Some(format!("2026-03-1{index}T08:00:00Z")),
+                completed_at: Some(format!("2026-03-1{index}T08:20:00Z")),
                 current_exercise_position: None,
                 exercises: vec![NewWorkoutExercise {
                     training_plan_exercise_id: "32000000-0000-0000-0000-000000000007".to_owned(),
@@ -1893,10 +1893,10 @@ async fn reps_gate_falls_back_when_variant_station_history_coverage_is_below_thr
                         set_side: "BILATERAL".to_owned(),
                         repetition_kind: None,
                         repetition_value: Some(6 + index),
-                        load_display_value: Some(35.0 + (index as f64 * 2.5)),
+                        load_display_value: Some(35.0 + (f64::from(index) * 2.5)),
                         load_display_unit: "kg".to_owned(),
-                        load_canonical_kg: Some(35.0 + (index as f64 * 2.5)),
-                        completed_at: Some(format!("2026-03-1{}T08:10:00Z", index)),
+                        load_canonical_kg: Some(35.0 + (f64::from(index) * 2.5)),
+                        completed_at: Some(format!("2026-03-1{index}T08:10:00Z")),
                     }],
                 }],
             })
@@ -1909,8 +1909,8 @@ async fn reps_gate_falls_back_when_variant_station_history_coverage_is_below_thr
             .create_workout(&NewWorkout {
                 training_plan_id: "30000000-0000-0000-0000-000000000002".to_owned(),
                 gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-                started_at: Some(format!("2026-03-1{}T08:00:00Z", index)),
-                completed_at: Some(format!("2026-03-1{}T08:20:00Z", index)),
+                started_at: Some(format!("2026-03-1{index}T08:00:00Z")),
+                completed_at: Some(format!("2026-03-1{index}T08:20:00Z")),
                 current_exercise_position: None,
                 exercises: vec![NewWorkoutExercise {
                     training_plan_exercise_id: "32000000-0000-0000-0000-000000000007".to_owned(),
@@ -1957,7 +1957,7 @@ async fn reps_gate_falls_back_when_variant_station_history_coverage_is_below_thr
         .expect("active workout create should succeed");
 
     let first_exercise = &created.exercises[0];
-    assert!(first_exercise.completed_sets.is_empty());
+    assert_eq!(first_exercise.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
     assert_eq!(first_exercise.suggested_set.load_value, 40.0);
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(8));
 }

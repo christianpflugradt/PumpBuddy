@@ -1,31 +1,31 @@
 use axum::{
+    Json,
     extract::State,
     http::{
-        header::{COOKIE, SET_COOKIE},
         HeaderMap, HeaderValue, StatusCode,
+        header::{COOKIE, SET_COOKIE},
     },
     response::IntoResponse,
-    Json,
 };
 
 use crate::{
     application::auth::{
+        AuthError, AuthenticatedSession as ApplicationAuthenticatedSession, FavoriteGymUpdate,
         increment_side_menu_middle_click_count, login_with_credentials, logout_session,
-        resolve_session, update_password, update_session_display_name, AuthError,
-        AuthenticatedSession as ApplicationAuthenticatedSession,
+        resolve_session, update_password, update_session_display_name,
     },
     models::auth_increment_side_menu_middle_click_request::Screen as AuthSideMenuScreen,
     persistence::{SideMenuMiddleClickCounts, SideMenuMiddleScreen},
 };
 
 use super::{
+    ApiError, AppState,
     error::map_persistence_error,
     models::{
         AuthIncrementSideMenuMiddleClickRequest, AuthLoginRequest, AuthLoginResponse,
         AuthSessionResponse, AuthSessionUserResponse, AuthUpdateDisplayNameRequest,
         AuthUpdatePasswordRequest, SideMenuMiddleClickCountsResponse,
     },
-    ApiError, AppState,
 };
 
 const SESSION_COOKIE_MAX_AGE_SECONDS: u64 = 90 * 24 * 60 * 60;
@@ -101,10 +101,11 @@ pub async fn update_session(
         &state.repository,
         &session.user_id,
         payload.display_name.as_str(),
-        payload
-            .favorite_gym_id
-            .as_ref()
-            .map(|value| value.as_deref()),
+        match payload.favorite_gym_id.as_ref() {
+            None => FavoriteGymUpdate::Unchanged,
+            Some(None) => FavoriteGymUpdate::Clear,
+            Some(Some(id)) => FavoriteGymUpdate::Set(id),
+        },
         payload.max_load_kg,
     )
     .await

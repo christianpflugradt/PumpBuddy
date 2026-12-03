@@ -1,7 +1,7 @@
 use axum::{
+    Extension, Json,
     extract::{Path, State},
     http::StatusCode,
-    Extension, Json,
 };
 
 use crate::api::models::{
@@ -11,10 +11,10 @@ use crate::api::models::{
 use crate::api::session::AuthenticatedSession;
 use crate::api::{ApiError, AppState};
 use crate::application::load_profiles::{
-    create_load_profile as create_load_profile_service,
+    LoadProfileServiceError, create_load_profile as create_load_profile_service,
     delete_load_profile as delete_load_profile_service,
     get_load_profile as get_load_profile_service, list_load_profiles as list_load_profiles_service,
-    update_load_profile as update_load_profile_service, LoadProfileServiceError,
+    update_load_profile as update_load_profile_service,
 };
 use crate::domain::{
     LoadProfileDefinitionInput, LoadProfileDetail as DomainLoadProfileDetail,

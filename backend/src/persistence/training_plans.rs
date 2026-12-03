@@ -5,7 +5,7 @@ use crate::domain::{
     TrainingPlanExerciseVariantGuidanceOverride, TrainingPlanGuidance, TrainingPlanGuidanceValues,
     TrainingPlanSummary, TrainingPlanVersionSummary,
 };
-use sqlx::{postgres::PgRow, types::JsonValue, PgConnection, Row};
+use sqlx::{PgConnection, Row, postgres::PgRow, types::JsonValue};
 use std::collections::HashSet;
 
 pub(super) async fn fetch_training_plan_detail_for_user(
@@ -209,7 +209,7 @@ pub(super) async fn training_plan_definition_is_valid_for_user(
         .bind(&exercise.allowed_variant_ids)
         .fetch_one(&repository.pool)
         .await?;
-        if variant_count != exercise.allowed_variant_ids.len() as i64 {
+        if usize::try_from(variant_count) != Ok(exercise.allowed_variant_ids.len()) {
             return Ok(false);
         }
     }
@@ -262,7 +262,7 @@ pub(super) async fn fetch_current_training_plan_definition_for_user(
         }
         exercises
             .last_mut()
-            .expect("exercise was just inserted")
+            .ok_or_else(|| sqlx::Error::Protocol("exercise was just inserted".to_owned()))?
             .allowed_variant_ids
             .push(variant_id);
     }
@@ -374,7 +374,7 @@ pub(super) async fn save_training_plan_for_user(
                      SELECT 1 FROM training_plan_exercise_variants
                      WHERE training_plan_exercise_id = $1::uuid AND exercise_variant_id = $2::uuid AND user_id = $4::uuid
                  )",
-            ).bind(&exercise_id).bind(variant_id).bind(selection_order as i32 + 1).bind(user_id).execute(&mut *transaction).await?;
+            ).bind(&exercise_id).bind(variant_id).bind(i32::try_from(selection_order + 1).map_err(|error| sqlx::Error::Protocol(format!("variant selection order exceeds i32: {error}")))?).bind(user_id).execute(&mut *transaction).await?;
         }
     }
     transaction.commit().await?;
@@ -448,7 +448,9 @@ pub(super) async fn fetch_training_plan_guidance_for_user(
         if let Some(variant_id) = row.get::<Option<String>, _>("variant_id") {
             exercises
                 .last_mut()
-                .expect("guidance exercise was just inserted")
+                .ok_or_else(|| {
+                    sqlx::Error::Protocol("guidance exercise was just inserted".to_owned())
+                })?
                 .variant_overrides
                 .push(TrainingPlanExerciseVariantGuidanceOverride {
                     variant_id,
@@ -643,7 +645,7 @@ async fn insert_complete_version(
         let plan_exercise_id: String = sqlx::query_scalar(
             "INSERT INTO training_plan_exercises (training_plan_version_id, exercise_id, user_id, position)
              VALUES ($1::uuid, $2::uuid, $3::uuid, $4) RETURNING id::text",
-        ).bind(version_id).bind(&exercise.exercise_id).bind(user_id).bind(position as i32 + 1).fetch_one(&mut *connection).await?;
+        ).bind(version_id).bind(&exercise.exercise_id).bind(user_id).bind(i32::try_from(position + 1).map_err(|error| sqlx::Error::Protocol(format!("exercise position exceeds i32: {error}")))?).fetch_one(&mut *connection).await?;
         for (selection_order, variant_id) in exercise.allowed_variant_ids.iter().enumerate() {
             sqlx::query(
                 "INSERT INTO training_plan_exercise_variants (
@@ -652,7 +654,9 @@ async fn insert_complete_version(
             )
             .bind(&plan_exercise_id)
             .bind(variant_id)
-            .bind(selection_order as i32 + 1)
+            .bind(i32::try_from(selection_order + 1).map_err(|error| {
+                sqlx::Error::Protocol(format!("variant selection order exceeds i32: {error}"))
+            })?)
             .bind(user_id)
             .execute(&mut *connection)
             .await?;
@@ -691,7 +695,9 @@ fn group_training_plan_detail_rows(
             continue;
         };
 
-        let exercise = exercises.last_mut().expect("exercise should exist");
+        let exercise = exercises
+            .last_mut()
+            .ok_or_else(|| sqlx::Error::Protocol("exercise should exist".to_owned()))?;
         if exercise
             .variants
             .last()
@@ -700,27 +706,15 @@ fn group_training_plan_detail_rows(
             exercise.variants.push(TrainingPlanExerciseVariantDetail {
                 id: training_plan_exercise_variant_id.clone(),
                 training_plan_exercise_id: training_plan_exercise_id.clone(),
-                variant_id: row
-                    .get::<Option<String>, _>("variant_id")
-                    .expect("configured variant rows should include variant_id"),
-                variant_name: row
-                    .get::<Option<String>, _>("variant_name")
-                    .expect("configured variant rows should include variant_name"),
-                requires_station: row
-                    .get::<Option<bool>, _>("requires_station")
-                    .expect("configured variant rows should include requires_station"),
+                variant_id: row.try_get("variant_id")?,
+                variant_name: row.try_get("variant_name")?,
+                requires_station: row.try_get("requires_station")?,
                 rep_min: row.get("rep_min"),
                 rep_max: row.get("rep_max"),
                 target_sets: row.get("target_sets"),
-                repetition_kind: row
-                    .get::<Option<String>, _>("repetition_kind")
-                    .expect("configured variant rows should include repetition_kind"),
-                load_input_mode: row
-                    .get::<Option<String>, _>("load_input_mode")
-                    .expect("configured variant rows should include load_input_mode"),
-                set_tracking_mode: row
-                    .get::<Option<String>, _>("set_tracking_mode")
-                    .expect("configured variant rows should include set_tracking_mode"),
+                repetition_kind: row.try_get("repetition_kind")?,
+                load_input_mode: row.try_get("load_input_mode")?,
+                set_tracking_mode: row.try_get("set_tracking_mode")?,
                 availability: None,
                 compatible_stations: Vec::new(),
                 guidance_override: None,
@@ -729,13 +723,11 @@ fn group_training_plan_detail_rows(
         }
 
         if let Some(station_id) = row.get::<Option<String>, _>("station_id") {
-            let station_name = row
-                .get::<Option<String>, _>("station_name")
-                .expect("compatible station rows should include station_name");
+            let station_name = row.try_get("station_name")?;
             exercise
                 .variants
                 .last_mut()
-                .expect("variant should exist")
+                .ok_or_else(|| sqlx::Error::Protocol("variant should exist".to_owned()))?
                 .compatible_stations
                 .push(GymStationOption {
                     station_id,
@@ -746,7 +738,10 @@ fn group_training_plan_detail_rows(
     }
 
     for exercise in &mut exercises {
-        exercise.configured_variant_count = exercise.variants.len() as i32;
+        exercise.configured_variant_count =
+            i32::try_from(exercise.variants.len()).map_err(|error| {
+                sqlx::Error::Protocol(format!("variant count exceeds i32: {error}"))
+            })?;
     }
 
     Ok(exercises)
@@ -988,13 +983,13 @@ async fn fetch_training_plan_exercise_variant_summaries_with_version_cte(
         .fetch_all(&repository.pool)
         .await?;
 
-    rows.into_iter()
+    rows.iter()
         .map(|row| map_training_plan_exercise_variant_summary_row(row, max_load_kg))
         .collect()
 }
 
 fn map_training_plan_exercise_variant_summary_row(
-    row: PgRow,
+    row: &PgRow,
     max_load_kg: f64,
 ) -> Result<ConfiguredGymTrainingPlanExerciseVariantOption, PersistenceError> {
     let definition: Option<JsonValue> = row.get("station_profile_definition");

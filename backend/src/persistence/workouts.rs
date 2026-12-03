@@ -1,8 +1,9 @@
-use super::{logging, DomainRepository, PersistenceError};
+use super::{DomainRepository, PersistenceError, logging};
 use super::{WorkoutDetailReadModel, WorkoutProgressReadModel, WorkoutSummaryReadModel};
 use crate::domain::{
-    normalize_repetition_kind, NewWorkout, Workout, WorkoutDetailExercise, WorkoutDetailHero,
-    WorkoutDetailSetLine, WorkoutExercise, WorkoutHistorySummary, WorkoutSet, REPETITION_KIND_REPS,
+    NewWorkout, REPETITION_KIND_REPS, Workout, WorkoutDetailExercise, WorkoutDetailHero,
+    WorkoutDetailSetLine, WorkoutExercise, WorkoutHistorySummary, WorkoutSet,
+    normalize_repetition_kind,
 };
 use crate::workout_metrics;
 use sqlx::Row;
@@ -488,28 +489,27 @@ pub(super) async fn fetch_workout_detail(
 
     for row in exercise_rows {
         let workout_exercise_id: String = row.get("workout_exercise_id");
-        let exercise_index = match exercise_index_by_id.get(&workout_exercise_id).copied() {
-            Some(index) => index,
-            None => {
-                let normalized_repetition_kind = row
-                    .get::<Option<String>, _>("repetition_kind")
-                    .as_deref()
-                    .map(|kind| normalize_repetition_kind(Some(kind)).to_owned());
-                let index = exercises.len();
-                exercise_index_by_id.insert(workout_exercise_id, index);
-                exercises.push(WorkoutDetailExercise {
-                    training_plan_exercise_id: row.get("training_plan_exercise_id"),
-                    exercise_position: row.get("exercise_position"),
-                    exercise_name: row.get("exercise_name"),
-                    variant_id: row.get("variant_id"),
-                    variant_name: row.get("variant_name"),
-                    station_name: row.get("station_name"),
-                    set_tracking_mode: row.get("set_tracking_mode"),
-                    repetition_kind: normalized_repetition_kind,
-                    sets: Vec::new(),
-                });
-                index
-            }
+        let exercise_index = if let Some(&index) = exercise_index_by_id.get(&workout_exercise_id) {
+            index
+        } else {
+            let normalized_repetition_kind = row
+                .get::<Option<String>, _>("repetition_kind")
+                .as_deref()
+                .map(|kind| normalize_repetition_kind(Some(kind)).to_owned());
+            let index = exercises.len();
+            exercise_index_by_id.insert(workout_exercise_id, index);
+            exercises.push(WorkoutDetailExercise {
+                training_plan_exercise_id: row.get("training_plan_exercise_id"),
+                exercise_position: row.get("exercise_position"),
+                exercise_name: row.get("exercise_name"),
+                variant_id: row.get("variant_id"),
+                variant_name: row.get("variant_name"),
+                station_name: row.get("station_name"),
+                set_tracking_mode: row.get("set_tracking_mode"),
+                repetition_kind: normalized_repetition_kind,
+                sets: Vec::new(),
+            });
+            index
         };
 
         let maybe_set_index: Option<i32> = row.get("set_index");
@@ -790,8 +790,9 @@ pub(super) async fn insert_workout_progress(
         let selected_repetition_kind = selected_variant_uuid
             .as_ref()
             .and_then(|variant_id| repetition_kind_by_variant_id.get(variant_id))
-            .map(|kind| normalize_repetition_kind(Some(kind.as_str())))
-            .unwrap_or(REPETITION_KIND_REPS);
+            .map_or(REPETITION_KIND_REPS, |kind| {
+                normalize_repetition_kind(Some(kind.as_str()))
+            });
         let completion_transition_marks_exercise_completed = exercise.completed_at.is_some()
             || (exercise.skipped_at.is_none() && !exercise.sets.is_empty());
         let performance_score =

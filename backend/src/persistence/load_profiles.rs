@@ -1,10 +1,10 @@
-use super::{logging, DomainRepository, PersistenceError};
+use super::{DomainRepository, PersistenceError, logging};
 use crate::domain::{
     LoadProfileDefinitionInput, LoadProfileDetail, LoadProfileSummary, LoadProfileUpdate,
     NewLoadProfile,
 };
 use serde_json::json;
-use sqlx::{types::JsonValue, Row};
+use sqlx::{Row, types::JsonValue};
 use uuid::Uuid;
 
 const POUNDS_TO_KILOGRAMS: f64 = 0.453_592_37;
@@ -555,7 +555,7 @@ async fn fetch_stored_load_profile_for_user(
     .fetch_optional(&repository.pool)
     .await?;
 
-    row.map(stored_load_profile_from_row).transpose()
+    row.as_ref().map(stored_load_profile_from_row).transpose()
 }
 
 async fn fetch_stored_load_profile_for_user_tx(
@@ -585,11 +585,11 @@ async fn fetch_stored_load_profile_for_user_tx(
     .fetch_optional(&mut **tx)
     .await?;
 
-    row.map(stored_load_profile_from_row).transpose()
+    row.as_ref().map(stored_load_profile_from_row).transpose()
 }
 
 fn stored_load_profile_from_row(
-    row: sqlx::postgres::PgRow,
+    row: &sqlx::postgres::PgRow,
 ) -> Result<StoredLoadProfile, PersistenceError> {
     let definition_kind = row
         .get::<Option<String>, _>("definition_kind")
@@ -613,14 +613,13 @@ fn stored_load_profile_from_row(
 fn map_load_profile_write_sqlx_error(
     error: sqlx::Error,
 ) -> Result<PersistenceError, PersistenceError> {
-    if let sqlx::Error::Database(db_error) = &error {
-        if db_error.code().as_deref() == Some("23505")
-            && db_error.constraint() == Some("load_profiles_user_normalized_name_unique")
-        {
-            return Ok(PersistenceError::Conflict(
-                "Load profile name already exists".to_owned(),
-            ));
-        }
+    if let sqlx::Error::Database(db_error) = &error
+        && db_error.code().as_deref() == Some("23505")
+        && db_error.constraint() == Some("load_profiles_user_normalized_name_unique")
+    {
+        return Ok(PersistenceError::Conflict(
+            "Load profile name already exists".to_owned(),
+        ));
     }
 
     Err(PersistenceError::Sqlx(error))
@@ -651,8 +650,8 @@ mod tests {
         let loads = load_profile_definition_to_kg(&definition, "LBS")
             .expect("fixed_list lbs definition should convert");
 
-        assert!((loads[0] - 20.41165665).abs() < 1e-9);
-        assert!((loads[1] - 40.8233133).abs() < 1e-9);
+        assert!((loads[0] - 20.411_656_65).abs() < 1e-9);
+        assert!((loads[1] - 40.823_313_3).abs() < 1e-9);
     }
 
     #[test]
@@ -718,6 +717,6 @@ mod tests {
         let loads = load_profile_definition_to_kg_capped(&definition, "KG", 200.0)
             .expect("valid formula above caller cap should produce no visible loads");
 
-        assert!(loads.is_empty());
+        assert_eq!(loads, [] as [f64; 0]);
     }
 }

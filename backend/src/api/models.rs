@@ -24,9 +24,8 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
 use super::boundary::{
-    load_input_mode_optional, repetition_kind, repetition_kind_optional, set_tracking_mode,
-    set_tracking_mode_optional, EnumTranslationError, LoadInputMode, RepetitionKind,
-    SetTrackingMode,
+    EnumTranslationError, LoadInputMode, RepetitionKind, SetTrackingMode, load_input_mode_optional,
+    repetition_kind, repetition_kind_optional, set_tracking_mode, set_tracking_mode_optional,
 };
 use super::error::ApiError;
 
@@ -64,8 +63,6 @@ pub use crate::models::configurator_station_response::ConfiguratorStationRespons
 pub use crate::models::configurator_station_update_request::ConfiguratorStationUpdateRequest;
 pub use crate::models::confirm_active_workout_set_request::ConfirmActiveWorkoutSetRequest;
 pub use crate::models::create_active_workout_request::CreateActiveWorkoutRequest;
-#[allow(unused_imports)]
-pub use crate::models::create_workout_exercise_input::CreateWorkoutExerciseInput;
 pub use crate::models::create_workout_request::CreateWorkoutRequest;
 pub use crate::models::create_workout_set_input::CreateWorkoutSetInput;
 pub use crate::models::exercise_create_request::ExerciseCreateRequest;
@@ -128,8 +125,8 @@ pub use crate::models::workout_exercises_performance_row::WorkoutExercisesPerfor
 use crate::models::workout_exercises_personal_record_entry::WorkoutExercisesPersonalRecordEntry as WorkoutExercisesPersonalRecordEntryResponse;
 use crate::models::workout_exercises_personal_records12m::MetricFamily as WorkoutExercisesPersonalRecordsMetricFamily;
 use crate::models::workout_exercises_personal_records12m::WorkoutExercisesPersonalRecords12m as WorkoutExercisesPersonalRecords12mResponse;
-use crate::models::workout_exercises_score_trend30d::WorkoutExercisesScoreTrend30d as WorkoutExercisesScoreTrend30dResponse;
 use crate::models::workout_exercises_score_trend_point::WorkoutExercisesScoreTrendPoint as WorkoutExercisesScoreTrendPointResponse;
+use crate::models::workout_exercises_score_trend30d::WorkoutExercisesScoreTrend30d as WorkoutExercisesScoreTrend30dResponse;
 use crate::models::workout_exercises_strength_metric_mode::Family as WorkoutExercisesStrengthFamily;
 use crate::models::workout_exercises_strength_metric_mode::StationModes as WorkoutExercisesStrengthStationMode;
 use crate::models::workout_exercises_strength_metric_mode::WorkoutExercisesStrengthMetricMode as WorkoutExercisesStrengthMetricModeResponse;
@@ -142,15 +139,17 @@ use crate::models::workout_progress_entry::WorkoutProgressStatus as WorkoutProgr
 pub use crate::models::workout_progress_response::WorkoutProgressResponse;
 use crate::models::workout_summary::WorkoutProgressStatus;
 pub use crate::models::workout_summary::WorkoutSummary as WorkoutSummaryResponse;
-use crate::performance::{classify_average, PerformanceAvailability, PerformanceToneCategory};
+use crate::performance::{PerformanceAvailability, PerformanceToneCategory, classify_average};
 pub type WorkoutHistoryListResponse = Vec<WorkoutHistorySummaryResponse>;
 
 impl ExerciseCreateRequest {
+    #[must_use]
     pub fn into_domain(self) -> NewExercise {
         NewExercise { name: self.name }
     }
 }
 impl TrainingPlanDefinitionRequest {
+    #[must_use]
     pub fn into_domain(self) -> TrainingPlanSaveRequest {
         TrainingPlanSaveRequest {
             definition: TrainingPlanDefinition {
@@ -170,14 +169,14 @@ impl TrainingPlanDefinitionRequest {
                     .into_iter()
                     .map(|exercise| TrainingPlanExerciseGuidance {
                         exercise_id: exercise.exercise_id,
-                        defaults: training_plan_guidance_values_from_api(*exercise.defaults),
+                        defaults: training_plan_guidance_values_from_api(&exercise.defaults),
                         variant_overrides: exercise
                             .variant_overrides
                             .into_iter()
                             .map(|override_| TrainingPlanExerciseVariantGuidanceOverride {
                                 variant_id: override_.variant_id,
                                 guidance: training_plan_guidance_values_from_api(
-                                    *override_.guidance,
+                                    &override_.guidance,
                                 ),
                             })
                             .collect(),
@@ -190,7 +189,7 @@ impl TrainingPlanDefinitionRequest {
 }
 
 fn training_plan_guidance_values_from_api(
-    values: crate::models::training_plan_guidance_values::TrainingPlanGuidanceValues,
+    values: &crate::models::training_plan_guidance_values::TrainingPlanGuidanceValues,
 ) -> TrainingPlanGuidanceValues {
     TrainingPlanGuidanceValues {
         rep_min: values.rep_min,
@@ -200,22 +199,22 @@ fn training_plan_guidance_values_from_api(
 }
 
 pub(crate) fn training_plan_guidance_values_response(
-    values: TrainingPlanGuidanceValues,
-) -> Box<crate::models::training_plan_guidance_values::TrainingPlanGuidanceValues> {
-    Box::new(
-        crate::models::training_plan_guidance_values::TrainingPlanGuidanceValues {
-            rep_min: values.rep_min,
-            rep_max: values.rep_max,
-            target_sets: values.target_sets,
-        },
-    )
+    values: &TrainingPlanGuidanceValues,
+) -> crate::models::training_plan_guidance_values::TrainingPlanGuidanceValues {
+    crate::models::training_plan_guidance_values::TrainingPlanGuidanceValues {
+        rep_min: values.rep_min,
+        rep_max: values.rep_max,
+        target_sets: values.target_sets,
+    }
 }
 impl ExerciseUpdateRequest {
+    #[must_use]
     pub fn into_domain(self) -> ExerciseUpdate {
         ExerciseUpdate { name: self.name }
     }
 }
 impl ExerciseVariantCreateRequest {
+    #[must_use]
     pub fn into_domain(self) -> NewExerciseVariant {
         NewExerciseVariant {
             name: self.name,
@@ -248,6 +247,7 @@ impl ExerciseVariantCreateRequest {
     }
 }
 impl ExerciseVariantUpdateRequest {
+    #[must_use]
     pub fn into_domain(self) -> ExerciseVariantUpdate {
         ExerciseVariantUpdate {
             name: self.name,
@@ -333,6 +333,7 @@ impl From<GymUpdateRequest> for GymWriteRequest {
 }
 
 impl ConfiguratorStationCreateRequest {
+    #[must_use]
     pub fn into_new_configurator_station(self) -> NewConfiguratorStation {
         NewConfiguratorStation {
             name: self.name,
@@ -341,6 +342,7 @@ impl ConfiguratorStationCreateRequest {
     }
 }
 impl ConfiguratorStationUpdateRequest {
+    #[must_use]
     pub fn into_configurator_station_update(self) -> ConfiguratorStationUpdate {
         ConfiguratorStationUpdate {
             name: self.name,
@@ -379,8 +381,8 @@ impl CreateWorkoutRequest {
             ));
         }
         let gym_id = empty_string_to_none(self.gym_id);
-        let started_at = flatten_nullable(self.started_at);
-        let completed_at = flatten_nullable(self.completed_at);
+        let started_at = self.started_at.flatten();
+        let completed_at = self.completed_at.flatten();
 
         let mut seen_positions = HashSet::new();
         let mut exercises = Vec::with_capacity(self.exercises.len());
@@ -409,15 +411,13 @@ impl CreateWorkoutRequest {
             exercises.push(NewWorkoutExercise {
                 training_plan_exercise_id: exercise.training_plan_exercise_id,
                 position: exercise.position,
-                selected_variant_id: empty_string_to_none(flatten_nullable(
-                    exercise.selected_variant_id,
-                )),
-                selected_station_id: empty_string_to_none(flatten_nullable(
-                    exercise.selected_station_id,
-                )),
-                selected_training_plan_exercise_variant_id: empty_string_to_none(flatten_nullable(
-                    exercise.selected_training_plan_exercise_variant_id,
-                )),
+                selected_variant_id: empty_string_to_none(exercise.selected_variant_id.flatten()),
+                selected_station_id: empty_string_to_none(exercise.selected_station_id.flatten()),
+                selected_training_plan_exercise_variant_id: empty_string_to_none(
+                    exercise
+                        .selected_training_plan_exercise_variant_id
+                        .flatten(),
+                ),
                 load_input_mode: None,
                 set_tracking_mode: None,
                 skipped_at: None,
@@ -426,7 +426,7 @@ impl CreateWorkoutRequest {
                     set_index: 1,
                     set_side: "BILATERAL".to_owned(),
                     repetition_kind: None,
-                    repetition_value: flatten_nullable(exercise.set.repetition_value),
+                    repetition_value: exercise.set.repetition_value.flatten(),
                     load_display_value: exercise.set.load_value,
                     load_display_unit: "kg".to_owned(),
                     load_canonical_kg: exercise.set.load_value,
@@ -517,7 +517,7 @@ impl CreateActiveWorkoutRequest {
 
         Ok(ActiveWorkoutStartCommand {
             training_plan_id: self.training_plan_id.clone(),
-            gym_id: empty_string_to_none(flatten_nullable(self.gym_id.clone())),
+            gym_id: empty_string_to_none(self.gym_id.clone().flatten()),
             started_at: self.started_at.clone(),
         })
     }
@@ -596,10 +596,6 @@ impl ReopenActiveWorkoutExerciseRequest {
     }
 }
 
-pub fn flatten_nullable<T>(value: Option<Option<T>>) -> Option<T> {
-    value.flatten()
-}
-
 pub fn empty_string_to_none(value: Option<String>) -> Option<String> {
     value.and_then(|candidate| {
         let trimmed = candidate.trim();
@@ -612,40 +608,40 @@ pub fn empty_string_to_none(value: Option<String>) -> Option<String> {
 }
 
 pub fn validate_create_set_input(set: &CreateWorkoutSetInput) -> Result<(), ApiError> {
-    if let Some(load_value) = set.load_value {
-        if !load_value.is_finite() || load_value < 0.0 {
-            return Err(ApiError::Validation(
-                "set.load_value must be a non-negative finite number when provided".to_owned(),
-            ));
-        }
+    if let Some(load_value) = set.load_value
+        && (!load_value.is_finite() || load_value < 0.0)
+    {
+        return Err(ApiError::Validation(
+            "set.load_value must be a non-negative finite number when provided".to_owned(),
+        ));
     }
 
-    if let Some(repetition_value) = flatten_nullable(set.repetition_value) {
-        if repetition_value < 1 {
-            return Err(ApiError::Validation(
-                "set.repetition_value must be greater than 0 when provided".to_owned(),
-            ));
-        }
+    if let Some(repetition_value) = set.repetition_value.flatten()
+        && repetition_value < 1
+    {
+        return Err(ApiError::Validation(
+            "set.repetition_value must be greater than 0 when provided".to_owned(),
+        ));
     }
 
     Ok(())
 }
 
 pub fn validate_active_set_draft_input(set: &ActiveWorkoutSetDraftInput) -> Result<(), ApiError> {
-    if let Some(load_value) = set.load_value {
-        if !load_value.is_finite() || load_value < 0.0 {
-            return Err(ApiError::Validation(
-                "set.load_value must be a non-negative finite number when provided".to_owned(),
-            ));
-        }
+    if let Some(load_value) = set.load_value
+        && (!load_value.is_finite() || load_value < 0.0)
+    {
+        return Err(ApiError::Validation(
+            "set.load_value must be a non-negative finite number when provided".to_owned(),
+        ));
     }
 
-    if let Some(repetition_value) = set.repetition_value {
-        if repetition_value < 1 {
-            return Err(ApiError::Validation(
-                "set.repetition_value must be greater than 0 when provided".to_owned(),
-            ));
-        }
+    if let Some(repetition_value) = set.repetition_value
+        && repetition_value < 1
+    {
+        return Err(ApiError::Validation(
+            "set.repetition_value must be greater than 0 when provided".to_owned(),
+        ));
     }
 
     Ok(())
@@ -704,16 +700,18 @@ fn active_workout_exercise_response(
         set_tracking_mode,
         selected_station_id: exercise.selected_station_id,
         selected_station_name: exercise.selected_station_name,
-        effective_guidance: training_plan_guidance_values_response(exercise.effective_guidance),
+        effective_guidance: Box::new(training_plan_guidance_values_response(
+            &exercise.effective_guidance,
+        )),
         skipped_at: exercise.skipped_at.map(Some),
         completed_at: exercise.completed_at.map(Some),
         completed_sets: exercise
             .completed_sets
-            .into_iter()
+            .iter()
             .map(|set| active_workout_completed_set_response(set, load_input_mode, repetition_kind))
             .collect::<Result<Vec<_>, _>>()?,
         suggested_set: Box::new(active_workout_set_response(
-            exercise.suggested_set,
+            &exercise.suggested_set,
             load_input_mode,
             repetition_kind,
         )?),
@@ -725,7 +723,7 @@ fn active_workout_exercise_response(
 }
 
 fn active_workout_completed_set_response(
-    set: DomainCompletedActiveWorkoutSet,
+    set: &DomainCompletedActiveWorkoutSet,
     load_input_mode: Option<ActiveWorkoutExerciseLoadInputModeResponse>,
     repetition_kind: Option<&str>,
 ) -> Result<CompletedActiveWorkoutSetResponse, EnumTranslationError> {
@@ -745,7 +743,7 @@ fn active_workout_completed_set_response(
 }
 
 fn active_workout_set_response(
-    set: DomainActiveWorkoutSet,
+    set: &DomainActiveWorkoutSet,
     load_input_mode: Option<ActiveWorkoutExerciseLoadInputModeResponse>,
     repetition_kind: Option<&str>,
 ) -> Result<ActiveWorkoutSetResponse, EnumTranslationError> {
@@ -924,7 +922,7 @@ fn workout_detail_exercise_response(
             ),
             sets: exercise
                 .sets
-                .into_iter()
+                .iter()
                 .map(workout_detail_set_line_response)
                 .collect::<Result<Vec<_>, _>>()?,
         },
@@ -932,7 +930,7 @@ fn workout_detail_exercise_response(
 }
 
 fn workout_detail_set_line_response(
-    set: DomainWorkoutDetailSetLine,
+    set: &DomainWorkoutDetailSetLine,
 ) -> Result<crate::models::workout_detail_set_line::WorkoutDetailSetLine, EnumTranslationError> {
     Ok(
         crate::models::workout_detail_set_line::WorkoutDetailSetLine {
@@ -1316,12 +1314,12 @@ pub fn workout_exercises_performance_response(
 #[cfg(test)]
 mod tests {
     use super::{
-        active_workout_response, empty_string_to_none, validate_confirmed_position,
-        validate_create_set_input, workout_detail_response, workout_exercises_performance_response,
-        workout_progress_entry_response, CompleteActiveWorkoutRequest, CreateActiveWorkoutRequest,
-        CreateWorkoutExerciseInput, CreateWorkoutRequest, CreateWorkoutSetInput,
-        ReopenActiveWorkoutExerciseRequest, SelectActiveWorkoutExerciseOptionRequest,
-        SkipActiveWorkoutExerciseRequest, UpdateActiveWorkoutRequest,
+        CompleteActiveWorkoutRequest, CreateActiveWorkoutRequest, CreateWorkoutRequest,
+        CreateWorkoutSetInput, ReopenActiveWorkoutExerciseRequest,
+        SelectActiveWorkoutExerciseOptionRequest, SkipActiveWorkoutExerciseRequest,
+        UpdateActiveWorkoutRequest, active_workout_response, empty_string_to_none,
+        validate_confirmed_position, validate_create_set_input, workout_detail_response,
+        workout_exercises_performance_response, workout_progress_entry_response,
     };
     use crate::api::error::ApiError;
     use crate::domain::{
@@ -1335,6 +1333,7 @@ mod tests {
         WorkoutExercisesPerformanceRow as DomainWorkoutExercisesPerformanceRow,
         WorkoutProgressEntry as DomainWorkoutProgressEntry,
     };
+    use crate::models::CreateWorkoutExerciseInput;
     use crate::models::create_workout_set_input::RepetitionKind as CreateWorkoutSetRepetitionKindInput;
 
     fn assert_validation_message(result: Result<(), ApiError>, expected: &str) {
@@ -1399,12 +1398,14 @@ mod tests {
 
     #[test]
     fn validate_set_input_rejects_invalid_values_and_accepts_optional_reps() {
-        assert!(validate_create_set_input(&CreateWorkoutSetInput {
-            load_value: None,
-            repetition_kind: None,
-            repetition_value: None,
-        })
-        .is_ok());
+        assert!(
+            validate_create_set_input(&CreateWorkoutSetInput {
+                load_value: None,
+                repetition_kind: None,
+                repetition_value: None,
+            })
+            .is_ok()
+        );
 
         assert_validation_message(
             validate_create_set_input(&CreateWorkoutSetInput {

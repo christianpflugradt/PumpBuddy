@@ -102,6 +102,7 @@ version_policy:
   rules:
     - use_host_stable_rust_unless_a_documented_project_compatibility_requirement_needs_an_override
     - use_mise_for_project_node_python_and_validation_tool_versions
+    - use_catalog_rust_ruleset_for_stack_lint_format_suppression_and_unused_dependency_checks
     - use_catalog_python_ruleset_for_stack_lint_format_and_type_checks
     - use_catalog_typescript_ruleset_for_stack_lint_format_and_type_checks
     - retain_backend_container_compiler_version_and_digest_for_reproducible_builds

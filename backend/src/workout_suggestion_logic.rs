@@ -1,7 +1,8 @@
 use crate::domain::{
-    normalize_repetition_kind, ActiveWorkoutSet, CompletedActiveWorkoutSet, REPETITION_KIND_REPS,
-    REPETITION_KIND_SECS,
+    ActiveWorkoutSet, CompletedActiveWorkoutSet, REPETITION_KIND_REPS, REPETITION_KIND_SECS,
+    normalize_repetition_kind,
 };
+use num_traits::ToPrimitive;
 
 const DEFAULT_REPS: i32 = 10;
 pub(crate) const FREE_MODE_DEFAULT_LOAD_KG: f64 = 10.0;
@@ -232,7 +233,6 @@ pub(crate) fn map_suggestion_to_station_profile(
     suggestion_uses_profile_units: bool,
 ) -> ActiveWorkoutSet {
     let profile_candidate = match (load_input_mode, suggestion_uses_profile_units) {
-        (Some("PER_SIDE"), true) => suggestion.load_value,
         (Some("PER_SIDE"), false) => suggestion.load_value / 2.0,
         _ => suggestion.load_value,
     };
@@ -284,7 +284,7 @@ fn weighted_average(values: &[f64], windows: &[(usize, f64)]) -> Option<f64> {
         if values.len() < window {
             continue;
         }
-        let avg = values.iter().take(window).sum::<f64>() / window as f64;
+        let avg = values.iter().take(window).sum::<f64>() / window.to_f64()?;
         weighted_total += avg * weight;
         total_weight += weight;
     }
@@ -333,9 +333,12 @@ pub(crate) fn build_weighted_progression_suggestion(
     }
 
     let windows = weighted_windows_for_history_count(history.len());
-    let reps_values: Vec<f64> = history.iter().map(|sample| sample.reps as f64).collect();
+    let reps_values: Vec<f64> = history
+        .iter()
+        .map(|sample| f64::from(sample.reps))
+        .collect();
     let weighted_reps = weighted_average(&reps_values, windows)?;
-    let mut bounded_reps = clamp_reps(weighted_reps.round() as i32, rep_min, rep_max);
+    let mut bounded_reps = clamp_reps(weighted_reps.round().to_i32()?, rep_min, rep_max);
 
     if profile_loads.is_empty() {
         return Some(ActiveWorkoutSet {
@@ -357,15 +360,13 @@ pub(crate) fn build_weighted_progression_suggestion(
         snap_to_profile_load(profile_loads, profile_candidate).unwrap_or(profile_candidate);
 
     let mut final_profile_load = snapped_profile;
-    if bounded_reps >= rep_max {
-        if let Some(next_profile_load) =
+    if bounded_reps >= rep_max
+        && let Some(next_profile_load) =
             step_profile_load(profile_loads, snapped_profile, LoadStepDirection::Increase)
-        {
-            if next_profile_load > snapped_profile + FLOAT_TOLERANCE {
-                final_profile_load = next_profile_load;
-                bounded_reps = clamp_reps(bounded_reps - LOAD_PROMOTION_REP_DROP, rep_min, rep_max);
-            }
-        }
+        && next_profile_load > snapped_profile + FLOAT_TOLERANCE
+    {
+        final_profile_load = next_profile_load;
+        bounded_reps = clamp_reps(bounded_reps - LOAD_PROMOTION_REP_DROP, rep_min, rep_max);
     }
 
     Some(ActiveWorkoutSet {
@@ -438,15 +439,18 @@ pub(crate) fn should_use_historical_suggestion_rules(repetition_kind: &str) -> b
     normalize_repetition_kind(Some(repetition_kind)) != REPETITION_KIND_SECS
 }
 
-pub(crate) fn can_use_weighted_reps_progression(
+pub(crate) fn weighted_progression_rep_bounds(
     repetition_kind: &str,
     enough_data_for_reps_progression: bool,
     rep_min: Option<i32>,
     rep_max: Option<i32>,
-) -> bool {
-    normalize_repetition_kind(Some(repetition_kind)) == REPETITION_KIND_REPS
-        && enough_data_for_reps_progression
-        && valid_rep_bounds(rep_min, rep_max).is_some()
+) -> Option<(i32, i32)> {
+    if normalize_repetition_kind(Some(repetition_kind)) != REPETITION_KIND_REPS
+        || !enough_data_for_reps_progression
+    {
+        return None;
+    }
+    valid_rep_bounds(rep_min, rep_max)
 }
 
 pub(crate) fn build_suggested_set(input: SuggestedSetInput<'_>) -> ActiveWorkoutSet {
@@ -476,7 +480,7 @@ pub(crate) fn build_suggested_set(input: SuggestedSetInput<'_>) -> ActiveWorkout
     };
 
     suggested_set.set_index = input.set_index;
-    suggested_set.set_side = input.set_side.to_owned();
+    input.set_side.clone_into(&mut suggested_set.set_side);
 
     if let Some(repetition_value) = input.no_load_prior_repetition_value {
         suggested_set.repetition_value = Some(repetition_value);
@@ -486,25 +490,21 @@ pub(crate) fn build_suggested_set(input: SuggestedSetInput<'_>) -> ActiveWorkout
         suggested_set.repetition_value = None;
     }
 
-    if can_use_weighted_reps_progression(
+    if let Some((rep_min, rep_max)) = weighted_progression_rep_bounds(
         input.repetition_kind,
         input.enough_data_for_reps_progression,
         input.rep_min,
         input.rep_max,
+    ) && let Some(progressed) = build_weighted_progression_suggestion(
+        input.weighted_progression_history,
+        rep_min,
+        rep_max,
+        &suggested_set,
+        input.load_input_mode,
+        input.profile_loads,
     ) {
-        let (rep_min, rep_max) = valid_rep_bounds(input.rep_min, input.rep_max)
-            .expect("rep bounds were checked before weighted progression");
-        if let Some(progressed) = build_weighted_progression_suggestion(
-            input.weighted_progression_history,
-            rep_min,
-            rep_max,
-            &suggested_set,
-            input.load_input_mode,
-            input.profile_loads,
-        ) {
-            suggested_set.load_value = progressed.load_value;
-            suggested_set.repetition_value = progressed.repetition_value;
-        }
+        suggested_set.load_value = progressed.load_value;
+        suggested_set.repetition_value = progressed.repetition_value;
     }
 
     suggested_set
@@ -513,10 +513,10 @@ pub(crate) fn build_suggested_set(input: SuggestedSetInput<'_>) -> ActiveWorkout
 #[cfg(test)]
 mod tests {
     use super::{
-        build_suggested_set, build_weighted_progression_suggestion, default_suggested_set,
-        derive_next_set_plan, map_suggestion_to_station_profile, profile_start_suggested_set,
-        snap_to_profile_load, step_profile_load, HistoricalProgressionSample, LoadStepDirection,
-        SuggestedSetInput, FORMULA_BASELINE_LOAD_KG,
+        FORMULA_BASELINE_LOAD_KG, HistoricalProgressionSample, LoadStepDirection,
+        SuggestedSetInput, build_suggested_set, build_weighted_progression_suggestion,
+        default_suggested_set, derive_next_set_plan, map_suggestion_to_station_profile,
+        profile_start_suggested_set, snap_to_profile_load, step_profile_load,
     };
     use crate::domain::{ActiveWorkoutSet, CompletedActiveWorkoutSet};
 

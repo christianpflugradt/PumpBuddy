@@ -1,0 +1,5 @@
+# Allow the longest end-to-end workout fixture to stay in one test.
+too-many-lines-threshold = 310
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true

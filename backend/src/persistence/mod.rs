@@ -254,92 +254,93 @@ pub(crate) struct WorkoutDetailReadModel {
     pub(crate) exercises: Vec<crate::domain::WorkoutDetailExercise>,
 }
 
-#[allow(async_fn_in_trait)]
 pub trait AuthRepository {
-    async fn fetch_active_user_secret(
+    fn fetch_active_user_secret(
         &self,
         login: &str,
-    ) -> Result<Option<ActiveUserSecret>, PersistenceError>;
+    ) -> impl std::future::Future<Output = Result<Option<ActiveUserSecret>, PersistenceError>> + Send;
 
-    async fn create_login_session(
+    fn create_login_session(
         &self,
         secret_id: &str,
         user_id: &str,
         session_token_hash: &str,
         user_agent: Option<&str>,
-    ) -> Result<(), PersistenceError>;
+    ) -> impl std::future::Future<Output = Result<(), PersistenceError>> + Send;
 
-    async fn fetch_login_attempt_state(
+    fn fetch_login_attempt_state(
         &self,
         attempt_key: &str,
         window_seconds: i32,
-    ) -> Result<Option<LoginAttemptState>, PersistenceError>;
+    ) -> impl std::future::Future<Output = Result<Option<LoginAttemptState>, PersistenceError>> + Send;
 
-    async fn record_failed_login_attempt(
+    fn record_failed_login_attempt(
         &self,
         attempt_key: &str,
         window_seconds: i32,
         lockout_threshold: i32,
         lockout_seconds: i32,
-    ) -> Result<LoginAttemptState, PersistenceError>;
+    ) -> impl std::future::Future<Output = Result<LoginAttemptState, PersistenceError>> + Send;
 
-    async fn clear_login_attempt_state(&self, attempt_key: &str) -> Result<(), PersistenceError>;
+    fn clear_login_attempt_state(
+        &self,
+        attempt_key: &str,
+    ) -> impl std::future::Future<Output = Result<(), PersistenceError>> + Send;
 
-    async fn fetch_active_user_secret_for_user(
+    fn fetch_active_user_secret_for_user(
         &self,
         user_id: &str,
-    ) -> Result<Option<ActiveUserSecret>, PersistenceError>;
+    ) -> impl std::future::Future<Output = Result<Option<ActiveUserSecret>, PersistenceError>> + Send;
 
-    async fn rotate_user_secret(
+    fn rotate_user_secret(
         &self,
         user_id: &str,
         active_secret_id: &str,
         replacement_secret_hash: &str,
-    ) -> Result<(), PersistenceError>;
+    ) -> impl std::future::Future<Output = Result<(), PersistenceError>> + Send;
 
-    async fn touch_session(
+    fn touch_session(
         &self,
         session_token_hash: &str,
-    ) -> Result<Option<AuthenticatedSession>, PersistenceError>;
+    ) -> impl std::future::Future<Output = Result<Option<AuthenticatedSession>, PersistenceError>> + Send;
 
-    async fn revoke_session(
+    fn revoke_session(
         &self,
         session_token_hash: &str,
         revoke_reason: &str,
-    ) -> Result<(), PersistenceError>;
+    ) -> impl std::future::Future<Output = Result<(), PersistenceError>> + Send;
 
-    async fn update_session_display_name(
+    fn update_session_display_name(
         &self,
         user_id: &str,
         display_name: &str,
-    ) -> Result<Option<AuthenticatedSession>, PersistenceError>;
+    ) -> impl std::future::Future<Output = Result<Option<AuthenticatedSession>, PersistenceError>> + Send;
 
-    async fn favorite_gym_exists_for_user(
+    fn favorite_gym_exists_for_user(
         &self,
         user_id: &str,
         gym_id: &str,
-    ) -> Result<bool, PersistenceError>;
+    ) -> impl std::future::Future<Output = Result<bool, PersistenceError>> + Send;
 
-    async fn update_favorite_gym_preference_for_user(
+    fn update_favorite_gym_preference_for_user(
         &self,
         user_id: &str,
         favorite_gym_id: Option<&str>,
-    ) -> Result<Option<String>, PersistenceError>;
+    ) -> impl std::future::Future<Output = Result<Option<String>, PersistenceError>> + Send;
 
-    async fn update_max_load_kg_preference_for_user(
+    fn update_max_load_kg_preference_for_user(
         &self,
         user_id: &str,
         max_load_kg: f64,
-    ) -> Result<f64, PersistenceError>;
+    ) -> impl std::future::Future<Output = Result<f64, PersistenceError>> + Send;
 
-    async fn increment_side_menu_middle_click_count_for_user(
+    fn increment_side_menu_middle_click_count_for_user(
         &self,
         user_id: &str,
         screen: SideMenuMiddleScreen,
-    ) -> Result<SideMenuMiddleClickCounts, PersistenceError>;
+    ) -> impl std::future::Future<Output = Result<SideMenuMiddleClickCounts, PersistenceError>> + Send;
 }
 
-#[allow(dead_code)]
 pub(crate) trait TrainingPlanRepository {
     async fn training_plan_definition_is_valid_for_user(
         &self,
@@ -491,7 +492,6 @@ pub(crate) trait TrainingPlanRepository {
     }
 }
 
-#[allow(dead_code)]
 pub(crate) trait GymRepository {
     async fn fetch_gym_summaries_for_user_with_favorite(
         &self,
@@ -1509,6 +1509,7 @@ impl StationLoadRepository for DomainRepository {
 }
 
 impl DomainRepository {
+    #[must_use]
     pub fn new(pool: PgPool) -> Self {
         Self { pool }
     }
@@ -2106,6 +2107,7 @@ impl DomainRepository {
         load_profiles::load_profile_definition_to_kg_capped(definition, weight_unit, max_load_kg)
     }
 
+    #[must_use]
     pub fn snap_to_profile_load(profile_loads_kg: &[f64], current_load_kg: f64) -> Option<f64> {
         crate::workout_suggestion_logic::snap_to_profile_load(profile_loads_kg, current_load_kg)
     }

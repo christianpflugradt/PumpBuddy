@@ -1,6 +1,6 @@
 use crate::persistence::PersistenceError;
 use sqlx::{PgPool, Postgres, Transaction};
-use time::{format_description::well_known::Rfc3339, OffsetDateTime};
+use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 
 const MAX_VALUE_LEN: usize = 180;
 
@@ -75,8 +75,7 @@ fn sql_state(error: &sqlx::Error) -> String {
     match error {
         sqlx::Error::Database(db_error) => db_error
             .code()
-            .map(|code| code.to_string())
-            .unwrap_or_else(|| "none".to_owned()),
+            .map_or_else(|| "none".to_owned(), |code| code.to_string()),
         _ => "none".to_owned(),
     }
 }
@@ -130,18 +129,6 @@ pub(crate) fn log_sqlx_error(error: &sqlx::Error, operation: &str, entity: &str)
             ("sql_state", state),
             ("error_kind", kind),
             ("message", message),
-        ],
-    );
-}
-
-#[allow(dead_code)]
-pub(crate) fn log_idempotency_conflict(operation: &str, entity: &str, idempotency_key: &str) {
-    write_event_line(
-        "idempotency_conflict",
-        &[
-            ("operation", operation.to_owned()),
-            ("entity", entity.to_owned()),
-            ("idempotency_key", idempotency_key.to_owned()),
         ],
     );
 }

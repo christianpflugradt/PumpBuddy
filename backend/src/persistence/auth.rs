@@ -1,4 +1,4 @@
-use super::{logging, DomainRepository, PersistenceError};
+use super::{DomainRepository, PersistenceError, logging};
 use serde_json::Value;
 use sqlx::Row;
 
@@ -512,20 +512,17 @@ pub(super) async fn update_favorite_gym_preference(
     user_id: &str,
     favorite_gym_id: Option<&str>,
 ) -> Result<Option<String>, PersistenceError> {
-    match favorite_gym_id {
-        Some(favorite_gym_id) => {
-            upsert_user_preference(
-                repository,
-                user_id,
-                FAVORITE_GYM_PREFERENCE_KEY,
-                favorite_gym_id,
-            )
-            .await
-        }
-        None => {
-            clear_user_preference(repository, user_id, FAVORITE_GYM_PREFERENCE_KEY).await?;
-            Ok(None)
-        }
+    if let Some(favorite_gym_id) = favorite_gym_id {
+        upsert_user_preference(
+            repository,
+            user_id,
+            FAVORITE_GYM_PREFERENCE_KEY,
+            favorite_gym_id,
+        )
+        .await
+    } else {
+        clear_user_preference(repository, user_id, FAVORITE_GYM_PREFERENCE_KEY).await?;
+        Ok(None)
     }
 }
 

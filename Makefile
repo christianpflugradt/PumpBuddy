@@ -88,6 +88,7 @@ refresh-backend-api-client:
 	$(OPENAPI_DOCKER_RUN) generate \
 		-i "/local/$(OPENAPI_CONTRACT)" \
 		-g rust \
+		-t /local/tools/openapi/rust \
 		-o "/local/$(OPENAPI_BACKEND_OUTPUT)" \
 		--type-mappings UUID=String,Uuid=String,uuid=String,date-time=String,DateTime=String \
 		--model-name-mappings application/json=ApplicationJson \

@@ -1,7 +1,7 @@
 use axum::{
+    Json,
     http::StatusCode,
     response::{IntoResponse, Response},
-    Json,
 };
 use serde::Serialize;
 
@@ -16,6 +16,13 @@ pub enum ApiError {
         message: String,
         details: ErrorDetails,
     },
+}
+
+impl From<super::boundary::EnumTranslationError> for ApiError {
+    fn from(error: super::boundary::EnumTranslationError) -> Self {
+        eprintln!("{error}");
+        Self::Internal
+    }
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -89,6 +96,7 @@ impl IntoResponse for ApiError {
     }
 }
 
+#[must_use]
 pub fn map_persistence_error(error: crate::persistence::PersistenceError) -> ApiError {
     match error {
         crate::persistence::PersistenceError::Conflict(message) => ApiError::Conflict(message),
@@ -147,7 +155,7 @@ pub fn map_persistence_error(error: crate::persistence::PersistenceError) -> Api
 
 #[cfg(test)]
 mod tests {
-    use super::{map_persistence_error, ApiError};
+    use super::{ApiError, map_persistence_error};
 
     #[test]
     fn map_persistence_error_converts_non_database_errors_to_internal() {

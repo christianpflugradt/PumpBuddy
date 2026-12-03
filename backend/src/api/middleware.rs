@@ -1,11 +1,11 @@
 use axum::body::Body;
 use axum::extract::State;
-use axum::http::{header::COOKIE, Request, StatusCode};
+use axum::http::{Request, StatusCode, header::COOKIE};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 
-use crate::api::session::AuthenticatedSession;
 use crate::api::AppState;
+use crate::api::session::AuthenticatedSession;
 use crate::application::auth::resolve_session;
 
 // Middleware that requires a valid session for protected routes.

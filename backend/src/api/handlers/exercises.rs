@@ -1,19 +1,19 @@
 use crate::{
     api::session::AuthenticatedSession,
     api::{
+        ApiError, AppState,
         models::{
             ExerciseCreateRequest, ExerciseSummaryResponse, ExerciseUpdateRequest,
             ExerciseVariantCreateRequest, ExerciseVariantResponse, ExerciseVariantUpdateRequest,
         },
-        ApiError, AppState,
     },
     application::exercises::{self, ExerciseServiceError},
     domain,
 };
 use axum::{
+    Extension, Json,
     extract::{Path, State},
     http::StatusCode,
-    Extension, Json,
 };
 fn error(e: ExerciseServiceError) -> ApiError {
     match e {
@@ -172,15 +172,21 @@ pub(crate) async fn create_exercise_variant(
     ))
 }
 pub(crate) async fn update_exercise_variant(
-    State(s): State<AppState>,
-    Extension(a): Extension<AuthenticatedSession>,
-    Path((e, v)): Path<(String, String)>,
-    Json(x): Json<ExerciseVariantUpdateRequest>,
+    State(state): State<AppState>,
+    Extension(session): Extension<AuthenticatedSession>,
+    Path((exercise_id, variant_id)): Path<(String, String)>,
+    Json(request): Json<ExerciseVariantUpdateRequest>,
 ) -> Result<Json<ExerciseVariantResponse>, ApiError> {
     Ok(Json(variant(
-        exercises::update_variant(&s.repository, &e, &v, &a.user_id, x.into_domain())
-            .await
-            .map_err(error)?,
+        exercises::update_variant(
+            &state.repository,
+            &exercise_id,
+            &variant_id,
+            &session.user_id,
+            request.into_domain(),
+        )
+        .await
+        .map_err(error)?,
     )?))
 }
 pub(crate) async fn delete_exercise_variant(

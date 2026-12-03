@@ -3,11 +3,11 @@ use crate::persistence::{
     SideMenuMiddleClickCounts, SideMenuMiddleScreen,
 };
 use argon2::{
-    password_hash::{PasswordHash, PasswordHasher, SaltString},
     Argon2, PasswordVerifier,
+    password_hash::{PasswordHash, PasswordHasher, SaltString},
 };
-use base64::{engine::general_purpose, Engine as _};
-use rand::{rngs::OsRng, RngCore};
+use base64::{Engine as _, engine::general_purpose};
+use rand::{RngCore, rngs::OsRng};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
@@ -161,9 +161,7 @@ fn log_login_failure_event(
         "event=auth_login_failure reason=\"{}\" attempt_hash=\"{}\" failures=\"{}\" blocked=\"{}\"",
         sanitize_telemetry(reason),
         hash_telemetry_key(attempt_key),
-        attempt_state
-            .map(|value| value.failure_count)
-            .unwrap_or_default(),
+        attempt_state.map_or_else(Default::default, |value| value.failure_count),
         blocked
     );
 }
@@ -222,11 +220,17 @@ pub(crate) async fn logout_session(
     Ok(())
 }
 
+pub(crate) enum FavoriteGymUpdate<'a> {
+    Unchanged,
+    Clear,
+    Set(&'a str),
+}
+
 pub(crate) async fn update_session_display_name(
     repository: &(impl AuthRepository + ?Sized),
     user_id: &str,
     display_name: &str,
-    favorite_gym_id: Option<Option<&str>>,
+    favorite_gym: FavoriteGymUpdate<'_>,
     max_load_kg: Option<f64>,
 ) -> Result<Option<AuthenticatedSession>, AuthError> {
     let normalized = display_name.trim();
@@ -240,6 +244,11 @@ pub(crate) async fn update_session_display_name(
         ));
     }
 
+    let favorite_gym_id = match favorite_gym {
+        FavoriteGymUpdate::Unchanged => None,
+        FavoriteGymUpdate::Clear => Some(None),
+        FavoriteGymUpdate::Set(id) => Some(Some(id)),
+    };
     if let Some(favorite_gym_id) = favorite_gym_id {
         let normalized_favorite_gym_id = normalize_favorite_gym_id(favorite_gym_id)?;
         if let Some(favorite_gym_id) = normalized_favorite_gym_id.as_deref() {
@@ -446,11 +455,11 @@ pub(crate) fn hash_session_token(session_token: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{hash_session_token, login_with_credentials, AuthError};
+    use super::{AuthError, hash_session_token, login_with_credentials};
     use crate::test_support::{
         connect_with_retry, reset_test_database, resolve_test_database_url, test_db_lock,
     };
-    use argon2::{password_hash::SaltString, Argon2, PasswordHasher};
+    use argon2::{Argon2, PasswordHasher, password_hash::SaltString};
     use rand::rngs::OsRng;
     use sqlx::{PgPool, Row};
 
