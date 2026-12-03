@@ -1,0 +1,23 @@
+id: COMP-0010
+name: Workout model and API client
+purpose: Own the typed contract with the backend and the shared workout model and derivations.
+scope:
+  - Call the backend through the generated OpenAPI contract and validate responses.
+  - Own shared workout types and pure display derivations such as load, volume and set counts.
+  - Own persisted UI preferences.
+out_of_scope:
+  - description: Screen rendering.
+    owner: COMP-0006
+must_not:
+  - Do not render UI.
+  - Do not accept a response that violates the contract.
+files:
+  - renderer/src/logical-set-count.ts
+  - renderer/src/openapi-contract.ts
+  - renderer/src/side-menu-preferences.ts
+  - renderer/src/workout-api.ts
+  - renderer/src/workout-contract.ts
+  - renderer/src/workout-load-display.ts
+  - renderer/src/workout-types.ts
+  - renderer/src/workout-volume.ts
+depends_on: []

@@ -1,0 +1,28 @@
+id: COMP-0008
+name: Insights and browsing UI
+purpose: Let the user review completed workouts, progress and the catalog read-only.
+scope:
+  - Show history, workout detail and progress.
+  - Show exercises, variants, gyms, stations and training plans with their performance.
+out_of_scope:
+  - description: Editing the catalog.
+    owner: COMP-0009
+  - description: Computing metrics.
+    owner: COMP-0002
+must_not:
+  - Do not modify data.
+files:
+  - renderer/src/exercise-performance-derivation.ts
+  - renderer/src/pb-exercise-variant-detail-screen.ts
+  - renderer/src/pb-exercises-screen.ts
+  - renderer/src/pb-gym-detail-screen.ts
+  - renderer/src/pb-gyms-screen.ts
+  - renderer/src/pb-history-screen.ts
+  - renderer/src/pb-progress-screen.ts
+  - renderer/src/pb-station-detail-screen.ts
+  - renderer/src/pb-training-plan-detail-screen.ts
+  - renderer/src/pb-training-plan-exercise-detail-screen.ts
+  - renderer/src/pb-training-plans-screen.ts
+  - renderer/src/pb-workout-detail-screen.ts
+depends_on:
+  - COMP-0010

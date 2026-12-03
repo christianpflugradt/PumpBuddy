@@ -1,0 +1,34 @@
+id: COMP-0006
+name: Renderer shell and navigation
+purpose: Host the single-page application, route between screens and offer login, settings and the side menu.
+scope:
+  - Bootstrap the application, gate it behind login and switch screens.
+  - Provide the side menu, settings, about screen and shared dialogs and styles.
+out_of_scope:
+  - description: Running a workout.
+    owner: COMP-0007
+  - description: Reviewing history and the catalog.
+    owner: COMP-0008
+  - description: Editing the catalog.
+    owner: COMP-0009
+must_not:
+  - Do not contain business logic.
+  - Do not call the backend directly outside the API client.
+files:
+  - renderer/src/auth-gate.ts
+  - renderer/src/main.ts
+  - renderer/src/pb-about-screen.ts
+  - renderer/src/pb-app-root.ts
+  - renderer/src/pb-confirm-dialog.ts
+  - renderer/src/pb-create-button.ts
+  - renderer/src/pb-login.ts
+  - renderer/src/pb-settings-screen.ts
+  - renderer/src/pb-side-menu.ts
+  - renderer/src/pumpbuddy-app.ts
+  - renderer/src/styles.d.ts
+  - renderer/src/styles.scss
+depends_on:
+  - COMP-0007
+  - COMP-0008
+  - COMP-0009
+  - COMP-0010

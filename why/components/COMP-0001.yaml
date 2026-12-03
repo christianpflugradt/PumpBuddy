@@ -1,0 +1,38 @@
+id: COMP-0001
+name: API boundary
+purpose: Expose the backend as one authenticated HTTP surface and translate between wire models and application calls.
+scope:
+  - Start the service and wire the router, middleware, session extraction, error mapping and request-boundary validation.
+  - Own the generated OpenAPI model wiring and the conversion between wire models and application models.
+  - Serve the HTTP handlers for authentication, workouts, the catalog and build information.
+out_of_scope:
+  - description: Business rules for authentication, workouts, progression and the catalog.
+    owner: COMP-0002
+  - description: SQL and transactions.
+    owner: COMP-0003
+must_not:
+  - Do not contain business rules or SQL.
+  - Do not accept a request on a protected route without a validated session.
+files:
+  - backend/src/api/auth.rs
+  - backend/src/api/boundary.rs
+  - backend/src/api/error.rs
+  - backend/src/api/handlers/about.rs
+  - backend/src/api/handlers/exercises.rs
+  - backend/src/api/handlers/gyms.rs
+  - backend/src/api/handlers/load_profiles.rs
+  - backend/src/api/handlers/mod.rs
+  - backend/src/api/handlers/training_plans.rs
+  - backend/src/api/handlers/workouts.rs
+  - backend/src/api/middleware.rs
+  - backend/src/api/mod.rs
+  - backend/src/api/models.rs
+  - backend/src/api/router.rs
+  - backend/src/api/session.rs
+  - backend/src/lib.rs
+  - backend/src/main.rs
+  - backend/src/models/mod.rs
+depends_on:
+  - COMP-0002
+  - COMP-0003
+  - COMP-0004

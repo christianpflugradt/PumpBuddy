@@ -1,0 +1,24 @@
+repository:
+  alias: pumpbuddy
+  source: github:christianpflugradt/PumpBuddy
+linked:
+  - alias: why-spec
+    source: github:why-first/why
+  - alias: badges-and-stuff
+    source: github:christianpflugradt/badges-and-stuff
+code:
+  - backend/src/**/*.rs
+  - renderer/src/**/*.ts
+  - renderer/src/**/*.scss
+tests:
+  - backend/tests/**
+  - backend/src/persistence/tests.rs
+  - backend/src/test_runtime.rs
+  - backend/src/test_support.rs
+  - backend/src/test_support/**
+  - renderer/src/**/*.test.ts
+  - renderer/test-support/**
+  - renderer/ui-smoke/**
+docs:
+  - README.md
+  - runtime/README.md

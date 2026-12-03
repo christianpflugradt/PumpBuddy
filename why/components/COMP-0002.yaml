@@ -1,0 +1,33 @@
+id: COMP-0002
+name: Application services
+purpose: Implement the use cases of access, workouts, progression and the catalog on top of persistence.
+scope:
+  - Verify access keys, issue and validate session tokens and maintain profile and preferences.
+  - Run workouts from start to completion, record sets and serve history, detail and progress.
+  - Maintain exercises, variants, gyms, stations, load profiles and training plans with their compatibility and versioning rules.
+  - Expose build metadata and structured operation logging.
+out_of_scope:
+  - description: HTTP routing and wire models.
+    owner: COMP-0001
+  - description: Queries and transactions.
+    owner: COMP-0003
+  - description: Pure metric, progression and suggestion calculations.
+    owner: COMP-0005
+must_not:
+  - Do not depend on the HTTP layer.
+  - Do not report a mutation as successful before it is persisted.
+  - Do not log or return secrets.
+files:
+  - backend/src/application/auth.rs
+  - backend/src/application/build_metadata.rs
+  - backend/src/application/exercises.rs
+  - backend/src/application/gyms.rs
+  - backend/src/application/load_profiles.rs
+  - backend/src/application/logging.rs
+  - backend/src/application/mod.rs
+  - backend/src/application/training_plans.rs
+  - backend/src/application/workouts.rs
+depends_on:
+  - COMP-0003
+  - COMP-0004
+  - COMP-0005

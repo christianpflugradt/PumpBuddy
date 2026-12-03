@@ -1,0 +1,32 @@
+id: COMP-0009
+name: Configurator UI
+purpose: Let the user create and edit exercises, gyms, stations, load profiles and training plans.
+scope:
+  - Provide list and editor screens for each catalog entity.
+  - Guard against leaving with unsaved changes.
+out_of_scope:
+  - description: Persisting and validating catalog data.
+    owner: COMP-0002
+must_not:
+  - Do not save invalid input silently.
+  - Do not bypass the exit guard.
+files:
+  - renderer/src/modal-focus.ts
+  - renderer/src/pb-configurator-exercise-editor-screen.ts
+  - renderer/src/pb-configurator-exercise-variant-editor-screen.ts
+  - renderer/src/pb-configurator-exercises-screen.ts
+  - renderer/src/pb-configurator-exit-guard.ts
+  - renderer/src/pb-configurator-gym-editor-screen.ts
+  - renderer/src/pb-configurator-gyms-screen.ts
+  - renderer/src/pb-configurator-header.ts
+  - renderer/src/pb-configurator-load-profile-editor-screen.ts
+  - renderer/src/pb-configurator-load-profiles-screen.ts
+  - renderer/src/pb-configurator-overview-screen.ts
+  - renderer/src/pb-configurator-station-editor-screen.ts
+  - renderer/src/pb-configurator-status.ts
+  - renderer/src/pb-configurator-training-plan-editor-screen.ts
+  - renderer/src/pb-configurator-training-plans-screen.ts
+  - renderer/src/text-input-binding.ts
+depends_on:
+  - COMP-0006
+  - COMP-0010

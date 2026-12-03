@@ -1,0 +1,31 @@
+id: COMP-0003
+name: Persistence
+purpose: Own all PostgreSQL access through sqlx and map rows to domain values.
+scope:
+  - Own the connection pool, shared helpers, transactions and error mapping.
+  - Store and query users and sessions, active and completed workouts, progression and suggestions, and the catalog.
+  - Own persistence logging.
+out_of_scope:
+  - description: Use-case rules.
+    owner: COMP-0002
+  - description: Calculations on loaded data.
+    owner: COMP-0005
+must_not:
+  - Do not depend on the HTTP layer.
+  - Do not introduce an ORM.
+  - Do not leave a partial write after a failed transaction.
+files:
+  - backend/src/persistence/active_workouts.rs
+  - backend/src/persistence/auth.rs
+  - backend/src/persistence/exercises.rs
+  - backend/src/persistence/gyms.rs
+  - backend/src/persistence/load_profiles.rs
+  - backend/src/persistence/logging.rs
+  - backend/src/persistence/mod.rs
+  - backend/src/persistence/progression.rs
+  - backend/src/persistence/suggestions.rs
+  - backend/src/persistence/training_plans.rs
+  - backend/src/persistence/workouts.rs
+depends_on:
+  - COMP-0004
+  - COMP-0005

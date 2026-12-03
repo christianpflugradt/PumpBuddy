@@ -1,0 +1,15 @@
+id: COMP-0004
+name: Domain model
+purpose: Provide the shared domain vocabulary, normalization and performance classification used by all backend layers.
+scope:
+  - Own shared domain types, enumerations and normalization functions.
+  - Own the classification of performance into tones.
+out_of_scope:
+  - description: Persistence mapping.
+    owner: COMP-0003
+must_not:
+  - Do not depend on any other backend module.
+files:
+  - backend/src/domain.rs
+  - backend/src/performance.rs
+depends_on: []
