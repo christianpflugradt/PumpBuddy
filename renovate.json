@@ -4,6 +4,9 @@
   "minimumReleaseAgeBehaviour": "timestamp-required",
   "rebaseWhen": "behind-base-branch",
   "automerge": false,
+  "lockFileMaintenance": {
+    "automerge": true
+  },
   "platformAutomerge": false,
   "minimumReleaseAge": "7 days",
   "extends": [

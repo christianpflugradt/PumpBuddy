@@ -89,9 +89,9 @@ prerequisites, offline test behavior and release guarantees.
 
 Renovate merges its patch, minor, and digest dependency updates after CI checks
 pass. GitHub Actions updates are grouped and also allow major updates to merge
-automatically after a 14-day release cooldown. Other major updates and monthly
-lockfile maintenance stay manual. Routine minor and patch updates keep their
-7-day cooldown, and other majors keep their 14-day cooldown.
+automatically after a 14-day release cooldown. Monthly lockfile maintenance is
+configured for automerge. Routine minor and patch updates keep their 7-day
+cooldown, and other major updates stay manual with a 14-day cooldown.
 
 Renovate performs these merges itself (`platformAutomerge: false`) and rebases
 branches that fall behind `main` before merging. GitHub-native auto-merge does
