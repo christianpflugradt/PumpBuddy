@@ -572,7 +572,7 @@ fn historical_suggestion_rules_apply_only_to_repetition_exercises() {
     assert!(!should_use_historical_suggestion_rules("SECS"));
 }
 
-// @verifies REQ-0042
+// @verifies REQ-0279
 #[test]
 fn profile_loads_above_the_maximum_load_are_excluded() {
     assert_eq!(

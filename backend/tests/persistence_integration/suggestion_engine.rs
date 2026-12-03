@@ -155,6 +155,7 @@ async fn insert_owned_suggestion_reference_fixture(
     .expect("owned suggestion station should insert");
 }
 
+// @verifies REQ-0267
 #[tokio::test]
 async fn suggestions_rule_1_exact_index_match_takes_precedence_over_last_current() {
     let _guard = test_lock().lock().await;
@@ -243,6 +244,7 @@ async fn suggestions_rule_1_exact_index_match_takes_precedence_over_last_current
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(7));
 }
 
+// @verifies REQ-0267
 #[tokio::test]
 async fn suggestions_rule_1_idx_rejects_mismatched_historical_index_and_uses_last_current() {
     let _guard = test_lock().lock().await;
@@ -319,6 +321,8 @@ async fn suggestions_rule_1_idx_rejects_mismatched_historical_index_and_uses_las
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(9));
 }
 
+// @verifies REQ-0268
+// @verifies REQ-0273
 #[tokio::test]
 async fn unilateral_right_side_prefers_exact_right_history_over_current_left_fallback() {
     let _guard = test_lock().lock().await;
@@ -414,6 +418,7 @@ async fn unilateral_right_side_prefers_exact_right_history_over_current_left_fal
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(7));
 }
 
+// @verifies REQ-0268
 #[tokio::test]
 async fn unilateral_right_side_falls_back_to_current_left_when_exact_right_history_is_missing() {
     let _guard = test_lock().lock().await;
@@ -497,6 +502,7 @@ async fn unilateral_right_side_falls_back_to_current_left_when_exact_right_histo
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(9));
 }
 
+// @verifies REQ-0280
 #[tokio::test]
 async fn suggestions_with_station_context_snap_last_current_load_to_profile() {
     let _guard = test_lock().lock().await;
@@ -539,6 +545,7 @@ async fn suggestions_with_station_context_snap_last_current_load_to_profile() {
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(9));
 }
 
+// @verifies REQ-0269
 #[tokio::test]
 async fn suggestions_rules_2_to_6_use_last_current_when_idx_is_two_or_more() {
     let _guard = test_lock().lock().await;
@@ -627,6 +634,7 @@ async fn suggestions_rules_2_to_6_use_last_current_when_idx_is_two_or_more() {
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(9));
 }
 
+// @verifies REQ-0270
 #[tokio::test]
 async fn suggestions_rule_2_idx_one_prefers_newest_same_variant_same_gym_other_station_history() {
     let _guard = test_lock().lock().await;
@@ -724,6 +732,8 @@ async fn suggestions_rule_2_idx_one_prefers_newest_same_variant_same_gym_other_s
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(6));
 }
 
+// @verifies REQ-0273
+// @verifies REQ-0273
 #[tokio::test]
 async fn suggestions_rule_2_idx_one_filters_fallback_by_requested_set_side() {
     let _guard = test_lock().lock().await;
@@ -827,6 +837,8 @@ async fn suggestions_rule_2_idx_one_filters_fallback_by_requested_set_side() {
     assert_eq!(unilateral.suggested_set.repetition_value, Some(8));
 }
 
+// @verifies REQ-0274
+// @verifies REQ-0274
 #[tokio::test]
 async fn suggestions_history_scope_ignores_different_exercise_even_when_newer() {
     let _guard = test_lock().lock().await;
@@ -924,6 +936,8 @@ async fn suggestions_history_scope_ignores_different_exercise_even_when_newer() 
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(7));
 }
 
+// @verifies REQ-0274
+// @verifies REQ-0274
 #[tokio::test]
 async fn suggestions_history_scope_ignores_other_user_history() {
     let _guard = test_lock().lock().await;
@@ -1002,6 +1016,8 @@ async fn suggestions_history_scope_ignores_other_user_history() {
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(10));
 }
 
+// @verifies REQ-0270
+// @verifies REQ-0475
 #[tokio::test]
 async fn suggestions_rule_3_idx_one_uses_same_variant_other_gym_when_same_gym_missing() {
     let _guard = test_lock().lock().await;
@@ -1089,6 +1105,8 @@ async fn suggestions_rule_3_idx_one_uses_same_variant_other_gym_when_same_gym_mi
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(5));
 }
 
+// @verifies REQ-0271
+// @verifies REQ-0475
 #[tokio::test]
 async fn suggestions_rule_4_idx_one_uses_same_station_other_variant_when_variant_match_missing() {
     let _guard = test_lock().lock().await;
@@ -1154,6 +1172,8 @@ async fn suggestions_rule_4_idx_one_uses_same_station_other_variant_when_variant
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(7));
 }
 
+// @verifies REQ-0271
+// @verifies REQ-0475
 #[tokio::test]
 async fn suggestions_rule_5_idx_one_uses_same_gym_other_station_other_variant_history() {
     let _guard = test_lock().lock().await;
@@ -1219,6 +1239,7 @@ async fn suggestions_rule_5_idx_one_uses_same_gym_other_station_other_variant_hi
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(6));
 }
 
+// @verifies REQ-0272
 #[tokio::test]
 async fn suggestions_rule_6_idx_one_uses_other_gym_exercise_history_when_scoped_candidates_missing()
 {
@@ -1307,6 +1328,7 @@ async fn suggestions_rule_6_idx_one_uses_other_gym_exercise_history_when_scoped_
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(4));
 }
 
+// @verifies REQ-0272
 #[tokio::test]
 async fn suggestions_explicitly_cover_current_workout_and_global_fallback_paths() {
     let _guard = test_lock().lock().await;
@@ -1375,6 +1397,7 @@ async fn suggestions_explicitly_cover_current_workout_and_global_fallback_paths(
     assert_eq!(second_exercise.suggested_set.repetition_value, Some(10));
 }
 
+// @verifies REQ-0277
 #[tokio::test]
 async fn free_mode_start_ignores_historical_variant_loads_and_uses_default_load() {
     let _guard = test_lock().lock().await;
@@ -1440,6 +1463,7 @@ async fn free_mode_start_ignores_historical_variant_loads_and_uses_default_load(
     assert_eq!(first_exercise.suggested_set.load_value, 10.0);
 }
 
+// @verifies REQ-0270
 #[tokio::test]
 async fn suggestions_rule_order_prefers_same_gym_variant_before_other_gym_variant() {
     let _guard = test_lock().lock().await;
@@ -1559,6 +1583,7 @@ async fn suggestions_rule_order_prefers_same_gym_variant_before_other_gym_varian
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(5));
 }
 
+// @verifies REQ-0274
 #[tokio::test]
 async fn suggestions_history_scope_ignores_other_users_candidates() {
     let _guard = test_lock().lock().await;
@@ -1669,6 +1694,8 @@ async fn suggestions_history_scope_ignores_other_users_candidates() {
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(8));
 }
 
+// @verifies REQ-0276
+// @verifies REQ-0276
 #[tokio::test]
 async fn suggestions_history_scope_prefers_newest_matching_candidate() {
     let _guard = test_lock().lock().await;
@@ -1766,6 +1793,7 @@ async fn suggestions_history_scope_prefers_newest_matching_candidate() {
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(6));
 }
 
+// @verifies REQ-0280
 #[tokio::test]
 async fn configured_gym_without_history_uses_station_profile_start_suggestion() {
     let _guard = test_lock().lock().await;
@@ -1803,6 +1831,7 @@ async fn configured_gym_without_history_uses_station_profile_start_suggestion() 
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(10));
 }
 
+// @verifies REQ-0279
 #[tokio::test]
 async fn active_workout_suggestions_clamp_to_configured_max_while_preserving_saved_over_max_loads()
 {
@@ -1862,6 +1891,7 @@ async fn active_workout_suggestions_clamp_to_configured_max_while_preserving_sav
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(8));
 }
 
+// @verifies REQ-0281
 #[tokio::test]
 async fn reps_gate_falls_back_when_variant_station_history_coverage_is_below_threshold() {
     let _guard = test_lock().lock().await;

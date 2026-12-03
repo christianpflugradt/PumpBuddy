@@ -209,3 +209,6 @@ pub(crate) async fn rollback_transaction(
         log_transaction_rollback_failed(&error, operation, entity);
     }
 }
+
+#[cfg(test)]
+mod tests;

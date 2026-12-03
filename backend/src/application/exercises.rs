@@ -123,3 +123,6 @@ pub(crate) async fn delete_variant(
         .await
         .map_err(map)
 }
+
+#[cfg(test)]
+mod tests;

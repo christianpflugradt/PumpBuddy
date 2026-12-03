@@ -1,3 +1,5 @@
+// @verifies REQ-0281
+// @verifies REQ-0477
 #[tokio::test]
 async fn reps_gate_routes_fallback_per_exercise_without_blocking_eligible_progression() {
     let _guard = test_lock().lock().await;
@@ -153,6 +155,8 @@ async fn reps_gate_routes_fallback_per_exercise_without_blocking_eligible_progre
     assert_eq!(second_exercise.suggested_set.repetition_value, Some(8));
 }
 
+// @verifies REQ-0282
+// @verifies REQ-0478
 #[tokio::test]
 async fn weighted_reps_progression_uses_three_five_window_for_loadless_options() {
     let _guard = test_lock().lock().await;
@@ -341,6 +345,7 @@ async fn load_bearing_progression_promotes_profile_load_and_reduces_reps_after_i
     assert!((first_exercise.suggested_set.load_value - 32.5).abs() < 1e-9);
 }
 
+// @verifies REQ-0282
 #[tokio::test]
 async fn null_rep_bounds_disable_weighted_progression_and_keep_legacy_fallback() {
     let _guard = test_lock().lock().await;
@@ -437,6 +442,7 @@ async fn null_rep_bounds_disable_weighted_progression_and_keep_legacy_fallback()
     assert_eq!(nordic_curl.suggested_set.load_value, 10.0);
 }
 
+// @verifies REQ-0283
 #[tokio::test]
 async fn stationless_history_uses_latest_reps_for_nordic_curl_suggestion() {
     let _guard = test_lock().lock().await;
@@ -564,6 +570,8 @@ async fn stationless_last_current_reuses_reps_when_next_set_is_suggested() {
     assert_eq!(nordic_curl.suggested_set.load_value, 10.0);
 }
 
+// @verifies REQ-0283
+// @verifies REQ-0283
 #[tokio::test]
 async fn stationless_prior_set_lookup_ignores_other_plan_versions() {
     let _guard = test_lock().lock().await;
@@ -683,6 +691,7 @@ async fn stationless_prior_set_lookup_ignores_other_plan_versions() {
     assert_eq!(nordic_curl.suggested_set.repetition_value, Some(11));
 }
 
+// @verifies REQ-0283
 #[tokio::test]
 async fn stationless_secs_prior_set_uses_latest_matching_completed_value() {
     let _guard = test_lock().lock().await;
@@ -757,6 +766,7 @@ async fn stationless_secs_prior_set_uses_latest_matching_completed_value() {
     assert_eq!(plank.suggested_set.repetition_value, Some(75));
 }
 
+// @verifies REQ-0283
 #[tokio::test]
 async fn stationless_secs_second_set_uses_latest_matching_completed_value() {
     let _guard = test_lock().lock().await;

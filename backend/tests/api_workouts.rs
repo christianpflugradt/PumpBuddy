@@ -620,6 +620,7 @@ async fn gym_routes_return_list_metadata_and_detail_projection() {
     assert_eq!(body["message"], "Gym station not found");
 }
 
+// @verifies REQ-0125, REQ-0154, REQ-0164, REQ-0165, REQ-0342, REQ-0348, REQ-0359, REQ-0362
 #[tokio::test]
 async fn gym_write_routes_enforce_authenticated_draft_lifecycle() {
     let _guard = test_lock().lock().await;
@@ -838,6 +839,8 @@ async fn gym_write_routes_enforce_authenticated_draft_lifecycle() {
     assert_eq!(status, StatusCode::NO_CONTENT);
 }
 
+// @verifies REQ-0154, REQ-0164, REQ-0165
+// @verifies REQ-0365, REQ-0366, REQ-0364
 #[tokio::test]
 async fn configurator_station_routes_enforce_scope_validation_lifecycle_and_profile_eligibility() {
     let _guard = test_lock().lock().await;
@@ -1167,6 +1170,7 @@ async fn configurator_station_routes_enforce_scope_validation_lifecycle_and_prof
     assert_eq!(status, StatusCode::NO_CONTENT);
 }
 
+// @verifies REQ-0355, REQ-0362
 #[tokio::test]
 async fn load_profile_routes_list_user_scoped_summaries_with_inactive_rows_last() {
     let _guard = test_lock().lock().await;
@@ -1355,6 +1359,8 @@ async fn load_profile_routes_list_user_scoped_summaries_with_inactive_rows_last(
     );
 }
 
+// @verifies REQ-0164, REQ-0165
+// @verifies REQ-0353
 #[tokio::test]
 async fn load_profile_routes_create_update_and_delete_draft_profiles() {
     let _guard = test_lock().lock().await;
@@ -1499,6 +1505,7 @@ async fn load_profile_routes_create_update_and_delete_draft_profiles() {
     assert_eq!(deleted_count, 0);
 }
 
+// @verifies REQ-0362, REQ-0356
 #[tokio::test]
 async fn load_profile_detail_route_returns_persisted_definition_and_capped_preview_values() {
     let _guard = test_lock().lock().await;
@@ -1653,6 +1660,8 @@ async fn load_profile_detail_route_returns_persisted_definition_and_capped_previ
     assert_eq!(foreign_body["message"], json!("Load profile not found"));
 }
 
+// @verifies REQ-0154
+// @verifies REQ-0353, REQ-0348
 #[tokio::test]
 async fn load_profile_routes_enforce_duplicate_names_and_historical_mutation_rules() {
     let _guard = test_lock().lock().await;
@@ -1827,6 +1836,7 @@ async fn load_profile_routes_enforce_duplicate_names_and_historical_mutation_rul
     );
 }
 
+// @verifies REQ-0202, REQ-0241, REQ-0266
 #[tokio::test]
 async fn active_workout_routes_report_missing_state_and_conflicts() {
     let _guard = test_lock().lock().await;
@@ -1908,6 +1918,8 @@ async fn active_workout_routes_report_missing_state_and_conflicts() {
     assert_eq!(body["message"], "An active workout already exists");
 }
 
+// @verifies REQ-0240
+// @verifies REQ-0108, REQ-0154
 #[tokio::test]
 async fn active_workout_complete_hides_foreign_workout_existence() {
     let _guard = test_lock().lock().await;
@@ -1968,6 +1980,8 @@ async fn active_workout_complete_hides_foreign_workout_existence() {
     assert!(foreign_completed_at.is_none());
 }
 
+// @verifies REQ-0201, REQ-0207, REQ-0239, REQ-0241
+// @verifies REQ-0164, REQ-0165
 #[tokio::test]
 async fn free_mode_active_workout_start_can_resume_and_cancel_before_any_completed_set() {
     let _guard = test_lock().lock().await;
@@ -2207,6 +2221,7 @@ async fn workout_option_and_active_workout_guidance_use_identical_precedence() {
     }
 }
 
+// @verifies REQ-0228, REQ-0265, REQ-0227
 #[tokio::test]
 async fn active_workout_set_command_routes_confirm_and_delete_canonical_state() {
     let _guard = test_lock().lock().await;
@@ -2296,6 +2311,7 @@ async fn active_workout_set_command_routes_confirm_and_delete_canonical_state() 
     assert_eq!(deleted_exercise["next_set"]["set_side"], json!("BILATERAL"));
 }
 
+// @verifies REQ-0220, REQ-0233
 #[tokio::test]
 async fn active_workout_current_exercise_commands_reject_non_current_positions() {
     let _guard = test_lock().lock().await;
@@ -2435,6 +2451,7 @@ async fn active_workout_current_exercise_commands_reject_non_current_positions()
     );
 }
 
+// @verifies REQ-0224, REQ-0226
 #[tokio::test]
 async fn active_workout_set_command_accepts_seeded_configured_gym_profile_load_change() {
     let _guard = test_lock().lock().await;
@@ -2608,6 +2625,7 @@ async fn seeded_configured_gym_workout_loads_match_station_profiles() {
     );
 }
 
+// @verifies REQ-0159
 #[tokio::test]
 async fn create_workout_maps_invalid_timestamp_database_errors_to_validation() {
     let _guard = test_lock().lock().await;
@@ -2641,6 +2659,7 @@ async fn create_workout_maps_invalid_timestamp_database_errors_to_validation() {
     );
 }
 
+// @verifies REQ-0160
 #[tokio::test]
 async fn create_workout_maps_missing_foreign_keys_to_not_found() {
     let _guard = test_lock().lock().await;
@@ -2671,6 +2690,7 @@ async fn create_workout_maps_missing_foreign_keys_to_not_found() {
     assert_eq!(body["message"], "A referenced record was not found");
 }
 
+// @verifies REQ-0205, REQ-0264
 #[tokio::test]
 async fn create_workout_validation_ignores_foreign_user_plan_rows() {
     let _guard = test_lock().lock().await;
@@ -2723,6 +2743,8 @@ async fn create_workout_validation_ignores_foreign_user_plan_rows() {
     );
 }
 
+// @verifies REQ-0257
+// @verifies REQ-0108
 #[tokio::test]
 async fn list_workouts_returns_user_scoped_completed_recency_order_and_duration_minutes() {
     let _guard = test_lock().lock().await;
@@ -2867,6 +2889,7 @@ async fn list_workouts_returns_user_scoped_completed_recency_order_and_duration_
     assert!(rows[0]["training_plan_name"].is_string());
 }
 
+// @verifies REQ-0261
 #[tokio::test]
 async fn get_workout_progress_returns_user_scoped_30_day_scores_and_tones() {
     let _guard = test_lock().lock().await;
@@ -3008,6 +3031,7 @@ async fn get_workout_progress_returns_user_scoped_30_day_scores_and_tones() {
     assert_eq!(rows[3]["progress_tone"], json!("RED"));
 }
 
+// @verifies REQ-0263
 #[tokio::test]
 async fn get_workout_exercises_performance_groups_rows_and_station_tie_break_are_deterministic() {
     let _guard = test_lock().lock().await;
@@ -3145,6 +3169,7 @@ async fn get_workout_exercises_performance_groups_rows_and_station_tie_break_are
     assert!(gray_row["selected_station_average_score_30d"].is_null());
 }
 
+// @verifies REQ-0263
 #[tokio::test]
 async fn get_workout_exercises_performance_prefers_higher_scored_sample_count_over_recency() {
     let _guard = test_lock().lock().await;
@@ -3228,6 +3253,7 @@ async fn get_workout_exercises_performance_prefers_higher_scored_sample_count_ov
     assert_eq!(row["variant_session_count_30d"], json!(5));
 }
 
+// @verifies REQ-0263
 #[tokio::test]
 async fn get_workout_exercises_performance_counts_in_window_scores_after_out_of_window_predecessor()
 {
@@ -3462,6 +3488,7 @@ async fn get_workout_detail_returns_contract_shape_with_ordered_exercises_and_se
     assert_eq!(exercise_two_sets[1]["set_side"], json!("RIGHT"));
 }
 
+// @verifies REQ-0260
 #[tokio::test]
 async fn get_workout_detail_returns_not_found_for_inaccessible_workout() {
     let _guard = test_lock().lock().await;
@@ -3521,6 +3548,8 @@ async fn get_workout_detail_returns_not_found_for_inaccessible_workout() {
     assert_eq!(body["message"], json!("Workout not found"));
 }
 
+// @verifies REQ-0209, REQ-0210
+// @verifies REQ-0210
 #[tokio::test]
 async fn create_active_workout_returns_missing_exercise_context_when_gym_is_unrealizable() {
     let _guard = test_lock().lock().await;
@@ -3575,6 +3604,7 @@ async fn create_active_workout_returns_missing_exercise_context_when_gym_is_unre
     );
 }
 
+// @verifies REQ-0235, REQ-0233
 #[tokio::test]
 async fn skipped_exercise_state_persists_and_restores_on_resume() {
     let _guard = test_lock().lock().await;
@@ -3670,6 +3700,7 @@ async fn skipped_exercise_state_persists_and_restores_on_resume() {
     );
 }
 
+// @verifies REQ-0243, REQ-0265
 #[tokio::test]
 async fn unilateral_left_progress_update_can_advance_while_preserving_missing_right_side() {
     let _guard = test_lock().lock().await;
@@ -3793,6 +3824,7 @@ async fn unilateral_left_progress_update_can_advance_while_preserving_missing_ri
     );
 }
 
+// @verifies REQ-0242
 #[tokio::test]
 async fn active_workout_secs_variant_serializes_repetition_kind_and_value() {
     let _guard = test_lock().lock().await;
@@ -3907,6 +3939,7 @@ async fn active_workout_secs_variant_serializes_repetition_kind_and_value() {
     );
 }
 
+// @verifies REQ-0369
 #[tokio::test]
 async fn configurator_exercise_variant_compatibility_routes_reconcile_complete_station_selection() {
     let _guard = test_lock().lock().await;

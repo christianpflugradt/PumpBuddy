@@ -137,6 +137,7 @@ async fn make_seed_auth_cookie(pool: &PgPool) -> String {
 // Route-level tests for workouts and active-workout were relocated to
 // `backend/tests/api_workouts.rs` to align tests with feature ownership.
 
+// @verifies REQ-0166
 #[tokio::test]
 async fn about_metadata_returns_build_and_legal_metadata_fields() {
     let _guard = test_lock().lock().await;
@@ -175,6 +176,8 @@ async fn about_metadata_returns_build_and_legal_metadata_fields() {
     assert_eq!(build_timestamp.len(), "1970-01-01 00:00 UTC".len());
 }
 
+// @verifies REQ-0108, REQ-0154, REQ-0164
+// @verifies REQ-0345, REQ-0344, REQ-0342
 #[tokio::test]
 async fn exercise_configurator_routes_enforce_user_parent_and_lifecycle_rules() {
     let _guard = test_lock().lock().await;
@@ -387,6 +390,7 @@ async fn exercise_configurator_routes_enforce_user_parent_and_lifecycle_rules() 
     assert_eq!(active_exercise_delete_status, StatusCode::CONFLICT);
 }
 
+// @verifies REQ-0383, REQ-0384
 #[tokio::test]
 async fn training_plan_detail_and_options_routes_expose_separate_projections() {
     let _guard = test_lock().lock().await;
@@ -610,6 +614,7 @@ async fn training_plan_detail_and_options_routes_expose_separate_projections() {
     );
 }
 
+// @verifies REQ-0164, REQ-0377, REQ-0379, REQ-0387
 #[tokio::test]
 async fn training_plan_save_applies_guidance_for_a_newly_added_variant() {
     let _guard = test_lock().lock().await;

@@ -202,6 +202,7 @@ async fn create_workout_persists_one_set_per_exercise_with_placeholder_nulls() {
     }));
 }
 
+// @verifies REQ-0462
 #[tokio::test]
 async fn free_mode_workout_persists_null_gym_and_remains_readable() {
     let _guard = test_lock().lock().await;
@@ -284,6 +285,7 @@ async fn free_mode_workout_persists_null_gym_and_remains_readable() {
     assert_eq!(summary.gym_name, None);
 }
 
+// @verifies REQ-0463
 #[tokio::test]
 async fn create_workout_tolerates_malformed_optional_selection_uuids() {
     let _guard = test_lock().lock().await;
@@ -420,6 +422,7 @@ async fn free_mode_active_workout_persists_null_gym_and_can_resume() {
     );
 }
 
+// @verifies REQ-0242
 #[tokio::test]
 async fn active_workout_persistence_supports_resume_and_completion() {
     let _guard = test_lock().lock().await;

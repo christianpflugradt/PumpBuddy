@@ -757,3 +757,6 @@ fn serialize_side_menu_middle_click_counts(counts: &SideMenuMiddleClickCounts) -
         counts.progress, counts.history, counts.exercises, counts.training_plans, counts.gyms
     )
 }
+
+#[cfg(test)]
+mod tests;

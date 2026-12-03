@@ -13,6 +13,7 @@ fn plan_definition(exercises: Vec<(&str, Vec<&str>)>) -> pumpbuddy_backend::doma
     }
 }
 
+// @verifies REQ-0423, REQ-0424, REQ-0426, REQ-0376
 #[tokio::test]
 async fn training_plan_guidance_is_live_sparse_and_excluded_from_versions() {
     let _guard = test_lock().lock().await;
@@ -166,6 +167,7 @@ async fn training_plan_guidance_is_live_sparse_and_excluded_from_versions() {
     assert!(matches!(rejected, Err(PersistenceError::Conflict(_))));
 }
 
+// @verifies REQ-0425
 #[tokio::test]
 async fn training_plan_guidance_rejects_invalid_values_before_persistence() {
     let _guard = test_lock().lock().await;
@@ -214,6 +216,7 @@ async fn training_plan_guidance_rejects_invalid_values_before_persistence() {
     }
 }
 
+// @verifies REQ-0421
 #[tokio::test]
 async fn reordered_training_plan_save_creates_an_immutable_ordered_version() {
     let _guard = test_lock().lock().await;

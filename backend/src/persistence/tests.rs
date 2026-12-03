@@ -352,6 +352,7 @@ async fn create_workout_round_trip_hydrates_sets() {
 // basic in-memory semantics so unit/module tests remain fast and do not depend
 // on a live Postgres instance.
 
+// @verifies REQ-0438
 #[test]
 fn regression_guard_blocks_dev_user_fallback_entrypoints() {
     let manifest_dir = std::env::var("CARGO_MANIFEST_DIR")
@@ -396,5 +397,53 @@ fn regression_guard_blocks_dev_user_fallback_entrypoints() {
             !source.contains(signature),
             "non-user-scoped persistence entrypoint reintroduced: {signature}",
         );
+    }
+}
+
+// @verifies REQ-0481
+#[test]
+fn backend_uses_sqlx_and_declares_no_orm_dependency() {
+    let manifest_path = PathBuf::from(
+        std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR should be available"),
+    )
+    .join("Cargo.toml");
+    let manifest = std::fs::read_to_string(&manifest_path)
+        .unwrap_or_else(|error| panic!("failed to read {}: {error}", manifest_path.display()));
+
+    assert!(manifest.lines().any(|line| line.starts_with("sqlx = ")));
+    for orm in ["diesel", "sea-orm", "sea_orm", "rbatis", "toasty"] {
+        assert!(
+            !manifest
+                .lines()
+                .any(|line| line.trim_start().starts_with(orm)),
+            "ORM dependency declared: {orm}"
+        );
+    }
+}
+
+// @verifies REQ-0482
+#[test]
+fn persistence_sources_do_not_reference_the_http_layer() {
+    let directory = PathBuf::from(
+        std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR should be available"),
+    )
+    .join("src/persistence");
+    let forbidden = [["crate::", "api"].concat(), ["ax", "um"].concat()];
+
+    for entry in std::fs::read_dir(&directory).expect("persistence directory should be readable") {
+        let path = entry.expect("directory entry should be readable").path();
+        if path.extension().is_none_or(|extension| extension != "rs")
+            || path.file_name().is_some_and(|name| name == "tests.rs")
+        {
+            continue;
+        }
+        let source = std::fs::read_to_string(&path).expect("source should be readable");
+        for pattern in &forbidden {
+            assert!(
+                !source.contains(pattern.as_str()),
+                "{} references {pattern}",
+                path.display()
+            );
+        }
     }
 }

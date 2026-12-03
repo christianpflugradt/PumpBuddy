@@ -1,3 +1,4 @@
+// @verifies REQ-0422
 #[tokio::test]
 async fn active_workout_update_and_completion_remain_immutable_when_newer_plan_version_exists() {
     let _guard = test_lock().lock().await;
@@ -105,6 +106,7 @@ async fn active_workout_update_and_completion_remain_immutable_when_newer_plan_v
     assert_eq!(version_after_completion, initial_version);
 }
 
+// @verifies REQ-0464
 #[tokio::test]
 async fn active_workout_progress_does_not_autocomplete_current_exercise_or_delete_omitted_rows() {
     let _guard = test_lock().lock().await;
@@ -202,6 +204,7 @@ async fn active_workout_progress_does_not_autocomplete_current_exercise_or_delet
     );
 }
 
+// @verifies REQ-0465
 #[tokio::test]
 async fn reopening_previous_exercise_clears_and_rewrites_exercise_completion_timestamp() {
     let _guard = test_lock().lock().await;
@@ -330,6 +333,7 @@ async fn reopening_previous_exercise_clears_and_rewrites_exercise_completion_tim
     );
 }
 
+// @verifies REQ-0469
 #[tokio::test]
 async fn active_workout_completion_writes_deterministic_performance_scores_only_on_completion() {
     let _guard = test_lock().lock().await;
@@ -550,6 +554,7 @@ async fn active_workout_completion_writes_deterministic_performance_scores_only_
     assert_eq!(scores_by_position.get(&4), Some(&Some(75))); // total secs
 }
 
+// @verifies REQ-0470
 #[tokio::test]
 async fn historical_baseline_lookup_uses_variant_and_station_keys_and_returns_max_value() {
     let _guard = test_lock().lock().await;
@@ -661,6 +666,7 @@ async fn historical_baseline_lookup_uses_variant_and_station_keys_and_returns_ma
     );
 }
 
+// @verifies REQ-0471
 #[tokio::test]
 async fn historical_baseline_lookup_uses_inclusive_lower_and_exclusive_upper_time_bounds() {
     let _guard = test_lock().lock().await;
@@ -740,6 +746,7 @@ async fn historical_baseline_lookup_uses_inclusive_lower_and_exclusive_upper_tim
     );
 }
 
+// @verifies REQ-0472
 #[tokio::test]
 async fn historical_baseline_lookup_falls_back_to_180_days_when_30_day_history_is_missing() {
     let _guard = test_lock().lock().await;
@@ -805,6 +812,7 @@ async fn historical_baseline_lookup_falls_back_to_180_days_when_30_day_history_i
     );
 }
 
+// @verifies REQ-0258
 #[tokio::test]
 async fn workout_summary_progress_uses_clamped_average_and_strict_majority_coverage() {
     let _guard = test_lock().lock().await;
@@ -884,6 +892,7 @@ async fn workout_summary_progress_uses_clamped_average_and_strict_majority_cover
     );
 }
 
+// @verifies REQ-0258
 #[tokio::test]
 async fn workout_summary_progress_uses_180_day_baseline_fallback_after_long_pause() {
     let _guard = test_lock().lock().await;
@@ -1072,6 +1081,7 @@ async fn active_workout_selection_consistency_persists_through_completion_histor
     );
 }
 
+// @verifies REQ-0466
 #[tokio::test]
 async fn completing_new_exercise_preserves_existing_completed_timestamps_for_other_rows() {
     let _guard = test_lock().lock().await;
@@ -1223,6 +1233,7 @@ async fn completing_new_exercise_preserves_existing_completed_timestamps_for_oth
     );
 }
 
+// @verifies REQ-0242, REQ-0266
 #[tokio::test]
 async fn active_workout_response_includes_completed_set_history_and_backend_suggestions() {
     let _guard = test_lock().lock().await;
@@ -1319,6 +1330,8 @@ async fn active_workout_response_includes_completed_set_history_and_backend_sugg
     assert_eq!(fallback_suggestion.suggested_set.repetition_value, Some(10));
 }
 
+// @verifies REQ-0242
+// @verifies REQ-0245
 #[tokio::test]
 async fn active_workout_persistence_keeps_unilateral_sides_distinct_and_bilateral_stable() {
     let _guard = test_lock().lock().await;

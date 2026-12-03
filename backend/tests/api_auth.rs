@@ -178,6 +178,7 @@ async fn password_change_attempt_key_for_login(pool: &PgPool, login: &str) -> St
     format!("password_change:{user_id}")
 }
 
+// @verifies REQ-0110
 #[tokio::test]
 async fn auth_login_accepts_login_and_password() {
     let _guard = test_lock().lock().await;
@@ -213,6 +214,7 @@ async fn auth_login_accepts_login_and_password() {
     assert_eq!(payload["authenticated"], json!(true));
 }
 
+// @verifies REQ-0115, REQ-0303
 #[tokio::test]
 async fn auth_login_rejects_blank_login_even_when_bootstrap_secret_exists() {
     let _guard = test_lock().lock().await;
@@ -247,6 +249,7 @@ async fn auth_login_rejects_blank_login_even_when_bootstrap_secret_exists() {
     assert!(body.is_empty(), "blank login should keep generic 401 body");
 }
 
+// @verifies REQ-0102, REQ-0109, REQ-0115
 #[tokio::test]
 async fn auth_and_protected_unauthorized_responses_use_empty_401_bodies() {
     let _guard = test_lock().lock().await;
@@ -324,6 +327,8 @@ async fn auth_and_protected_unauthorized_responses_use_empty_401_bodies() {
     assert_eq!(protected_body, [] as [u8; 0]);
 }
 
+// @verifies REQ-0115
+// @verifies REQ-0311
 #[tokio::test]
 async fn auth_login_throttles_repeated_failed_attempts_and_keeps_401_generic() {
     let _guard = test_lock().lock().await;
@@ -391,6 +396,7 @@ async fn auth_login_throttles_repeated_failed_attempts_and_keeps_401_generic() {
     assert!(principal_blocked_until.is_some());
 }
 
+// @verifies REQ-0313
 #[tokio::test]
 async fn auth_login_success_resets_login_failure_state() {
     let _guard = test_lock().lock().await;
@@ -486,6 +492,7 @@ async fn auth_login_success_resets_login_failure_state() {
     assert_eq!(principal_failures, 1);
 }
 
+// @verifies REQ-0315
 #[tokio::test]
 async fn auth_login_does_not_throttle_valid_principal_after_unknown_login_spray() {
     let _guard = test_lock().lock().await;
@@ -551,6 +558,8 @@ async fn auth_login_does_not_throttle_valid_principal_after_unknown_login_spray(
     assert_eq!(target_attempt_rows, 0);
 }
 
+// @verifies REQ-0314
+// @verifies REQ-0314
 #[tokio::test]
 async fn auth_login_ignores_public_forwarding_headers_without_ip_attempt_rows() {
     let _guard = test_lock().lock().await;
@@ -621,6 +630,8 @@ async fn auth_login_ignores_public_forwarding_headers_without_ip_attempt_rows() 
     assert_eq!(spoofed_rows, 0);
 }
 
+// @verifies REQ-0107, REQ-0110, REQ-0112
+// @verifies REQ-0319, REQ-0403, REQ-0322
 #[tokio::test]
 async fn auth_logout_revokes_active_session_and_prevents_reuse() {
     let _guard = test_lock().lock().await;
@@ -714,6 +725,8 @@ async fn auth_logout_revokes_active_session_and_prevents_reuse() {
     assert_eq!(session_body, [] as [u8; 0]);
 }
 
+// @verifies REQ-0121
+// @verifies REQ-0317, REQ-0330
 #[tokio::test]
 async fn auth_session_patch_persists_display_name_update() {
     let _guard = test_lock().lock().await;
@@ -816,6 +829,8 @@ async fn auth_session_patch_persists_display_name_update() {
     assert_eq!(persisted_favorite_gym_id, favorite_gym_id);
 }
 
+// @verifies REQ-0121
+// @verifies REQ-0409, REQ-0328
 #[tokio::test]
 async fn auth_session_patch_clears_favorite_gym_preference() {
     let _guard = test_lock().lock().await;
@@ -884,6 +899,8 @@ async fn auth_session_patch_clears_favorite_gym_preference() {
     assert_eq!(preference_count, 0);
 }
 
+// @verifies REQ-0122
+// @verifies REQ-0327
 #[tokio::test]
 async fn auth_session_patch_rejects_foreign_favorite_gym_preference() {
     let _guard = test_lock().lock().await;
@@ -958,6 +975,8 @@ async fn auth_session_patch_rejects_foreign_favorite_gym_preference() {
     assert_eq!(persisted_favorite_gym_id, owned_gym_id);
 }
 
+// @verifies REQ-0120
+// @verifies REQ-0317, REQ-0409
 #[tokio::test]
 async fn auth_session_get_returns_favorite_gym_preference() {
     let _guard = test_lock().lock().await;
@@ -1027,6 +1046,7 @@ async fn auth_session_get_returns_favorite_gym_preference() {
     assert_eq!(payload["user"]["max_load_kg"], json!(200.0));
 }
 
+// @verifies REQ-0332
 #[tokio::test]
 async fn auth_session_get_returns_side_menu_middle_click_counts_with_malformed_fallback() {
     let _guard = test_lock().lock().await;
@@ -1158,6 +1178,8 @@ async fn auth_session_get_returns_side_menu_middle_click_counts_with_malformed_f
     );
 }
 
+// @verifies REQ-0123
+// @verifies REQ-0123
 #[tokio::test]
 async fn auth_session_side_menu_increment_persists_per_user_counts() {
     let _guard = test_lock().lock().await;
@@ -1322,6 +1344,7 @@ async fn auth_session_side_menu_increment_persists_per_user_counts() {
     assert_eq!(persisted_payload["gyms"], json!(1));
 }
 
+// @verifies REQ-0330, REQ-0329
 #[tokio::test]
 async fn auth_session_patch_persists_max_load_kg_update() {
     let _guard = test_lock().lock().await;
@@ -1399,6 +1422,7 @@ async fn auth_session_patch_persists_max_load_kg_update() {
     assert_eq!(persisted_max_load, "250");
 }
 
+// @verifies REQ-0122, REQ-0326
 #[tokio::test]
 async fn auth_session_patch_rejects_invalid_favorite_gym_uuid() {
     let _guard = test_lock().lock().await;
@@ -1461,6 +1485,7 @@ async fn auth_session_patch_rejects_invalid_favorite_gym_uuid() {
     );
 }
 
+// @verifies REQ-0122, REQ-0329
 #[tokio::test]
 async fn auth_session_patch_rejects_out_of_range_max_load_kg_bounds() {
     let _guard = test_lock().lock().await;
@@ -1548,6 +1573,7 @@ async fn auth_session_patch_rejects_out_of_range_max_load_kg_bounds() {
     );
 }
 
+// @verifies REQ-0114, REQ-0334, REQ-0338
 #[tokio::test]
 async fn auth_password_post_accepts_new_password_with_exactly_8_characters() {
     let _guard = test_lock().lock().await;
@@ -1701,6 +1727,8 @@ async fn auth_password_post_accepts_new_password_with_exactly_8_characters() {
     );
 }
 
+// @verifies REQ-0114
+// @verifies REQ-0319, REQ-0339
 #[tokio::test]
 async fn auth_password_post_revokes_all_existing_sessions_after_successful_rotation() {
     let _guard = test_lock().lock().await;
@@ -1790,6 +1818,7 @@ async fn auth_password_post_revokes_all_existing_sessions_after_successful_rotat
     assert_eq!(revoked_count, 2);
 }
 
+// @verifies REQ-0334
 #[tokio::test]
 async fn auth_password_post_rejects_new_password_shorter_than_8_characters() {
     let _guard = test_lock().lock().await;
@@ -1875,6 +1904,7 @@ async fn auth_password_post_rejects_new_password_shorter_than_8_characters() {
     assert_eq!(revoked_count, 0);
 }
 
+// @verifies REQ-0118, REQ-0337
 #[tokio::test]
 async fn auth_password_post_throttles_repeated_wrong_current_passwords_with_generic_conflict() {
     let _guard = test_lock().lock().await;
@@ -1981,6 +2011,7 @@ async fn auth_password_post_throttles_repeated_wrong_current_passwords_with_gene
     assert_eq!(active_count, 1);
 }
 
+// @verifies REQ-0118, REQ-0336
 #[tokio::test]
 async fn auth_password_post_rejects_wrong_current_password_with_conflict() {
     let _guard = test_lock().lock().await;

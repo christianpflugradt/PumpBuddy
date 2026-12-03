@@ -41,3 +41,6 @@ pub(crate) fn log_business_warning(event: &str, fields: &[(&str, String)]) {
 
     eprintln!("{line}");
 }
+
+#[cfg(test)]
+mod tests;

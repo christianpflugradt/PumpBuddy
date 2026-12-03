@@ -8,6 +8,7 @@ fn assert_foreign_key_violation(error: sqlx::Error, constraint: &str) {
     }
 }
 
+// @verifies REQ-0444
 #[tokio::test]
 async fn exercise_and_variant_lifecycle_statuses_are_constrained_and_default_to_active() {
     let _guard = test_lock().lock().await;
@@ -208,6 +209,7 @@ async fn insert_user_b_workout_fixture(pool: &sqlx::PgPool) {
     .expect("user B workout fixture should insert");
 }
 
+// @verifies REQ-0437
 #[tokio::test]
 async fn composite_user_ownership_constraints_reject_representative_cross_user_references() {
     let _guard = test_lock().lock().await;

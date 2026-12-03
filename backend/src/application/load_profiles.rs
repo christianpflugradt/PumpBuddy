@@ -185,3 +185,6 @@ fn validate_definition(
 
     Ok(())
 }
+
+#[cfg(test)]
+mod tests;

@@ -1,3 +1,4 @@
+// @verifies REQ-0202, REQ-0420
 #[tokio::test]
 async fn active_workout_create_update_complete_and_cancel_surface_durable_errors() {
     let _guard = test_lock().lock().await;
@@ -63,6 +64,7 @@ async fn active_workout_create_update_complete_and_cancel_surface_durable_errors
     }
 }
 
+// @verifies REQ-0417
 #[tokio::test]
 async fn active_workout_uniqueness_is_enforced_by_database_for_unfinished_rows() {
     let _guard = test_lock().lock().await;
@@ -139,6 +141,8 @@ async fn active_workout_uniqueness_is_enforced_by_database_for_unfinished_rows()
         .expect("completed workout should not block a new active workout");
 }
 
+// @verifies REQ-0239, REQ-0238
+// @verifies REQ-0239, REQ-0238
 #[tokio::test]
 async fn active_workout_cancellation_deletes_persisted_records_and_rejects_completed_workouts() {
     let _guard = test_lock().lock().await;

@@ -75,24 +75,4 @@ pub fn render_timestamp_utc(timestamp: &str) -> String {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::render_timestamp_utc;
-
-    #[test]
-    fn renders_rfc3339_timestamps_as_utc() {
-        let rendered = render_timestamp_utc("2026-04-14T08:42:30+02:00");
-        assert_eq!(rendered, "2026-04-14 06:42 UTC");
-    }
-
-    #[test]
-    fn renders_unix_epoch_seconds_as_utc() {
-        let rendered = render_timestamp_utc("1713076950");
-        assert_eq!(rendered, "2024-04-14 06:42 UTC");
-    }
-
-    #[test]
-    fn preserves_already_formatted_utc_timestamps() {
-        let rendered = render_timestamp_utc("2026-04-14 06:42 UTC");
-        assert_eq!(rendered, "2026-04-14 06:42 UTC");
-    }
-}
+mod tests;

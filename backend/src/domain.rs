@@ -827,3 +827,6 @@ pub fn normalize_repetition_kind(kind: Option<&str>) -> &'static str {
 fn has_value(value: Option<&str>) -> bool {
     value.is_some_and(|candidate| !candidate.trim().is_empty())
 }
+
+#[cfg(test)]
+mod tests;

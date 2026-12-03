@@ -102,47 +102,4 @@ pub fn tone_rank(tone: &str) -> i32 {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::{
-        MIN_SCORED_ENTRIES_FOR_TONE_CLASSIFICATION, PerformanceAvailability,
-        PerformanceToneCategory, classify_average, classify_average_with_scored_entry_gate,
-    };
-
-    #[test]
-    fn classify_average_marks_none_as_not_enough_data_gray() {
-        let classification = classify_average(None);
-        assert_eq!(
-            classification.availability,
-            PerformanceAvailability::NotEnoughData
-        );
-        assert_eq!(classification.tone, PerformanceToneCategory::Gray);
-    }
-
-    #[test]
-    fn classify_average_uses_expected_threshold_boundaries() {
-        let red = classify_average(Some(0.949_999_99));
-        let yellow_at_lower = classify_average(Some(0.95));
-        let yellow_at_upper = classify_average(Some(1.03));
-        let green = classify_average(Some(1.030_000_01));
-
-        assert_eq!(red.tone, PerformanceToneCategory::Red);
-        assert_eq!(yellow_at_lower.tone, PerformanceToneCategory::Yellow);
-        assert_eq!(yellow_at_upper.tone, PerformanceToneCategory::Yellow);
-        assert_eq!(green.tone, PerformanceToneCategory::Green);
-    }
-
-    #[test]
-    fn scored_entry_gate_overrides_average_when_under_minimum() {
-        let classification = classify_average_with_scored_entry_gate(
-            Some(1.2),
-            MIN_SCORED_ENTRIES_FOR_TONE_CLASSIFICATION - 1,
-            MIN_SCORED_ENTRIES_FOR_TONE_CLASSIFICATION,
-        );
-
-        assert_eq!(
-            classification.availability,
-            PerformanceAvailability::NotEnoughData
-        );
-        assert_eq!(classification.tone, PerformanceToneCategory::Gray);
-    }
-}
+mod tests;

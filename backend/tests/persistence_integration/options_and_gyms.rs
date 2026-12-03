@@ -54,6 +54,7 @@ fn assert_load_profile_name_unique_violation(error: sqlx::Error) {
     }
 }
 
+// @verifies REQ-0444
 #[tokio::test]
 async fn equipment_station_lifecycle_status_is_constrained_and_defaults_to_active() {
     let _guard = test_lock().lock().await;
@@ -121,6 +122,7 @@ async fn equipment_station_lifecycle_status_is_constrained_and_defaults_to_activ
     }
 }
 
+// @verifies REQ-0359, REQ-0348, REQ-0362
 #[tokio::test]
 async fn gym_lifecycle_writes_preserve_status_and_user_scope() {
     let _guard = test_lock().lock().await;
@@ -277,6 +279,7 @@ async fn gym_lifecycle_writes_preserve_status_and_user_scope() {
     ));
 }
 
+// @verifies REQ-0428
 #[tokio::test]
 async fn option_read_path_uses_enabled_variant_station_compatibility_for_realizability() {
     let _guard = test_lock().lock().await;
@@ -351,6 +354,7 @@ async fn option_read_path_uses_enabled_variant_station_compatibility_for_realiza
         .all(|option| { option.station_id.as_deref() != Some(disabled_station_id) }));
 }
 
+// @verifies REQ-0449
 #[tokio::test]
 async fn load_profile_definition_shape_checks_reject_fixed_list_values_empty_and_formula_step_non_positive(
 ) {
@@ -386,6 +390,7 @@ async fn load_profile_definition_shape_checks_reject_fixed_list_values_empty_and
     }
 }
 
+// @verifies REQ-0348
 #[tokio::test]
 async fn load_profile_name_uniqueness_is_normalized_per_user_in_persistence() {
     let _guard = test_lock().lock().await;
@@ -457,6 +462,7 @@ async fn training_plan_option_summaries_are_definition_derived_and_deterministic
     }
 }
 
+// @verifies REQ-0429
 #[tokio::test]
 async fn option_read_path_includes_stationless_options_for_configured_gym_realizability() {
     let _guard = test_lock().lock().await;
@@ -512,6 +518,7 @@ async fn training_plan_option_summaries_for_user_match_seeded_defaults() {
     assert_eq!(actual, expected);
 }
 
+// @verifies REQ-0430
 #[tokio::test]
 async fn training_plan_option_summaries_for_user_clamp_profile_loads_to_configured_max() {
     let _guard = test_lock().lock().await;
@@ -780,6 +787,7 @@ async fn gyms_read_path_returns_seeded_summaries_in_stable_order() {
     assert_eq!(gyms[0].id, "50000000-0000-0000-0000-000000000001");
 }
 
+// @verifies REQ-0363
 #[tokio::test]
 async fn gym_summaries_include_metadata_and_favorite_first_ordering() {
     let _guard = test_lock().lock().await;
@@ -836,6 +844,7 @@ async fn gym_summaries_include_metadata_and_favorite_first_ordering() {
     assert_eq!(gyms[1].last_visited_at, None);
 }
 
+// @verifies REQ-0362
 #[tokio::test]
 async fn gyms_read_path_for_user_excludes_foreign_user_rows() {
     let _guard = test_lock().lock().await;
@@ -865,6 +874,7 @@ async fn gyms_read_path_for_user_excludes_foreign_user_rows() {
         .all(|gym| gym.id != "5f000000-0000-0000-0000-000000000001"));
 }
 
+// @verifies REQ-0434
 #[tokio::test]
 async fn gym_detail_projection_groups_sorted_station_suitability() {
     let _guard = test_lock().lock().await;
@@ -947,6 +957,7 @@ async fn gym_detail_projection_groups_sorted_station_suitability() {
     );
 }
 
+// @verifies REQ-0434
 #[tokio::test]
 async fn gym_detail_projection_excludes_disabled_compatibility() {
     let _guard = test_lock().lock().await;
@@ -1108,6 +1119,7 @@ async fn station_detail_projection_expands_load_profiles_and_groups_sorted_varia
     );
 }
 
+// @verifies REQ-0435
 #[tokio::test]
 async fn station_detail_projection_uses_user_max_load_preference_for_formula_profile() {
     let _guard = test_lock().lock().await;
@@ -1148,6 +1160,7 @@ async fn station_detail_projection_uses_user_max_load_preference_for_formula_pro
     assert!(expanded_loads.iter().all(|load| *load <= 375.0 + 1e-9));
 }
 
+// @verifies REQ-0362
 #[tokio::test]
 async fn station_detail_projection_excludes_disabled_compatibility_and_scopes_access() {
     let _guard = test_lock().lock().await;
@@ -1255,6 +1268,7 @@ async fn station_detail_projection_excludes_disabled_compatibility_and_scopes_ac
     assert!(visible_for_owner.is_some());
 }
 
+// @verifies REQ-0362, REQ-0480
 #[tokio::test]
 async fn station_profile_load_lookup_for_user_excludes_foreign_user_station() {
     let _guard = test_lock().lock().await;
@@ -1312,6 +1326,7 @@ async fn station_profile_load_lookup_for_user_excludes_foreign_user_station() {
     assert_eq!(visible_for_owner, vec![7.5, 10.0]);
 }
 
+// @verifies REQ-0369
 #[tokio::test]
 async fn configurator_station_compatibilities_reconcile_complete_selection_atomically() {
     let _guard = test_lock().lock().await;
@@ -1471,4 +1486,19 @@ async fn configurator_station_compatibilities_reconcile_complete_selection_atomi
         .await
         .expect("foreign lookup should succeed")
         .is_none());
+}
+
+// @verifies REQ-0353
+#[tokio::test]
+async fn active_load_profiles_cannot_be_deleted() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let repository = DomainRepository::new(db.pool.clone());
+
+    assert!(matches!(
+        repository
+            .delete_load_profile_for_user("40000000-0000-0000-0000-000000000001", DEV_USER_ID)
+            .await,
+        Err(PersistenceError::Conflict(message)) if message == "Only draft load profiles can be deleted"
+    ));
 }
