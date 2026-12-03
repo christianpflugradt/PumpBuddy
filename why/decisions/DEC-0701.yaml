@@ -1,0 +1,7 @@
+id: DEC-0701
+name: Lit templates for the exercise screen
+context: The exercise screen is updated on every state change, and rebuilt controls lose focus, picker scroll and taps on
+  iOS.
+decision: 'Render the exercise screen with standalone lit-html templates so that updates patch the existing DOM; this is
+  an approved pilot for this screen only (issue #418).'
+rationale: Existing controls, open pickers and scroll positions survive state updates.

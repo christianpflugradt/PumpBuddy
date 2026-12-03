@@ -1,0 +1,5 @@
+id: DEC-0907
+name: Compatibility selections saved as one set
+context: Variant and station compatibilities are edited by toggling many options in a picker.
+decision: The pickers stage toggles locally and send the complete selection once on Save.
+rationale: The stored compatibility set changes only when the user confirms it.

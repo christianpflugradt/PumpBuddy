@@ -2,31 +2,116 @@ id: COMP-0009
 name: Configurator UI
 purpose: Let the user create and edit exercises, gyms, stations, load profiles and training plans.
 scope:
-  - Provide list and editor screens for each catalog entity.
-  - Guard against leaving with unsaved changes.
+- Provide list and editor screens for each catalog entity.
+- Guard against leaving with unsaved changes.
 out_of_scope:
-  - description: Persisting and validating catalog data.
-    owner: COMP-0002
+- description: Persisting and validating catalog data.
+  owner: COMP-0002
 must_not:
-  - Do not save invalid input silently.
-  - Do not bypass the exit guard.
+- Do not save invalid input silently.
+- Do not bypass the exit guard.
 files:
-  - renderer/src/modal-focus.ts
-  - renderer/src/pb-configurator-exercise-editor-screen.ts
-  - renderer/src/pb-configurator-exercise-variant-editor-screen.ts
-  - renderer/src/pb-configurator-exercises-screen.ts
-  - renderer/src/pb-configurator-exit-guard.ts
-  - renderer/src/pb-configurator-gym-editor-screen.ts
-  - renderer/src/pb-configurator-gyms-screen.ts
-  - renderer/src/pb-configurator-header.ts
-  - renderer/src/pb-configurator-load-profile-editor-screen.ts
-  - renderer/src/pb-configurator-load-profiles-screen.ts
-  - renderer/src/pb-configurator-overview-screen.ts
-  - renderer/src/pb-configurator-station-editor-screen.ts
-  - renderer/src/pb-configurator-status.ts
-  - renderer/src/pb-configurator-training-plan-editor-screen.ts
-  - renderer/src/pb-configurator-training-plans-screen.ts
-  - renderer/src/text-input-binding.ts
+- renderer/src/modal-focus.ts
+- renderer/src/pb-configurator-exercise-editor-screen.ts
+- renderer/src/pb-configurator-exercise-variant-editor-screen.ts
+- renderer/src/pb-configurator-exercises-screen.ts
+- renderer/src/pb-configurator-exit-guard.ts
+- renderer/src/pb-configurator-gym-editor-screen.ts
+- renderer/src/pb-configurator-gyms-screen.ts
+- renderer/src/pb-configurator-header.ts
+- renderer/src/pb-configurator-load-profile-editor-screen.ts
+- renderer/src/pb-configurator-load-profiles-screen.ts
+- renderer/src/pb-configurator-overview-screen.ts
+- renderer/src/pb-configurator-station-editor-screen.ts
+- renderer/src/pb-configurator-status.ts
+- renderer/src/pb-configurator-training-plan-editor-screen.ts
+- renderer/src/pb-configurator-training-plans-screen.ts
+- renderer/src/text-input-binding.ts
 depends_on:
-  - COMP-0006
-  - COMP-0010
+- COMP-0006
+- COMP-0010
+requirements:
+- REQ-0901
+- REQ-0902
+- REQ-0903
+- REQ-0904
+- REQ-0905
+- REQ-0906
+- REQ-0908
+- REQ-0909
+- REQ-0910
+- REQ-0911
+- REQ-0912
+- REQ-0913
+- REQ-0914
+- REQ-0915
+- REQ-0916
+- REQ-0917
+- REQ-0918
+- REQ-0919
+- REQ-0920
+- REQ-0921
+- REQ-0922
+- REQ-0923
+- REQ-0924
+- REQ-0925
+- REQ-0926
+- REQ-0927
+- REQ-0928
+- REQ-0929
+- REQ-0930
+- REQ-0931
+- REQ-0932
+- REQ-0933
+- REQ-0934
+- REQ-0935
+- REQ-0936
+- REQ-0937
+- REQ-0938
+- REQ-0939
+- REQ-0940
+- REQ-0941
+- REQ-0942
+- REQ-0943
+- REQ-0944
+- REQ-0945
+- REQ-0946
+- REQ-0947
+- REQ-0948
+- REQ-0949
+- REQ-0950
+- REQ-0951
+- REQ-0952
+- REQ-0953
+- REQ-0954
+- REQ-0955
+- REQ-0956
+- REQ-0957
+- REQ-0958
+- REQ-0959
+- REQ-0960
+- REQ-0961
+- REQ-0962
+- REQ-0963
+- REQ-0964
+- REQ-0965
+- REQ-0966
+- REQ-0967
+- REQ-0968
+- REQ-0969
+- REQ-0970
+- REQ-0971
+- REQ-0972
+- REQ-0973
+- REQ-0974
+- REQ-0975
+- REQ-0976
+- REQ-0977
+- REQ-0978
+- REQ-0979
+- REQ-0980
+- REQ-0981
+- REQ-0982
+- REQ-0983
+- REQ-0984
+- REQ-0985

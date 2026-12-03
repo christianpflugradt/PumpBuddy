@@ -2,22 +2,97 @@ id: COMP-0010
 name: Workout model and API client
 purpose: Own the typed contract with the backend and the shared workout model and derivations.
 scope:
-  - Call the backend through the generated OpenAPI contract and validate responses.
-  - Own shared workout types and pure display derivations such as load, volume and set counts.
-  - Own persisted UI preferences.
+- Call the backend through the generated OpenAPI contract and validate responses.
+- Own shared workout types and pure display derivations such as load, volume and set counts.
+- Own persisted UI preferences.
 out_of_scope:
-  - description: Screen rendering.
-    owner: COMP-0006
+- description: Screen rendering.
+  owner: COMP-0006
 must_not:
-  - Do not render UI.
-  - Do not accept a response that violates the contract.
+- Do not render UI.
+- Do not accept a response that violates the contract.
 files:
-  - renderer/src/logical-set-count.ts
-  - renderer/src/openapi-contract.ts
-  - renderer/src/side-menu-preferences.ts
-  - renderer/src/workout-api.ts
-  - renderer/src/workout-contract.ts
-  - renderer/src/workout-load-display.ts
-  - renderer/src/workout-types.ts
-  - renderer/src/workout-volume.ts
+- renderer/src/logical-set-count.ts
+- renderer/src/openapi-contract.ts
+- renderer/src/side-menu-preferences.ts
+- renderer/src/workout-api.ts
+- renderer/src/workout-contract.ts
+- renderer/src/workout-load-display.ts
+- renderer/src/workout-types.ts
+- renderer/src/workout-volume.ts
 depends_on: []
+requirements:
+- REQ-1001
+- REQ-1002
+- REQ-1003
+- REQ-1004
+- REQ-1005
+- REQ-1006
+- REQ-1007
+- REQ-1008
+- REQ-1009
+- REQ-1010
+- REQ-1011
+- REQ-1012
+- REQ-1013
+- REQ-1014
+- REQ-1015
+- REQ-1016
+- REQ-1017
+- REQ-1018
+- REQ-1019
+- REQ-1020
+- REQ-1021
+- REQ-1022
+- REQ-1023
+- REQ-1024
+- REQ-1025
+- REQ-1026
+- REQ-1027
+- REQ-1028
+- REQ-1029
+- REQ-1030
+- REQ-1031
+- REQ-1032
+- REQ-1033
+- REQ-1034
+- REQ-1035
+- REQ-1036
+- REQ-1037
+- REQ-1038
+- REQ-1039
+- REQ-1040
+- REQ-1041
+- REQ-1042
+- REQ-1043
+- REQ-1044
+- REQ-1045
+- REQ-1046
+- REQ-1048
+- REQ-1049
+- REQ-1050
+- REQ-1051
+- REQ-1052
+- REQ-1053
+- REQ-1054
+- REQ-1055
+- REQ-1057
+- REQ-1058
+- REQ-1059
+- REQ-1060
+- REQ-1061
+- REQ-1062
+- REQ-1063
+- REQ-1064
+- REQ-1065
+- REQ-1066
+- REQ-1067
+- REQ-1069
+- REQ-1070
+- REQ-1071
+- REQ-1072
+- REQ-1073
+- REQ-1074
+- REQ-1075
+- REQ-1076
+- REQ-1077

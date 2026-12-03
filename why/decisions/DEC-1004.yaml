@@ -1,0 +1,7 @@
+id: DEC-1004
+name: Shared pure derivations
+context: Several screens show loads, logical set counts and volumes for both live and finished workouts.
+decision: Implement load formatting, logical set counting and volume as pure shared modules that cover live and history
+  data alike.
+rationale: A single implementation keeps every screen showing the same numbers, as the earlier fixes that centralized them
+  show.

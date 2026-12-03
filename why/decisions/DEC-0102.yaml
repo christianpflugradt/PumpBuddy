@@ -1,0 +1,7 @@
+id: DEC-0102
+name: Fail fast on unknown persisted enum values
+context: Persisted repetition, load-input and set-tracking values are translated to contract enums. Silently defaulting
+  an unknown value would show wrong data to the user.
+decision: Translate persisted enum values with strict helpers that return an error for any unknown value, and turn that
+  error into an internal error instead of a default.
+rationale: A corrupt or unexpected stored value is surfaced as a failure rather than shown as plausible but wrong data.

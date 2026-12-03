@@ -1,0 +1,8 @@
+id: DEC-0305
+name: Live plan guidance with confirmed override replacement
+context: Repetition ranges and target sets are advisory and change often, but replacing variant overrides blindly could
+  discard edits made elsewhere.
+decision: Store guidance per plan outside the immutable versions and apply it after the definition is saved. When overrides
+  exist, require the editor to submit the override count it saw, which must equal the stored count.
+rationale: Advisory values stay current without versions, and an editor cannot silently replace a set of overrides that
+  changed since it loaded them.

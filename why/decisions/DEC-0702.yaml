@@ -1,0 +1,6 @@
+id: DEC-0702
+name: Periodic updates patch in place
+context: A timer tick fires every second while the exercise screen is open.
+decision: Patch the text or attributes of the affected element on a tick instead of re-rendering the screen, and cover this
+  with a DOM identity test.
+rationale: A tick must not replace buttons the user is pressing.

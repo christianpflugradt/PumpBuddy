@@ -1,0 +1,7 @@
+id: DEC-0104
+name: Reverse proxy owns client address policy
+context: The backend is internal only and sits behind a reverse proxy that terminates TLS and sees the real client address.
+decision: The backend neither parses nor stores forwarded client address headers for login throttling; client identity,
+  rate limiting and bans belong to the external reverse proxy.
+rationale: A client cannot spoof throttling keys through headers, and the backend does not duplicate a policy the proxy
+  already enforces.

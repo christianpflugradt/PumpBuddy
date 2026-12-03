@@ -1,0 +1,6 @@
+id: DEC-0601
+name: Light-DOM web components with UI-action events
+context: The renderer is a thin single-page app; the tech stack forbids introducing a large frontend framework without approval.
+decision: Build screens as plain custom elements that render into the light DOM and report user intent through bubbling
+  pb-ui-action events carrying a data-ui-action name; the controller owns state and navigation.
+rationale: No framework is needed, styles and test queries stay simple, and screens contain no backend or navigation logic.

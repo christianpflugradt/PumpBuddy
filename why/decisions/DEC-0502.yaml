@@ -1,0 +1,5 @@
+id: DEC-0502
+name: Repetition kind REPS or SECS
+context: Counted and timed sets must be read differently.
+decision: Keep repetition kind as a closed vocabulary on variants and normalize anything but SECS to REPS.
+rationale: Every layer interprets repetition values the same way.

@@ -1,0 +1,6 @@
+id: DEC-0704
+name: Neutral Lower feedback
+context: Completion feedback compares a workout with history and cannot know the intent of the athlete.
+decision: Present Lower, Stable and Higher as a relative indicator with a neutral blue for Lower, green for Stable and gold
+  for Higher, and approved motivating copy.
+rationale: Lower must not read as failure, and Higher must not become the expected default.

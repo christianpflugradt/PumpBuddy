@@ -1,0 +1,7 @@
+id: DEC-0401
+name: User scoping at the persistence boundary
+context: Application data belongs to one user, yet the domain entities should not carry identity concerns.
+decision: Store user_id on owned rows, filter every repository query by it, tie parents and children together with composite
+  foreign keys and keep user_id out of most domain payloads.
+rationale: Isolation is enforced at the persistence boundary and in the database while identity stays out of the workout
+  structures.

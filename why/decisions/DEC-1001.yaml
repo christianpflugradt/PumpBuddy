@@ -1,0 +1,7 @@
+id: DEC-1001
+name: Contract-first generated renderer models
+context: The renderer talks to the backend through types that must match the OpenAPI contract, which is the canonical contract
+  of the project.
+decision: Generate the renderer models from the OpenAPI contract, keep the generated code out of version control, import
+  it only in one adapter module and let that adapter convert it into the renderer models.
+rationale: Wire models follow the contract automatically and the rest of the renderer is isolated from generator details.

@@ -1,0 +1,6 @@
+id: DEC-0602
+name: Session lives in a browser-managed cookie
+context: The backend authenticates with a session cookie it sets as HttpOnly and SameSite=Strict.
+decision: The renderer only sends same-origin credentials and never reads, stores or forwards the token; it learns the session
+  state by asking the session endpoint.
+rationale: Scripts cannot leak a secret they cannot read.

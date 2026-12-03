@@ -1,0 +1,6 @@
+id: DEC-0904
+name: One exit guard fed by draft-state events
+context: Several editors need to protect unsaved input when users navigate away.
+decision: Editors report dirty state through configurator-draft-state-changed and a single exit guard dialog asks to continue
+  or discard.
+rationale: One guard behaves identically for every editor instead of each editor building its own.

@@ -1,0 +1,7 @@
+id: DEC-0803
+name: Browsing separate from configuring
+context: The user can inspect gyms, stations, load profiles, exercises, variants and training plans while workouts run,
+  and can also edit them in the configurator.
+decision: The browsing screens only present catalog data and offer navigation. Creating and editing stays in the configurator
+  screens.
+rationale: Read paths cannot change configuration, so browsing is safe at any time.

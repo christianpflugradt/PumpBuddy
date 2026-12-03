@@ -1,0 +1,9 @@
+id: DEC-0801
+name: Insights screens display backend-owned results
+context: History, Progress and Exercises show scores, statuses and tones that the backend computes from completed workouts,
+  and the same results feed other surfaces.
+decision: Take per-workout and per-exercise scores, progress statuses and tones from the backend payloads. The renderer
+  only selects, sorts, formats and summarizes them, for example the 30-day overall trend, the consistency rating and the
+  workout volume, and never writes workout data.
+rationale: One owner of the scoring semantics keeps every surface consistent, and read-only screens cannot alter completed
+  workouts.

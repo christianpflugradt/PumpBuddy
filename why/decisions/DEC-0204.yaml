@@ -1,0 +1,6 @@
+id: DEC-0204
+name: Scoped history chain for suggestions
+context: A suggested set should reflect the most comparable earlier set but must exist even when no exact history is available.
+decision: Look up history from the most specific scope (same variant, station and side) to the least specific (same exercise)
+  for the first set, and use the current workout's last set for later sets.
+rationale: The most comparable set wins and a suggestion exists whenever any history exists.

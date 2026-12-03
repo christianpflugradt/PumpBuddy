@@ -1,0 +1,6 @@
+id: DEC-0605
+name: One shared confirmation dialog
+context: Several configurator flows need confirmations.
+decision: Provide one confirm dialog component whose content, actions and intent are supplied by the caller, with built-in
+  focus handling.
+rationale: Consistent behavior and accessibility without duplicating them in each screen.

@@ -2,32 +2,194 @@ id: COMP-0002
 name: Application services
 purpose: Implement the use cases of access, workouts, progression and the catalog on top of persistence.
 scope:
-  - Verify access keys, issue and validate session tokens and maintain profile and preferences.
-  - Run workouts from start to completion, record sets and serve history, detail and progress.
-  - Maintain exercises, variants, gyms, stations, load profiles and training plans with their compatibility and versioning rules.
-  - Expose build metadata and structured operation logging.
+- Verify access keys, issue and validate session tokens and maintain profile and preferences.
+- Run workouts from start to completion, record sets and serve history, detail and progress.
+- Maintain exercises, variants, gyms, stations, load profiles and training plans with their compatibility and versioning
+  rules.
+- Expose build metadata and structured operation logging.
 out_of_scope:
-  - description: HTTP routing and wire models.
-    owner: COMP-0001
-  - description: Queries and transactions.
-    owner: COMP-0003
-  - description: Pure metric, progression and suggestion calculations.
-    owner: COMP-0005
+- description: HTTP routing and wire models.
+  owner: COMP-0001
+- description: Queries and transactions.
+  owner: COMP-0003
+- description: Pure metric, progression and suggestion calculations.
+  owner: COMP-0005
 must_not:
-  - Do not depend on the HTTP layer.
-  - Do not report a mutation as successful before it is persisted.
-  - Do not log or return secrets.
+- Do not depend on the HTTP layer.
+- Do not report a mutation as successful before it is persisted.
+- Do not log or return secrets.
 files:
-  - backend/src/application/auth.rs
-  - backend/src/application/build_metadata.rs
-  - backend/src/application/exercises.rs
-  - backend/src/application/gyms.rs
-  - backend/src/application/load_profiles.rs
-  - backend/src/application/logging.rs
-  - backend/src/application/mod.rs
-  - backend/src/application/training_plans.rs
-  - backend/src/application/workouts.rs
+- backend/src/application/auth.rs
+- backend/src/application/build_metadata.rs
+- backend/src/application/exercises.rs
+- backend/src/application/gyms.rs
+- backend/src/application/load_profiles.rs
+- backend/src/application/logging.rs
+- backend/src/application/mod.rs
+- backend/src/application/training_plans.rs
+- backend/src/application/workouts.rs
 depends_on:
-  - COMP-0003
-  - COMP-0004
-  - COMP-0005
+- COMP-0003
+- COMP-0004
+- COMP-0005
+requirements:
+- REQ-0201
+- REQ-0202
+- REQ-0203
+- REQ-0204
+- REQ-0205
+- REQ-0206
+- REQ-0207
+- REQ-0208
+- REQ-0209
+- REQ-0210
+- REQ-0211
+- REQ-0212
+- REQ-0213
+- REQ-0214
+- REQ-0215
+- REQ-0216
+- REQ-0217
+- REQ-0218
+- REQ-0219
+- REQ-0220
+- REQ-0221
+- REQ-0222
+- REQ-0223
+- REQ-0224
+- REQ-0225
+- REQ-0226
+- REQ-0227
+- REQ-0228
+- REQ-0229
+- REQ-0230
+- REQ-0231
+- REQ-0232
+- REQ-0233
+- REQ-0234
+- REQ-0235
+- REQ-0236
+- REQ-0237
+- REQ-0238
+- REQ-0239
+- REQ-0240
+- REQ-0241
+- REQ-0242
+- REQ-0243
+- REQ-0244
+- REQ-0245
+- REQ-0246
+- REQ-0247
+- REQ-0248
+- REQ-0249
+- REQ-0250
+- REQ-0252
+- REQ-0253
+- REQ-0254
+- REQ-0255
+- REQ-0256
+- REQ-0257
+- REQ-0258
+- REQ-0259
+- REQ-0260
+- REQ-0261
+- REQ-0262
+- REQ-0263
+- REQ-0264
+- REQ-0265
+- REQ-0266
+- REQ-0267
+- REQ-0268
+- REQ-0269
+- REQ-0270
+- REQ-0271
+- REQ-0272
+- REQ-0273
+- REQ-0274
+- REQ-0276
+- REQ-0277
+- REQ-0278
+- REQ-0279
+- REQ-0280
+- REQ-0281
+- REQ-0282
+- REQ-0283
+- REQ-0301
+- REQ-0302
+- REQ-0303
+- REQ-0304
+- REQ-0305
+- REQ-0306
+- REQ-0308
+- REQ-0309
+- REQ-0310
+- REQ-0311
+- REQ-0312
+- REQ-0313
+- REQ-0314
+- REQ-0315
+- REQ-0316
+- REQ-0317
+- REQ-0318
+- REQ-0319
+- REQ-0320
+- REQ-0321
+- REQ-0322
+- REQ-0323
+- REQ-0324
+- REQ-0325
+- REQ-0326
+- REQ-0327
+- REQ-0328
+- REQ-0329
+- REQ-0330
+- REQ-0332
+- REQ-0333
+- REQ-0334
+- REQ-0335
+- REQ-0336
+- REQ-0337
+- REQ-0338
+- REQ-0339
+- REQ-0340
+- REQ-0341
+- REQ-0342
+- REQ-0344
+- REQ-0345
+- REQ-0346
+- REQ-0348
+- REQ-0349
+- REQ-0350
+- REQ-0351
+- REQ-0352
+- REQ-0353
+- REQ-0355
+- REQ-0356
+- REQ-0359
+- REQ-0362
+- REQ-0363
+- REQ-0364
+- REQ-0365
+- REQ-0366
+- REQ-0367
+- REQ-0369
+- REQ-0370
+- REQ-0371
+- REQ-0372
+- REQ-0373
+- REQ-0374
+- REQ-0375
+- REQ-0376
+- REQ-0377
+- REQ-0378
+- REQ-0379
+- REQ-0380
+- REQ-0381
+- REQ-0382
+- REQ-0383
+- REQ-0384
+- REQ-0385
+- REQ-0386
+- REQ-0387
+- REQ-0388
+- REQ-0393

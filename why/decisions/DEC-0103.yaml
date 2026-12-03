@@ -1,0 +1,7 @@
+id: DEC-0103
+name: Generic error model with empty 401 and masked 500
+context: Public responses must stay actionable for validation and conflict cases without revealing why authentication failed
+  or how the backend failed internally.
+decision: Answer authentication failures with an empty 401 body, validation, missing-record and conflict failures with a
+  JSON message, and every internal failure with the fixed message 'Internal server error'.
+rationale: Callers cannot tell wrong credentials from an unknown login, and no internal detail leaks through an error response.

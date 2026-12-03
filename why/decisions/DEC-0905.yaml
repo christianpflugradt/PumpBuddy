@@ -1,0 +1,6 @@
+id: DEC-0905
+name: Assess training plan saves before saving
+context: Plan versions are immutable and a structural change creates a new version, which only the backend can determine.
+decision: The editor asks the backend for the impact of a save and shows a confirmation only when a rename, a new version
+  or replaced exceptions result.
+rationale: Users are warned about real consequences without confirming harmless saves.

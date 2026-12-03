@@ -1,0 +1,6 @@
+id: DEC-0804
+name: Delayed heat map drill-down
+context: A tap on a Progress heat map cell opens the workout detail, and the user returns to the same screen afterwards.
+decision: Mark the tapped cell as launching and selected at once, emit the open action after a 150 ms delay that a different
+  action cancels, and keep the cell selected when returning from a detail opened from Progress.
+rationale: The user gets immediate tap feedback and can see which workout was opened after returning.

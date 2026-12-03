@@ -1,0 +1,7 @@
+id: DEC-0108
+name: Structured sanitized startup log lines
+context: Operators read startup and failure events from the container log, and log values can contain untrusted environment
+  content.
+decision: Emit each event as one line with a timestamp, an event name, the application version and quoted key=value fields
+  whose values are single-line, escaped and truncated.
+rationale: Events are greppable and debuggable, and a hostile value cannot forge additional log lines.

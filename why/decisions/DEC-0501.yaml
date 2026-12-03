@@ -1,0 +1,6 @@
+id: DEC-0501
+name: Central tone classification
+context: Thresholds and the minimum of scored entries were duplicated across mappings.
+decision: 'Classify performance averages in one shared module: below 0.95 red, up to 1.03 inclusive yellow, above green,
+  gated by a minimum of three scored entries.'
+rationale: One definition keeps API mappings consistent.

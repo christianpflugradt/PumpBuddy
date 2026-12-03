@@ -1,0 +1,5 @@
+id: DEC-0206
+name: Configured-gym start needs every exercise realizable
+context: A workout cannot be completed when a planned exercise has no option in the chosen gym.
+decision: Block the start with a dedicated error listing the unrealizable exercises instead of starting a partial workout.
+rationale: The user learns before training which exercises the gym cannot realize.

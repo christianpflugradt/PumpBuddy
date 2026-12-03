@@ -1,0 +1,6 @@
+id: DEC-0403
+name: Revocable server-side sessions
+context: Protected routes need durable sessions that can be ended.
+decision: Verify the access key secret, persist hashed session tokens with idle and absolute expiry and revoke all sessions
+  of a user in the transaction that rotates the secret.
+rationale: Credential rotation must invalidate stale tokens atomically.

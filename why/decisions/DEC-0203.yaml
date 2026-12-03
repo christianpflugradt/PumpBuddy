@@ -1,0 +1,7 @@
+id: DEC-0203
+name: The backend owns set position and total load
+context: Clients enter a load and a repetition value, and variants enter loads either as total or per side while history
+  and scores compare totals.
+decision: Let the backend determine the index and side of each confirmed set and convert the entered load to the total load,
+  snapping station loads to the profile.
+rationale: Clients stay thin and stored sets are always consistent.

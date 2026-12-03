@@ -1,0 +1,6 @@
+id: DEC-1002
+name: Cookie session with a central unauthorized event
+context: Every call needs the session of the user, and any call may discover that the session has expired.
+decision: Send same-origin credentials with every request, attach no tokens in renderer code, and let each client dispatch
+  one window event on a 401 so that the application shell handles it.
+rationale: Credentials stay with the browser and the sign-out reaction lives in one place instead of in every caller.

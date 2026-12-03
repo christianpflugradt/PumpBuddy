@@ -1,0 +1,6 @@
+id: DEC-0406
+name: Draft-only structural mutability
+context: Catalog entities are authored as drafts but referenced by history once used.
+decision: Give exercises, variants, gyms, load profiles and stations a status new, active or inactive. Allow renaming in
+  every status but structural change and deletion only while new.
+rationale: Draft authoring stays complete while established identities and meanings are protected.

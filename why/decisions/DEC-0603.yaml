@@ -1,0 +1,6 @@
+id: DEC-0603
+name: Screens request saves through events
+context: Settings values are persisted by the controller, outside the screen, and the renderer must stay thin.
+decision: A settings screen emits a cancelable pb-ui-action save event with a respond callback and shows the outcome; it
+  does not call the backend itself.
+rationale: The screen stays free of API code and can be tested with a fake handler.

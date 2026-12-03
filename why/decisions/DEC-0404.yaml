@@ -1,0 +1,5 @@
+id: DEC-0404
+name: Workout mode is derived
+context: Configured-gym and free workouts differ only by the presence of a gym.
+decision: Do not persist a workout mode. Derive it from workouts.gym_id, null meaning free.
+rationale: A stored mode would duplicate the gym binding and could contradict it.

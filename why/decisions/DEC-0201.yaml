@@ -1,0 +1,7 @@
+id: DEC-0201
+name: Validated command snapshots
+context: Every workout command changes the persisted workout, and start and later commands must obey the same rules for
+  plans, options, set sides and loads.
+decision: Rebuild a complete workout snapshot from the persisted active workout for each command, validate it with the rules
+  that apply at start, persist it and answer with the active workout read back from storage.
+rationale: One rule set guards every change, and the answer always shows what was stored.

@@ -1,0 +1,6 @@
+id: DEC-1003
+name: Server-backed side menu preferences
+context: The side menu orders its middle entries by how often the user opens them, and the counts belong to the user.
+decision: Store the middle click counts per user on the backend, deliver them with the session and increment them through
+  a dedicated authenticated endpoint.
+rationale: The preference is part of the authenticated user profile and is not tied to one browser.

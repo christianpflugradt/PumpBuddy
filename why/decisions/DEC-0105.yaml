@@ -1,0 +1,7 @@
+id: DEC-0105
+name: Host-bound HttpOnly session cookie
+context: Browser sessions need a token that the server can revoke and that page scripts cannot read.
+decision: Carry the session token in a cookie named with the __Host- prefix with Path=/, Secure, HttpOnly, SameSite=Strict
+  and a 90 day lifetime, and clear it with Max-Age=0.
+rationale: The browser sends the token only to this host over TLS and only on same-site requests, scripts cannot read it,
+  and the server remains the authority over its validity.

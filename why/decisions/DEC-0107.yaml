@@ -1,0 +1,7 @@
+id: DEC-0107
+name: Classify database errors by SQLSTATE at the boundary
+context: Database failures that originate from client input, such as a malformed identifier or a dangling reference, would
+  otherwise surface as server errors.
+decision: Map SQLSTATE 22P02 and 22007 to a 400 validation error, 23503 to a 404, and every other database error to the
+  generic 500; fall back to message text only when no code is available.
+rationale: Clients get a correct status for bad input while unexpected database failures stay masked.

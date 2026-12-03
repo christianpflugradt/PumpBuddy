@@ -2,33 +2,118 @@ id: COMP-0006
 name: Renderer shell and navigation
 purpose: Host the single-page application, route between screens and offer login, settings and the side menu.
 scope:
-  - Bootstrap the application, gate it behind login and switch screens.
-  - Provide the side menu, settings, about screen and shared dialogs and styles.
+- Bootstrap the application, gate it behind login and switch screens.
+- Provide the side menu, settings, about screen and shared dialogs and styles.
 out_of_scope:
-  - description: Running a workout.
-    owner: COMP-0007
-  - description: Reviewing history and the catalog.
-    owner: COMP-0008
-  - description: Editing the catalog.
-    owner: COMP-0009
+- description: Running a workout.
+  owner: COMP-0007
+- description: Reviewing history and the catalog.
+  owner: COMP-0008
+- description: Editing the catalog.
+  owner: COMP-0009
 must_not:
-  - Do not contain business logic.
-  - Do not call the backend directly outside the API client.
+- Do not contain business logic.
+- Do not call the backend directly outside the API client.
 files:
-  - renderer/src/auth-gate.ts
-  - renderer/src/main.ts
-  - renderer/src/pb-about-screen.ts
-  - renderer/src/pb-app-root.ts
-  - renderer/src/pb-confirm-dialog.ts
-  - renderer/src/pb-create-button.ts
-  - renderer/src/pb-login.ts
-  - renderer/src/pb-settings-screen.ts
-  - renderer/src/pb-side-menu.ts
-  - renderer/src/pumpbuddy-app.ts
-  - renderer/src/styles.d.ts
-  - renderer/src/styles.scss
+- renderer/src/auth-gate.ts
+- renderer/src/main.ts
+- renderer/src/pb-about-screen.ts
+- renderer/src/pb-app-root.ts
+- renderer/src/pb-confirm-dialog.ts
+- renderer/src/pb-create-button.ts
+- renderer/src/pb-login.ts
+- renderer/src/pb-settings-screen.ts
+- renderer/src/pb-side-menu.ts
+- renderer/src/pumpbuddy-app.ts
+- renderer/src/styles.d.ts
+- renderer/src/styles.scss
 depends_on:
-  - COMP-0007
-  - COMP-0008
-  - COMP-0009
-  - COMP-0010
+- COMP-0007
+- COMP-0008
+- COMP-0009
+- COMP-0010
+requirements:
+- REQ-0601
+- REQ-0602
+- REQ-0603
+- REQ-0604
+- REQ-0605
+- REQ-0606
+- REQ-0607
+- REQ-0608
+- REQ-0609
+- REQ-0610
+- REQ-0611
+- REQ-0612
+- REQ-0613
+- REQ-0614
+- REQ-0615
+- REQ-0616
+- REQ-0617
+- REQ-0618
+- REQ-0619
+- REQ-0620
+- REQ-0621
+- REQ-0622
+- REQ-0623
+- REQ-0624
+- REQ-0625
+- REQ-0626
+- REQ-0627
+- REQ-0628
+- REQ-0629
+- REQ-0630
+- REQ-0631
+- REQ-0632
+- REQ-0633
+- REQ-0634
+- REQ-0635
+- REQ-0636
+- REQ-0637
+- REQ-0638
+- REQ-0639
+- REQ-0640
+- REQ-0641
+- REQ-0642
+- REQ-0643
+- REQ-0644
+- REQ-0645
+- REQ-0646
+- REQ-0647
+- REQ-0648
+- REQ-0649
+- REQ-0650
+- REQ-0651
+- REQ-0652
+- REQ-0653
+- REQ-0654
+- REQ-0655
+- REQ-0656
+- REQ-0657
+- REQ-0658
+- REQ-0659
+- REQ-0660
+- REQ-0661
+- REQ-0662
+- REQ-0663
+- REQ-0664
+- REQ-0665
+- REQ-0666
+- REQ-0667
+- REQ-0668
+- REQ-0669
+- REQ-0670
+- REQ-0671
+- REQ-0672
+- REQ-0673
+- REQ-0674
+- REQ-0675
+- REQ-0676
+- REQ-0677
+- REQ-0678
+- REQ-0679
+- REQ-0680
+- REQ-0681
+- REQ-0682
+- REQ-0683
+- REQ-0684

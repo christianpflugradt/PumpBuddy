@@ -1,0 +1,5 @@
+id: DEC-0408
+name: Explicit SQL through sqlx
+context: The product wants reviewable database behavior.
+decision: Use sqlx with explicit SQL and no ORM.
+rationale: Queries and constraints stay visible and PostgreSQL features remain usable.

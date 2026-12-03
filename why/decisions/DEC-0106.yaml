@@ -1,0 +1,7 @@
+id: DEC-0106
+name: Validate request shape at the API boundary
+context: Engineering guardrails require the backend to validate inputs at the boundary while the backend stays the authority
+  for business rules.
+decision: The API layer rejects structurally invalid requests (blank required fields, impossible numbers, positions below
+  one) with 400 before calling the application layer, and leaves business rules to the application layer.
+rationale: Malformed input never reaches the application or the database, and business rules have a single home.

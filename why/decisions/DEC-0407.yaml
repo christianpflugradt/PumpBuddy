@@ -1,0 +1,5 @@
+id: DEC-0407
+name: Live plan guidance outside versions
+context: Repetition ranges and target sets are advisory and change often.
+decision: Store guidance per plan and exercise, with sparse per-variant overrides, outside the immutable plan versions.
+rationale: Structural snapshots must not copy mutable advice, and row presence marks an override.

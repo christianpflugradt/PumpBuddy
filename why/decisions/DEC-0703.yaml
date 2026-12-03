@@ -1,0 +1,6 @@
+id: DEC-0703
+name: Backend owns workout state and progression
+context: The renderer must resume exactly and stay thin, while progression and set order are rules of the backend.
+decision: The renderer sends only entered values and positions, and rebuilds its local workout state and suggestions from
+  every backend response.
+rationale: One source of truth keeps a reloaded workout identical and keeps business rules out of the renderer.

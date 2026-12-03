@@ -1,0 +1,9 @@
+id: DEC-0301
+name: Opaque server-side sessions with hashed tokens
+context: Protected routes need an authenticated user for a self-hosted, single-origin application whose sessions must be
+  revocable, for example on logout and password change.
+decision: Authenticate with an access key, issue a random opaque session token, and persist only its hash in a database
+  session record with idle and absolute expiry, revocation reason and last-seen time. Resolve each request by looking up
+  the token hash.
+rationale: Server-side session records can be revoked at once and expire on two clocks, and a leaked database yields no
+  usable tokens.

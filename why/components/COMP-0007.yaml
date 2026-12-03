@@ -2,32 +2,101 @@ id: COMP-0007
 name: Workout session UI
 purpose: Guide the user through a workout and keep its local state consistent with the backend.
 scope:
-  - Choose a plan and start or resume a workout.
-  - Present and confirm sets, timers and completion.
-  - Keep local workout state and orchestrate the backend calls.
+- Choose a plan and start or resume a workout.
+- Present and confirm sets, timers and completion.
+- Keep local workout state and orchestrate the backend calls.
 out_of_scope:
-  - description: Display derivations shared with history.
-    owner: COMP-0010
-  - description: Backend rules.
-    owner: COMP-0002
+- description: Display derivations shared with history.
+  owner: COMP-0010
+- description: Backend rules.
+  owner: COMP-0002
 must_not:
-  - Do not lose entered set data on re-render.
-  - Do not decide progression locally.
+- Do not lose entered set data on re-render.
+- Do not decide progression locally.
 files:
-  - renderer/src/completed-set-history.ts
-  - renderer/src/current-set-phase.ts
-  - renderer/src/pb-completion-screen.ts
-  - renderer/src/pb-exercise-screen.ts
-  - renderer/src/pb-start-screen.ts
-  - renderer/src/workflow-orchestrator.ts
-  - renderer/src/workout-contract-state.ts
-  - renderer/src/workout-controller-navigation.ts
-  - renderer/src/workout-controller-screen-data.ts
-  - renderer/src/workout-controller-secs-timer.ts
-  - renderer/src/workout-controller-settings.ts
-  - renderer/src/workout-controller.ts
-  - renderer/src/workout-plan-core.ts
-  - renderer/src/workout-state.ts
+- renderer/src/completed-set-history.ts
+- renderer/src/current-set-phase.ts
+- renderer/src/pb-completion-screen.ts
+- renderer/src/pb-exercise-screen.ts
+- renderer/src/pb-start-screen.ts
+- renderer/src/workflow-orchestrator.ts
+- renderer/src/workout-contract-state.ts
+- renderer/src/workout-controller-navigation.ts
+- renderer/src/workout-controller-screen-data.ts
+- renderer/src/workout-controller-secs-timer.ts
+- renderer/src/workout-controller-settings.ts
+- renderer/src/workout-controller.ts
+- renderer/src/workout-plan-core.ts
+- renderer/src/workout-state.ts
 depends_on:
-  - COMP-0006
-  - COMP-0010
+- COMP-0006
+- COMP-0010
+requirements:
+- REQ-0701
+- REQ-0702
+- REQ-0703
+- REQ-0704
+- REQ-0705
+- REQ-0706
+- REQ-0707
+- REQ-0708
+- REQ-0709
+- REQ-0710
+- REQ-0711
+- REQ-0712
+- REQ-0713
+- REQ-0714
+- REQ-0715
+- REQ-0716
+- REQ-0717
+- REQ-0718
+- REQ-0719
+- REQ-0720
+- REQ-0721
+- REQ-0722
+- REQ-0723
+- REQ-0724
+- REQ-0725
+- REQ-0726
+- REQ-0727
+- REQ-0728
+- REQ-0729
+- REQ-0730
+- REQ-0731
+- REQ-0732
+- REQ-0733
+- REQ-0734
+- REQ-0735
+- REQ-0736
+- REQ-0737
+- REQ-0738
+- REQ-0739
+- REQ-0740
+- REQ-0741
+- REQ-0742
+- REQ-0743
+- REQ-0744
+- REQ-0745
+- REQ-0746
+- REQ-0747
+- REQ-0748
+- REQ-0749
+- REQ-0750
+- REQ-0751
+- REQ-0752
+- REQ-0753
+- REQ-0754
+- REQ-0755
+- REQ-0756
+- REQ-0757
+- REQ-0758
+- REQ-0759
+- REQ-0760
+- REQ-0761
+- REQ-0762
+- REQ-0763
+- REQ-0764
+- REQ-0765
+- REQ-0766
+- REQ-0767
+- REQ-0768

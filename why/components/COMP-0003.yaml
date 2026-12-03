@@ -2,30 +2,76 @@ id: COMP-0003
 name: Persistence
 purpose: Own all PostgreSQL access through sqlx and map rows to domain values.
 scope:
-  - Own the connection pool, shared helpers, transactions and error mapping.
-  - Store and query users and sessions, active and completed workouts, progression and suggestions, and the catalog.
-  - Own persistence logging.
+- Own the connection pool, shared helpers, transactions and error mapping.
+- Store and query users and sessions, active and completed workouts, progression and suggestions, and the catalog.
+- Own persistence logging.
 out_of_scope:
-  - description: Use-case rules.
-    owner: COMP-0002
-  - description: Calculations on loaded data.
-    owner: COMP-0005
+- description: Use-case rules.
+  owner: COMP-0002
+- description: Calculations on loaded data.
+  owner: COMP-0005
 must_not:
-  - Do not depend on the HTTP layer.
-  - Do not introduce an ORM.
-  - Do not leave a partial write after a failed transaction.
+- Do not depend on the HTTP layer.
+- Do not introduce an ORM.
+- Do not leave a partial write after a failed transaction.
 files:
-  - backend/src/persistence/active_workouts.rs
-  - backend/src/persistence/auth.rs
-  - backend/src/persistence/exercises.rs
-  - backend/src/persistence/gyms.rs
-  - backend/src/persistence/load_profiles.rs
-  - backend/src/persistence/logging.rs
-  - backend/src/persistence/mod.rs
-  - backend/src/persistence/progression.rs
-  - backend/src/persistence/suggestions.rs
-  - backend/src/persistence/training_plans.rs
-  - backend/src/persistence/workouts.rs
+- backend/src/persistence/active_workouts.rs
+- backend/src/persistence/auth.rs
+- backend/src/persistence/exercises.rs
+- backend/src/persistence/gyms.rs
+- backend/src/persistence/load_profiles.rs
+- backend/src/persistence/logging.rs
+- backend/src/persistence/mod.rs
+- backend/src/persistence/progression.rs
+- backend/src/persistence/suggestions.rs
+- backend/src/persistence/training_plans.rs
+- backend/src/persistence/workouts.rs
 depends_on:
-  - COMP-0004
-  - COMP-0005
+- COMP-0004
+- COMP-0005
+requirements:
+- REQ-0403
+- REQ-0409
+- REQ-0411
+- REQ-0415
+- REQ-0417
+- REQ-0420
+- REQ-0421
+- REQ-0422
+- REQ-0423
+- REQ-0424
+- REQ-0425
+- REQ-0426
+- REQ-0428
+- REQ-0429
+- REQ-0430
+- REQ-0434
+- REQ-0435
+- REQ-0437
+- REQ-0438
+- REQ-0444
+- REQ-0449
+- REQ-0451
+- REQ-0452
+- REQ-0453
+- REQ-0454
+- REQ-0455
+- REQ-0456
+- REQ-0462
+- REQ-0463
+- REQ-0464
+- REQ-0465
+- REQ-0466
+- REQ-0469
+- REQ-0470
+- REQ-0471
+- REQ-0472
+- REQ-0475
+- REQ-0477
+- REQ-0478
+- REQ-0480
+- REQ-0481
+- REQ-0482
+- REQ-0483
+- REQ-0485
+- REQ-0486

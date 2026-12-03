@@ -1,0 +1,9 @@
+id: DEC-0304
+name: Lifecycle-aware catalog mutations
+context: Gyms, stations, load profiles, exercises and variants can be referenced by historical workouts, so destroying or
+  reinterpreting them would corrupt history.
+decision: Create catalog entries as drafts with status new. Allow structural edits and physical deletion only while a draft,
+  allow renaming in every status and refuse other changes of active or inactive entries as conflicts. Do not offer status
+  transitions yet.
+rationale: Configurator flows prefer safe lifecycle transitions over destructive mutation when reference data affects the
+  interpretation of historical workouts.

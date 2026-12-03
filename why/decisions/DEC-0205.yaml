@@ -1,0 +1,5 @@
+id: DEC-0205
+name: Station profiles are enforced only in configured-gym mode
+context: Station load profiles describe realizable loads, but free mode has no gym or station.
+decision: Validate loads against the station's load profile in configured-gym mode and accept loads as entered in free mode.
+rationale: Gym-aware workouts record only realizable loads while free mode stays unrestricted.

@@ -2,27 +2,126 @@ id: COMP-0008
 name: Insights and browsing UI
 purpose: Let the user review completed workouts, progress and the catalog read-only.
 scope:
-  - Show history, workout detail and progress.
-  - Show exercises, variants, gyms, stations and training plans with their performance.
+- Show history, workout detail and progress.
+- Show exercises, variants, gyms, stations and training plans with their performance.
 out_of_scope:
-  - description: Editing the catalog.
-    owner: COMP-0009
-  - description: Computing metrics.
-    owner: COMP-0002
+- description: Editing the catalog.
+  owner: COMP-0009
+- description: Computing metrics.
+  owner: COMP-0002
 must_not:
-  - Do not modify data.
+- Do not modify data.
 files:
-  - renderer/src/exercise-performance-derivation.ts
-  - renderer/src/pb-exercise-variant-detail-screen.ts
-  - renderer/src/pb-exercises-screen.ts
-  - renderer/src/pb-gym-detail-screen.ts
-  - renderer/src/pb-gyms-screen.ts
-  - renderer/src/pb-history-screen.ts
-  - renderer/src/pb-progress-screen.ts
-  - renderer/src/pb-station-detail-screen.ts
-  - renderer/src/pb-training-plan-detail-screen.ts
-  - renderer/src/pb-training-plan-exercise-detail-screen.ts
-  - renderer/src/pb-training-plans-screen.ts
-  - renderer/src/pb-workout-detail-screen.ts
+- renderer/src/exercise-performance-derivation.ts
+- renderer/src/pb-exercise-variant-detail-screen.ts
+- renderer/src/pb-exercises-screen.ts
+- renderer/src/pb-gym-detail-screen.ts
+- renderer/src/pb-gyms-screen.ts
+- renderer/src/pb-history-screen.ts
+- renderer/src/pb-progress-screen.ts
+- renderer/src/pb-station-detail-screen.ts
+- renderer/src/pb-training-plan-detail-screen.ts
+- renderer/src/pb-training-plan-exercise-detail-screen.ts
+- renderer/src/pb-training-plans-screen.ts
+- renderer/src/pb-workout-detail-screen.ts
 depends_on:
-  - COMP-0010
+- COMP-0010
+requirements:
+- REQ-0801
+- REQ-0802
+- REQ-0803
+- REQ-0804
+- REQ-0805
+- REQ-0806
+- REQ-0807
+- REQ-0808
+- REQ-0809
+- REQ-0810
+- REQ-0811
+- REQ-0812
+- REQ-0813
+- REQ-0814
+- REQ-0815
+- REQ-0816
+- REQ-0817
+- REQ-0818
+- REQ-0819
+- REQ-0820
+- REQ-0821
+- REQ-0822
+- REQ-0823
+- REQ-0824
+- REQ-0825
+- REQ-0826
+- REQ-0827
+- REQ-0828
+- REQ-0829
+- REQ-0830
+- REQ-0831
+- REQ-0832
+- REQ-0833
+- REQ-0834
+- REQ-0835
+- REQ-0836
+- REQ-0837
+- REQ-0838
+- REQ-0839
+- REQ-0840
+- REQ-0841
+- REQ-0842
+- REQ-0843
+- REQ-0844
+- REQ-0845
+- REQ-0846
+- REQ-0847
+- REQ-0848
+- REQ-0849
+- REQ-0850
+- REQ-0851
+- REQ-0852
+- REQ-0853
+- REQ-0854
+- REQ-0855
+- REQ-0856
+- REQ-0857
+- REQ-0858
+- REQ-0859
+- REQ-0860
+- REQ-0861
+- REQ-0862
+- REQ-0863
+- REQ-0864
+- REQ-0865
+- REQ-0866
+- REQ-0867
+- REQ-0868
+- REQ-0869
+- REQ-0870
+- REQ-0871
+- REQ-0872
+- REQ-0873
+- REQ-0874
+- REQ-0875
+- REQ-0876
+- REQ-0877
+- REQ-0878
+- REQ-0879
+- REQ-0880
+- REQ-0881
+- REQ-0882
+- REQ-0883
+- REQ-0884
+- REQ-0885
+- REQ-0886
+- REQ-0887
+- REQ-0888
+- REQ-0889
+- REQ-0890
+- REQ-0891
+- REQ-0892
+- REQ-0893
+- REQ-0894
+- REQ-0895
+- REQ-0896
+- REQ-0897
+- REQ-0898

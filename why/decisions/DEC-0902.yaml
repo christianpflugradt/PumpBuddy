@@ -1,0 +1,7 @@
+id: DEC-0902
+name: Lifecycle protects historical meaning
+context: Active and inactive catalog entries may be referenced by recorded workouts, and a rename or deletion can change
+  how history reads.
+decision: Drafts are fully editable and deletable, active and inactive entries keep their structure read-only and can only
+  be renamed after an explicit warning, and they cannot be deleted.
+rationale: Safe lifecycle transitions are preferred over destructive mutation when reference data affects history.

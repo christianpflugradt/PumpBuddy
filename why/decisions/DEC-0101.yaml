@@ -1,0 +1,7 @@
+id: DEC-0101
+name: Contract-first wire models with explicit conversion
+context: The HTTP surface is defined by an OpenAPI contract that the renderer and backend both consume, and the application
+  layer should not depend on wire shapes.
+decision: Generate the backend wire models from the OpenAPI contract, include them unchanged, and convert explicitly between
+  wire models and application commands and projections in the API layer.
+rationale: Contract and code cannot drift silently, and the application layer stays independent of the wire format.

@@ -1,0 +1,7 @@
+id: DEC-0402
+name: Login throttle state by application key
+context: Failed logins and password-change validations need durable throttling, while public client identity belongs to
+  the reverse proxy.
+decision: Persist throttle windows in auth_login_attempts under one application attempt key, update them in place and delete
+  them after success. Store no source address or forwarded client address.
+rationale: Abuse resistance survives requests without making the app an IP reputation component.

@@ -1,0 +1,8 @@
+id: DEC-0303
+name: New plan versions only for structural changes
+context: Workouts keep the plan context they started with and past workouts must stay readable, but every edit producing
+  a version would clutter history.
+decision: Treat a plan save as version-producing when exercises are added, removed, replaced or reordered or an allowed
+  variant is removed; apply renames and added variants in place. The save-impact preview uses the same function as the save.
+rationale: Changes that could alter the meaning of recorded workouts are preserved as immutable versions, while harmless
+  edits do not multiply versions and the editor can warn exactly.

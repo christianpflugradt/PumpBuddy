@@ -1,0 +1,6 @@
+id: DEC-0903
+name: One shared text input binding for editors
+context: Editors re-render on every keystroke and lost focus and caret.
+decision: All editor screens route text input through one TextInputBinding and an architecture check rejects direct input
+  listeners.
+rationale: One mechanism fixes the focus problem once and the check stops it from returning.

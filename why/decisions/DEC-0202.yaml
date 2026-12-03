@@ -1,0 +1,5 @@
+id: DEC-0202
+name: Workout mode derived from the gym
+context: A workout can be configured-gym or free, and a separately stored mode could contradict the gym binding.
+decision: 'Derive the mode from the gym identifier: a non-blank gym means configured-gym mode and no gym means free mode.'
+rationale: The mode and the gym binding cannot disagree.

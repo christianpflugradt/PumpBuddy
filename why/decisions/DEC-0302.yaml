@@ -1,0 +1,9 @@
+id: DEC-0302
+name: Throttle logins by application attempt key only
+context: Failed logins and failed current-password checks need durable abuse resistance, while the backend is an internal
+  service behind a reverse proxy that owns the public client address.
+decision: Track failures in the database under one application attempt key, the trimmed login name or a per-user password-change
+  key, with a bounded window and cooldown lockout. Do not store, parse or trust source addresses or forwarding headers in
+  the backend.
+rationale: Client identity, request-volume limiting and ban policy belong to the external reverse proxy or fail2ban, and
+  spoofable headers must not influence the lockout.

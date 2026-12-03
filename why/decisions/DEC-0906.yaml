@@ -1,0 +1,5 @@
+id: DEC-0906
+name: Shared modal focus handling
+context: Pickers and dialogs of the configurator need consistent keyboard behavior.
+decision: Dialogs and pickers use one ModalFocus helper for initial focus, Tab trapping, Escape and focus return.
+rationale: Shared handling gives uniform keyboard behavior.

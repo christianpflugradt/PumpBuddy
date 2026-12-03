@@ -1,0 +1,5 @@
+id: DEC-0405
+name: Load profile definition as JSONB sum type
+context: Load profiles are either a fixed list or a formula.
+decision: Keep both in one table with a JSONB definition and database checks on the shape of each kind.
+rationale: One aggregate with immutable variant-specific shape, and malformed definitions cannot be persisted.

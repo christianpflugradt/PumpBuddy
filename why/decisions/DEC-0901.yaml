@@ -1,0 +1,6 @@
+id: DEC-0901
+name: Draft as user-facing name of new
+context: The persisted and API lifecycle value for a freshly created catalog entry is new, while the interface needs an
+  understandable word.
+decision: Show new as Draft everywhere users see it and keep new only as the stored and API value.
+rationale: Draft states the meaning, an editable not yet used entry, and keeps storage values stable.

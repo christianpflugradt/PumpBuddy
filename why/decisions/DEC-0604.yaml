@@ -1,0 +1,6 @@
+id: DEC-0604
+name: Configurator is a separate navigation mode
+context: Reference data maintenance is separate from normal workout browsing (domain term ConfiguratorMode).
+decision: Switch the side menu to a configurator mode with its own sections, a neutral Back to Workout entry and no Settings,
+  About or Log out.
+rationale: Users do not leave the configurator by accident and see only relevant entries.
