@@ -1,0 +1,8 @@
+id: REQ-0224
+name: Entered load becomes the total load
+description: 'A confirmed load must be stored as total load: an entered load of a per-side variant must be doubled, a load
+  of any other variant must be stored as entered, and a draft without load must be stored without load.'
+rationale: History and scores compare comparable totals, whichever way the user enters the load.
+area: workout
+decisions:
+- DEC-0203

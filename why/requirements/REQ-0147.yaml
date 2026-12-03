@@ -1,0 +1,7 @@
+id: REQ-0147
+name: Performance group tone alignment
+description: An exercises-performance response must be refused when any row tone differs from the tone of its group.
+rationale: Grouping by tone is the basis of the screen.
+area: insights
+decisions:
+- DEC-0102

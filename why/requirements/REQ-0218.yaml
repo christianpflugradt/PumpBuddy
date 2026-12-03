@@ -1,0 +1,8 @@
+id: REQ-0218
+name: Entered load must be finite and non-negative
+description: A set draft that carries a load must be rejected with a validation error (answered 400 at the API) unless the
+  load is a finite number of at least zero; a draft without load must be accepted.
+rationale: Impossible loads must not enter the history.
+area: workout
+decisions:
+- DEC-0106

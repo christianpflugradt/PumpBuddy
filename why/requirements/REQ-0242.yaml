@@ -1,0 +1,6 @@
+id: REQ-0242
+name: Resume restores recorded sets
+description: A resumed workout must contain every recorded set of every exercise, ordered by set index and side, with their
+  loads and repetition values, together with the persisted current position.
+rationale: Resume restores the exact persisted state without loss.
+area: workout

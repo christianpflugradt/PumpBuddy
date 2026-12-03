@@ -1,0 +1,8 @@
+id: REQ-0237
+name: Completion answers with the workout summary
+description: Completing a workout must persist the completion time and the processed exercises and answer with the summary
+  of that workout, including its completion time.
+rationale: The user sees the result of the workout immediately.
+area: workout
+decisions:
+- DEC-0201

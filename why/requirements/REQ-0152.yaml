@@ -1,0 +1,8 @@
+id: REQ-0152
+name: Error details only when populated
+description: Error bodies must contain a details object only for validation errors that carry details, and inside it only
+  the members that have values.
+rationale: Clients should not parse empty placeholders.
+area: contract
+decisions:
+- DEC-0103

@@ -1,0 +1,9 @@
+id: REQ-0226
+name: Station loads must lie on the station profile
+description: In configured-gym mode a load entered for a station, whether confirmed as a set or written in a workout state,
+  must be rejected with a validation error unless it matches a load of the station's load profile within 0.01 kg, and a
+  station without any profile load must be rejected.
+rationale: Recorded loads must be loads the station can actually provide.
+area: workout
+decisions:
+- DEC-0205

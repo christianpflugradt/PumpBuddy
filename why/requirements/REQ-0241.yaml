@@ -1,0 +1,6 @@
+id: REQ-0241
+name: Resume finds the active workout
+description: Fetching the active workout must return the user's unfinished workout, or report that no active workout was
+  found when there is none, and a repeated fetch must return the same suggestions as the start answer.
+rationale: The user can continue after any interruption.
+area: workout

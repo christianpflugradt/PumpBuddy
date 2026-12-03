@@ -1,0 +1,6 @@
+id: REQ-0302
+name: Wrong access key is rejected without side effects on sessions
+description: A login with a wrong access key must be rejected as invalid credentials, must not create a session and must
+  not record a use of the access key.
+rationale: A failed login must never leave access behind.
+area: access

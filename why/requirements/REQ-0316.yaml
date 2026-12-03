@@ -1,0 +1,9 @@
+id: REQ-0316
+name: Login failure log identifies the attempt only by hash
+description: The login failure log record must identify the attempted login name only by a truncated SHA-256 digest of 16
+  characters and must escape quotes and backslashes of its fields, so that the record contains neither the name, the key
+  nor any token.
+rationale: Logs are widely readable and must not become a credential store.
+area: security
+decisions:
+- DEC-0302

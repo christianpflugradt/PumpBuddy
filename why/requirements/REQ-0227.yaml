@@ -1,0 +1,6 @@
+id: REQ-0227
+name: Deleting removes the latest set
+description: Deleting the latest set must remove the set with the highest index, both sides of it for unilateral exercises
+  and only the latest side row otherwise, and must be refused as not found when the exercise has no recorded sets.
+rationale: A mistaken entry can be undone step by step without touching earlier work.
+area: workout

@@ -1,0 +1,7 @@
+id: REQ-0107
+name: Unknown or revoked session answers 401
+description: A session token that is unknown, revoked or expired must be answered with 401 and an empty body.
+rationale: Revoked sessions must stop working immediately.
+area: security
+decisions:
+- DEC-0103

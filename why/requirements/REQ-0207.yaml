@@ -1,0 +1,7 @@
+id: REQ-0207
+name: Free-mode start resolves no selections
+description: A workout started in free mode must carry no selected option, variant or station for any of its exercises.
+rationale: Free mode deliberately works without gym setup.
+area: workout
+decisions:
+- DEC-0202

@@ -1,0 +1,6 @@
+id: REQ-0202
+name: Second unfinished workout is refused
+description: Starting a workout while the user already has an unfinished workout must fail with an active-workout conflict
+  and must leave the existing workout unchanged.
+rationale: At most one workout can be active per user, so the user never has to choose between two unfinished sessions.
+area: workout

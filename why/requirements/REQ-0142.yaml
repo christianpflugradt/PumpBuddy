@@ -1,0 +1,6 @@
+id: REQ-0142
+name: Per-side load presentation
+description: Active workout responses must give each suggested and completed load as a total and as the input value, where
+  the input value is half of the total for per-side exercises and equal to it otherwise.
+rationale: Users enter per-side loads while totals drive the metrics.
+area: workout

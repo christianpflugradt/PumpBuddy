@@ -1,0 +1,8 @@
+id: REQ-0115
+name: Rejected logins are indistinguishable
+description: A login with a blank login, an unknown login, a wrong password or a throttled login name must be answered by
+  the same invalid-credentials failure, 401 with an empty body.
+rationale: The response must not reveal which part of the credentials failed or whether a name is throttled.
+area: security
+decisions:
+- DEC-0103

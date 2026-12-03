@@ -1,0 +1,8 @@
+id: REQ-0136
+name: Historical workout positions valid and unique
+description: A historical workout must be rejected with a 400 when an exercise position is below 1 or used by more than
+  one exercise.
+rationale: Positions order the exercises of a workout.
+area: workout
+decisions:
+- DEC-0106

@@ -1,0 +1,8 @@
+id: REQ-0118
+name: Wrong current password is a fixed conflict
+description: A password change with a wrong current password, or while that check is throttled, must answer 409 with the
+  message 'Current password validation failed' and leave the sessions intact.
+rationale: The same message hides whether the check was throttled.
+area: access
+decisions:
+- DEC-0103

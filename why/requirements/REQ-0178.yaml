@@ -1,0 +1,5 @@
+id: REQ-0178
+name: No SQL in the API layer
+description: The API layer must not issue SQL; data access belongs to persistence.
+rationale: Layers stay replaceable and testable.
+area: engineering

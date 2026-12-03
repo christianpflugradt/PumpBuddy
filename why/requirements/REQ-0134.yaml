@@ -1,0 +1,8 @@
+id: REQ-0134
+name: Historical workout requires identifiers
+description: Creating a historical workout must reject a blank training_plan_id or a blank training_plan_exercise_id with
+  a 400.
+rationale: Every recorded exercise must refer to the plan it came from.
+area: workout
+decisions:
+- DEC-0106

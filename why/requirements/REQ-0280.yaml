@@ -1,0 +1,8 @@
+id: REQ-0280
+name: Suggested loads lie on the station profile
+description: For an exercise with a selected station the suggested load must lie on the station's load profile, and without
+  any history the suggestion must start from the profile.
+rationale: The user is never suggested a load the station cannot set.
+area: progression
+decisions:
+- DEC-0005

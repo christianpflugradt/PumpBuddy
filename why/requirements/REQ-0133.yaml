@@ -1,0 +1,7 @@
+id: REQ-0133
+name: Option selection requires an option id
+description: Selecting an exercise option must reject a blank training_plan_exercise_variant_id with a 400.
+rationale: Without an option nothing can be selected.
+area: workout
+decisions:
+- DEC-0106

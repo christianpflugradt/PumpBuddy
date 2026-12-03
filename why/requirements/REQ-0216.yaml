@@ -1,0 +1,6 @@
+id: REQ-0216
+name: Option selection records the option's settings
+description: An accepted option selection must store the option's variant, its station, the option identifier and the option's
+  load input mode and set tracking mode on the current exercise.
+rationale: Later sets and suggestions follow the option the user actually chose.
+area: workout

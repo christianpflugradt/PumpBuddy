@@ -1,0 +1,8 @@
+id: REQ-0282
+name: Weighted history is used only with repetition bounds
+description: The weighted progression history must be consulted only when the exercise defines repetition bounds and has
+  enough history, and without bounds the legacy suggestion must remain.
+rationale: Progression applies only where the plan states a repetition range.
+area: progression
+decisions:
+- DEC-0006

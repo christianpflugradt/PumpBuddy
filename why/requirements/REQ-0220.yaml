@@ -1,0 +1,6 @@
+id: REQ-0220
+name: Only the current exercise can be changed
+description: Confirming a set, deleting a set and skipping an exercise must be refused with a validation error unless the
+  addressed exercise is the current exercise of the workout.
+rationale: The workout flow stays linear and resumable.
+area: workout

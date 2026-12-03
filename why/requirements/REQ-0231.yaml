@@ -1,0 +1,6 @@
+id: REQ-0231
+name: Reopen is limited to the previous exercise
+description: Reopening must be refused unless the requested position is the exercise directly before the current one, the
+  current exercise has no recorded sets and no skip marker, and the previous exercise has recorded sets or a skip marker.
+rationale: Moving backward is allowed only before new progress exists, which keeps recorded work unambiguous.
+area: workout

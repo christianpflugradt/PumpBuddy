@@ -1,0 +1,6 @@
+id: REQ-0113
+name: Idempotent logout
+description: POST /auth/logout must answer 204 with an empty body and clear the session cookie even when the request has
+  no session or an unknown one.
+rationale: Logging out twice or after expiry must not fail.
+area: access

@@ -1,0 +1,8 @@
+id: REQ-0126
+name: Variant enum tokens converted
+description: Exercise variant create and update requests must convert load input mode, set tracking mode and repetition
+  kind to the canonical upper-case tokens and keep absent update fields absent.
+rationale: The application layer works with canonical tokens.
+area: catalog
+decisions:
+- DEC-0101

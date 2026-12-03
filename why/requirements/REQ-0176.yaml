@@ -1,0 +1,9 @@
+id: REQ-0176
+name: Wire models are generated from the contract
+description: The backend wire models must be generated from the OpenAPI contract and wired in without hand-written copies.
+rationale: One contract keeps renderer and backend in step.
+area: engineering
+decisions:
+- DEC-0101
+test_exemption: Verified by the build, which includes only files generated from the contract by make refresh-backend-api-client
+  and fails without them, and by make check-api-contract.

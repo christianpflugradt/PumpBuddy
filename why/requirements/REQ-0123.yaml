@@ -1,0 +1,6 @@
+id: REQ-0123
+name: Side-menu middle click increment
+description: POST /auth/session/side-menu-middle-clicks must increase the count of the named screen by one for the session
+  user only, create the count on first use and answer with the updated session.
+rationale: The counts show the user which screens are used most.
+area: access

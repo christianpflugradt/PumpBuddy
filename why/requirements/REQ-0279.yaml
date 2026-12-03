@@ -1,0 +1,8 @@
+id: REQ-0279
+name: Suggested loads respect the maximum load preference
+description: Suggested loads must be limited to the user's maximum load preference while sets already recorded above that
+  limit must stay unchanged.
+rationale: Suggestions stay within what the user allows, without rewriting recorded work.
+area: progression
+decisions:
+- DEC-0005

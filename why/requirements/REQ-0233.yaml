@@ -1,0 +1,6 @@
+id: REQ-0233
+name: Skip moves on to the next exercise
+description: Skipping an exercise must require the new current position to be the next exercise, or the same position when
+  the exercise is the last one, and must be refused otherwise.
+rationale: Skipping continues the flow instead of jumping around.
+area: workout

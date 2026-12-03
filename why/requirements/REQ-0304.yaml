@@ -1,0 +1,6 @@
+id: REQ-0304
+name: Unknown login name is rejected
+description: A login with a login name that no user has must be rejected as invalid credentials, even when another user
+  holds the submitted access key.
+rationale: Access keys identify a user only together with the login name.
+area: access

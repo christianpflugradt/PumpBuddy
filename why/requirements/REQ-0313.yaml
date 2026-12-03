@@ -1,0 +1,9 @@
+id: REQ-0313
+name: Successful login clears the failure state
+description: A successful login must delete the stored failure state of its login name, so that earlier failures do not
+  count toward a later lockout.
+rationale: Legitimate users must not accumulate failures over time.
+area: security
+decisions:
+- DEC-0302
+- DEC-0402

@@ -1,0 +1,8 @@
+id: REQ-0272
+name: First set finally uses any history of the exercise
+description: When none of the narrower scopes has history, a suggestion for the first set must use the newest set of the
+  same exercise of any variant and station.
+rationale: Some history is a better starting point than none.
+area: progression
+decisions:
+- DEC-0204

@@ -1,0 +1,8 @@
+id: REQ-0311
+name: Repeated failures lock the login name
+description: Five failed logins for the same login name within five minutes must block that name for ten minutes.
+rationale: Bounded guessing keeps access keys safe without a public rate limiter.
+area: security
+decisions:
+- DEC-0302
+- DEC-0402

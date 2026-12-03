@@ -1,0 +1,6 @@
+id: REQ-0167
+name: Help flag
+description: Starting the backend with --help or -h must print the environment variables BACKEND_HOST, BACKEND_PORT and
+  DATABASE_URL with their defaults and exit with status 0 without connecting to anything.
+rationale: Operators need to learn the configuration from the binary.
+area: delivery

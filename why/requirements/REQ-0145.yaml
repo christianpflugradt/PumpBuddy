@@ -1,0 +1,8 @@
+id: REQ-0145
+name: Explicit nulls in workout detail
+description: Nullable workout detail fields (variant, station, tracking mode, repetition kind, load) must be serialized
+  as explicit null and never omitted.
+rationale: The generated client distinguishes absent from null.
+area: insights
+decisions:
+- DEC-0101

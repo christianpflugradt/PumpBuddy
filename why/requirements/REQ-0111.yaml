@@ -1,0 +1,8 @@
+id: REQ-0111
+name: Session cookie attributes
+description: The session cookie must be named __Host-pb_session and carry Path=/, Secure, HttpOnly, SameSite=Strict and
+  Max-Age of 90 days.
+rationale: The attributes keep the token away from scripts, other origins and plain HTTP.
+area: security
+decisions:
+- DEC-0105

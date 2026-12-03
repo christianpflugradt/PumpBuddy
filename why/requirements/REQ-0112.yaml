@@ -1,0 +1,8 @@
+id: REQ-0112
+name: Clearing the session cookie
+description: The clearing cookie must have an empty value and Max-Age=0 while keeping Path=/, Secure, HttpOnly and SameSite=Strict,
+  and logout must send it.
+rationale: A cookie can only be replaced when its attributes match.
+area: security
+decisions:
+- DEC-0105

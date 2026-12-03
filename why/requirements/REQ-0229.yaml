@@ -1,0 +1,6 @@
+id: REQ-0229
+name: Advance moves exactly one exercise forward
+description: Advancing the workout must be refused with a validation error unless the requested position is the position
+  directly after the current exercise.
+rationale: Exercises are processed in plan order.
+area: workout

@@ -1,0 +1,8 @@
+id: REQ-0274
+name: Suggestions use only the user's history of the same exercise
+description: Historical suggestions must only consider the requesting user's own sets of the same exercise from other workouts,
+  however recent the sets of other users or other exercises are.
+rationale: Suggestions must reflect the user's own history for that exercise.
+area: progression
+decisions:
+- DEC-0401

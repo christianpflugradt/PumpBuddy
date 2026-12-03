@@ -1,0 +1,8 @@
+id: REQ-0277
+name: Free mode suggestions ignore variant history
+description: An exercise without selected variant must be suggested from the current workout only, falling back to the default
+  free-mode load without consulting history.
+rationale: Free mode has no variant or station to compare with.
+area: progression
+decisions:
+- DEC-0202

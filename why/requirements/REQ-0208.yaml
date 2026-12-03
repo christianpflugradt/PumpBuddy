@@ -1,0 +1,6 @@
+id: REQ-0208
+name: Configured start preselects the first allowed option
+description: A workout started in configured-gym mode must carry, for every plan exercise, the first allowed option of the
+  selected gym ordered by exercise position, fallback rank, option identifier and station identifier.
+rationale: The user can start training at once, and the preselection is the same every time for the same configuration.
+area: workout

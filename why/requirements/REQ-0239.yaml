@@ -1,0 +1,6 @@
+id: REQ-0239
+name: Cancel removes the unfinished workout
+description: Cancelling an active workout must remove the workout with its exercises and sets, so that no active workout
+  is found afterwards.
+rationale: A cancelled workout leaves no trace in the history.
+area: workout

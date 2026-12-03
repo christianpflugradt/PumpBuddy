@@ -1,0 +1,8 @@
+id: REQ-0162
+name: Database errors without code classified by text
+description: A database error without SQLSTATE code must answer 404 when its message names a foreign key violation, 400
+  when it names invalid input, and 500 otherwise.
+rationale: Some driver paths report no code.
+area: contract
+decisions:
+- DEC-0107

@@ -1,0 +1,8 @@
+id: REQ-0159
+name: Malformed identifier or timestamp is a 400
+description: Database errors with SQLSTATE 22P02 or 22007 must answer 400 with the message 'Workout payload contains an
+  invalid identifier or timestamp'.
+rationale: Bad client input must not look like a server fault.
+area: contract
+decisions:
+- DEC-0107

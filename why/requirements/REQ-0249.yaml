@@ -1,0 +1,6 @@
+id: REQ-0249
+name: Set tracking mode must be known
+description: An exercise must be rejected unless its set tracking mode is BILATERAL or UNILATERAL, where an unstated mode
+  counts as BILATERAL.
+rationale: Set sides can only be interpreted for known tracking modes.
+area: workout

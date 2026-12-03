@@ -1,0 +1,8 @@
+id: REQ-0127
+name: Training plan request conversion
+description: A training plan definition request must convert to the application request keeping exercise order, allowed
+  variant ids, guidance defaults, variant overrides and the override replacement count.
+rationale: Order and guidance determine how a plan behaves.
+area: catalog
+decisions:
+- DEC-0101

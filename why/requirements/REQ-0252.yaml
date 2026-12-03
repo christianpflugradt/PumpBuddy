@@ -1,0 +1,9 @@
+id: REQ-0252
+name: Per-side variants are compared as half the total
+description: For a per-side variant the stored total load must be compared with the station profile as half of the total,
+  so that a total of twice a profile load is accepted and any other total off the profile is rejected.
+rationale: Profiles list the load per side while storage keeps the total.
+area: workout
+decisions:
+- DEC-0203
+- DEC-0205

@@ -1,0 +1,7 @@
+id: REQ-0263
+name: Performance combines samples, strength history and first sets
+description: The exercise performance view must combine the user's in-window performance samples with the user's twelve-month
+  strength samples of the variants involved and the first sets of the last performed exercises, and let the workout calculation
+  build the groups from them.
+rationale: Each variant row shows its performance and strength trend from the data of one user.
+area: insights

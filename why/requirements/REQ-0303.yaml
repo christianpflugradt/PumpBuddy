@@ -1,0 +1,6 @@
+id: REQ-0303
+name: Blank login name is rejected
+description: A login with a blank login name must be rejected as invalid credentials without creating a session, even when
+  an access key exists for a bootstrap user.
+rationale: An empty name must never resolve to a default user.
+area: access

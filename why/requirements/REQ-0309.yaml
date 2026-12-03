@@ -1,0 +1,8 @@
+id: REQ-0309
+name: Session tokens are random and unique
+description: Each session token must consist of 32 bytes drawn from the operating system random source and be encoded URL-safe
+  without padding, so that two logins never yield the same token.
+rationale: Guessable or repeating tokens would allow session takeover.
+area: security
+decisions:
+- DEC-0301

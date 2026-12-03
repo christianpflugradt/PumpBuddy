@@ -1,0 +1,6 @@
+id: REQ-0222
+name: Recorded sets are ordered by index and side
+description: The recorded sets of an exercise must be kept ordered by set index and, within an index, left before right
+  before other sides.
+rationale: History and resume show sets in the order they were performed.
+area: workout

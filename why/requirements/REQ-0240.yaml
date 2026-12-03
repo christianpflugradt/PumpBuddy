@@ -1,0 +1,6 @@
+id: REQ-0240
+name: Foreign and missing workouts look alike
+description: A command or lookup for a workout that does not exist and for a workout of another user must produce the same
+  not-found answer.
+rationale: The existence of other users' workouts is not revealed.
+area: workout

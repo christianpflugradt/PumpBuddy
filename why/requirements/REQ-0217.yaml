@@ -1,0 +1,8 @@
+id: REQ-0217
+name: Positions must lie within the workout
+description: Exercise positions given to a command must be at least 1, and a requested current-exercise position must not
+  exceed the total exercise count of the workout.
+rationale: Navigation can never leave the plan.
+area: workout
+decisions:
+- DEC-0106

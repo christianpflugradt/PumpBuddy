@@ -1,0 +1,8 @@
+id: REQ-0270
+name: First set falls back to the same variant
+description: A suggestion for the first set without exact history and without a set in the current workout must use the
+  newest history of the same variant at another station and then the newest history of the same variant at any station.
+rationale: The same movement predicts better than a different one.
+area: progression
+decisions:
+- DEC-0204

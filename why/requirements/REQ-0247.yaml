@@ -1,0 +1,8 @@
+id: REQ-0247
+name: Left is recorded before right without gaps
+description: The sets of a unilateral exercise must follow the order LEFT then RIGHT for each set index starting at 1, without
+  gaps; a RIGHT set without preceding LEFT set, a skipped index and a RIGHT-before-LEFT order must be rejected, while a
+  trailing LEFT set without RIGHT set is allowed.
+rationale: A logical set is complete only when both sides were performed in order, and a pending right side must remain
+  possible.
+area: workout

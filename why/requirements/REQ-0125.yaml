@@ -1,0 +1,7 @@
+id: REQ-0125
+name: Gym write payloads reject unknown fields
+description: Creating or updating a gym with a body that contains fields beyond the name must answer 400.
+rationale: Fields that the contract does not know must not be silently dropped.
+area: catalog
+decisions:
+- DEC-0106

@@ -1,0 +1,6 @@
+id: REQ-0238
+name: Completed workouts cannot be resumed or cancelled
+description: After completion, the workout must no longer be returned as an active workout and cancelling it must be refused
+  with a conflict.
+rationale: A completed workout is immutable history.
+area: workout

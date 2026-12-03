@@ -1,0 +1,5 @@
+id: REQ-0141
+name: Free-mode start by absent gym
+description: An active workout start whose gym_id is null, absent or blank must start a free-mode workout.
+rationale: Training without a configured gym must be possible.
+area: workout

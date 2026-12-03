@@ -1,0 +1,6 @@
+id: REQ-0324
+name: Display name is required and trimmed
+description: A profile update must reject a blank display name as a validation error and must store the display name without
+  leading and trailing whitespace.
+rationale: Every user needs a readable name for the greeting.
+area: access

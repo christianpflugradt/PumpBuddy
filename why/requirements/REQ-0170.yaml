@@ -1,0 +1,8 @@
+id: REQ-0170
+name: Missing database URL stops startup
+description: A missing DATABASE_URL must log a backend_startup_failed event with reason missing_database_url and exit with
+  status 2.
+rationale: The backend cannot work without a database.
+area: delivery
+decisions:
+- DEC-0108

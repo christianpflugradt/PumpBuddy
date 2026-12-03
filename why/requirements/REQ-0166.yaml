@@ -1,0 +1,6 @@
+id: REQ-0166
+name: About metadata
+description: GET /api/about must return the application version, the commit hash shortened to at most 7 characters, the
+  build time as 'YYYY-MM-DD HH:mm UTC' and the channel stable.
+rationale: Users and support need to identify the running build.
+area: delivery

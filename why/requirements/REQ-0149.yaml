@@ -1,0 +1,8 @@
+id: REQ-0149
+name: Unknown persisted enum fails the response
+description: A persisted repetition kind, load input mode or set tracking mode that is outside the contract vocabulary must
+  make the response fail with an internal error and must never be replaced by a default.
+rationale: Wrong data is worse than an error.
+area: contract
+decisions:
+- DEC-0102

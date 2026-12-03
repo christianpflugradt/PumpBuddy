@@ -1,0 +1,8 @@
+id: REQ-0253
+name: Station-bound sets need a load
+description: In configured-gym mode a set of an exercise with a selected station must carry a load, and a station without
+  profile loads must be rejected.
+rationale: Without a load, station rules cannot be checked and scores would be incomplete.
+area: workout
+decisions:
+- DEC-0205

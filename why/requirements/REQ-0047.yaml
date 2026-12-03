@@ -4,3 +4,5 @@ description: A performance row with fewer than three scored entries must have th
   no average.
 rationale: The user must see that more sessions are needed.
 area: insights
+decisions:
+- DEC-0501

@@ -1,0 +1,6 @@
+id: REQ-0201
+name: Workout starts at the first exercise
+description: A newly started active workout must be positioned at its first exercise, carry the supplied start time, have
+  no completion time and record no sets or skipped exercises.
+rationale: Every workout begins from the same clean, resumable state.
+area: workout

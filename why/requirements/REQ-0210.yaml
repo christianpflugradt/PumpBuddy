@@ -1,0 +1,9 @@
+id: REQ-0210
+name: Blocked start names the missing exercises
+description: A blocked configured-gym start must be answered with 400 reporting the selected gym and every unrealizable
+  plan exercise with its identifier, name, position and the reason code no_realizable_option_in_selected_gym, ordered by
+  position and then identifier.
+rationale: The user must see which exercises prevent the start.
+area: workout
+decisions:
+- DEC-0206

@@ -1,0 +1,5 @@
+id: REQ-0245
+name: Bilateral exercises use the bilateral side
+description: Every set of a bilateral exercise, which is also the default tracking mode, must use the set side BILATERAL.
+rationale: A set is identified unambiguously by its index and side.
+area: workout

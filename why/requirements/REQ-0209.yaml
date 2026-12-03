@@ -1,0 +1,8 @@
+id: REQ-0209
+name: Unrealizable gym blocks the start
+description: Starting a workout in configured-gym mode must be refused with a dedicated blocked-start error when any plan
+  exercise has no realizable option in the selected gym, and no workout may be created.
+rationale: A workout that cannot be performed in the chosen gym must not begin and fail halfway.
+area: workout
+decisions:
+- DEC-0206

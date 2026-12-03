@@ -1,0 +1,8 @@
+id: REQ-0310
+name: Only a hash of the session token is stored
+description: The backend must persist only the unsalted SHA-256 digest of a session token, base64-encoded without padding,
+  and must look up sessions by that digest, so that the raw token exists only in the cookie of the client.
+rationale: A leaked database must not yield usable sessions.
+area: security
+decisions:
+- DEC-0301

@@ -1,0 +1,6 @@
+id: REQ-0121
+name: Profile update sets or clears the favorite gym
+description: PATCH /auth/session must set the display name and, depending on favorite_gym_id, set the favorite gym to the
+  given id or clear it when the value is null.
+rationale: Users must be able to choose and remove a favorite gym.
+area: access

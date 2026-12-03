@@ -1,0 +1,5 @@
+id: REQ-0101
+name: Public health probe
+description: GET /health must answer 200 with the body ok without a session and without querying the database.
+rationale: Container health checks must work without credentials and while the database is down.
+area: delivery

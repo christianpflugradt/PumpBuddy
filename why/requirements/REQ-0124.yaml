@@ -1,0 +1,8 @@
+id: REQ-0124
+name: Schema violations are client errors
+description: A request body that is not valid JSON or does not match the contract schema must be rejected with a 4xx status
+  before any authentication or state change.
+rationale: Malformed requests must not cause server errors or side effects.
+area: contract
+decisions:
+- DEC-0106

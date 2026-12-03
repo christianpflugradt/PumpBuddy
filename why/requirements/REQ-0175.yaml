@@ -1,0 +1,5 @@
+id: REQ-0175
+name: Credentials not logged at startup
+description: Startup failure events must not contain the database URL or its password.
+rationale: Secrets must not appear in logs.
+area: security

@@ -1,0 +1,6 @@
+id: REQ-0120
+name: Session response carries the profile
+description: GET /auth/session must answer authenticated true with the user id, display name, login, registration date,
+  favorite gym, maximum load and side-menu middle-click counts.
+rationale: The renderer builds its greeting, settings and menu from this one response.
+area: access

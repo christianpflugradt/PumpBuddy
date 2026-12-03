@@ -1,0 +1,8 @@
+id: REQ-0312
+name: A blocked login name is rejected before verification
+description: While a login name is blocked, a login must be rejected as invalid credentials without looking up or verifying
+  the access key, even if the submitted key is correct.
+rationale: A lock that a correct guess can bypass is no lock.
+area: security
+decisions:
+- DEC-0302

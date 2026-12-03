@@ -1,0 +1,7 @@
+id: REQ-0131
+name: Completion requires a completion time
+description: Completing an active workout must reject a blank completed_at with a 400.
+rationale: The completion time defines the workout duration.
+area: workout
+decisions:
+- DEC-0106

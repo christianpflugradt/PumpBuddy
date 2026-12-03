@@ -1,0 +1,8 @@
+id: REQ-0173
+name: Log values are single-line, escaped and bounded
+description: Every backend log field value must have line breaks replaced by spaces, quotes and backslashes escaped and
+  be cut at 180 characters with an ellipsis.
+rationale: A log event must stay one parseable line whatever the logged data contains.
+area: security
+decisions:
+- DEC-0108

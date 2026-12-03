@@ -1,0 +1,5 @@
+id: REQ-0234
+name: Exercises with sets cannot be skipped
+description: Skipping must be refused with a validation error for an exercise that already has recorded sets.
+rationale: A skip would hide work that was performed.
+area: workout

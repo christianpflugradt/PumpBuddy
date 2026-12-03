@@ -1,0 +1,7 @@
+id: REQ-0104
+name: Blank session cookie is no session
+description: A session cookie with an empty value must be treated as missing and answered with 401 without a session lookup.
+rationale: An empty token can never identify a session.
+area: security
+decisions:
+- DEC-0103

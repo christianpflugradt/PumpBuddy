@@ -1,0 +1,6 @@
+id: REQ-0165
+name: Deletion answers 204
+description: Endpoints that delete a gym, station, exercise, variant or load profile or cancel an active workout must answer
+  204 with no body.
+rationale: Nothing remains to return after a deletion.
+area: contract

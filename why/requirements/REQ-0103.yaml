@@ -1,0 +1,8 @@
+id: REQ-0103
+name: Only the host-bound session cookie is read
+description: The session middleware must take the session token only from the cookie named __Host-pb_session and ignore
+  every other cookie.
+rationale: Look-alike cookies must not authenticate a request.
+area: security
+decisions:
+- DEC-0105

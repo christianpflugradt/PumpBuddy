@@ -1,0 +1,6 @@
+id: REQ-0258
+name: Workout summary progress comes from scores and baselines
+description: The progress of a workout summary must be computed from the workout's per-exercise scores and their baselines
+  by the workout calculation and must be absent when no comparison is possible.
+rationale: Progress feedback has one backend-owned meaning.
+area: insights

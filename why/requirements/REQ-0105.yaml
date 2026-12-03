@@ -1,0 +1,6 @@
+id: REQ-0105
+name: Session cookie located among other cookies
+description: The middleware must find the session cookie in a Cookie header that holds several cookies, in any position
+  and with surrounding whitespace.
+rationale: Browsers send all cookies of the host in one header.
+area: security

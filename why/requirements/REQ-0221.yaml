@@ -1,0 +1,8 @@
+id: REQ-0221
+name: Confirmed set takes the backend's next index and side
+description: A confirmed set must be recorded at the next set index and side determined by the backend from the exercise's
+  set tracking mode and recorded sets, whatever the client sent.
+rationale: The client cannot create gaps, duplicates or a wrong side order.
+area: workout
+decisions:
+- DEC-0203

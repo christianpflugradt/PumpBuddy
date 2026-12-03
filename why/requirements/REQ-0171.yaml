@@ -1,0 +1,8 @@
+id: REQ-0171
+name: Unreachable database stops startup
+description: A failed connection to the database at startup must log a backend_startup_failed event with reason database_connect_failed
+  and exit with status 1.
+rationale: The service must not report itself healthy without storage.
+area: delivery
+decisions:
+- DEC-0108

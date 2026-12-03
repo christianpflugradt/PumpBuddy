@@ -1,0 +1,7 @@
+id: REQ-0213
+name: Options are selectable only in configured-gym mode
+description: Selecting an exercise option must be refused with a validation error for a workout in free mode.
+rationale: Free mode has no gym-specific options.
+area: workout
+decisions:
+- DEC-0202

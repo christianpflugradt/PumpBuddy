@@ -1,0 +1,5 @@
+id: REQ-0276
+name: Newest matching history wins
+description: When several historical sets match a scope, the suggestion must use the newest one.
+rationale: The most recent session reflects the current ability.
+area: progression

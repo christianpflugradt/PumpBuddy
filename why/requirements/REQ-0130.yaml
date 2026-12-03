@@ -1,0 +1,7 @@
+id: REQ-0130
+name: Active workout start requires plan and start time
+description: POST /api/active-workout must reject a blank training_plan_id or started_at with a 400 naming the field.
+rationale: A workout cannot start without a plan and a start time.
+area: workout
+decisions:
+- DEC-0106

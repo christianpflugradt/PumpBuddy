@@ -1,0 +1,6 @@
+id: REQ-0243
+name: Resume keeps a pending right side
+description: When a unilateral exercise has a left set without a right set at the current index, the resumed workout must
+  keep the right side pending for that index, including after the workout position has advanced.
+rationale: Left-only progress is preserved instead of being rewound or dropped.
+area: workout

@@ -1,0 +1,7 @@
+id: REQ-0110
+name: Login issues the session cookie
+description: A login with valid credentials must answer 200 with authenticated true and set the session cookie.
+rationale: The browser needs the cookie to call the protected API.
+area: access
+decisions:
+- DEC-0105

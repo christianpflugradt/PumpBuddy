@@ -1,0 +1,6 @@
+id: REQ-0143
+name: Set repetition kind from the exercise
+description: Suggested and completed sets in an active workout response must carry the repetition kind of their exercise
+  and their repetition value.
+rationale: Timed and counted exercises are displayed differently.
+area: workout

@@ -1,0 +1,9 @@
+id: REQ-0267
+name: Exact history precedes the current set
+description: A suggestion must use the newest earlier set with the same variant, the same station or stationless, the requested
+  side and the same set index before it uses the last set of the current workout, and a historical set with a different
+  index must not be used for it.
+rationale: The closest comparable set predicts best what the user will do.
+area: progression
+decisions:
+- DEC-0204

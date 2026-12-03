@@ -1,0 +1,6 @@
+id: REQ-0164
+name: Creation answers 201
+description: Endpoints that create a gym, station, exercise, variant, load profile, training plan, historical workout or
+  active workout must answer 201 with the created resource.
+rationale: Clients distinguish creation from update.
+area: contract

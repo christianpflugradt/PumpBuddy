@@ -1,0 +1,8 @@
+id: REQ-0169
+name: Invalid bind address stops startup
+description: An invalid bind address must log a backend_startup_failed event with reason invalid_bind_address and exit with
+  status 2.
+rationale: A misconfiguration must fail visibly before serving.
+area: delivery
+decisions:
+- DEC-0108

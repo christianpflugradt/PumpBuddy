@@ -1,0 +1,5 @@
+id: REQ-0246
+name: Unilateral exercises use left and right sides
+description: Every set of a unilateral exercise must use the set side LEFT or RIGHT.
+rationale: Each side of a unilateral exercise is recorded separately.
+area: workout

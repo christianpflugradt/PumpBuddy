@@ -1,0 +1,7 @@
+id: REQ-0250
+name: Stated modes must match the selected variant
+description: When a workout state names the load input mode, set tracking mode or a set repetition kind of an exercise with
+  a selected variant option, each stated value must equal the value of that variant, and the tracking mode of the variant
+  must govern the set side rules.
+rationale: The variant defines how loads and repetitions are interpreted, so the workout must not contradict it.
+area: workout

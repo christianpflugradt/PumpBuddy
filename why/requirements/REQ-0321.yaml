@@ -1,0 +1,7 @@
+id: REQ-0321
+name: Sessions expire absolutely
+description: A session whose absolute expiry has passed must resolve to no session even if it is in constant use.
+rationale: A stolen token must stop working eventually.
+area: access
+decisions:
+- DEC-0301

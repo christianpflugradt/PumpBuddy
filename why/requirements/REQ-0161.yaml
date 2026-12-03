@@ -1,0 +1,8 @@
+id: REQ-0161
+name: Other database errors are masked
+description: Database errors with any other code, and all non-database storage errors, must answer the generic 500.
+rationale: Unexpected storage failures must not leak.
+area: contract
+decisions:
+- DEC-0103
+- DEC-0107

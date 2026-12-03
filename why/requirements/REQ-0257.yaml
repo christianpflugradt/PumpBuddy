@@ -1,0 +1,6 @@
+id: REQ-0257
+name: History lists the user's completed workouts
+description: The workout history must contain the completed workouts of the requesting user only, newest completion first,
+  and must be empty for a user without completed workouts.
+rationale: History is personal and read-only.
+area: insights

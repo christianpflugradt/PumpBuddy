@@ -1,0 +1,8 @@
+id: REQ-0150
+name: Contract tokens matched exactly
+description: The boundary translation helpers must accept exactly the contract tokens (REPS, SECS, TOTAL, PER_SIDE, BILATERAL,
+  UNILATERAL), reject anything else including other letter case, and pass an absent value through as absent.
+rationale: Strict matching keeps stored and wire vocabularies in sync.
+area: contract
+decisions:
+- DEC-0102

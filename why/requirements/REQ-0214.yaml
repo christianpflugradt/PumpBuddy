@@ -1,0 +1,6 @@
+id: REQ-0214
+name: Option changes only for the untouched current exercise
+description: Selecting an exercise option must be refused unless the exercise is the current exercise and has neither recorded
+  sets nor a skip marker.
+rationale: A change after progress would make recorded sets inconsistent with the equipment they were done on.
+area: workout

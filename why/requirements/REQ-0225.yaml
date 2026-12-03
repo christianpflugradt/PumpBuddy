@@ -1,0 +1,6 @@
+id: REQ-0225
+name: Options without station store no load
+description: A set confirmed for a selected option without station must be stored without load, whatever load the client
+  entered.
+rationale: Stationless exercises such as bodyweight movements carry no load.
+area: workout

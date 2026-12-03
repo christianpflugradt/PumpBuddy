@@ -1,0 +1,5 @@
+id: REQ-0230
+name: Advance requires progress on the current exercise
+description: Advancing the workout must be refused unless the current exercise has recorded sets or a skip marker.
+rationale: An exercise cannot be left unprocessed by accident.
+area: workout

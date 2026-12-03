@@ -1,0 +1,5 @@
+id: REQ-0262
+name: No performance samples yield no groups
+description: The exercise performance view must be empty for a user without performance samples in the window.
+rationale: There is nothing to show for a user who has not trained.
+area: insights

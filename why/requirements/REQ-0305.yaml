@@ -1,0 +1,6 @@
+id: REQ-0305
+name: Blank access key is rejected and counted
+description: A login with an empty access key must be rejected as invalid credentials and must count as a failed attempt
+  for the login name.
+rationale: Empty submissions are attempts like any other and must not be a free probe.
+area: access

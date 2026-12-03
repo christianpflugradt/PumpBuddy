@@ -1,0 +1,7 @@
+id: REQ-0153
+name: Unauthorized has no body
+description: The Unauthorized error must answer 401 with no body.
+rationale: The response must not hint at the reason.
+area: security
+decisions:
+- DEC-0103

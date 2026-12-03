@@ -1,0 +1,6 @@
+id: REQ-0308
+name: Unreadable stored access key is a server fault
+description: A stored access key hash that cannot be parsed must fail the login as an internal error and must not be reported
+  as invalid credentials or counted as a failed attempt.
+rationale: A corrupt record is not the caller's mistake and must stay visible to the operator.
+area: access

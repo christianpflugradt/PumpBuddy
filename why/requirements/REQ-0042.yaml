@@ -1,7 +1,0 @@
-id: REQ-0042
-name: Profile loads limited by the maximum load
-description: Profile loads above the configured maximum load must be excluded from suggestions.
-rationale: A suggestion must not exceed the maximum the user allows.
-area: progression
-decisions:
-- DEC-0005

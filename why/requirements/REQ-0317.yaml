@@ -1,0 +1,9 @@
+id: REQ-0317
+name: A valid session resolves to its user
+description: A valid session token must resolve to the user it belongs to together with display name, login name, registration
+  date and preferences, and must extend the idle expiry and last-seen time without changing the creation time.
+rationale: Every protected request needs the user and an active session must stay alive while it is used.
+area: access
+decisions:
+- DEC-0301
+- DEC-0403

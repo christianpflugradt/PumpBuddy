@@ -1,0 +1,5 @@
+id: REQ-0318
+name: Blank session token resolves to no session
+description: A blank or whitespace-only session token must resolve to no session without querying persistence.
+rationale: Requests without a usable cookie must be rejected cheaply.
+area: access

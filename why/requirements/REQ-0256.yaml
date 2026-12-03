@@ -1,0 +1,6 @@
+id: REQ-0256
+name: Profile read failures are persistence errors
+description: A failure to read a station's load profile, such as a malformed profile definition, must be reported as a persistence
+  error rather than disguised as a validation error.
+rationale: Data defects are visible as defects and are not blamed on the user's input.
+area: workout

@@ -1,0 +1,6 @@
+id: REQ-0106
+name: Session store failure is not a logout
+description: When the session lookup fails for a reason other than an unknown token, the middleware must answer 500 with
+  no body instead of 401.
+rationale: An outage must not look like an expired session and sign users out.
+area: security

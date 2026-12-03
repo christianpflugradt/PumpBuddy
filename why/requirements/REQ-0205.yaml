@@ -1,0 +1,6 @@
+id: REQ-0205
+name: Exercises must belong to the user's plan
+description: Every exercise of a workout must belong to the selected training plan of the requesting user, and exercises
+  of another plan or of another user's plan must be rejected as not belonging to the plan.
+rationale: A workout must not reference exercises the user did not plan, and must not reveal other users' plans.
+area: workout

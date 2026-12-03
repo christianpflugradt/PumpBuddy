@@ -1,0 +1,6 @@
+id: REQ-0260
+name: Unknown workout detail is not found
+description: Fetching the detail or summary of a workout that does not exist or that belongs to another user must fail with
+  a not-found error saying that the workout was not found.
+rationale: Other users' workouts stay hidden.
+area: insights

@@ -1,0 +1,8 @@
+id: REQ-0301
+name: Access key login creates a session
+description: A login with a known login name and the matching access key must create a persisted session, return its session
+  token and record the use of the access key.
+rationale: Signing in is the only way to obtain a session and the key usage tells the owner which keys are alive.
+area: access
+decisions:
+- DEC-0301

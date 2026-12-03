@@ -1,0 +1,8 @@
+id: REQ-0122
+name: Invalid profile updates answer 400
+description: PATCH /auth/session must answer 400 with a message for a favorite gym that is not a valid identifier or not
+  owned by the user, and for a maximum load outside the allowed bounds.
+rationale: Invalid preferences must never be stored.
+area: access
+decisions:
+- DEC-0106

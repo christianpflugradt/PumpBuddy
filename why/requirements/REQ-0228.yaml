@@ -1,0 +1,8 @@
+id: REQ-0228
+name: Commands answer with the persisted state
+description: Every workout command must persist its change first and then answer with the active workout re-read from storage,
+  so that the answer shows exactly the stored state.
+rationale: A mutation is never reported as successful before it is persisted.
+area: workout
+decisions:
+- DEC-0201

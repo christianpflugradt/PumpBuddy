@@ -1,0 +1,6 @@
+id: REQ-0283
+name: Stationless options reuse the earlier repetitions
+description: For a selected option without station, the suggested repetition value must come from the newest completed set
+  of the same set index and repetition kind in earlier workouts of the same plan version.
+rationale: Loadless exercises such as bodyweight movements progress by repetitions or seconds.
+area: progression

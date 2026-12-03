@@ -1,0 +1,6 @@
+id: REQ-0261
+name: Progress timeline carries computed progress
+description: The progress timeline must contain one entry per scored workout of the requesting user with its identifier,
+  plan name, completion time and workout progress computed by the workout calculation from the entry's scores and baselines.
+rationale: The timeline shows comparable progress for each workout.
+area: insights

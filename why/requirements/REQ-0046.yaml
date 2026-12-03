@@ -4,3 +4,5 @@ description: A performance row with at least three scored entries must have the 
   of those entries at its selected station.
 rationale: An average of one or two sessions would be presented with more confidence than it deserves.
 area: insights
+decisions:
+- DEC-0501

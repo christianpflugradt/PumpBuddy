@@ -1,0 +1,10 @@
+id: REQ-0266
+name: Every exercise carries a suggested set
+description: Every exercise of an active workout must carry a suggested set with repetition kind, load and repetition value
+  assembled from the current workout, historical sets, the selected station's profile loads, the user's maximum load preference
+  and the exercise's repetition guidance.
+rationale: The user gets a starting point for each set without entering it.
+area: progression
+decisions:
+- DEC-0001
+- DEC-0204

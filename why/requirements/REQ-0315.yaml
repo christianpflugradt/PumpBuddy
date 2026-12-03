@@ -1,0 +1,8 @@
+id: REQ-0315
+name: Failures of one login name do not block another
+description: Failed logins for unknown login names must not create a block for any other login name, so that spraying names
+  cannot lock out a valid user.
+rationale: An attacker must not be able to deny service to a named user by guessing other names.
+area: security
+decisions:
+- DEC-0302

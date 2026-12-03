@@ -1,0 +1,8 @@
+id: REQ-0268
+name: Right-side suggestion prefers right history
+description: A suggestion for the RIGHT side must use the exact RIGHT history first and the LEFT set of the same index of
+  the current workout when no such history exists.
+rationale: The weaker side is suggested from its own history and otherwise follows the side just performed.
+area: progression
+decisions:
+- DEC-0204

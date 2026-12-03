@@ -1,0 +1,7 @@
+id: REQ-0160
+name: Dangling reference is a 404
+description: Database errors with SQLSTATE 23503 must answer 404 with the message 'A referenced record was not found'.
+rationale: A reference to a record that does not exist is a missing record.
+area: contract
+decisions:
+- DEC-0107

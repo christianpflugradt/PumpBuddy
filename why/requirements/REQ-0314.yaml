@@ -1,0 +1,11 @@
+id: REQ-0314
+name: Throttling ignores client addresses
+description: Login throttling must key its state on the trimmed login name alone and must never read, store or evaluate
+  source addresses or forwarded client address headers, so a spoofed header creates no throttling record and changes no
+  outcome.
+rationale: Throttling must not be bypassed or abused through spoofed client addresses.
+area: security
+decisions:
+- DEC-0104
+- DEC-0302
+- DEC-0402

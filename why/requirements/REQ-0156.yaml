@@ -1,0 +1,7 @@
+id: REQ-0156
+name: Conflict error is a 409 with message
+description: A conflict error must answer 409 with the JSON body {message}.
+rationale: Callers need to know why a change was refused.
+area: contract
+decisions:
+- DEC-0103

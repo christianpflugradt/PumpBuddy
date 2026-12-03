@@ -1,0 +1,7 @@
+id: REQ-0255
+name: Free mode does not validate loads
+description: In free mode set loads must be accepted as entered without checking them against any station profile.
+rationale: Free mode works without gym configuration.
+area: workout
+decisions:
+- DEC-0205

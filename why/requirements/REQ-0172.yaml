@@ -1,0 +1,8 @@
+id: REQ-0172
+name: Log events are single structured lines
+description: Every log event must be exactly one line made of an RFC 3339 UTC timestamp, event=name, the application version
+  and quoted key=value fields.
+rationale: Single structured lines can be searched and parsed.
+area: delivery
+decisions:
+- DEC-0108

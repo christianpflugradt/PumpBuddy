@@ -1,0 +1,6 @@
+id: REQ-0215
+name: Selected option must be a valid choice of the exercise
+description: An option selection must be refused with a validation error when the option does not belong to the selected
+  exercise or when the given station does not match that option, and must otherwise be accepted for the current exercise.
+rationale: Only options the plan offers for this exercise can be chosen.
+area: workout

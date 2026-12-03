@@ -1,0 +1,8 @@
+id: REQ-0269
+name: Later sets follow the current workout
+description: A suggestion for a set index above 1 without exact history must start from the last set of the current workout
+  and must not consult broader history.
+rationale: Within one session the previous set is the best predictor for the next set.
+area: progression
+decisions:
+- DEC-0204

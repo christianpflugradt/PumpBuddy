@@ -1,0 +1,8 @@
+id: REQ-0102
+name: Session required on every API route
+description: Every route below /api must answer 401 with an empty body when the request carries no session cookie, before
+  any handler runs.
+rationale: No workout data may be reachable without a validated session.
+area: security
+decisions:
+- DEC-0103

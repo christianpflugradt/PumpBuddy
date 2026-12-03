@@ -1,0 +1,6 @@
+id: REQ-0114
+name: Password change ends the browser session
+description: A successful POST /auth/password must answer 204 with an empty body and clear the session cookie so that the
+  previous session no longer authenticates.
+rationale: Changing the password must force a fresh sign-in.
+area: access

@@ -1,0 +1,5 @@
+id: REQ-0168
+name: Default bind address
+description: The backend must listen on BACKEND_HOST and BACKEND_PORT, defaulting to 0.0.0.0 and 8080.
+rationale: Containers need a predictable listener.
+area: delivery

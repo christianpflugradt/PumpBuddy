@@ -1,0 +1,8 @@
+id: REQ-0139
+name: Historical sets are canonical
+description: Each exercise of a historical workout must be stored as one set with index 1, the bilateral side, the unit
+  kg, the given load as display and canonical load, and the workout completion time.
+rationale: Imported workouts must look like recorded ones.
+area: workout
+decisions:
+- DEC-0101

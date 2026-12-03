@@ -1,0 +1,6 @@
+id: REQ-0232
+name: Reopen keeps sets and clears the completion marker
+description: Reopening an exercise must keep its recorded sets, clear its skip marker and completion marker and leave the
+  markers of all other exercises unchanged.
+rationale: The user continues the exercise where they left it, and it is completed again on forward progress.
+area: workout

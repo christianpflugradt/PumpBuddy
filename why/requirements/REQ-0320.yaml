@@ -1,0 +1,7 @@
+id: REQ-0320
+name: Idle sessions expire
+description: A session whose idle expiry has passed must resolve to no session.
+rationale: Abandoned sessions must not stay valid indefinitely.
+area: access
+decisions:
+- DEC-0301

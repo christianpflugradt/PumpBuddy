@@ -1,0 +1,7 @@
+id: REQ-0155
+name: Not found error is a 404 with message
+description: A not-found error must answer 404 with the JSON body {message}.
+rationale: Callers need to know a record is unavailable.
+area: contract
+decisions:
+- DEC-0103

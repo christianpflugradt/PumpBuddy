@@ -1,0 +1,8 @@
+id: REQ-0322
+name: Logout revokes the session
+description: A logout must revoke the presented session with the reason logout, after which the same token must no longer
+  resolve.
+rationale: Signing out must end the server-side session and not only the cookie.
+area: access
+decisions:
+- DEC-0301

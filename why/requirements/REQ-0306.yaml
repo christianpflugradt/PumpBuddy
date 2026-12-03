@@ -1,0 +1,6 @@
+id: REQ-0306
+name: Login name is trimmed
+description: A login must ignore leading and trailing whitespace of the login name, both for the credential lookup and for
+  the throttle key.
+rationale: Whitespace must neither lock a user out nor give an attacker a second counter for the same name.
+area: access

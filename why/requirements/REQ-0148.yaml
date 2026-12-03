@@ -1,0 +1,8 @@
+id: REQ-0148
+name: Performance vocabulary enforced
+description: Exercises-performance rows and groups with a status or tone outside the contract vocabulary must make the response
+  fail instead of being emitted.
+rationale: Unknown values must not reach the renderer.
+area: insights
+decisions:
+- DEC-0102

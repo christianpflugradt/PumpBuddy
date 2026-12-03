@@ -1,0 +1,6 @@
+id: REQ-0108
+name: Handlers act only for the session user
+description: Protected handlers must pass the user of the validated session to the application layer and must never take
+  the acting user from the path, query or body, so records of other users answer as not found.
+rationale: Users must never read or change each other's data.
+area: security

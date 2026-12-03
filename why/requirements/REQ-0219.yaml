@@ -1,0 +1,8 @@
+id: REQ-0219
+name: Entered repetitions must be positive
+description: A set draft that carries a repetition value must be rejected with a validation error (answered 400 at the API)
+  unless the value is at least 1; a draft without repetition value must be accepted.
+rationale: Impossible repetition counts must not enter the history.
+area: workout
+decisions:
+- DEC-0106

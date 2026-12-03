@@ -1,0 +1,8 @@
+id: REQ-0109
+name: Auth session endpoints require a session
+description: GET and PATCH /auth/session, POST /auth/password and POST /auth/session/side-menu-middle-clicks must answer
+  401 with an empty body when no valid session cookie is present.
+rationale: These endpoints expose or change the profile of the signed-in user.
+area: access
+decisions:
+- DEC-0103

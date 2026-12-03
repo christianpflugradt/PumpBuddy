@@ -1,0 +1,5 @@
+id: REQ-0254
+name: Stationless sets may carry no load
+description: In configured-gym mode a set of an exercise without selected station must be accepted without load.
+rationale: Bodyweight and timed exercises have no station load.
+area: workout

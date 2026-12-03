@@ -1,0 +1,6 @@
+id: REQ-0146
+name: Progress entry status and tone
+description: Workout progress entries must report progress and status not_enough_data with the gray tone when no progress
+  exists, and otherwise the value, the status available and the tone of the shared performance classification.
+rationale: Progress colors must agree across screens.
+area: insights

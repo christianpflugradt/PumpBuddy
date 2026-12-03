@@ -1,0 +1,8 @@
+id: REQ-0129
+name: Optional identifiers are trimmed
+description: Optional identifier fields of workout requests must be trimmed, and a blank or whitespace-only value must be
+  treated as absent.
+rationale: Stray whitespace must not create phantom references.
+area: workout
+decisions:
+- DEC-0106

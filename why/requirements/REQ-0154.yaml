@@ -1,0 +1,7 @@
+id: REQ-0154
+name: Validation error is a 400 with message
+description: A validation error must answer 400 with the JSON body {message}.
+rationale: Callers need the reason for rejection.
+area: contract
+decisions:
+- DEC-0103

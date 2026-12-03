@@ -1,0 +1,6 @@
+id: REQ-0235
+name: Skip survives a resume
+description: A skipped exercise must be stored with its skip time and must be restored as skipped, without sets, when the
+  workout is resumed.
+rationale: Resume restores the exact persisted state.
+area: workout

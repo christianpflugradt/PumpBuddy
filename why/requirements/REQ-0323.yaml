@@ -1,0 +1,5 @@
+id: REQ-0323
+name: Logout without a token does nothing
+description: A logout with a blank session token must succeed without touching persistence.
+rationale: Logout must be idempotent so that clients can always clear their state.
+area: access

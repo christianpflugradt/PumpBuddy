@@ -1,0 +1,6 @@
+id: REQ-0264
+name: Finished workouts are validated before storage
+description: Creating a finished workout directly must validate that its exercises belong to the plan, must persist nothing
+  when validation fails and must answer with the summary of the stored workout.
+rationale: Imported workouts obey the same plan rules as live workouts.
+area: workout

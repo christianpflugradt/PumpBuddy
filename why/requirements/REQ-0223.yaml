@@ -1,0 +1,6 @@
+id: REQ-0223
+name: Configured-gym sets need a selected option
+description: A set must not be confirmed for an exercise of a configured-gym workout that has no selected option; free-mode
+  exercises need none.
+rationale: Station, load and repetition rules depend on the selected option.
+area: workout

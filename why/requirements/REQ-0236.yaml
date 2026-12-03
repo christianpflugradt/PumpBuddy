@@ -1,0 +1,6 @@
+id: REQ-0236
+name: Completion requires every exercise processed
+description: Completing a workout must be refused with a validation error while any exercise has neither recorded sets nor
+  a skip marker.
+rationale: A finished workout accounts for every planned exercise.
+area: workout

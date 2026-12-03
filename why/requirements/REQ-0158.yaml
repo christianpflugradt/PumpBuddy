@@ -1,0 +1,7 @@
+id: REQ-0158
+name: Persistence conflict and not found pass through
+description: Persistence conflicts and not-found errors must answer 409 and 404 with their original message.
+rationale: Services decide these outcomes with user-facing text.
+area: contract
+decisions:
+- DEC-0107

@@ -1,0 +1,7 @@
+id: REQ-0157
+name: Internal error is masked
+description: 'An internal error must answer 500 with the fixed JSON body {message: Internal server error} and nothing else.'
+rationale: Internal details must not leak.
+area: contract
+decisions:
+- DEC-0103

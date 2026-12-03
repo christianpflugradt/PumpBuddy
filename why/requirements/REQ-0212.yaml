@@ -1,0 +1,6 @@
+id: REQ-0212
+name: Station-bound options need a station at start
+description: When a workout is started, an option whose variant requires a station must name a selected station, while an
+  option without a station requirement must be accepted without one.
+rationale: Station-based loads cannot be validated or suggested without knowing the station.
+area: workout

@@ -1,0 +1,6 @@
+id: REQ-0144
+name: Detail progress availability
+description: Workout detail must expose workout_progress as null with the status not_enough_data when no progress is available,
+  and the value with the status available otherwise.
+rationale: The screen must not show a number it cannot back.
+area: insights

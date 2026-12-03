@@ -1,0 +1,8 @@
+id: REQ-0128
+name: Load profile request conversion
+description: Load profile requests must convert the weight unit to KG or LBS and the definition kind to fixed_list or formula,
+  carrying values, minimum and step, and keep absent update fields absent.
+rationale: The application layer works with canonical tokens.
+area: catalog
+decisions:
+- DEC-0101

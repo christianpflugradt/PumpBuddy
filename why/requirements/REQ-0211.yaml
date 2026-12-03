@@ -1,0 +1,7 @@
+id: REQ-0211
+name: Selected option, variant and station must agree
+description: A selected plan option must belong to its plan exercise and gym, the selected variant must be the variant of
+  that option and a selected station must be a station of that variant option; any disagreement must be rejected with a
+  validation error.
+rationale: Stored selections stay interpretable, so history and suggestions never mix up equipment.
+area: workout

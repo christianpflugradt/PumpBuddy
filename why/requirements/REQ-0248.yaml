@@ -1,0 +1,5 @@
+id: REQ-0248
+name: A set index and side occur once
+description: An exercise must not contain two sets with the same set index and set side.
+rationale: Set identity must be unique within an exercise.
+area: workout

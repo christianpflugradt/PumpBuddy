@@ -1,0 +1,9 @@
+id: REQ-0206
+name: Workout mode is derived from the gym
+description: A workout must run in configured-gym mode when it carries a non-blank gym identifier and in free mode otherwise,
+  including when the identifier is empty or only whitespace.
+rationale: A single source for the mode prevents a workout from claiming a mode that contradicts its gym binding.
+area: workout
+decisions:
+- DEC-0202
+- DEC-0404

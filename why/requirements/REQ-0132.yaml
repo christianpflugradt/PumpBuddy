@@ -1,0 +1,7 @@
+id: REQ-0132
+name: Skip requires a skip time
+description: Skipping an exercise must reject a blank skipped_at with a 400.
+rationale: A skip must be recorded with its time.
+area: workout
+decisions:
+- DEC-0106

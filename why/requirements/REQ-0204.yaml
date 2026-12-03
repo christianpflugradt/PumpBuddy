@@ -1,0 +1,6 @@
+id: REQ-0204
+name: Exercise count must match the plan
+description: The total exercise count of a workout must equal the number of exercises of its training plan, otherwise validation
+  must reject it.
+rationale: Progress through the workout is measured against the plan, so a mismatch would corrupt navigation and completion.
+area: workout

@@ -1,0 +1,6 @@
+id: REQ-0259
+name: Workout detail reuses summary progress inputs
+description: The completion progress of a workout detail must be computed from the same scores and baselines as the summary
+  of that workout, and the detail must carry the stored hero and exercise lines unchanged.
+rationale: Summary and detail never disagree about the same workout.
+area: insights

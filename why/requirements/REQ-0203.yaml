@@ -1,0 +1,5 @@
+id: REQ-0203
+name: Plan without exercises cannot start
+description: A workout must not be started from, or validated against, a training plan that has no exercises.
+rationale: A workout without exercises could never be completed.
+area: workout

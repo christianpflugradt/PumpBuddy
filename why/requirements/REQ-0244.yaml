@@ -1,0 +1,11 @@
+id: REQ-0244
+name: Workout state must obey the mode invariants
+description: 'A workout state written by a command or created as a historical workout must be rejected with a validation
+  error (answered 400 at the API) when it contradicts its mode: free-mode exercises must not carry an option, variant or
+  station, and configured-gym exercises must carry both an option and a variant.'
+rationale: Stored workouts never mix the two modes.
+area: workout
+decisions:
+- DEC-0106
+- DEC-0201
+- DEC-0202

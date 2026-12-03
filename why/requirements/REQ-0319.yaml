@@ -1,0 +1,8 @@
+id: REQ-0319
+name: Revoked sessions do not resolve
+description: A session that was revoked must resolve to no session.
+rationale: Logout and password change must end access immediately.
+area: access
+decisions:
+- DEC-0301
+- DEC-0403
