@@ -1198,9 +1198,17 @@ describe('pb-exercise-screen', () => {
 
     expect(el.querySelector('[data-ui-action="next-set"]')).toBeNull()
     expect(el.querySelector('[data-ui-action="next-exercise"]')).toBeNull()
-    expect(
-      el.querySelector('[data-input-action="switch-fallback-option"]'),
-    ).toBeTruthy()
+    const select = el.querySelector<HTMLSelectElement>(
+      '#fallback-option-select',
+    )
+    expect(select?.value).toBe('opt-1::s1')
+
+    state.plan.exercises[0]!.selectedTrainingPlanExerciseVariantId = 'opt-2'
+    state.plan.exercises[0]!.selectedStationId = 's2'
+    el.state = state
+
+    expect(el.querySelector('#fallback-option-select')).toBe(select)
+    expect(select?.value).toBe('opt-2::s2')
   })
 
   it('renders return-to-selection control for confirmed multi-option exercises with no completed sets', () => {
@@ -1437,6 +1445,15 @@ describe('pb-exercise-screen', () => {
     const minuteRow = el.querySelector(
       '[data-ui-action="secs-picker-minute-row"][data-secs-value="2"]',
     ) as HTMLButtonElement
+    const minuteWheel = minuteRow.closest<HTMLElement>('.secs-wheel')!
+    minuteWheel.scrollTop = 81
+    minuteWheel.dispatchEvent(new Event('scroll'))
+    expect(el.contains(minuteWheel)).toBe(true)
+    expect(minuteWheel.scrollTop).toBe(81)
+    expect(el.querySelector('.secs-picker-preview-value')?.textContent).toBe(
+      '2:05',
+    )
+
     const secondRow = el.querySelector(
       '[data-ui-action="secs-picker-second-row"][data-secs-value="30"]',
     ) as HTMLButtonElement

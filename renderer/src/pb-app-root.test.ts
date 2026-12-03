@@ -120,7 +120,7 @@ describe('pb-app-root', () => {
     )
   })
 
-  it('renders exercise screen when plan and exercise view are available', () => {
+  it('preserves exercise controls and picker scroll when the active exercise updates', () => {
     const el = document.createElement(pbAppRootTag) as HTMLElement & {
       state: AppState
     }
@@ -160,7 +160,36 @@ describe('pb-app-root', () => {
     el.state = state
 
     const exerciseEl = el.querySelector('pb-exercise-screen')
-    expect(exerciseEl).toBeTruthy()
+    const trigger =
+      exerciseEl?.querySelector<HTMLButtonElement>('#exercise-reps')
+    expect(trigger?.textContent?.trim()).toBe('8')
+    trigger?.click()
+    const wheel = exerciseEl?.querySelector<HTMLElement>(
+      '[data-single-picker="reps"]',
+    )
+    const row = wheel?.querySelector<HTMLButtonElement>(
+      '[data-reps-value="12"]',
+    )
+    expect(row).toBeTruthy()
+    row?.focus()
+    if (wheel) {
+      wheel.scrollTop = 481
+    }
+
+    el.state = {
+      ...state,
+      workoutSave: { isSaving: false, errorMessage: 'Try again' },
+    }
+
+    expect(el.querySelector('pb-exercise-screen')).toBe(exerciseEl)
+    expect(exerciseEl?.querySelector('#exercise-reps')).toBe(trigger)
+    expect(exerciseEl?.querySelector('[data-single-picker="reps"]')).toBe(wheel)
+    expect(wheel?.querySelector('[data-reps-value="12"]')).toBe(row)
+    expect(wheel?.scrollTop).toBe(481)
+    expect(document.activeElement).toBe(row)
+    expect(exerciseEl?.querySelector('.save-error')?.textContent).toBe(
+      'Try again',
+    )
   })
 
   it('renders settings screen when settings view is selected', () => {

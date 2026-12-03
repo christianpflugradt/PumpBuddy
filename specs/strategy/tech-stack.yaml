@@ -36,6 +36,9 @@ technology_baseline:
 
   frontend:
     - web_components
+    # Approved pilot (issue #418). Standalone Lit templates preserve exercise
+    # controls and picker scroll across state updates in pb-exercise-screen.
+    - lit_html_exercise_screen_pilot
     - scss
     - vite
 

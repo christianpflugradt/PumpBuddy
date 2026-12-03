@@ -1,3 +1,6 @@
+import { html, nothing, render, type TemplateResult } from 'lit-html'
+import { live } from 'lit-html/directives/live.js'
+import { repeat } from 'lit-html/directives/repeat.js'
 import type { AppState, StartScreenState, WorkoutPlan } from './workout-types'
 import { formatLoadWithUnitDisplay } from './workout-load-display'
 import { resolveCurrentSetPhase } from './current-set-phase'
@@ -150,7 +153,7 @@ const resolveLoadPickerValue = (
   return closestValue
 }
 
-const resetIconSvg = `
+const resetIconSvg = html`
   <svg class="secs-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
     <path
       d="M12 5a7 7 0 1 1-5.43 11.42"
@@ -164,20 +167,20 @@ const resetIconSvg = `
   </svg>
 `
 
-const playIconSvg = `
+const playIconSvg = html`
   <svg class="secs-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
     <path d="M8 6.5v11l9-5.5z" fill="currentColor" />
   </svg>
 `
 
-const pauseIconSvg = `
+const pauseIconSvg = html`
   <svg class="secs-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
     <rect x="7" y="6.5" width="3.5" height="11" rx="1" fill="currentColor" />
     <rect x="13.5" y="6.5" width="3.5" height="11" rx="1" fill="currentColor" />
   </svg>
 `
 
-const deleteIconSvg = `
+const deleteIconSvg = html`
   <svg class="completed-set-delete-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
     <path
       d="M7 7l10 10M17 7L7 17"
@@ -189,14 +192,6 @@ const deleteIconSvg = `
     />
   </svg>
 `
-
-const escapeHtml = (value: string): string =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
 
 const fallbackOptionKey = (
   optionId: string,
@@ -210,14 +205,14 @@ const findSelectedItem = <T extends { id: string }>(
 
 const renderCompletedSetHistory = (
   exerciseStep: WorkoutPlan['exercises'][number],
-): string => {
+): TemplateResult => {
   const historyModel = buildCompletedSetHistoryModel(
     exerciseStep.completedSets,
     exerciseStep.setTrackingMode,
     exerciseStep.repetitionKind,
   )
 
-  return `
+  return html`
   <section
     class="completed-set-list"
     aria-label="Completed set history"
@@ -225,33 +220,31 @@ const renderCompletedSetHistory = (
   >
     <h4 class="set-list-subtitle">History</h4>
     <div class="completed-set-header completed-set-grid--${historyModel.mode}" aria-hidden="true">
-      ${historyModel.headerCells.map((cell) => `<span class="completed-set-header-cell">${cell}</span>`).join('')}
+      ${historyModel.headerCells.map((cell) => html`<span class="completed-set-header-cell">${cell}</span>`)}
       <span class="completed-set-header-cell completed-set-header-cell-action" aria-hidden="true"></span>
     </div>
     ${
       historyModel.rows.length > 0
-        ? `<ol class="completed-set-rows">
-        ${historyModel.rows
-          .map(
-            (
-              row,
-            ) => `<li class="completed-set-row completed-set-grid--${historyModel.mode}" aria-label="${row.ariaLabel}">
-            ${row.cells
-              .map(
-                (cell, index) =>
-                  `<span class="completed-set-cell${index === 0 ? ' completed-set-cell-index' : ''}">${cell}</span>`,
-              )
-              .join('')}
+        ? html`<ol class="completed-set-rows">
+        ${repeat(
+          historyModel.rows,
+          (row) => row.setIndex,
+          (
+            row,
+          ) => html`<li class="completed-set-row completed-set-grid--${historyModel.mode}" aria-label="${row.ariaLabel}">
+            ${row.cells.map(
+              (cell, index) =>
+                html`<span class="completed-set-cell${index === 0 ? ' completed-set-cell-index' : ''}">${cell}</span>`,
+            )}
             ${
               row.canDelete
-                ? `<button type="button" class="completed-set-delete" data-ui-action="delete-latest-set" aria-label="Delete set ${row.setIndex}">${deleteIconSvg}</button>`
-                : '<span class="completed-set-delete-placeholder" aria-hidden="true"></span>'
+                ? html`<button type="button" class="completed-set-delete" data-ui-action="delete-latest-set" aria-label="Delete set ${row.setIndex}">${deleteIconSvg}</button>`
+                : html`<span class="completed-set-delete-placeholder" aria-hidden="true"></span>`
             }
           </li>`,
-          )
-          .join('')}
+        )}
       </ol>`
-        : `<p class="completed-set-empty" role="status">No completed sets yet.</p>`
+        : html`<p class="completed-set-empty" role="status">No completed sets yet.</p>`
     }
   </section>
 `
@@ -262,11 +255,11 @@ const renderFallbackSelector = (
   selectedOptionId: string | null,
   selectedStationId: string | null,
   isSelectionConfirmed: boolean,
-  controlsDisabled: string,
+  controlsDisabled: boolean,
   isLockedAfterSetCompletion: boolean,
-): string => {
+): TemplateResult | typeof nothing => {
   if (fallbackOptions.length === 0 || isSelectionConfirmed) {
-    return ''
+    return nothing
   }
 
   const hasSelectedOption = fallbackOptions.some(
@@ -274,12 +267,9 @@ const renderFallbackSelector = (
       option.id === selectedOptionId && option.station_id === selectedStationId,
   )
 
-  const selectorDisabled =
-    controlsDisabled || isLockedAfterSetCompletion ? 'disabled' : ''
+  const selectorDisabled = controlsDisabled || isLockedAfterSetCompletion
   const confirmDisabled =
     controlsDisabled || isLockedAfterSetCompletion || !hasSelectedOption
-      ? 'disabled'
-      : ''
   const renderFallbackOptionLabel = (
     option: WorkoutPlan['exercises'][number]['fallbackOptions'][number],
   ): string => {
@@ -290,54 +280,54 @@ const renderFallbackSelector = (
     return `${option.variant_name}${stationLabel}`
   }
 
-  return `
+  return html`
     <section class="fallback-option-panel" aria-label="Fallback exercise option">
       <div class="fallback-option-controls">
         <select
           id="fallback-option-select"
           class="start-select"
           data-input-action="switch-fallback-option"
-          ${selectorDisabled}
+          ?disabled=${selectorDisabled}
         >
-          ${fallbackOptions
-            .map(
-              (option) =>
-                `<option value="${escapeHtml(fallbackOptionKey(option.id, option.station_id))}" ${
-                  option.id === selectedOptionId &&
-                  option.station_id === selectedStationId
-                    ? 'selected'
-                    : ''
-                }>${escapeHtml(renderFallbackOptionLabel(option))}</option>`,
-            )
-            .join('')}
+          ${fallbackOptions.map(
+            (option, index) => html`<option
+              value="${fallbackOptionKey(option.id, option.station_id)}"
+              .selected=${live(
+                hasSelectedOption
+                  ? option.id === selectedOptionId &&
+                      option.station_id === selectedStationId
+                  : index === 0,
+              )}
+            >${renderFallbackOptionLabel(option)}</option>`,
+          )}
         </select>
         <button
           type="button"
           class="nav-button nav-button-primary fallback-option-select-button"
           data-ui-action="confirm-fallback-option"
-          ${confirmDisabled}
+          ?disabled=${confirmDisabled}
         >
           Select
         </button>
       </div>
       ${
         isLockedAfterSetCompletion
-          ? '<p class="fallback-option-copy">Locked after the first completed set.</p>'
-          : ''
+          ? html`<p class="fallback-option-copy">Locked after the first completed set.</p>`
+          : nothing
       }
     </section>
   `
 }
 
 const renderFallbackSelectionBackButton = (
-  controlsDisabled: string,
-): string => `
+  controlsDisabled: boolean,
+): TemplateResult => html`
   <div class="fallback-option-back">
     <button
       type="button"
       class="nav-button nav-button-secondary action-button action-button-secondary"
       data-ui-action="return-to-fallback-selection"
-      ${controlsDisabled}
+      ?disabled=${controlsDisabled}
     >
       Back to Selection
     </button>
@@ -354,38 +344,41 @@ const renderEditableSetField = (
   incrementAction: 'increment-load' | 'increment-reps',
   value: string,
   ariaLabel: string,
-  controlsDisabled: string,
+  controlsDisabled: boolean,
   inputFeedbackClass: string,
   guidanceLabel: string | null = null,
-): string => `
+): TemplateResult => html`
   <div class="set-row-field set-row-field-editable set-row-field-${fieldKey}">
     ${
       guidanceLabel
-        ? `<div class="set-row-field-heading">
+        ? html`<div class="set-row-field-heading">
             <label class="set-row-field-label" for="${inputId}">${displayLabel}</label>
-            <span class="set-row-field-label set-row-field-guidance">${escapeHtml(guidanceLabel)}</span>
+            <span class="set-row-field-label set-row-field-guidance">${guidanceLabel}</span>
           </div>`
         : ''
     }
-    ${guidanceLabel ? '' : `<label class="set-row-field-label" for="${inputId}">${displayLabel}</label>`}
+    ${guidanceLabel ? '' : html`<label class="set-row-field-label" for="${inputId}">${displayLabel}</label>`}
     <div class="weight-controls weight-controls-${fieldKey}" aria-label="${controlsLabel} controls">
-      <button type="button" class="weight-button" data-ui-action="${decrementAction}" ${controlsDisabled}>-</button>
+      <button type="button" class="weight-button" data-ui-action="${decrementAction}" ?disabled=${controlsDisabled}>-</button>
       <button
         type="button"
         id="${inputId}"
         class="weight-input weight-input-${fieldKey}${inputFeedbackClass}"
         data-ui-action="${openPickerAction}"
-        aria-label="${escapeHtml(ariaLabel)}"
-        ${controlsDisabled}
+        aria-label="${ariaLabel}"
+        ?disabled=${controlsDisabled}
       >
-        ${escapeHtml(value)}
+        ${value}
       </button>
-      <button type="button" class="weight-button" data-ui-action="${incrementAction}" ${controlsDisabled}>+</button>
+      <button type="button" class="weight-button" data-ui-action="${incrementAction}" ?disabled=${controlsDisabled}>+</button>
     </div>
   </div>
 `
 
-const renderReadOnlySetField = (label: string, value: string): string => `
+const renderReadOnlySetField = (
+  label: string,
+  value: string,
+): TemplateResult => html`
   <div class="set-row-field">
     <span class="set-row-field-label">${label}</span>
     <span class="set-row-field-value">${value}</span>
@@ -394,17 +387,17 @@ const renderReadOnlySetField = (label: string, value: string): string => `
 
 const renderSecsSetField = (
   totalSeconds: number,
-  controlsDisabled: string,
+  controlsDisabled: boolean,
   isRunning: boolean,
   guidanceLabel: string | null,
-): string => {
-  const pickerDisabled = controlsDisabled || isRunning ? 'disabled' : ''
+): TemplateResult => {
+  const pickerDisabled = controlsDisabled || isRunning
   const label = guidanceLabel ?? 'SECS'
   const labelClassName = guidanceLabel
     ? 'set-row-field-label set-row-field-guidance'
     : 'set-row-field-label'
 
-  return `
+  return html`
   <div class="set-row-field set-row-field-editable set-row-field-secs">
     <span class="${labelClassName}">${label}</span>
     <div class="secs-control-row" aria-label="Timed set controls">
@@ -413,7 +406,7 @@ const renderSecsSetField = (
         class="weight-button secs-icon-button"
         data-ui-action="decrement-reps"
         aria-label="Reset timer"
-        ${controlsDisabled}
+        ?disabled=${controlsDisabled}
       >
         ${resetIconSvg}
       </button>
@@ -423,16 +416,15 @@ const renderSecsSetField = (
         class="weight-input weight-input-secs secs-picker-trigger"
         data-ui-action="open-secs-picker"
         aria-label="Set timer value"
-        ${pickerDisabled}
-      >
-        ${formatSecondsToMinutesSeconds(totalSeconds)}
-      </button>
+        ?disabled=${pickerDisabled}
+        .textContent=${live(formatSecondsToMinutesSeconds(totalSeconds))}
+      ></button>
       <button
         type="button"
         class="weight-button secs-icon-button"
         data-ui-action="increment-reps"
         aria-label="${isRunning ? 'Pause timer' : 'Start timer'}"
-        ${controlsDisabled}
+        ?disabled=${controlsDisabled}
       >
         ${isRunning ? pauseIconSvg : playIconSvg}
       </button>
@@ -441,10 +433,13 @@ const renderSecsSetField = (
 `
 }
 
-const renderSecsPickerSheet = (minutes: number, seconds: number): string => {
+const renderSecsPickerSheet = (
+  minutes: number,
+  seconds: number,
+): TemplateResult => {
   const previewValue = `${minutes}:${String(seconds).padStart(2, '0')}`
 
-  return `
+  return html`
     <div class="secs-picker-layer" role="presentation">
       <button
         type="button"
@@ -464,8 +459,8 @@ const renderSecsPickerSheet = (minutes: number, seconds: number): string => {
             ${Array.from({ length: 60 }, (_, value) => {
               const selectedClass =
                 value === minutes ? ' secs-wheel-row-selected' : ''
-              return `<button type="button" class="secs-wheel-row${selectedClass}" data-ui-action="secs-picker-minute-row" data-secs-value="${value}" role="option" aria-selected="${value === minutes}">${value}</button>`
-            }).join('')}
+              return html`<button type="button" class="secs-wheel-row${selectedClass}" data-ui-action="secs-picker-minute-row" data-secs-value="${value}" role="option" aria-selected="${value === minutes}">${value}</button>`
+            })}
             <div class="secs-wheel-pad" aria-hidden="true"></div>
           </div>
 
@@ -476,8 +471,8 @@ const renderSecsPickerSheet = (minutes: number, seconds: number): string => {
             ${Array.from({ length: 60 }, (_, value) => {
               const selectedClass =
                 value === seconds ? ' secs-wheel-row-selected' : ''
-              return `<button type="button" class="secs-wheel-row${selectedClass}" data-ui-action="secs-picker-second-row" data-secs-value="${value}" role="option" aria-selected="${value === seconds}">${String(value).padStart(2, '0')}</button>`
-            }).join('')}
+              return html`<button type="button" class="secs-wheel-row${selectedClass}" data-ui-action="secs-picker-second-row" data-secs-value="${value}" role="option" aria-selected="${value === seconds}">${String(value).padStart(2, '0')}</button>`
+            })}
             <div class="secs-wheel-pad" aria-hidden="true"></div>
           </div>
           <div class="secs-wheel-highlight" aria-hidden="true"></div>
@@ -495,38 +490,38 @@ const renderSecsPickerSheet = (minutes: number, seconds: number): string => {
 
 const renderRepsSetField = (
   repsValue: number,
-  controlsDisabled: string,
+  controlsDisabled: boolean,
   inputFeedbackClass: string,
   guidanceLabel: string | null,
-): string => `
+): TemplateResult => html`
   <div class="set-row-field set-row-field-editable set-row-field-reps">
     ${
       guidanceLabel
-        ? `<div class="set-row-field-heading">
+        ? html`<div class="set-row-field-heading">
             <label class="set-row-field-label" for="exercise-reps">REPS</label>
-            <span class="set-row-field-label set-row-field-guidance">${escapeHtml(guidanceLabel)}</span>
+            <span class="set-row-field-label set-row-field-guidance">${guidanceLabel}</span>
           </div>`
         : ''
     }
-    ${guidanceLabel ? '' : '<label class="set-row-field-label" for="exercise-reps">REPS</label>'}
+    ${guidanceLabel ? '' : html`<label class="set-row-field-label" for="exercise-reps">REPS</label>`}
     <div class="weight-controls weight-controls-reps" aria-label="Reps controls">
-      <button type="button" class="weight-button" data-ui-action="decrement-reps" ${controlsDisabled}>-</button>
+      <button type="button" class="weight-button" data-ui-action="decrement-reps" ?disabled=${controlsDisabled}>-</button>
       <button
         type="button"
         id="exercise-reps"
         class="weight-input weight-input-reps reps-picker-trigger${inputFeedbackClass}"
         data-ui-action="open-reps-picker"
         aria-label="Set reps value"
-        ${controlsDisabled}
+        ?disabled=${controlsDisabled}
       >
         ${clampRepsForPicker(repsValue)}
       </button>
-      <button type="button" class="weight-button" data-ui-action="increment-reps" ${controlsDisabled}>+</button>
+      <button type="button" class="weight-button" data-ui-action="increment-reps" ?disabled=${controlsDisabled}>+</button>
     </div>
   </div>
 `
 
-const renderRepsPickerSheet = (repsValue: number): string => `
+const renderRepsPickerSheet = (repsValue: number): TemplateResult => html`
   <div class="secs-picker-layer" role="presentation">
     <button
       type="button"
@@ -549,8 +544,8 @@ const renderRepsPickerSheet = (repsValue: number): string => `
             const selectedClass = isSelected
               ? ' secs-wheel-row-selected secs-wheel-row-selected-full-border'
               : ''
-            return `<button type="button" class="secs-wheel-row${selectedClass}" data-ui-action="reps-picker-row" data-reps-value="${value}" role="option" aria-selected="${isSelected}">${value}</button>`
-          }).join('')}
+            return html`<button type="button" class="secs-wheel-row${selectedClass}" data-ui-action="reps-picker-row" data-reps-value="${value}" role="option" aria-selected="${isSelected}">${value}</button>`
+          })}
           <div class="secs-wheel-pad" aria-hidden="true"></div>
         </div>
       </div>
@@ -566,10 +561,10 @@ const renderRepsPickerSheet = (repsValue: number): string => `
 const renderLoadPickerSheet = (
   options: number[],
   selectedLoadValue: number,
-): string => {
+): TemplateResult => {
   const previewValue = formatLoadWithUnitDisplay(selectedLoadValue)
 
-  return `
+  return html`
   <div class="secs-picker-layer" role="presentation">
     <button
       type="button"
@@ -586,17 +581,15 @@ const renderLoadPickerSheet = (
       <div class="secs-picker-wheels secs-picker-wheels-single" data-picker-layout="single-value" aria-label="Load picker">
         <div class="secs-wheel secs-wheel-single" data-single-picker="load" role="listbox" aria-label="Load">
           <div class="secs-wheel-pad" aria-hidden="true"></div>
-          ${options
-            .map((loadValue) => {
-              const isSelected =
-                Math.abs(loadValue - selectedLoadValue) <=
-                loadPickerFloatTolerance
-              const selectedClass = isSelected
-                ? ' secs-wheel-row-selected secs-wheel-row-selected-full-border'
-                : ''
-              return `<button type="button" class="secs-wheel-row${selectedClass}" data-ui-action="load-picker-row" data-load-value="${loadValue}" role="option" aria-selected="${isSelected}">${formatLoadWithUnitDisplay(loadValue)}</button>`
-            })
-            .join('')}
+          ${options.map((loadValue) => {
+            const isSelected =
+              Math.abs(loadValue - selectedLoadValue) <=
+              loadPickerFloatTolerance
+            const selectedClass = isSelected
+              ? ' secs-wheel-row-selected secs-wheel-row-selected-full-border'
+              : ''
+            return html`<button type="button" class="secs-wheel-row${selectedClass}" data-ui-action="load-picker-row" data-load-value="${loadValue}" role="option" aria-selected="${isSelected}">${formatLoadWithUnitDisplay(loadValue)}</button>`
+          })}
           <div class="secs-wheel-pad" aria-hidden="true"></div>
         </div>
       </div>
@@ -614,7 +607,7 @@ const renderSetRow = (
   setIndex: number,
   fields: { loadValue: number | null; reps: number },
   loadInputValue: string,
-  controlsDisabled: string,
+  controlsDisabled: boolean,
   editable: boolean,
   showLoadField: boolean,
   loadLabel: string,
@@ -623,9 +616,9 @@ const renderSetRow = (
   isSecsTimerRunning: boolean,
   repsFieldGuidance: string | null,
   secsFieldGuidance: string | null,
-): string => `
+): TemplateResult => html`
   <li class="set-row ${editable ? 'set-row-editable' : 'set-row-readonly'}">
-    ${editable ? '' : `<span class="set-row-index">Set ${setIndex}</span>`}
+    ${editable ? '' : html`<span class="set-row-index">Set ${setIndex}</span>`}
     <div class="set-row-fields">
       ${
         showLoadField && editable
@@ -686,39 +679,7 @@ class PbExerciseScreenElement extends HTMLElement {
     options: [] as number[],
     value: null as number | null,
   }
-  readonly #secsWheelSnapTimers: {
-    minutes: number | null
-    seconds: number | null
-  } = {
-    minutes: null,
-    seconds: null,
-  }
   #elapsedTimer: number | null = null
-
-  #captureInputSelection(): () => void {
-    const active = document.activeElement
-    if (
-      !(
-        active instanceof HTMLInputElement &&
-        this.contains(active) &&
-        active.id
-      )
-    ) {
-      return () => undefined
-    }
-
-    const { id, selectionStart, selectionEnd } = active
-    return () => {
-      const next = this.querySelector<HTMLInputElement>(`#${id}`)
-      if (!next) {
-        return
-      }
-      next.focus()
-      if (selectionStart !== null && selectionEnd !== null) {
-        next.setSelectionRange(selectionStart, selectionEnd)
-      }
-    }
-  }
 
   connectedCallback(): void {
     this.#render()
@@ -801,6 +762,8 @@ class PbExerciseScreenElement extends HTMLElement {
         seconds: split.seconds,
       }
       this.#render()
+      this.#syncWheelScroll('minutes', split.minutes)
+      this.#syncWheelScroll('seconds', split.seconds)
       return
     }
 
@@ -817,6 +780,7 @@ class PbExerciseScreenElement extends HTMLElement {
         value: clampRepsForPicker(exerciseStep.activeSet.reps),
       }
       this.#render()
+      this.#syncSingleValuePickerScroll('reps')
       return
     }
 
@@ -844,6 +808,7 @@ class PbExerciseScreenElement extends HTMLElement {
         ),
       }
       this.#render()
+      this.#syncSingleValuePickerScroll('load')
       return
     }
 
@@ -854,8 +819,11 @@ class PbExerciseScreenElement extends HTMLElement {
     }
 
     if (rawAction === 'secs-picker-reset') {
-      this.#setPickerValue('minutes', 0, true)
-      this.#setPickerValue('seconds', 0, true)
+      this.#secsPicker.minutes = 0
+      this.#secsPicker.seconds = 0
+      this.#render()
+      this.#syncWheelScroll('minutes', 0)
+      this.#syncWheelScroll('seconds', 0)
       return
     }
 
@@ -876,6 +844,7 @@ class PbExerciseScreenElement extends HTMLElement {
     if (rawAction === 'reps-picker-reset') {
       this.#repsPicker.value = minRepsPickerValue
       this.#render()
+      this.#syncSingleValuePickerScroll('reps')
       return
     }
 
@@ -889,6 +858,7 @@ class PbExerciseScreenElement extends HTMLElement {
       }
       this.#repsPicker.value = clampRepsForPicker(nextValue)
       this.#render()
+      this.#syncSingleValuePickerScroll('reps')
       return
     }
 
@@ -918,6 +888,7 @@ class PbExerciseScreenElement extends HTMLElement {
         exerciseStep.suggestedSet.loadValue,
       )
       this.#render()
+      this.#syncSingleValuePickerScroll('load')
       return
     }
 
@@ -935,6 +906,7 @@ class PbExerciseScreenElement extends HTMLElement {
       }
       this.#loadPicker.value = matchedValue
       this.#render()
+      this.#syncSingleValuePickerScroll('load')
       return
     }
 
@@ -992,19 +964,6 @@ class PbExerciseScreenElement extends HTMLElement {
       Math.min(59, Math.round(target.scrollTop / secsPickerRowHeightPx)),
     )
     this.#setPickerValue(wheel, nextValue, false)
-
-    const existingTimer = this.#secsWheelSnapTimers[wheel]
-    if (existingTimer !== null) {
-      window.clearTimeout(existingTimer)
-    }
-
-    this.#secsWheelSnapTimers[wheel] = window.setTimeout(() => {
-      target.scrollTo({
-        top: nextValue * secsPickerRowHeightPx,
-        behavior: 'smooth',
-      })
-      this.#secsWheelSnapTimers[wheel] = null
-    }, 90)
   }
 
   readonly #onChange = (event: Event): void => {
@@ -1079,7 +1038,6 @@ class PbExerciseScreenElement extends HTMLElement {
       this.#stopElapsedTimer()
       return
     }
-    this.#refreshElapsedTimer()
     if (this.#elapsedTimer === null) {
       this.#elapsedTimer = window.setInterval(
         () => this.#refreshElapsedTimer(),
@@ -1094,36 +1052,12 @@ class PbExerciseScreenElement extends HTMLElement {
     syncScroll: boolean,
   ): void {
     const bounded = Math.max(0, Math.min(59, Math.floor(value)))
-    this.#secsPicker[wheel] = bounded
-    this.#updatePickerPreview()
-    this.#updatePickerSelection(wheel, bounded)
+    if (this.#secsPicker[wheel] !== bounded) {
+      this.#secsPicker[wheel] = bounded
+      this.#render()
+    }
     if (syncScroll) {
       this.#syncWheelScroll(wheel, bounded)
-    }
-  }
-
-  #updatePickerPreview(): void {
-    const preview = this.querySelector('.secs-picker-preview-value')
-    if (!preview) {
-      return
-    }
-    preview.textContent = `${this.#secsPicker.minutes}:${String(this.#secsPicker.seconds).padStart(2, '0')}`
-  }
-
-  #updatePickerSelection(wheel: 'minutes' | 'seconds', selected: number): void {
-    const wheelElement = this.querySelector(
-      `.secs-wheel[data-secs-wheel="${wheel}"]`,
-    )
-    if (!wheelElement) {
-      return
-    }
-
-    const rows = wheelElement.querySelectorAll<HTMLElement>('.secs-wheel-row')
-    for (const row of rows) {
-      const isSelected =
-        Number.parseInt(row.dataset.secsValue ?? '', 10) === selected
-      row.classList.toggle('secs-wheel-row-selected', isSelected)
-      row.setAttribute('aria-selected', String(isSelected))
     }
   }
 
@@ -1131,17 +1065,9 @@ class PbExerciseScreenElement extends HTMLElement {
     const wheelElement = this.querySelector<HTMLElement>(
       `.secs-wheel[data-secs-wheel="${wheel}"]`,
     )
-    if (!wheelElement) {
-      return
+    if (wheelElement) {
+      wheelElement.scrollTop = value * secsPickerRowHeightPx
     }
-
-    const nextTop = value * secsPickerRowHeightPx
-    if (typeof wheelElement.scrollTo === 'function') {
-      wheelElement.scrollTo({ top: nextTop, behavior: 'smooth' })
-      return
-    }
-
-    wheelElement.scrollTop = nextTop
   }
 
   #syncSingleValuePickerScroll(picker: 'reps' | 'load'): void {
@@ -1174,7 +1100,7 @@ class PbExerciseScreenElement extends HTMLElement {
   #render(): void {
     const state = this.#state
     if (!state) {
-      this.innerHTML = ''
+      render(nothing, this)
       return
     }
 
@@ -1189,7 +1115,7 @@ class PbExerciseScreenElement extends HTMLElement {
     } = state
     const exerciseStep = plan.exercises[exerciseIndex]
     if (!exerciseStep) {
-      this.innerHTML = ''
+      render(nothing, this)
       return
     }
 
@@ -1198,7 +1124,7 @@ class PbExerciseScreenElement extends HTMLElement {
     const isLastStep = exerciseIndex === totalSteps - 1
     const isFirstStep = exerciseIndex === 0
     const isReadMode = exerciseStep.isReadOnly
-    const controlsDisabled = workoutSave.isSaving ? 'disabled' : ''
+    const controlsDisabled = workoutSave.isSaving
     const hasRunningSecsLockout =
       (exerciseStep.repetitionKind ?? 'REPS') === 'SECS' &&
       (exerciseStep.isSecsTimerRunning ?? false)
@@ -1207,15 +1133,11 @@ class PbExerciseScreenElement extends HTMLElement {
       Math.max(0, exerciseStep.activeSet.reps) === 0
     const previousExerciseDisabled =
       isFirstStep || workoutSave.isSaving || hasRunningSecsLockout
-        ? 'disabled'
-        : ''
     const completeSetDisabled =
       workoutSave.isSaving ||
       isReadMode ||
       hasRunningSecsLockout ||
       hasZeroSecsLockout
-        ? 'disabled'
-        : ''
     const setListFeedbackClass =
       uiFeedback.completedSetPulseToken > 0 ? ' set-list-feedback-complete' : ''
     const loadInputFeedbackClass =
@@ -1316,8 +1238,6 @@ class PbExerciseScreenElement extends HTMLElement {
       : 'nav-button nav-button-primary action-button action-button-primary'
     const forwardNavigationDisabled =
       controlsDisabled || hasRunningSecsLockout || isPendingUnilateralRightSide
-        ? 'disabled'
-        : ''
     const loadLabel =
       exerciseStep.loadInputMode === 'PER_SIDE' ? 'Load per Side' : 'Load'
     const canCancelWorkout =
@@ -1329,30 +1249,28 @@ class PbExerciseScreenElement extends HTMLElement {
       workoutSave.isSaving ||
       currentExerciseIndex < 0 ||
       currentExerciseIndex === exerciseIndex
-        ? 'disabled'
-        : ''
     const completedSetHistory = renderCompletedSetHistory(exerciseStep)
     const elapsedSeconds = activeWorkout.lastSetCompletedAt
       ? elapsedSecondsSince(activeWorkout.lastSetCompletedAt)
       : null
-    const restoreInputSelection = this.#captureInputSelection()
 
-    this.innerHTML = `
+    render(
+      html`
       <div class="app-screen-shell">
         <section class="screen-panel exercise-step" aria-live="polite" aria-label="Workout exercise step">
         <div class="exercise-step-header">
-          <h2 class="exercise-name">${escapeHtml(exerciseStep.name)}</h2>
+          <h2 class="exercise-name">${exerciseStep.name}</h2>
           ${
             isConfiguredGymMode &&
             exerciseStep.isFallbackOptionConfirmed &&
             selectedFallbackOption
-              ? `<p class="exercise-variant-label">${escapeHtml(selectedFallbackOption.variant_name)}</p>`
+              ? html`<p class="exercise-variant-label">${selectedFallbackOption.variant_name}</p>`
               : ''
           }
-          <p class="plan-label">${escapeHtml(planAndPositionLine)}</p>
+          <p class="plan-label">${planAndPositionLine}</p>
         </div>
 
-        ${isReadMode ? '<p class="exercise-read-mode-indicator">Viewing previous exercise</p>' : ''}
+        ${isReadMode ? html`<p class="exercise-read-mode-indicator">Viewing previous exercise</p>` : ''}
 
         ${renderFallbackSelector(
           exerciseStep.fallbackOptions,
@@ -1368,12 +1286,12 @@ class PbExerciseScreenElement extends HTMLElement {
         <div class="exercise-step-status" aria-live="polite">
           ${
             workoutSave.errorMessage
-              ? `<p class="save-error" role="alert">${escapeHtml(workoutSave.errorMessage)}</p>`
+              ? html`<p class="save-error" role="alert">${workoutSave.errorMessage}</p>`
               : ''
           }
           ${
             workoutSave.isSaving
-              ? '<p class="save-status" role="status">Saving workout progress...</p>'
+              ? html`<p class="save-status" role="status">Saving workout progress...</p>`
               : ''
           }
         </div>
@@ -1381,10 +1299,10 @@ class PbExerciseScreenElement extends HTMLElement {
         ${
           canRenderSetControls
             ? isReadMode
-              ? `<section class="set-list read-mode-set-list${setListFeedbackClass}" aria-label="Exercise sets">
+              ? html`<section class="set-list read-mode-set-list${setListFeedbackClass}" aria-label="Exercise sets">
                   ${completedSetHistory}
                 </section>`
-              : `<section class="set-list${setListFeedbackClass}" aria-label="Exercise sets">
+              : html`<section class="set-list${setListFeedbackClass}" aria-label="Exercise sets">
                   <div class="set-list-heading">
                     <h3 class="set-list-title">${currentSetPhase.headingLabel}</h3>
                     <p class="set-counter">Set ${currentSetPhase.setIndex}</p>
@@ -1412,7 +1330,7 @@ class PbExerciseScreenElement extends HTMLElement {
                     type="button"
                     class="${completeSetButtonClass}"
                     data-ui-action="next-set"
-                    ${completeSetDisabled}
+                    ?disabled=${completeSetDisabled}
                   >
                     ${workoutSave.isSaving ? 'Saving...' : currentSetPhase.actionLabel}
                   </button>
@@ -1424,17 +1342,17 @@ class PbExerciseScreenElement extends HTMLElement {
         ${
           elapsedSeconds === null
             ? ''
-            : `<p class="workout-rest-timer" aria-live="off"><span class="workout-rest-timer-value">${formatElapsedTime(elapsedSeconds)}</span><span class="workout-rest-timer-label">since last set</span></p>`
+            : html`<p class="workout-rest-timer" aria-live="off"><span class="workout-rest-timer-value" .textContent=${live(formatElapsedTime(elapsedSeconds))}></span><span class="workout-rest-timer-label">since last set</span></p>`
         }
 
         ${
           isReadMode
-            ? `<div class="step-actions-read-primary">
+            ? html`<div class="step-actions-read-primary">
                 <button
                   type="button"
                   class="nav-button nav-button-primary action-button action-button-primary"
                   data-ui-action="jump-to-current-exercise"
-                  ${jumpToCurrentExerciseDisabled}
+                  ?disabled=${jumpToCurrentExerciseDisabled}
                 >
                   Jump to Current Exercise
                 </button>
@@ -1448,27 +1366,27 @@ class PbExerciseScreenElement extends HTMLElement {
               type="button"
               class="nav-button nav-button-secondary action-button action-button-secondary"
               data-ui-action="previous-exercise"
-              ${previousExerciseDisabled}
+              ?disabled=${previousExerciseDisabled}
             >
               Previous
             </button>
             ${
               isLastStep
-                ? `<button
+                ? html`<button
                     type="button"
                     class="nav-button nav-button-secondary action-button action-button-secondary"
                     data-ui-action="finish-workout"
-                    ${forwardNavigationDisabled}
+                    ?disabled=${forwardNavigationDisabled}
                   >
                     ${workoutSave.isSaving ? 'Saving...' : 'Finish Workout'}
                   </button>`
                 : requiresFallbackConfirmation
                   ? ''
-                  : `<button
+                  : html`<button
                       type="button"
                       class="nav-button nav-button-secondary action-button action-button-secondary"
                       data-ui-action="next-exercise"
-                      ${forwardNavigationDisabled}
+                      ?disabled=${forwardNavigationDisabled}
                     >
                       ${workoutSave.isSaving ? 'Saving...' : 'Next'}
                     </button>`
@@ -1478,7 +1396,7 @@ class PbExerciseScreenElement extends HTMLElement {
 
         ${
           canCancelWorkout
-            ? `<div class="step-actions-tertiary">
+            ? html`<div class="step-actions-tertiary">
                 <button
                   type="button"
                   class="nav-button nav-button-tertiary action-button action-button-tertiary cancel-button"
@@ -1503,7 +1421,7 @@ class PbExerciseScreenElement extends HTMLElement {
 
         ${
           confirmDialog.message
-            ? `
+            ? html`
               <div class="confirm-dialog-layer" role="presentation">
                 <div class="confirm-dialog-backdrop" role="presentation"></div>
                 <section
@@ -1512,13 +1430,13 @@ class PbExerciseScreenElement extends HTMLElement {
                   aria-modal="true"
                   aria-label="Confirmation dialog"
                 >
-                  <p class="confirm-dialog-message">${escapeHtml(confirmDialog.message)}</p>
+                  <p class="confirm-dialog-message">${confirmDialog.message}</p>
                   <div class="confirm-dialog-actions">
                     <button
                       type="button"
                       class="nav-button nav-button-secondary"
                       data-ui-action="confirm-dialog-dismiss"
-                      ${controlsDisabled}
+                      ?disabled=${controlsDisabled}
                     >
                       Keep Editing
                     </button>
@@ -1526,9 +1444,9 @@ class PbExerciseScreenElement extends HTMLElement {
                       type="button"
                       class="nav-button nav-button-primary"
                       data-ui-action="confirm-dialog-confirm"
-                      ${controlsDisabled}
+                      ?disabled=${controlsDisabled}
                     >
-                      ${escapeHtml(confirmDialog.confirmActionLabel ?? 'Confirm')}
+                      ${confirmDialog.confirmActionLabel ?? 'Confirm'}
                     </button>
                   </div>
                 </section>
@@ -1538,18 +1456,9 @@ class PbExerciseScreenElement extends HTMLElement {
         }
         </section>
       </div>
-    `
-    if (this.#secsPicker.isOpen) {
-      this.#syncWheelScroll('minutes', this.#secsPicker.minutes)
-      this.#syncWheelScroll('seconds', this.#secsPicker.seconds)
-    }
-    if (this.#repsPicker.isOpen) {
-      this.#syncSingleValuePickerScroll('reps')
-    }
-    if (this.#loadPicker.isOpen && this.#loadPicker.value !== null) {
-      this.#syncSingleValuePickerScroll('load')
-    }
-    restoreInputSelection()
+    `,
+      this,
+    )
   }
 }
 

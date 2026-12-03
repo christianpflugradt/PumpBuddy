@@ -130,6 +130,26 @@ export const pbAppRootTag = 'pb-app-root'
 
 export type AppRootState = AppState
 
+type ExerciseScreen = HTMLElement & { state: ExerciseScreenState | null }
+
+const exerciseScreenState = (
+  state: AppRootState,
+  plan: ExerciseScreenState['plan'],
+  exerciseIndex: number,
+): ExerciseScreenState => ({
+  plan,
+  exerciseIndex,
+  startScreen: {
+    selectedWorkoutMode: state.startScreen.selectedWorkoutMode,
+    selectedGymId: state.startScreen.selectedGymId,
+    gyms: state.startScreen.gyms,
+  },
+  confirmDialog: state.confirmDialog,
+  activeWorkout: state.activeWorkout,
+  workoutSave: state.workoutSave,
+  uiFeedback: state.uiFeedback,
+})
+
 class PbAppRootElement extends HTMLElement {
   #state: AppRootState | null = null
 
@@ -205,6 +225,22 @@ class PbAppRootElement extends HTMLElement {
     if (!state) {
       this.innerHTML = ''
       return
+    }
+
+    if (state.viewState.screen === 'exercise' && state.workoutPlan) {
+      const exercise = this.querySelector<ExerciseScreen>(pbExerciseScreenTag)
+      if (
+        exercise?.state?.plan.id === state.workoutPlan.id &&
+        exercise.state.exerciseIndex === state.viewState.exerciseIndex
+      ) {
+        exercise.state = exerciseScreenState(
+          state,
+          state.workoutPlan,
+          state.viewState.exerciseIndex,
+        )
+        this.#renderExitGuard(state)
+        return
+      }
     }
 
     this.innerHTML = `<div class="pb-app-root"></div><pb-configurator-exit-guard></pb-configurator-exit-guard>`
@@ -826,20 +862,12 @@ class PbAppRootElement extends HTMLElement {
 
     const exerciseEl = document.createElement(
       pbExerciseScreenTag,
-    ) as HTMLElement & { state: ExerciseScreenState }
-    exerciseEl.state = {
-      plan: state.workoutPlan,
-      exerciseIndex: state.viewState.exerciseIndex,
-      startScreen: {
-        selectedWorkoutMode: state.startScreen.selectedWorkoutMode,
-        selectedGymId: state.startScreen.selectedGymId,
-        gyms: state.startScreen.gyms,
-      },
-      confirmDialog: state.confirmDialog,
-      activeWorkout: state.activeWorkout,
-      workoutSave: state.workoutSave,
-      uiFeedback: state.uiFeedback,
-    }
+    ) as ExerciseScreen
+    exerciseEl.state = exerciseScreenState(
+      state,
+      state.workoutPlan,
+      state.viewState.exerciseIndex,
+    )
     container.append(exerciseEl)
   }
 }

@@ -33,5 +33,8 @@
     "vite": "8.4.0",
     "vite-plugin-istanbul": "9.0.1",
     "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "lit-html": "3.3.3"
   }
 }

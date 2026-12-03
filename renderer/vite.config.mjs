@@ -11,6 +11,7 @@ export default defineConfig(({ mode }) => {
   return {
     build: {
       sourcemap: uiSmokeCoverageEnabled,
+      license: { fileName: 'THIRD-PARTY-LICENSES.md' },
     },
     plugins: uiSmokeCoverageEnabled
       ? [
