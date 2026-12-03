@@ -115,7 +115,7 @@ See [repository governance](.please/README.md) for provider setup and release se
 
 Canonical API contract:
 
-- `specs/design/api-contract.yaml`
+- `why/contracts/http/openapi.yaml`
 
 Prepare the locked renderer dependencies and generator image with `mise run
 setup`. Regenerate the models after editing the contract:

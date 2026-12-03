@@ -10,7 +10,7 @@ if TYPE_CHECKING:
     from .common import StrictModel
 
 MODEL_REGISTRY: dict[str, type[StrictModel]] = {
-    "specs/design/api-contract.yaml": ApiContractDoc,
+    "why/contracts/http/openapi.yaml": ApiContractDoc,
     "specs/design/domain-model.yaml": DomainModelDoc,
     "specs/design/persistence-model.yaml": PersistenceModelDoc,
 }

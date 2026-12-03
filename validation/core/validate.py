@@ -15,6 +15,13 @@ if TYPE_CHECKING:
     from validation.models.common import StrictModel
 
 
+_EXAMPLE_NAMES = {
+    "why/contracts/http/openapi.yaml": "api-contract.yaml",
+    "specs/design/domain-model.yaml": "domain-model.yaml",
+    "specs/design/persistence-model.yaml": "persistence-model.yaml",
+}
+
+
 def _validate_with_registry(
     path_mapping: dict[str, str],
     label: str,
@@ -44,11 +51,7 @@ def _validate_with_registry(
 
 
 def _example_path_mapping() -> dict[str, str]:
-    mapping: dict[str, str] = {}
-    for model_key in MODEL_REGISTRY:
-        relative = Path(model_key).relative_to("specs")
-        mapping[model_key] = (Path("validation/examples") / relative).as_posix()
-    return mapping
+    return {model_key: f"validation/examples/design/{_EXAMPLE_NAMES[model_key]}" for model_key in MODEL_REGISTRY}
 
 
 def validate_files() -> int:

@@ -1,0 +1,29 @@
+id: API-0002
+name: Container delivery
+version: 1
+contracts:
+  - id: CON-0002
+    name: Images, compose topologies and release channels
+    document: distribution.md
+    requirements:
+      - REQ-0101
+      - REQ-0166
+      - REQ-0167
+      - REQ-0168
+      - REQ-0169
+      - REQ-0170
+      - REQ-0171
+      - REQ-0172
+      - REQ-0393
+      - REQ-1089
+      - REQ-1090
+      - REQ-1091
+      - REQ-1092
+      - REQ-1093
+      - REQ-1078
+      - REQ-1079
+      - REQ-1080
+      - REQ-1081
+      - REQ-1082
+      - REQ-1083
+      - REQ-1084

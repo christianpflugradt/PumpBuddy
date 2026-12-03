@@ -19,7 +19,7 @@
 	refresh-backend-api-client \
 	refresh-frontend-api-client
 
-OPENAPI_CONTRACT := specs/design/api-contract.yaml
+OPENAPI_CONTRACT := why/contracts/http/openapi.yaml
 OPENAPI_GENERATOR_IMAGE ?= openapitools/openapi-generator-cli:v7.28.0@sha256:249e571fca62e542534772bbc20a9f9f76bccedd3632c865a9c12a0450cbfb30
 OPENAPI_BACKEND_OUTPUT := backend/target/generated/openapi/rust
 OPENAPI_RENDERER_OUTPUT := renderer/generated/openapi/typescript

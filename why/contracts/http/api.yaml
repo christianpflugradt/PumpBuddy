@@ -1,0 +1,67 @@
+id: API-0001
+name: HTTP API
+version: 1
+contracts:
+  - id: CON-0001
+    name: OpenAPI contract
+    document: api.md
+    resources:
+      - openapi.yaml
+    requirements:
+      - REQ-0124
+      - REQ-0149
+      - REQ-0150
+      - REQ-0152
+      - REQ-0154
+      - REQ-0155
+      - REQ-0156
+      - REQ-0157
+      - REQ-0158
+      - REQ-0159
+      - REQ-0160
+      - REQ-0161
+      - REQ-0162
+      - REQ-0164
+      - REQ-0165
+      - REQ-0507
+      - REQ-0508
+      - REQ-1001
+      - REQ-1002
+      - REQ-1003
+      - REQ-1004
+      - REQ-1005
+      - REQ-1006
+      - REQ-1007
+      - REQ-1008
+      - REQ-1009
+      - REQ-1010
+      - REQ-1011
+      - REQ-1012
+      - REQ-1013
+      - REQ-1014
+      - REQ-1015
+      - REQ-1016
+      - REQ-1017
+      - REQ-1018
+      - REQ-1019
+      - REQ-1020
+      - REQ-1021
+      - REQ-1022
+      - REQ-1023
+      - REQ-1024
+      - REQ-1025
+      - REQ-1026
+      - REQ-1027
+      - REQ-1028
+      - REQ-1029
+      - REQ-1030
+      - REQ-1031
+      - REQ-1032
+      - REQ-1033
+      - REQ-1034
+      - REQ-1035
+      - REQ-1036
+      - REQ-1037
+      - REQ-1038
+      - REQ-1051
+      - REQ-1054
