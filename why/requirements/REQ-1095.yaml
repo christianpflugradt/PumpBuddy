@@ -1,0 +1,9 @@
+id: REQ-1095
+name: Layers stay separated
+description: Transport, business logic and persistence must stay in separate layers, and files that mix responsibilities must
+  be split.
+rationale: Mixed layers make every change risky.
+area: engineering
+decisions:
+- DEC-0001
+test_exemption: Verified by the component dependencies, which component-consistency enforces.

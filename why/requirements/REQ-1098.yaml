@@ -1,0 +1,7 @@
+id: REQ-1098
+name: Dependencies stay few and mature
+description: New dependencies must be mature and well supported, kept to the minimum and compatible with Renovate and CI,
+  and a large frontend framework must not be introduced without explicit approval.
+rationale: Each dependency adds upgrade and supply chain cost.
+area: engineering
+test_exemption: Verified by the dependency review rules of the governance suite and by review.

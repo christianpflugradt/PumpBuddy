@@ -1,0 +1,8 @@
+id: REQ-1105
+name: Tests are reproducible
+description: Test environments must be disposable and automated with no hidden manual setup.
+rationale: A test that needs manual steps is not run.
+area: engineering
+decisions:
+- DEC-1010
+test_exemption: Verified by make check, which runs every test lane from a clean checkout.

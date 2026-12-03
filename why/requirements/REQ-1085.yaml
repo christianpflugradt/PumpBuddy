@@ -1,0 +1,6 @@
+id: REQ-1085
+name: Secrets are not committed
+description: Secrets and long-lived tokens must not be committed, and runtime secrets must be injected through the environment.
+rationale: A repository leak must not leak credentials.
+area: security
+test_exemption: Verified by the repository secret scan in the Please Behave governance checks.

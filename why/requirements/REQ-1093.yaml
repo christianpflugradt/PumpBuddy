@@ -1,0 +1,6 @@
+id: REQ-1093
+name: Dependencies are updated by Renovate
+description: Dependency, tool and action pins must be updated by Renovate and not by hand.
+rationale: Pins drift when they are edited ad hoc.
+area: delivery
+test_exemption: Verified by the Renovate configuration and the governance rules that guard the pins.

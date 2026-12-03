@@ -1,0 +1,8 @@
+id: REQ-1090
+name: Compose files separate dev and production
+description: The repository must provide separate compose topologies for development and production under runtime/compose.
+rationale: Development conveniences must not leak into production.
+area: delivery
+decisions:
+- DEC-1008
+test_exemption: Verified by the presence of compose.dev.yaml and compose.prod.yaml.

@@ -1,0 +1,9 @@
+id: REQ-1080
+name: No public maintenance endpoint
+description: The backend must not expose an HTTP endpoint for privileged maintenance, which runs only as a local command inside
+  the backend container.
+rationale: A public maintenance path would widen the attack surface for little gain.
+area: security
+decisions:
+- DEC-1006
+test_exemption: Verified by the API contract, which lists no maintenance endpoint, and by make check-api-contract.

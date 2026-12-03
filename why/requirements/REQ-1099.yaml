@@ -1,0 +1,7 @@
+id: REQ-1099
+name: Configuration is environmental
+description: Runtime configuration must come from the environment and stay separate from code, and required configuration
+  must be discoverable.
+rationale: Environment specific values must not be hardcoded.
+area: engineering
+test_exemption: Verified by the startup tests that cover the backend configuration.

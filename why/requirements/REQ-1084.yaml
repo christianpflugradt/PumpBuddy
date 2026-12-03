@@ -1,0 +1,8 @@
+id: REQ-1084
+name: Bootstrap key is rotated after first sign-in
+description: The operator must rotate the bootstrap access key and remove the handoff file after the first sign-in.
+rationale: A key that sits on a volume is a standing credential.
+area: security
+decisions:
+- DEC-1007
+test_exemption: An operator duty documented in runtime/README.md, not executable behavior.

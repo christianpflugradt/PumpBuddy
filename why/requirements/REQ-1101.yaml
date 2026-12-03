@@ -1,0 +1,9 @@
+id: REQ-1101
+name: Generated code is not edited
+description: Generated files must be reproducible from the OpenAPI contract, regenerated in build or CI, and never edited
+  by hand.
+rationale: Hand edits are lost on regeneration.
+area: engineering
+decisions:
+- DEC-0101
+test_exemption: Verified by make check-api-contract and by the build, which regenerates the files.

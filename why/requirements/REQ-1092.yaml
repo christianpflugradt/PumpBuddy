@@ -1,0 +1,8 @@
+id: REQ-1092
+name: Releases are semantic
+description: Releases must be produced by semantic release from Conventional Commits with only the scopes listed in .please/commit-scopes.txt.
+rationale: Version numbers must follow from the history.
+area: delivery
+decisions:
+- DEC-1009
+test_exemption: Verified by the Please Behave commit message rules and the release workflow.

@@ -1,0 +1,7 @@
+id: REQ-1096
+name: Business logic runs on the server
+description: Business rules must be enforced by the backend, while the renderer holds no business logic and keeps user-facing
+  copy in English.
+rationale: The server is the only authority a client cannot bypass.
+area: engineering
+test_exemption: Verified by the component boundaries and by review of the renderer.

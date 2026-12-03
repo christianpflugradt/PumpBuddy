@@ -1,0 +1,5 @@
+id: DEC-1009
+name: Releases from commit history
+context: Release versions should need no manual bookkeeping.
+decision: Derive the version from Conventional Commits with semantic release and restrict scopes to a short list.
+rationale: The history becomes the single source for version and changelog.

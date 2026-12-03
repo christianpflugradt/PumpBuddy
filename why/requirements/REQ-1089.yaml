@@ -1,0 +1,8 @@
+id: REQ-1089
+name: Images are built reproducibly
+description: The backend container build must retain the compiler version and image digest so that builds are reproducible.
+rationale: Floating bases change behavior without a commit.
+area: delivery
+decisions:
+- DEC-1008
+test_exemption: Verified by review of the Dockerfiles, which pin the compiler version and digest.

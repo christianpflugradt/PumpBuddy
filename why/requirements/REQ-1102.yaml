@@ -1,0 +1,9 @@
+id: REQ-1102
+name: Tests match the risk
+description: Non-trivial business logic, persistence behavior, regressions, critical workflows and API behavior with material
+  regression risk must come with tests, and an omission must state its reason.
+rationale: Tests pay off most where a defect is costly.
+area: engineering
+decisions:
+- DEC-1010
+test_exemption: A policy that the Why citation check enforces through test citations and test_exemption reasons.

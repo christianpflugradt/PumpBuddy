@@ -1,0 +1,6 @@
+id: REQ-1086
+name: Tokens are stored in the database
+description: Session tokens must be stored in the database and never hardcoded in the repository.
+rationale: Revocation and user mapping depend on server-side storage.
+area: security
+test_exemption: Verified by the persistence tests that cover token hashing and revocation.

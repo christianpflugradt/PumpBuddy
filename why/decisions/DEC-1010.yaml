@@ -1,0 +1,6 @@
+id: DEC-1010
+name: High-value tests over breadth
+context: The product is small, so a large brittle suite would cost more than it protects.
+decision: Use unit tests for pure logic, Testcontainers PostgreSQL integration tests as the main backend confidence layer
+  and a small mocked-backend browser suite for critical workflows.
+rationale: Each layer covers what only it can verify and no layer duplicates another.

@@ -1,0 +1,7 @@
+id: DEC-1005
+name: Renderer is the single public entry
+context: The application serves a browser client, a backend with business rules and a database with user data, and only one
+  of them needs to face the network.
+decision: Publish only the renderer (behind an external reverse proxy), keep the backend and PostgreSQL on an internal network
+  and let only the backend touch the database.
+rationale: One narrow public surface is easy to protect, and the reverse proxy can terminate TLS and limit abuse.

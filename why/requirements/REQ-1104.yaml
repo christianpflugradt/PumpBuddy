@@ -1,0 +1,8 @@
+id: REQ-1104
+name: End-to-end coverage stays small
+description: The browser suite must stay small and focused on critical workflows with a mocked backend.
+rationale: Large browser suites are slow and brittle.
+area: engineering
+decisions:
+- DEC-1010
+test_exemption: Verified by the ui-smoke suite itself, which holds a few targeted scenarios.

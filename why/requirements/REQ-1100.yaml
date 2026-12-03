@@ -1,0 +1,9 @@
+id: REQ-1100
+name: Errors are explicit
+description: Errors must be handled explicitly, never swallowed silently, and must keep actionable context at boundaries without
+  exposing sensitive internals.
+rationale: Silent failures hide defects.
+area: engineering
+decisions:
+- DEC-0103
+test_exemption: Verified by the error classification tests and the API error tests.

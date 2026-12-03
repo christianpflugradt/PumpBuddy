@@ -1,0 +1,8 @@
+id: REQ-1094
+name: Entry points stay thin
+description: The backend and renderer entry points must stay thin and hold no business logic.
+rationale: Logic in entry points cannot be tested or reused.
+area: engineering
+decisions:
+- DEC-0001
+test_exemption: Verified by the component boundaries, which component-consistency enforces.

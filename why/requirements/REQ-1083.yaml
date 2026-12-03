@@ -1,0 +1,10 @@
+id: REQ-1083
+name: Bootstrap key goes to a handoff volume
+description: The bootstrap service must write the generated access key only to a file with owner-only permissions on a dedicated
+  handoff volume and must not print the key.
+rationale: Standard output and logs may be collected and retained.
+area: security
+decisions:
+- DEC-1007
+test_exemption: Verified by review of the init-access-key service, which writes the key with mode 600 and logs only the file
+  path.

@@ -1,0 +1,9 @@
+id: REQ-1103
+name: Backend confidence comes from real boundaries
+description: Backend persistence behavior must be verified against a real PostgreSQL started by Testcontainers, and unit tests
+  must not replace those integration tests.
+rationale: A simulated database hides SQL errors.
+area: engineering
+decisions:
+- DEC-1010
+test_exemption: Verified by the persistence integration tests, which run against a Testcontainers PostgreSQL.

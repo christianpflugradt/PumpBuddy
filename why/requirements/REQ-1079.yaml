@@ -1,0 +1,8 @@
+id: REQ-1079
+name: Browser reaches the backend only through the renderer
+description: A browser must reach the backend only through the renderer, and never reach PostgreSQL at all.
+rationale: The renderer is the single public entry point and the database stays private.
+area: security
+decisions:
+- DEC-1005
+test_exemption: Verified by the compose topology, in which the backend and PostgreSQL publish no ports.

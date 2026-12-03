@@ -1,0 +1,8 @@
+id: REQ-1081
+name: Only the backend accesses the database
+description: Only the backend may access PostgreSQL at runtime, apart from the one-shot bootstrap service.
+rationale: One component enforces the business rules and user scoping.
+area: security
+decisions:
+- DEC-1005
+test_exemption: Verified by the compose topology and by review of the renderer, which holds no database client.
