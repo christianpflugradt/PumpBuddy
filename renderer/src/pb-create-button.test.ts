@@ -1,11 +1,9 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-import { pbCreateButtonTag, registerPbCreateButton } from './pb-create-button'
+import { describe, expect, it } from 'vitest'
+import './pb-create-button'
 
 describe('pb-create-button', () => {
-  beforeEach(() => registerPbCreateButton())
-
   it('renders a page-level create action from its label and action attributes', () => {
-    const element = document.createElement(pbCreateButtonTag)
+    const element = document.createElement('pb-create-button')
     element.setAttribute('action', 'start-configurator-exercise-create')
     element.setAttribute('label', 'New Exercise')
     document.body.append(element)

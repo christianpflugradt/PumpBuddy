@@ -1,4 +1,4 @@
-export const pbSideMenuTag = 'pb-side-menu'
+const pbSideMenuTag = 'pb-side-menu'
 
 type SideMenuMode = 'workout' | 'configurator'
 
@@ -375,7 +375,7 @@ class PbSideMenuElement extends HTMLElement {
   }
 }
 
-export const registerPbSideMenu = (): void => {
+const registerPbSideMenu = (): void => {
   if (
     typeof customElements !== 'undefined' &&
     !customElements.get(pbSideMenuTag)

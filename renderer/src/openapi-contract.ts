@@ -34,7 +34,6 @@ import { GymSummaryFromJSON } from '../generated/openapi/typescript/models/GymSu
 import { GymUpdateRequestToJSON } from '../generated/openapi/typescript/models/GymUpdateRequest.js'
 import { LoadProfileCreateRequestToJSON } from '../generated/openapi/typescript/models/LoadProfileCreateRequest.js'
 import { LoadProfileDetailResponseFromJSON } from '../generated/openapi/typescript/models/LoadProfileDetailResponse.js'
-import { LoadProfileDefinitionToJSON } from '../generated/openapi/typescript/models/LoadProfileDefinition.js'
 import { LoadProfileSummaryFromJSON } from '../generated/openapi/typescript/models/LoadProfileSummary.js'
 import { LoadProfileUpdateRequestToJSON } from '../generated/openapi/typescript/models/LoadProfileUpdateRequest.js'
 import { TrainingPlanDetailResponseFromJSON } from '../generated/openapi/typescript/models/TrainingPlanDetailResponse.js'
@@ -81,7 +80,6 @@ import type {
   GymSummary,
   GymUpdateRequest,
   LoadProfileCreateRequest,
-  LoadProfileDefinition,
   LoadProfileDetailResponse,
   LoadProfileSummary,
   LoadProfileUpdateRequest,
@@ -508,10 +506,6 @@ export const serializeAuthUpdatePasswordRequest = (payload: {
     new_password: payload.new_password,
     confirm_new_password: payload.confirm_new_password,
   })
-
-export const serializeLoadProfileDefinition = (
-  payload: LoadProfileDefinition,
-): unknown => LoadProfileDefinitionToJSON(payload)
 
 export const serializeLoadProfileCreateRequest = (
   payload: LoadProfileCreateRequest,

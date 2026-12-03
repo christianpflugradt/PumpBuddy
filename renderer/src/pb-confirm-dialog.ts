@@ -1,4 +1,4 @@
-export const pbConfirmDialogTag = 'pb-confirm-dialog'
+const pbConfirmDialogTag = 'pb-confirm-dialog'
 
 export type ConfirmDialogState = {
   accessibleName: string
@@ -156,7 +156,7 @@ class PbConfirmDialogElement extends HTMLElement {
   }
 }
 
-export const registerPbConfirmDialog = (): void => {
+const registerPbConfirmDialog = (): void => {
   if (
     typeof customElements !== 'undefined' &&
     !customElements.get(pbConfirmDialogTag)

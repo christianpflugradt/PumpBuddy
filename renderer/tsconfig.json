@@ -17,7 +17,6 @@
   },
   "include": [
     "src",
-    "e2e",
     "vitest.config.mts"
   ]
 }

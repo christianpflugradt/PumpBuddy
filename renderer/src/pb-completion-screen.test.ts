@@ -1,18 +1,48 @@
 import { requireFixtureValue } from '../test-support/fixtures'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import {
-  completionProgressMessages,
   registerPbCompletionScreen,
   pbCompletionScreenTag,
-  selectCompletionProgressMessage,
 } from './pb-completion-screen'
 import { registerPbStartScreen, pbStartScreenTag } from './pb-start-screen'
 import type { CompletionScreenState } from './pb-completion-screen'
 import type { WorkoutPlan } from './workout-types'
 import type { StartScreenState } from './workout-types'
 
+const completionProgressMessages = {
+  lower: [
+    "A lighter session today. That's part of the process.",
+    'Not every session needs to push the limit.',
+    'Some days are lighter. The work still counts.',
+    'Every workout has its place.',
+    'A little less today. Plenty more ahead.',
+    'Another session done. Keep moving forward.',
+  ],
+  stable: [
+    'Right on track. Solid work today.',
+    'Consistency looks good on you.',
+    'Steady work adds up. Keep going.',
+    'Another solid session in the books.',
+    "You've found your rhythm. Keep it going.",
+    "Showing up and staying consistent. That's how it's done.",
+    "Keep doing what you're doing.",
+    "Steady today. Ready for what's next.",
+  ],
+  higher: [
+    'You stepped it up today. Great work!',
+    'You raised the bar today. Well done!',
+    "That's progress. Enjoy it!",
+    "A little more today. That's how progress builds.",
+    'You brought a little extra today. Nicely done!',
+    'Progress looks good on you.',
+    'Another step forward. Keep building!',
+    "Now that's a step up. Great work!",
+  ],
+} as const
+
 describe('pb-completion-screen', () => {
   beforeEach(() => {
+    vi.restoreAllMocks()
     registerPbCompletionScreen()
     registerPbStartScreen()
   })
@@ -178,48 +208,31 @@ describe('pb-completion-screen', () => {
     expect(completionProgressMessages.higher).toContain(message)
   })
 
-  it('keeps the approved completion message pools separate and exact', () => {
-    expect(completionProgressMessages.lower).toEqual([
-      "A lighter session today. That's part of the process.",
-      'Not every session needs to push the limit.',
-      'Some days are lighter. The work still counts.',
-      'Every workout has its place.',
-      'A little less today. Plenty more ahead.',
-      'Another session done. Keep moving forward.',
-    ])
-    expect(completionProgressMessages.stable).toEqual([
-      'Right on track. Solid work today.',
-      'Consistency looks good on you.',
-      'Steady work adds up. Keep going.',
-      'Another solid session in the books.',
-      "You've found your rhythm. Keep it going.",
-      "Showing up and staying consistent. That's how it's done.",
-      "Keep doing what you're doing.",
-      "Steady today. Ready for what's next.",
-    ])
-    expect(completionProgressMessages.higher).toEqual([
-      'You stepped it up today. Great work!',
-      'You raised the bar today. Well done!',
-      "That's progress. Enjoy it!",
-      "A little more today. That's how progress builds.",
-      'You brought a little extra today. Nicely done!',
-      'Progress looks good on you.',
-      'Another step forward. Keep building!',
-      "Now that's a step up. Great work!",
-    ])
-  })
+  it.each([
+    ['lower', 0, 0],
+    ['stable', 0.5, 4],
+    ['higher', 0.999_999, 7],
+  ] as const)(
+    'selects %s completion messages uniformly with deterministic boundaries',
+    (category, random, expectedIndex) => {
+      vi.spyOn(Math, 'random').mockReturnValue(random)
+      const el = document.createElement(
+        pbCompletionScreenTag,
+      ) as HTMLElement & {
+        state: CompletionScreenState
+      }
 
-  it('selects completion messages uniformly by category with deterministic boundaries', () => {
-    expect(selectCompletionProgressMessage('lower', () => 0)).toBe(
-      completionProgressMessages.lower[0],
-    )
-    expect(selectCompletionProgressMessage('stable', () => 0.5)).toBe(
-      completionProgressMessages.stable[4],
-    )
-    expect(selectCompletionProgressMessage('higher', () => 0.999_999)).toBe(
-      completionProgressMessages.higher[7],
-    )
-  })
+      document.body.append(el)
+      el.state = createState({
+        workoutProgress: { lower: 0.9, stable: 1, higher: 1.1 }[category],
+        workoutProgressStatus: 'AVAILABLE',
+      })
+
+      expect(
+        el.querySelector('.completion-progress-message')?.textContent,
+      ).toBe(completionProgressMessages[category][expectedIndex])
+    },
+  )
 
   it('renders actual workout duration in minutes', () => {
     const el = document.createElement(pbCompletionScreenTag) as HTMLElement & {

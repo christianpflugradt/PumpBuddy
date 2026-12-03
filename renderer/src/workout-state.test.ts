@@ -1,30 +1,19 @@
 import { describe, it, expect } from 'vitest'
 import {
-  canReopenFallbackOptionSelection,
   canStartWorkout,
   canReopenPreviousExercise,
   createInitialStartScreenState,
   getNextViewState,
-  hasCompletedSets,
   hasPendingUnilateralRightSide,
-  isDigitsOnly,
-  isDraftModified,
   normalizeExerciseActiveSet,
-  optionSelectionKey,
   setExerciseReadOnly,
-  stepWithinProfileLoads,
-  stepWithinProfileLoadsForInputMode,
-  withCurrentSetCompleted,
   withFallbackOptionSelectionReopened,
   withFallbackOptionSelected,
   withFallbackOptionSelectionConfirmed,
-  withLatestCompletedSetRemoved,
 } from './workout-state'
 import {
   applyActiveWorkoutResponse,
   buildBlockedStartModalState,
-  buildCreateWorkoutRequest,
-  buildWorkoutPlan,
   buildWorkoutPlanFromActiveWorkout,
   buildWorkoutPlanFromFreeModeActiveWorkout,
   countPersistedExercises,
@@ -36,6 +25,28 @@ import type {
   TrainingPlanExerciseVariantsResponse,
 } from './workout-contract'
 import type { WorkoutPlan } from './workout-types'
+
+const buildWorkoutPlan = (
+  selectedPlan: { id: string; name: string; exercise_count: number },
+  optionsResponse: TrainingPlanExerciseVariantsResponse,
+): WorkoutPlan =>
+  buildWorkoutPlanFromActiveWorkout(
+    {
+      workout: {
+        id: 'aw-fixture',
+        training_plan_id: selectedPlan.id,
+        training_plan_name: selectedPlan.name,
+        gym_id: null,
+        gym_name: null,
+        started_at: '2026-04-03T09:00:00.000Z',
+        updated_at: '2026-04-03T09:00:00.000Z',
+        current_exercise_position: 1,
+        total_exercise_count: selectedPlan.exercise_count,
+        exercises: [],
+      },
+    },
+    optionsResponse,
+  )
 
 const basePlanSummary = { id: 'plan-1', name: 'Plan', exercise_count: 1 }
 
@@ -175,26 +186,6 @@ describe('workout-state (core utils)', () => {
       3,
     )
     expect(next).toEqual({ screen: 'completion' })
-  })
-
-  it('isDigitsOnly works correctly', () => {
-    expect(isDigitsOnly('123')).toBe(true)
-    expect(isDigitsOnly('12a')).toBe(false)
-  })
-
-  it('hasCompletedSets detects sets', () => {
-    const step = {
-      completedSets: [{ setIndex: 1, loadValue: 10, reps: 10 }],
-    }
-    expect(hasCompletedSets(step)).toBe(true)
-  })
-
-  it('isDraftModified detects changes', () => {
-    const step = {
-      activeSet: { loadValue: 20, reps: 10 },
-      suggestedSet: { loadValue: 10, reps: 10 },
-    }
-    expect(isDraftModified(step)).toBe(true)
   })
 
   it('selects the training plan completed longest ago by default', () => {
@@ -472,27 +463,6 @@ describe('workout-state (core utils)', () => {
     ).toThrow(/workout start is blocked/iu)
   })
 
-  it('builds option selection keys with empty station fallback', () => {
-    expect(optionSelectionKey({ id: 'opt-a', station_id: null })).toBe(
-      'opt-a::',
-    )
-  })
-
-  it('steps profile loads for exact and in-between values', () => {
-    expect(stepWithinProfileLoads([20, 25, 30], 25, 'decrease')).toBe(20)
-    expect(stepWithinProfileLoads([20, 25, 30], 25, 'increase')).toBe(30)
-    expect(stepWithinProfileLoads([20, 25, 30], 26, 'decrease')).toBe(25)
-    expect(stepWithinProfileLoads([20, 25, 30], 26, 'increase')).toBe(30)
-  })
-
-  it('returns null for invalid profile stepping inputs', () => {
-    expect(stepWithinProfileLoads([], 20, 'increase')).toBeNull()
-    expect(stepWithinProfileLoads([20, 30], Number.NaN, 'increase')).toBeNull()
-    expect(
-      stepWithinProfileLoadsForInputMode([20, 30], 20, 'PER_SIDE', 'decrease'),
-    ).toBe(20)
-  })
-
   it('does not switch fallback option after set completion', () => {
     const plan = baseWorkoutPlan()
     plan.exercises[0]!.completedSets = [{ setIndex: 1, reps: 8, loadValue: 25 }]
@@ -567,37 +537,6 @@ describe('workout-state (core utils)', () => {
     expect(next.exercises[0]?.isFallbackOptionConfirmed).toBe(false)
   })
 
-  it('tracks unilateral set completion side progression', () => {
-    const plan = baseWorkoutPlan()
-    plan.exercises[0]!.setTrackingMode = 'UNILATERAL'
-    plan.exercises[0]!.currentSetIndex = 2
-    plan.exercises[0]!.currentSetSide = 'LEFT'
-
-    const afterLeft = withCurrentSetCompleted(plan, 0)
-    expect(
-      afterLeft.exercises[0]?.completedSets[
-        afterLeft.exercises[0]!.completedSets.length - 1
-      ],
-    ).toMatchObject({
-      setIndex: 2,
-      setSide: 'LEFT',
-    })
-    expect(afterLeft.exercises[0]?.currentSetIndex).toBe(2)
-    expect(afterLeft.exercises[0]?.currentSetSide).toBe('RIGHT')
-
-    const afterRight = withCurrentSetCompleted(afterLeft, 0)
-    expect(
-      afterRight.exercises[0]?.completedSets[
-        afterRight.exercises[0]!.completedSets.length - 1
-      ],
-    ).toMatchObject({
-      setIndex: 2,
-      setSide: 'RIGHT',
-    })
-    expect(afterRight.exercises[0]?.currentSetIndex).toBe(3)
-    expect(afterRight.exercises[0]?.currentSetSide).toBe('LEFT')
-  })
-
   it('detects unilateral left-only progress while the right side is pending', () => {
     const plan = baseWorkoutPlan()
     plan.exercises[0]!.setTrackingMode = 'UNILATERAL'
@@ -631,58 +570,6 @@ describe('workout-state (core utils)', () => {
     ]
 
     expect(hasPendingUnilateralRightSide(plan.exercises[0]!)).toBe(false)
-  })
-
-  it('withLatestCompletedSetRemoved removes only latest bilateral set', () => {
-    const plan = baseWorkoutPlan()
-    plan.exercises[0]!.setTrackingMode = 'BILATERAL'
-    plan.exercises[0]!.completedSets = [
-      { setIndex: 1, setSide: 'BILATERAL', loadValue: 20, reps: 10 },
-      { setIndex: 2, setSide: 'BILATERAL', loadValue: 25, reps: 8 },
-    ]
-
-    const next = withLatestCompletedSetRemoved(plan, 0)
-
-    expect(next.exercises[0]?.completedSets).toEqual([
-      { setIndex: 1, setSide: 'BILATERAL', loadValue: 20, reps: 10 },
-    ])
-  })
-
-  it('withLatestCompletedSetRemoved removes latest unilateral row by set index', () => {
-    const plan = baseWorkoutPlan()
-    plan.exercises[0]!.setTrackingMode = 'UNILATERAL'
-    plan.exercises[0]!.currentSetIndex = 2
-    plan.exercises[0]!.currentSetSide = 'RIGHT'
-    plan.exercises[0]!.completedSets = [
-      { setIndex: 1, setSide: 'LEFT', loadValue: 20, reps: 10 },
-      { setIndex: 1, setSide: 'RIGHT', loadValue: 22, reps: 9 },
-      { setIndex: 2, setSide: 'LEFT', loadValue: 24, reps: 8 },
-    ]
-
-    const next = withLatestCompletedSetRemoved(plan, 0)
-
-    expect(next.exercises[0]?.completedSets).toEqual([
-      { setIndex: 1, setSide: 'LEFT', loadValue: 20, reps: 10 },
-      { setIndex: 1, setSide: 'RIGHT', loadValue: 22, reps: 9 },
-    ])
-    expect(next.exercises[0]?.currentSetIndex).toBe(2)
-    expect(next.exercises[0]?.currentSetSide).toBe('LEFT')
-  })
-
-  it('withLatestCompletedSetRemoved resets unilateral progress to the first left side when no sets remain', () => {
-    const plan = baseWorkoutPlan()
-    plan.exercises[0]!.setTrackingMode = 'UNILATERAL'
-    plan.exercises[0]!.currentSetIndex = 1
-    plan.exercises[0]!.currentSetSide = 'RIGHT'
-    plan.exercises[0]!.completedSets = [
-      { setIndex: 1, setSide: 'LEFT', loadValue: 20, reps: 10 },
-    ]
-
-    const next = withLatestCompletedSetRemoved(plan, 0)
-
-    expect(next.exercises[0]?.completedSets).toEqual([])
-    expect(next.exercises[0]?.currentSetIndex).toBe(1)
-    expect(next.exercises[0]?.currentSetSide).toBe('LEFT')
   })
 
   it('withFallbackOptionSelectionReopened reopens a confirmed multi-option selection without clearing it', () => {
@@ -763,44 +650,6 @@ describe('workout-state (core utils)', () => {
     expect(next.exercises[0]?.completedSets).toEqual([
       { setIndex: 1, setSide: 'BILATERAL', loadValue: 20, reps: 10 },
     ])
-  })
-
-  it('deleting the only recorded set re-enables fallback selection reopening', () => {
-    const plan = baseWorkoutPlan()
-    plan.exercises[0]!.fallbackOptions = [
-      {
-        id: 'opt-1',
-        training_plan_exercise_id: 'tpe-1',
-        exercise_name: 'Row',
-        exercise_position: 1,
-        variant_id: 'variant-1',
-        variant_name: 'Cable 1',
-        station_id: 'station-a',
-        station_name: 'Cable A',
-      },
-      {
-        id: 'opt-2',
-        training_plan_exercise_id: 'tpe-1',
-        exercise_name: 'Row',
-        exercise_position: 1,
-        variant_id: 'variant-2',
-        variant_name: 'Cable 2',
-        station_id: 'station-b',
-        station_name: 'Cable B',
-      },
-    ]
-    plan.exercises[0]!.selectedTrainingPlanExerciseVariantId = 'opt-1'
-    plan.exercises[0]!.selectedVariantId = 'variant-1'
-    plan.exercises[0]!.selectedStationId = 'station-a'
-    plan.exercises[0]!.isFallbackOptionConfirmed = true
-    plan.exercises[0]!.completedSets = [
-      { setIndex: 1, setSide: 'BILATERAL', loadValue: 20, reps: 10 },
-    ]
-
-    const next = withLatestCompletedSetRemoved(plan, 0)
-
-    expect(next.exercises[0]?.completedSets).toEqual([])
-    expect(canReopenFallbackOptionSelection(next.exercises[0]!)).toBe(true)
   })
 
   it('canReopenPreviousExercise is true when current exercise is untouched and previous has sets', () => {
@@ -1000,35 +849,6 @@ describe('workout-state (core utils)', () => {
     }
 
     expect(canReopenPreviousExercise(plan, 1)).toBe(false)
-  })
-
-  it('resets active SECS value to zero after completing a set', () => {
-    const plan = baseWorkoutPlan()
-    const exercise = plan.exercises[0]!
-    exercise.repetitionKind = 'SECS'
-    exercise.activeSet.reps = 42
-    exercise.activeSetInput.reps = '42'
-
-    const next = withCurrentSetCompleted(plan, 0)
-
-    expect(next.exercises[0]?.completedSets[0]?.reps).toBe(42)
-    expect(next.exercises[0]?.activeSet.reps).toBe(0)
-    expect(next.exercises[0]?.activeSetInput.reps).toBe('0')
-  })
-
-  it('buildCreateWorkoutRequest omits load for stationless selected option', () => {
-    const plan = baseWorkoutPlan()
-    plan.exercises[0]!.selectedTrainingPlanExerciseVariantId = 'opt-stationless'
-    plan.exercises[0]!.selectedStationId = null
-    plan.exercises[0]!.activeSet.loadValue = 50
-
-    const payload = buildCreateWorkoutRequest(
-      plan,
-      'gym-1',
-      '2026-04-03T10:00:00.000Z',
-    )
-
-    expect(payload.exercises[0]?.set.load_value).toBeNull()
   })
 
   it('hydrates SECS completed set history from repetition_value', () => {

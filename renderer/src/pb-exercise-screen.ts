@@ -56,7 +56,7 @@ const formatSecondsToMinutesSeconds = (totalSeconds: number): string => {
   return `${minutes}:${String(seconds).padStart(2, '0')}`
 }
 
-export const formatElapsedTime = (totalSeconds: number): string => {
+const formatElapsedTime = (totalSeconds: number): string => {
   const normalized = Math.max(0, Math.floor(totalSeconds))
   const minutes = Math.floor(normalized / 60)
   const seconds = normalized % 60

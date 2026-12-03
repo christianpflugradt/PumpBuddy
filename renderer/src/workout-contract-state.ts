@@ -10,17 +10,14 @@ import type {
 import type {
   ActiveWorkoutResponse,
   BlockedStartModalState,
-  CreateWorkoutRequest,
   ErrorResponse,
   GymSummary,
   MissingExerciseDetail,
   PlanExerciseOptionSummary,
-  TrainingPlanDetailResponse,
   TrainingPlanExerciseVariantsResponse,
   TrainingPlanSummary,
 } from './workout-contract'
 import {
-  DEFAULT_SUGGESTED_LOAD_KG,
   DEFAULT_SUGGESTED_REPS,
   DEFAULT_SUGGESTED_SECS,
   isStationlessOption,
@@ -31,7 +28,6 @@ import {
   normalizeSetTrackingMode,
   normalizeStationId,
   suggestStartSetForOption,
-  toCanonicalTotalLoadValue,
   toDraftSetInput,
 } from './workout-plan-core'
 
@@ -484,7 +480,7 @@ export const selectDefaultGymId = (
   return gyms[0]?.id ?? ''
 }
 
-export const buildWorkoutPlan = (
+const buildWorkoutPlan = (
   selectedPlan: TrainingPlanSummary,
   optionsResponse: TrainingPlanExerciseVariantsResponse,
 ): WorkoutPlan => {
@@ -567,90 +563,6 @@ export const buildWorkoutPlan = (
     exercises,
   }
 }
-
-export const buildFreeModeWorkoutPlan = (
-  selectedPlan: TrainingPlanSummary,
-  planDetail: TrainingPlanDetailResponse,
-): WorkoutPlan => {
-  const exercises = [...planDetail.exercises]
-    .sort((left, right) => left.exercise_position - right.exercise_position)
-    .map(
-      (exercise): ExerciseStep => ({
-        trainingPlanExerciseId: exercise.training_plan_exercise_id,
-        name: exercise.exercise_name,
-        fallbackOptions: [],
-        selectedTrainingPlanExerciseVariantId: null,
-        selectedVariantId: null,
-        selectedStationId: null,
-        selectedStationProfileLoadsKg: [],
-        loadInputMode: 'TOTAL',
-        repetitionKind: 'REPS',
-        setTrackingMode: 'BILATERAL',
-        isFallbackOptionConfirmed: true,
-        skippedAt: null,
-        suggestedSet: {
-          loadValue: DEFAULT_SUGGESTED_LOAD_KG,
-          reps: DEFAULT_SUGGESTED_REPS,
-        },
-        activeSet: {
-          loadValue: DEFAULT_SUGGESTED_LOAD_KG,
-          reps: DEFAULT_SUGGESTED_REPS,
-        },
-        activeSetInput: {
-          loadValue: String(DEFAULT_SUGGESTED_LOAD_KG),
-          reps: String(DEFAULT_SUGGESTED_REPS),
-        },
-        completedSets: [],
-        currentSetIndex: 1,
-        currentSetSide: 'BILATERAL',
-        isReadOnly: false,
-        isSecsTimerRunning: false,
-      }),
-    )
-
-  if (exercises.length === 0) {
-    throw new Error('Selected training plan has no available exercises')
-  }
-
-  return {
-    id: selectedPlan.id,
-    name: selectedPlan.name,
-    exercises,
-  }
-}
-
-export const buildCreateWorkoutRequest = (
-  workoutPlan: WorkoutPlan,
-  gymId: string | null,
-  completedAt: string,
-  startedAt: string | null = completedAt,
-): CreateWorkoutRequest => ({
-  training_plan_id: workoutPlan.id,
-  gym_id: gymId,
-  started_at: startedAt,
-  completed_at: completedAt,
-  exercises: workoutPlan.exercises.map((exercise, index) => ({
-    training_plan_exercise_id: exercise.trainingPlanExerciseId,
-    position: index + 1,
-    selected_training_plan_exercise_variant_id:
-      exercise.selectedTrainingPlanExerciseVariantId,
-    selected_variant_id: exercise.selectedVariantId,
-    selected_station_id: exercise.selectedStationId,
-    set: {
-      load_value: normalizeLoadForSelectionAndProfile(
-        toCanonicalTotalLoadValue(
-          exercise.activeSet.loadValue,
-          exercise.loadInputMode,
-        ),
-        exercise.selectedTrainingPlanExerciseVariantId,
-        exercise.selectedStationId,
-        exercise.selectedStationProfileLoadsKg,
-      ),
-      repetition_kind: exercise.repetitionKind,
-      repetition_value: exercise.activeSet.reps,
-    },
-  })),
-})
 
 export const applyActiveWorkoutResponse = (
   workoutPlan: WorkoutPlan,

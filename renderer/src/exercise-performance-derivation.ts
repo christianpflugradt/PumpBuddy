@@ -19,7 +19,7 @@ export type DerivedExercisePerformance = {
   comparableScoredSessions: DerivedComparableSessions
 }
 
-export const PERSONAL_RECORDS_COMPACT_ROW_LIMIT = 10
+const PERSONAL_RECORDS_COMPACT_ROW_LIMIT = 10
 
 export type PersonalRecordMetricFamily =
   | 'LOAD_X_REPS'
@@ -27,7 +27,7 @@ export type PersonalRecordMetricFamily =
   | 'REPS_ONLY'
   | 'SECONDS_ONLY'
 
-export type DerivedPersonalRecordRow = {
+type DerivedPersonalRecordRow = {
   groupKey: string
   loadKg: number | null
   loadLabel: string | null

@@ -392,7 +392,7 @@ export const loadTrainingPlanOptions = async (
   )
 }
 
-export const isNotFoundRequestError = (error: unknown): boolean =>
+const isNotFoundRequestError = (error: unknown): boolean =>
   (error instanceof RequestError && error.status === 404) ||
   (error instanceof Error && error.message.includes('status 404'))
 

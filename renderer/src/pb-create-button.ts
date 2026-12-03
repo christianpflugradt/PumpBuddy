@@ -1,4 +1,4 @@
-export const pbCreateButtonTag = 'pb-create-button'
+const pbCreateButtonTag = 'pb-create-button'
 
 class PbCreateButtonElement extends HTMLElement {
   connectedCallback(): void {
@@ -17,7 +17,7 @@ class PbCreateButtonElement extends HTMLElement {
   }
 }
 
-export const registerPbCreateButton = (): void => {
+const registerPbCreateButton = (): void => {
   if (
     typeof customElements !== 'undefined' &&
     !customElements.get(pbCreateButtonTag)

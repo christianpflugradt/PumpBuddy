@@ -70,7 +70,7 @@ export type ConfiguratorExerciseVariantUpdateRequest =
   | ConfiguratorExerciseVariantCreateRequest
   | Pick<ConfiguratorExerciseVariant, 'name'>
 
-export type LoadProfileDefinition = {
+type LoadProfileDefinition = {
   kind: 'fixed_list' | 'formula'
   values?: number[]
   min?: number
@@ -150,7 +150,7 @@ export type ConfiguratorStationUpdateRequest = {
   load_profile_id?: string
 }
 
-export type ConfiguratorStationCompatibilityVariant = {
+type ConfiguratorStationCompatibilityVariant = {
   exercise_id: string
   exercise_name: string
   variant_id: string
@@ -171,7 +171,7 @@ export type ConfiguratorStationCompatibilitySelectionRequest = {
   exercise_variant_ids: string[]
 }
 
-export type ConfiguratorExerciseVariantCompatibilityStation = {
+type ConfiguratorExerciseVariantCompatibilityStation = {
   gym_id: string
   gym_name: string
   station_id: string
@@ -207,7 +207,7 @@ export type GymUpdateRequest = {
   name: string
 }
 
-export type GymLoadProfileSummary = {
+type GymLoadProfileSummary = {
   id: string
   name: string
   weight_unit: 'KG' | 'LBS'
@@ -260,8 +260,6 @@ export type PlanExerciseOptionSummary = {
   set_tracking_mode?: SetTrackingMode | null
 }
 
-export type TrainingPlanExerciseVariantSummary = PlanExerciseOptionSummary
-
 export type TrainingPlanDefinitionRequest = {
   name: string
   exercises: Array<{ exercise_id: string; allowed_variant_ids: string[] }>
@@ -275,12 +273,12 @@ export type TrainingPlanGuidanceValues = {
   target_sets: number | null
 }
 
-export type TrainingPlanExerciseVariantGuidanceOverride = {
+type TrainingPlanExerciseVariantGuidanceOverride = {
   variant_id: string
   guidance: TrainingPlanGuidanceValues
 }
 
-export type TrainingPlanExerciseGuidance = {
+type TrainingPlanExerciseGuidance = {
   exercise_id: string
   defaults: TrainingPlanGuidanceValues
   variant_overrides: TrainingPlanExerciseVariantGuidanceOverride[]
@@ -357,16 +355,16 @@ export type WorkoutExercisesPerformanceTone =
 
 export type WorkoutExercisesPerformanceStatus = 'AVAILABLE' | 'NOT_ENOUGH_DATA'
 
-export type WorkoutExercisesScoreTrendPoint = {
+type WorkoutExercisesScoreTrendPoint = {
   occurred_at: string
   score: number
 }
 
-export type WorkoutExercisesScoreTrend30d = {
+type WorkoutExercisesScoreTrend30d = {
   entries: WorkoutExercisesScoreTrendPoint[]
 }
 
-export type WorkoutExercisesStrengthPoint = {
+type WorkoutExercisesStrengthPoint = {
   occurred_at: string
   value: number
   station_id?: string | null
@@ -374,7 +372,7 @@ export type WorkoutExercisesStrengthPoint = {
   is_primary_station?: boolean | null
 }
 
-export type WorkoutExercisesStrengthMetricMode = {
+type WorkoutExercisesStrengthMetricMode = {
   id: string
   label: string
   family: 'kg' | 'reps' | 'time'
@@ -382,24 +380,24 @@ export type WorkoutExercisesStrengthMetricMode = {
   points: WorkoutExercisesStrengthPoint[]
 }
 
-export type WorkoutExercisesStrengthProgression12m = {
+type WorkoutExercisesStrengthProgression12m = {
   metric_modes: WorkoutExercisesStrengthMetricMode[]
 }
 
-export type WorkoutExercisesPersonalRecordMetricFamily =
+type WorkoutExercisesPersonalRecordMetricFamily =
   | 'load_x_reps'
   | 'load_x_seconds'
   | 'reps_only'
   | 'seconds_only'
 
-export type WorkoutExercisesPersonalRecordEntry = {
+type WorkoutExercisesPersonalRecordEntry = {
   occurred_at: string
   load_kg?: number | null
   reps?: number | null
   seconds?: number | null
 }
 
-export type WorkoutExercisesPersonalRecords12m = {
+type WorkoutExercisesPersonalRecords12m = {
   metric_family: WorkoutExercisesPersonalRecordMetricFamily
   entries: WorkoutExercisesPersonalRecordEntry[]
 }
@@ -468,7 +466,7 @@ export type WorkoutDetailResponse = {
   exercises: WorkoutDetailExercise[]
 }
 
-export type ActiveWorkoutSet = {
+type ActiveWorkoutSet = {
   set_index?: number
   set_side?: SetSide
   load_value?: number | null
@@ -478,7 +476,7 @@ export type ActiveWorkoutSet = {
   repetition_value?: number | null
 }
 
-export type CompletedActiveWorkoutSet = {
+type CompletedActiveWorkoutSet = {
   set_index: number
   set_side?: SetSide
   load_value: number | null
@@ -487,7 +485,7 @@ export type CompletedActiveWorkoutSet = {
   repetition_value?: number | null
 }
 
-export type ActiveWorkoutExercise = {
+type ActiveWorkoutExercise = {
   training_plan_exercise_id: string
   position: number
   exercise_name: string
@@ -509,7 +507,7 @@ export type ActiveWorkoutExercise = {
   } | null
 }
 
-export type ActiveWorkout = {
+type ActiveWorkout = {
   id: string
   training_plan_id: string
   training_plan_name: string
@@ -547,35 +545,7 @@ export type CreateWorkoutRequest = {
   exercises: CreateWorkoutExerciseInput[]
 }
 
-export type ActiveWorkoutExerciseInput = {
-  training_plan_exercise_id: string
-  position: number
-  selected_training_plan_exercise_variant_id: string | null
-  selected_variant_id: string | null
-  load_input_mode?: LoadInputMode
-  set_tracking_mode?: SetTrackingMode
-  selected_station_id: string | null
-  skipped_at?: string | null
-  completed_sets: Array<{
-    set_index: number
-    set_side: SetSide
-    load_value: number | null
-    load_value_per_side?: number | null
-    repetition_kind?: RepetitionKind
-    repetition_value?: number
-  }>
-}
-
-export type ActiveWorkoutProgressPayload = {
-  training_plan_id: string
-  gym_id: string | null
-  started_at: string
-  current_exercise_position: number
-  total_exercise_count: number
-  exercises: ActiveWorkoutExerciseInput[]
-}
-
-export type ActiveWorkoutSetDraftInput = {
+type ActiveWorkoutSetDraftInput = {
   load_value: number | null
   repetition_value: number | null
 }
@@ -663,7 +633,7 @@ export type TrainingPlanDetailResponse = {
   exercises: TrainingPlanExerciseDetail[]
 }
 
-export type TrainingPlanVersionSummary = {
+type TrainingPlanVersionSummary = {
   version_number: number
   is_current: boolean
 }
@@ -675,7 +645,7 @@ export type MissingExerciseDetail = {
   reason: string
 }
 
-export type ErrorDetails = {
+type ErrorDetails = {
   selected_gym_id?: string
   missing_exercises?: MissingExerciseDetail[]
 }

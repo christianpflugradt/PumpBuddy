@@ -17,11 +17,7 @@ export type CompletionScreenState = {
 }
 
 type UiAction = 'return-to-start'
-export type CompletionProgressCategory =
-  | 'higher'
-  | 'stable'
-  | 'lower'
-  | 'unavailable'
+type CompletionProgressCategory = 'higher' | 'stable' | 'lower' | 'unavailable'
 type CompletionStatKey = 'exercises' | 'sets' | 'reps' | 'kg-moved'
 
 const escapeHtml = (value: string): string =>
@@ -42,7 +38,7 @@ const renderCompletionHeader = (): string => `
   </header>
 `
 
-export const completionProgressMessages = {
+const completionProgressMessages = {
   lower: [
     "A lighter session today. That's part of the process.",
     'Not every session needs to push the limit.',
@@ -76,7 +72,7 @@ export const completionProgressMessages = {
 const unavailableProgressMessage =
   'Not enough similar data yet for a comparison.'
 
-export const selectCompletionProgressMessage = (
+const selectCompletionProgressMessage = (
   category: CompletionProgressCategory,
   random: () => number = Math.random,
 ): string => {

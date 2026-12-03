@@ -1,18 +1,13 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-import {
-  pbConfiguratorStatusTag,
-  registerPbConfiguratorStatus,
-} from './pb-configurator-status'
+import { describe, expect, it } from 'vitest'
+import './pb-configurator-status'
 
 describe('pb-configurator-status', () => {
-  beforeEach(() => registerPbConfiguratorStatus())
-
   it.each([
     ['new', 'Draft'],
     ['active', 'Active'],
     ['inactive', 'Inactive'],
   ] as const)('maps %s to %s with its semantic class', (value, label) => {
-    const element = document.createElement(pbConfiguratorStatusTag)
+    const element = document.createElement('pb-configurator-status')
     element.setAttribute('value', value)
     document.body.append(element)
 

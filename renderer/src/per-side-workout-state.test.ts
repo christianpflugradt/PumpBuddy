@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  normalizeExerciseActiveSet,
-  stepWithinProfileLoadsForInputMode,
-  withCurrentSetCompleted,
-} from './workout-state'
+import { stepWithinProfileLoadsForInputMode } from './workout-state'
 import { applyActiveWorkoutResponse } from './workout-contract-state'
 import type { ActiveWorkoutResponse } from './workout-contract'
 import type { WorkoutPlan } from './workout-types'
@@ -35,20 +31,6 @@ const buildPerSidePlan = (): WorkoutPlan => ({
 })
 
 describe('per-side workout state', () => {
-  it('keeps per-side completed totals canonical in local state', () => {
-    const draftPlan = buildPerSidePlan()
-    const currentExercise = draftPlan.exercises[0]
-    if (!currentExercise) {
-      throw new Error('test plan requires one exercise')
-    }
-
-    currentExercise.activeSetInput.loadValue = '12'
-    normalizeExerciseActiveSet(currentExercise, 'configured-gym')
-    const completedPlan = withCurrentSetCompleted(draftPlan, 0)
-
-    expect(completedPlan.exercises[0]?.completedSets[0]?.loadValue).toBe(24)
-  })
-
   it('hydrates per-side active suggestions as per-side input while keeping completed totals canonical', () => {
     const plan = buildPerSidePlan()
     const response: ActiveWorkoutResponse = {
@@ -108,33 +90,6 @@ describe('per-side workout state', () => {
       loadValue: 24,
       reps: 9,
     })
-  })
-
-  it('progresses unilateral sets left then right before advancing set index', () => {
-    const plan = buildPerSidePlan()
-    const exercise = plan.exercises[0]
-    if (!exercise) {
-      throw new Error('test plan requires one exercise')
-    }
-    exercise.setTrackingMode = 'UNILATERAL'
-    exercise.currentSetIndex = 1
-    exercise.currentSetSide = 'LEFT'
-
-    const leftCompleted = withCurrentSetCompleted(plan, 0)
-    expect(leftCompleted.exercises[0]?.completedSets[0]).toMatchObject({
-      setIndex: 1,
-      setSide: 'LEFT',
-    })
-    expect(leftCompleted.exercises[0]?.currentSetIndex).toBe(1)
-    expect(leftCompleted.exercises[0]?.currentSetSide).toBe('RIGHT')
-
-    const bothSidesCompleted = withCurrentSetCompleted(leftCompleted, 0)
-    expect(bothSidesCompleted.exercises[0]?.completedSets[1]).toMatchObject({
-      setIndex: 1,
-      setSide: 'RIGHT',
-    })
-    expect(bothSidesCompleted.exercises[0]?.currentSetIndex).toBe(2)
-    expect(bothSidesCompleted.exercises[0]?.currentSetSide).toBe('LEFT')
   })
 
   it('steps configured-gym loads on per-side profile values', () => {

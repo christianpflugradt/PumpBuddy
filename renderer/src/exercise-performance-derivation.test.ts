@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import {
   deriveExercisePerformance,
   derivePersonalRecords,
-  PERSONAL_RECORDS_COMPACT_ROW_LIMIT,
 } from './exercise-performance-derivation'
 import type { WorkoutExercisesPerformanceRow } from './workout-contract'
 
@@ -184,7 +183,7 @@ describe('exercise-performance-derivation', () => {
     const derived = derivePersonalRecords(row)
 
     expect(derived.metricFamily).toBe('REPS_ONLY')
-    expect(derived.rowLimit).toBe(PERSONAL_RECORDS_COMPACT_ROW_LIMIT)
+    expect(derived.rowLimit).toBe(10)
     expect(derived.rows).toHaveLength(7)
     expect(derived.rows.map((record) => record.groupKey)).toEqual([
       'reps:12',

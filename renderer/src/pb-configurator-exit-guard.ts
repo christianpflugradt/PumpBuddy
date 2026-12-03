@@ -1,8 +1,8 @@
 import './pb-confirm-dialog'
 
-export const pbConfiguratorExitGuardTag = 'pb-configurator-exit-guard'
+const pbConfiguratorExitGuardTag = 'pb-configurator-exit-guard'
 
-export type ConfiguratorExitGuardState = {
+type ConfiguratorExitGuardState = {
   open: boolean
 }
 
@@ -50,7 +50,7 @@ class PbConfiguratorExitGuardElement extends HTMLElement {
   }
 }
 
-export const registerPbConfiguratorExitGuard = (): void => {
+const registerPbConfiguratorExitGuard = (): void => {
   if (
     typeof customElements !== 'undefined' &&
     !customElements.get(pbConfiguratorExitGuardTag)

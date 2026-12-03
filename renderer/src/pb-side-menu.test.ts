@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { pbSideMenuTag, registerPbSideMenu } from './pb-side-menu'
+import { describe, expect, it, vi } from 'vitest'
+import './pb-side-menu'
 
 const activeScreens = [
   { screen: 'workout', label: 'Workout' },
@@ -23,12 +23,8 @@ const middleEntryLabels = (el: Element): string[] =>
   )
 
 describe('pb-side-menu', () => {
-  beforeEach(() => {
-    registerPbSideMenu()
-  })
-
   it('renders the prescribed main navigation order with Workout as the only orange entry', () => {
-    const el = document.createElement(pbSideMenuTag)
+    const el = document.createElement('pb-side-menu')
     el.setAttribute('active-screen', 'progress')
     document.body.append(el)
 
@@ -68,7 +64,7 @@ describe('pb-side-menu', () => {
 
   it('maps every active screen entry to close-side-menu', () => {
     for (const { screen, label } of activeScreens) {
-      const el = document.createElement(pbSideMenuTag)
+      const el = document.createElement('pb-side-menu')
       el.setAttribute('active-screen', screen)
       document.body.append(el)
 
@@ -78,7 +74,7 @@ describe('pb-side-menu', () => {
   })
 
   it('owns open state and emits navigation and logout actions', () => {
-    const el = document.createElement(pbSideMenuTag)
+    const el = document.createElement('pb-side-menu')
     el.setAttribute('active-screen', 'settings')
     document.body.append(el)
 
@@ -114,7 +110,7 @@ describe('pb-side-menu', () => {
   })
 
   it('closes when pressing the backdrop outside the menu panel', () => {
-    const el = document.createElement(pbSideMenuTag)
+    const el = document.createElement('pb-side-menu')
     document.body.append(el)
 
     const toggle = el.querySelector(
@@ -137,7 +133,7 @@ describe('pb-side-menu', () => {
   })
 
   it('keeps the prescribed main navigation order', () => {
-    const el = document.createElement(pbSideMenuTag)
+    const el = document.createElement('pb-side-menu')
     document.body.append(el)
 
     expect(middleEntryLabels(el)).toEqual([
@@ -151,7 +147,7 @@ describe('pb-side-menu', () => {
   })
 
   it('keeps the prescribed main navigation order while the menu is open', () => {
-    const el = document.createElement(pbSideMenuTag)
+    const el = document.createElement('pb-side-menu')
     document.body.append(el)
 
     const toggle = el.querySelector(
@@ -169,7 +165,7 @@ describe('pb-side-menu', () => {
   })
 
   it('renders configurator mode with a neutral return action and no utility exit paths', () => {
-    const el = document.createElement(pbSideMenuTag)
+    const el = document.createElement('pb-side-menu')
     el.setAttribute('mode', 'configurator')
     el.setAttribute('active-screen', 'configurator-overview')
     document.body.append(el)

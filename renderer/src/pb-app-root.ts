@@ -128,7 +128,7 @@ import {
 
 export const pbAppRootTag = 'pb-app-root'
 
-export type AppRootState = AppState
+type AppRootState = AppState
 
 type ExerciseScreen = HTMLElement & { state: ExerciseScreenState | null }
 

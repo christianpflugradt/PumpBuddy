@@ -5,13 +5,6 @@ export type SideMenuMiddleScreen =
   | 'training-plans'
   | 'gyms'
 
-export type SideMenuMiddleAction =
-  | 'navigate-progress'
-  | 'navigate-history'
-  | 'navigate-exercises'
-  | 'navigate-training-plans'
-  | 'navigate-gyms'
-
 export type SideMenuMiddleApiScreen =
   | 'progress'
   | 'history'
@@ -25,22 +18,13 @@ type SideMenuMiddleCountPayload = Partial<
   Record<SideMenuMiddleScreen | SideMenuMiddleApiScreen, unknown>
 >
 
-export const defaultSideMenuMiddleOrder: SideMenuMiddleScreen[] = [
-  'progress',
-  'history',
-  'exercises',
-  'training-plans',
-  'gyms',
-]
-
-export const emptySideMenuMiddleClickCounts =
-  (): SideMenuMiddleClickCounts => ({
-    progress: 0,
-    history: 0,
-    exercises: 0,
-    'training-plans': 0,
-    gyms: 0,
-  })
+const emptySideMenuMiddleClickCounts = (): SideMenuMiddleClickCounts => ({
+  progress: 0,
+  history: 0,
+  exercises: 0,
+  'training-plans': 0,
+  gyms: 0,
+})
 
 export const resolveSideMenuMiddleScreen = (
   action: string,
@@ -118,30 +102,4 @@ export const normalizeSideMenuMiddleClickCounts = (
     'training-plans': trainingPlans,
     gyms,
   }
-}
-
-export const getOrderedSideMenuMiddleScreens = (
-  countsInput: unknown,
-): SideMenuMiddleScreen[] => {
-  const counts = normalizeSideMenuMiddleClickCounts(countsInput)
-  return [...defaultSideMenuMiddleOrder].sort((left, right) => {
-    const countDelta = counts[right] - counts[left]
-    if (countDelta !== 0) {
-      return countDelta
-    }
-
-    return (
-      defaultSideMenuMiddleOrder.indexOf(left) -
-      defaultSideMenuMiddleOrder.indexOf(right)
-    )
-  })
-}
-
-export const incrementSideMenuMiddleClickCounts = (
-  countsInput: unknown,
-  screen: SideMenuMiddleScreen,
-): SideMenuMiddleClickCounts => {
-  const counts = normalizeSideMenuMiddleClickCounts(countsInput)
-  counts[screen] = Math.min(Number.MAX_SAFE_INTEGER, counts[screen] + 1)
-  return counts
 }

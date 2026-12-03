@@ -15,7 +15,6 @@ export const DEFAULT_SUGGESTED_LOAD_KG = 10
 export const DEFAULT_SUGGESTED_REPS = 10
 export const DEFAULT_SUGGESTED_SECS = 0
 export const MIN_REPS = 1
-const PER_SIDE_FACTOR = 2
 export const LOAD_DISPLAY_ROUNDING_TOLERANCE =
   1 / 10 ** LOAD_DISPLAY_DECIMAL_PLACES
 export const FLOAT_TOLERANCE = 1e-9
@@ -48,32 +47,6 @@ export const normalizeSetSide = (
   }
 
   return null
-}
-
-export const toInputLoadValue = (
-  canonicalTotalLoadValue: number | null,
-  loadInputMode: LoadInputMode | null | undefined,
-): number | null => {
-  if (canonicalTotalLoadValue === null) {
-    return null
-  }
-
-  return normalizeLoadInputMode(loadInputMode) === 'PER_SIDE'
-    ? canonicalTotalLoadValue / PER_SIDE_FACTOR
-    : canonicalTotalLoadValue
-}
-
-export const toCanonicalTotalLoadValue = (
-  inputLoadValue: number | null,
-  loadInputMode: LoadInputMode | null | undefined,
-): number | null => {
-  if (inputLoadValue === null) {
-    return null
-  }
-
-  return normalizeLoadInputMode(loadInputMode) === 'PER_SIDE'
-    ? inputLoadValue * PER_SIDE_FACTOR
-    : inputLoadValue
 }
 
 const suggestStartSet = (
@@ -183,7 +156,7 @@ export const normalizeLoadForSelectionAndProfile = (
   return selectionNormalized
 }
 
-export const stepWithinProfileLoads = (
+const stepWithinProfileLoads = (
   profileLoadsKg: number[],
   currentLoadKg: number,
   direction: LoadStepDirection,

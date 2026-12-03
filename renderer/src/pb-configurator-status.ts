@@ -1,4 +1,4 @@
-export const pbConfiguratorStatusTag = 'pb-configurator-status'
+const pbConfiguratorStatusTag = 'pb-configurator-status'
 
 export type ConfiguratorLifecycleStatus = 'new' | 'active' | 'inactive'
 
@@ -43,7 +43,7 @@ class PbConfiguratorStatusElement extends HTMLElement {
   }
 }
 
-export const registerPbConfiguratorStatus = (): void => {
+const registerPbConfiguratorStatus = (): void => {
   if (
     typeof customElements !== 'undefined' &&
     !customElements.get(pbConfiguratorStatusTag)

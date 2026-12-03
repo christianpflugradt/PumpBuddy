@@ -1,15 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import {
-  pbConfiguratorExitGuardTag,
-  type ConfiguratorExitGuardState,
-} from './pb-configurator-exit-guard'
+import './pb-configurator-exit-guard'
 
 describe('pb-configurator-exit-guard', () => {
   it('uses the shared confirmation dialog with the required discard choices', () => {
     const element = document.createElement(
-      pbConfiguratorExitGuardTag,
+      'pb-configurator-exit-guard',
     ) as HTMLElement & {
-      state: ConfiguratorExitGuardState
+      state: { open: boolean }
     }
     document.body.append(element)
     element.state = { open: true }

@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { pbLoginTag, registerPbLogin } from './pb-login'
-import type { LoginState } from './pb-login'
+
+type LoginState = {
+  errorMessage: string | null
+  isLoading: boolean
+}
 
 describe('pb-login', () => {
   beforeEach(() => {

@@ -1,5 +1,4 @@
 import type {
-  CompletedExerciseSet,
   RepetitionKind,
   SetSide,
   SetTrackingMode,
@@ -132,21 +131,3 @@ export const sumWorkoutDetailVolumeKg = (
     )
     return sum + sumVolume(rows, exercise.set_tracking_mode)
   }, 0)
-
-export const sumExerciseSetsVolumeKg = (
-  completedSets: CompletedExerciseSet[],
-  trackingMode: SetTrackingMode | null | undefined,
-  repetitionKind: RepetitionKind,
-): number => {
-  const rows: VolumeSetRow[] = completedSets.map(
-    (set): VolumeSetRow => ({
-      setIndex: set.setIndex,
-      setSide: set.setSide,
-      loadValue: set.loadValue,
-      repetitionKind,
-      repetitionValue: set.reps,
-    }),
-  )
-
-  return sumVolume(rows, trackingMode)
-}

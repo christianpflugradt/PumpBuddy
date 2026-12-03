@@ -1,0 +1,17 @@
+{
+  "entry": ["scripts/*.mjs", "ui-smoke/*.js", "test-support/*.ts"],
+  "project": [
+    "src/**/*.{ts,scss,sass}!",
+    "!src/**/*.test.ts!",
+    "src/**/*.test.ts",
+    "scripts/*.mjs",
+    "ui-smoke/*.js",
+    "test-support/*.ts"
+  ],
+  "ignoreBinaries": [
+    // The generate:openapi script runs the repository's Makefile target; make is a system tool.
+    "make",
+    // The production run skips devDependencies, so it cannot resolve the vite binary that the build and start scripts call.
+    "vite"
+  ]
+}

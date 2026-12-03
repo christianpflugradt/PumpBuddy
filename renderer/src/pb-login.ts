@@ -1,6 +1,6 @@
 export const pbLoginTag = 'pb-login'
 
-export type LoginState = {
+type LoginState = {
   errorMessage: string | null
   isLoading: boolean
 }

@@ -1,16 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import {
-  pbConfirmDialogTag,
-  registerPbConfirmDialog,
-  type ConfirmDialogState,
-} from './pb-confirm-dialog'
+import { describe, expect, it, vi } from 'vitest'
+import './pb-confirm-dialog'
+import type { ConfirmDialogState } from './pb-confirm-dialog'
 
 describe('pb-confirm-dialog', () => {
-  beforeEach(() => registerPbConfirmDialog())
-
   it('renders caller-supplied accessible content, actions, disabled state, and affirmative intent in light DOM', () => {
     const element = document.createElement(
-      pbConfirmDialogTag,
+      'pb-confirm-dialog',
     ) as HTMLElement & {
       state: ConfirmDialogState
     }
@@ -52,7 +47,7 @@ describe('pb-confirm-dialog', () => {
 
   it('renders caller-supplied destructive confirmation presentation', () => {
     const element = document.createElement(
-      pbConfirmDialogTag,
+      'pb-confirm-dialog',
     ) as HTMLElement & {
       state: ConfirmDialogState
     }
@@ -84,7 +79,7 @@ describe('pb-confirm-dialog', () => {
     document.body.append(invoker)
     invoker.focus()
     const element = document.createElement(
-      pbConfirmDialogTag,
+      'pb-confirm-dialog',
     ) as HTMLElement & {
       state: ConfirmDialogState | null
     }
@@ -135,7 +130,7 @@ describe('pb-confirm-dialog', () => {
     document.body.append(invoker)
     invoker.focus()
     const element = document.createElement(
-      pbConfirmDialogTag,
+      'pb-confirm-dialog',
     ) as HTMLElement & {
       state: ConfirmDialogState | null
     }

@@ -57,7 +57,6 @@
         "renderer/src/pb-exercise-screen.ts",
         "renderer/src/pb-exercise-variant-detail-screen.ts",
         "renderer/src/pb-exercises-screen.ts",
-        "renderer/src/pb-fallback-selector.ts",
         "renderer/src/pb-progress-screen.ts",
         "renderer/src/workflow-orchestrator.ts",
         "renderer/src/workout-contract-state.ts",
@@ -170,11 +169,17 @@
             // Templates choose among mutually exclusive UI states locally.
             "noNestedTernary": "off",
             // Keep each component and its event handling together.
-            "noExcessiveLinesPerFile": {"level": "on", "options": {"maxLines": 1600}}
+            "noExcessiveLinesPerFile": {
+              "level": "on",
+              "options": { "maxLines": 1600 }
+            }
           },
           "complexity": {
             // Render methods include markup for a complete component.
-            "noExcessiveLinesPerFunction": {"level": "on", "options": {"maxLines": 250}}
+            "noExcessiveLinesPerFunction": {
+              "level": "on",
+              "options": { "maxLines": 250 }
+            }
           }
         }
       }
@@ -286,37 +291,21 @@
         "rules": {
           "security": {
             // DOM selectors and synthetic fixture strings trigger the entropy heuristic.
-            "noSecrets": {"level": "on", "options": {"entropyThreshold": 50}}
+            "noSecrets": {
+              "level": "on",
+              "options": { "entropyThreshold": 50 }
+            }
           }
         }
       }
     },
     {
-      "includes": [
-        "renderer/e2e/page-objects/*.js",
-        "renderer/playwright.config.js",
-        "renderer/ui-smoke/*.js"
-      ],
+      "includes": ["renderer/playwright.config.js", "renderer/ui-smoke/*.js"],
       "linter": {
         "rules": {
           "style": {
             // These Playwright scripts use the renderer package’s CommonJS module format.
             "noCommonJs": "off"
-          }
-        }
-      }
-    },
-    {
-      "includes": ["renderer/e2e/page-objects/*.{js,ts}"],
-      "linter": {
-        "rules": {
-          "style": {
-            // Page object filenames mirror their class names across JavaScript and TypeScript.
-            "useFilenamingConvention": "off"
-          },
-          "performance": {
-            // Playwright page objects read visible text with Locator.innerText.
-            "useDomNodeTextContent": "off"
           }
         }
       }
@@ -333,7 +322,10 @@
       }
     },
     {
-      "includes": ["renderer/test-support/fixtures.ts", "renderer/src/pb-training-plan-exercise-detail-screen.test.ts"],
+      "includes": [
+        "renderer/test-support/fixtures.ts",
+        "renderer/src/pb-training-plan-exercise-detail-screen.test.ts"
+      ],
       "linter": {
         "rules": {
           "suspicious": {
@@ -355,7 +347,10 @@
       }
     },
     {
-      "includes": ["renderer/scripts/run-coverage.mjs", "renderer/scripts/merge-ui-smoke-coverage.mjs"],
+      "includes": [
+        "renderer/scripts/run-coverage.mjs",
+        "renderer/scripts/merge-ui-smoke-coverage.mjs"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -442,14 +437,6 @@
     },
     {
       "includes": [
-        "renderer/e2e/page-objects/GymPlanSelectPage.js",
-        "renderer/e2e/page-objects/GymPlanSelectPage.ts",
-        "renderer/e2e/page-objects/LoginPage.js",
-        "renderer/e2e/page-objects/LoginPage.ts",
-        "renderer/e2e/page-objects/SummaryPage.js",
-        "renderer/e2e/page-objects/SummaryPage.ts",
-        "renderer/e2e/page-objects/WorkoutStepPage.js",
-        "renderer/e2e/page-objects/WorkoutStepPage.ts",
         "renderer/scripts/prepare-node-tests.mjs",
         "renderer/src/pb-configurator-load-profile-editor-screen.ts",
         "renderer/src/pb-exercise-variant-detail-screen.ts",
@@ -504,7 +491,6 @@
     },
     {
       "includes": [
-        "renderer/e2e/page-objects/SummaryPage.{js,ts}",
         "renderer/src/modal-focus.ts",
         "renderer/src/text-input-binding.ts"
       ],
@@ -534,7 +520,10 @@
         "rules": {
           "security": {
             // The URL-encoding test asserts an exact synthetic URL with escaped path and query values.
-            "noSecrets": {"level": "on", "options": {"entropyThreshold": 60}}
+            "noSecrets": {
+              "level": "on",
+              "options": { "entropyThreshold": 60 }
+            }
           }
         }
       }
@@ -545,7 +534,7 @@
         "rules": {
           "suspicious": {
             // The browser reports recoverable preference persistence errors as warnings.
-            "noConsole": {"level": "on", "options": {"allow": ["warn"]}}
+            "noConsole": { "level": "on", "options": { "allow": ["warn"] } }
           }
         }
       }
@@ -570,7 +559,6 @@
     },
     {
       "includes": [
-        "renderer/src/pb-current-set-panel.ts",
         "renderer/src/pb-exercise-screen.ts",
         "renderer/src/workout-api.ts",
         "renderer/src/workout-controller.ts"
@@ -579,7 +567,7 @@
         "rules": {
           "complexity": {
             // Preserve established entry points and local markup helper signatures.
-            "useMaxParams": {"level": "on", "options": {"max": 12}}
+            "useMaxParams": { "level": "on", "options": { "max": 12 } }
           }
         }
       }
@@ -598,7 +586,10 @@
         "rules": {
           "complexity": {
             // Allow existing cohesive setup and dispatch bodies within a file-specific size limit.
-            "noExcessiveLinesPerFunction": {"level": "on", "options": {"maxLines": 120}}
+            "noExcessiveLinesPerFunction": {
+              "level": "on",
+              "options": { "maxLines": 120 }
+            }
           }
         }
       }
@@ -609,40 +600,61 @@
         "rules": {
           "complexity": {
             // Allow existing cohesive setup and dispatch bodies within a file-specific size limit.
-            "noExcessiveLinesPerFunction": {"level": "on", "options": {"maxLines": 250}}
+            "noExcessiveLinesPerFunction": {
+              "level": "on",
+              "options": { "maxLines": 250 }
+            }
           }
         }
       }
     },
     {
-      "includes": ["renderer/src/pb-app-root.ts", "renderer/src/workout-controller-settings.ts"],
+      "includes": [
+        "renderer/src/pb-app-root.ts",
+        "renderer/src/workout-controller-settings.ts"
+      ],
       "linter": {
         "rules": {
           "complexity": {
             // Allow existing cohesive setup and dispatch bodies within a file-specific size limit.
-            "noExcessiveLinesPerFunction": {"level": "on", "options": {"maxLines": 600}}
+            "noExcessiveLinesPerFunction": {
+              "level": "on",
+              "options": { "maxLines": 600 }
+            }
           }
         }
       }
     },
     {
-      "includes": ["renderer/src/workflow-orchestrator.ts", "renderer/src/workout-controller-screen-data.ts"],
+      "includes": [
+        "renderer/src/workflow-orchestrator.ts",
+        "renderer/src/workout-controller-screen-data.ts"
+      ],
       "linter": {
         "rules": {
           "complexity": {
             // Allow existing cohesive setup and dispatch bodies within a file-specific size limit.
-            "noExcessiveLinesPerFunction": {"level": "on", "options": {"maxLines": 1000}}
+            "noExcessiveLinesPerFunction": {
+              "level": "on",
+              "options": { "maxLines": 1000 }
+            }
           }
         }
       }
     },
     {
-      "includes": ["renderer/src/workout-controller-navigation.ts", "renderer/src/workout-controller.ts"],
+      "includes": [
+        "renderer/src/workout-controller-navigation.ts",
+        "renderer/src/workout-controller.ts"
+      ],
       "linter": {
         "rules": {
           "complexity": {
             // Allow existing cohesive setup and dispatch bodies within a file-specific size limit.
-            "noExcessiveLinesPerFunction": {"level": "on", "options": {"maxLines": 1700}}
+            "noExcessiveLinesPerFunction": {
+              "level": "on",
+              "options": { "maxLines": 1700 }
+            }
           }
         }
       }
@@ -659,7 +671,10 @@
         "rules": {
           "style": {
             // Preserve existing contract and controller module boundaries.
-            "noExcessiveLinesPerFile": {"level": "on", "options": {"maxLines": 600}}
+            "noExcessiveLinesPerFile": {
+              "level": "on",
+              "options": { "maxLines": 600 }
+            }
           }
         }
       }
@@ -675,7 +690,10 @@
         "rules": {
           "style": {
             // Preserve existing contract and controller module boundaries.
-            "noExcessiveLinesPerFile": {"level": "on", "options": {"maxLines": 1200}}
+            "noExcessiveLinesPerFile": {
+              "level": "on",
+              "options": { "maxLines": 1200 }
+            }
           }
         }
       }
@@ -690,7 +708,10 @@
         "rules": {
           "style": {
             // Preserve existing contract and controller module boundaries.
-            "noExcessiveLinesPerFile": {"level": "on", "options": {"maxLines": 2200}}
+            "noExcessiveLinesPerFile": {
+              "level": "on",
+              "options": { "maxLines": 2200 }
+            }
           }
         }
       }
@@ -698,11 +719,9 @@
     {
       "includes": [
         "renderer/src/exercise-performance-derivation.ts",
-        "renderer/src/login-component.ts",
         "renderer/src/pb-exercise-variant-detail-screen.ts",
         "renderer/src/pb-gym-detail-screen.ts",
         "renderer/src/pb-start-screen.ts",
-        "renderer/src/pb-workout-navigation.ts",
         "renderer/src/workflow-orchestrator.ts",
         "renderer/src/workout-contract-state.ts",
         "renderer/src/workout-controller-screen-data.ts",
@@ -713,7 +732,10 @@
         "rules": {
           "complexity": {
             // Keep a complexity limit sized for the existing rendering or dispatch flow.
-            "noExcessiveCognitiveComplexity": {"level": "on", "options": {"maxAllowedComplexity": 25}}
+            "noExcessiveCognitiveComplexity": {
+              "level": "on",
+              "options": { "maxAllowedComplexity": 25 }
+            }
           }
         }
       }
@@ -729,7 +751,10 @@
         "rules": {
           "complexity": {
             // Keep a complexity limit sized for the existing rendering or dispatch flow.
-            "noExcessiveCognitiveComplexity": {"level": "on", "options": {"maxAllowedComplexity": 35}}
+            "noExcessiveCognitiveComplexity": {
+              "level": "on",
+              "options": { "maxAllowedComplexity": 35 }
+            }
           }
         }
       }
@@ -744,7 +769,10 @@
         "rules": {
           "complexity": {
             // Keep a complexity limit sized for the existing rendering or dispatch flow.
-            "noExcessiveCognitiveComplexity": {"level": "on", "options": {"maxAllowedComplexity": 50}}
+            "noExcessiveCognitiveComplexity": {
+              "level": "on",
+              "options": { "maxAllowedComplexity": 50 }
+            }
           }
         }
       }
@@ -762,7 +790,10 @@
         "rules": {
           "complexity": {
             // Keep a complexity limit sized for the existing rendering or dispatch flow.
-            "noExcessiveCognitiveComplexity": {"level": "on", "options": {"maxAllowedComplexity": 100}}
+            "noExcessiveCognitiveComplexity": {
+              "level": "on",
+              "options": { "maxAllowedComplexity": 100 }
+            }
           }
         }
       }
@@ -773,18 +804,27 @@
         "rules": {
           "complexity": {
             // Keep a complexity limit sized for the existing rendering or dispatch flow.
-            "noExcessiveCognitiveComplexity": {"level": "on", "options": {"maxAllowedComplexity": 175}}
+            "noExcessiveCognitiveComplexity": {
+              "level": "on",
+              "options": { "maxAllowedComplexity": 175 }
+            }
           }
         }
       }
     },
     {
-      "includes": ["renderer/src/workout-controller-navigation.ts", "renderer/src/workout-controller.ts"],
+      "includes": [
+        "renderer/src/workout-controller-navigation.ts",
+        "renderer/src/workout-controller.ts"
+      ],
       "linter": {
         "rules": {
           "complexity": {
             // Keep a complexity limit sized for the existing rendering or dispatch flow.
-            "noExcessiveCognitiveComplexity": {"level": "on", "options": {"maxAllowedComplexity": 255}}
+            "noExcessiveCognitiveComplexity": {
+              "level": "on",
+              "options": { "maxAllowedComplexity": 255 }
+            }
           }
         }
       }

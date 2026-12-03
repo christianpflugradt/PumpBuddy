@@ -1,5 +1,4 @@
 import type {
-  CompletedExerciseSet,
   ExerciseStep,
   StartScreenState,
   ViewState,
@@ -13,20 +12,16 @@ import {
   findRoundedCanonicalProfileLoad,
   formatLoadInputValue,
   isStationlessOption,
-  normalizeLoadForSelectionAndProfile,
   normalizeLoadInputMode,
   normalizeRepetitionKind,
   normalizeSetTrackingMode,
   optionSelectionKey,
   suggestStartSetForOption,
-  toCanonicalTotalLoadValue,
   toDraftSetInput,
 } from './workout-plan-core'
 
 export {
   formatLoadInputValue,
-  optionSelectionKey,
-  stepWithinProfileLoads,
   stepWithinProfileLoadsForInputMode,
 } from './workout-plan-core'
 
@@ -38,7 +33,7 @@ const selectedOptionSelectionKey = (
     ? null
     : `${selectedTrainingPlanExerciseVariantId}::${selectedStationId ?? ''}`
 
-export const isDigitsOnly = (value: string): boolean => /^[0-9]+$/u.test(value)
+const isDigitsOnly = (value: string): boolean => /^[0-9]+$/u.test(value)
 
 const parseNormalizedNumber = (value: string, fallback: number): number => {
   const trimmedValue = value.trim()
@@ -240,134 +235,6 @@ export const setExerciseReadOnly = (
   return nextPlan
 }
 
-export const withCurrentSetCompleted = (
-  plan: WorkoutPlan,
-  exerciseIndex: number,
-): WorkoutPlan => {
-  const nextPlan = cloneWorkoutPlan(plan)
-  const exercise = nextPlan.exercises[exerciseIndex]
-
-  if (!exercise) {
-    return nextPlan
-  }
-
-  const setTrackingMode = normalizeSetTrackingMode(exercise.setTrackingMode)
-  const currentSetIndex =
-    exercise.currentSetIndex ?? exercise.completedSets.length + 1
-  const currentSetSide =
-    setTrackingMode === 'UNILATERAL'
-      ? exercise.currentSetSide === 'RIGHT'
-        ? 'RIGHT'
-        : 'LEFT'
-      : 'BILATERAL'
-
-  exercise.completedSets.push({
-    setIndex: currentSetIndex,
-    setSide: currentSetSide,
-    loadValue: normalizeLoadForSelectionAndProfile(
-      toCanonicalTotalLoadValue(
-        exercise.activeSet.loadValue,
-        exercise.loadInputMode,
-      ),
-      exercise.selectedTrainingPlanExerciseVariantId,
-      exercise.selectedStationId,
-      exercise.selectedStationProfileLoadsKg,
-    ),
-    reps: exercise.activeSet.reps,
-  })
-  exercise.isSecsTimerRunning = false
-  if (exercise.repetitionKind === 'SECS') {
-    exercise.activeSet.reps = 0
-    exercise.activeSetInput.reps = '0'
-  }
-  exercise.setTrackingMode = setTrackingMode
-  if (setTrackingMode === 'UNILATERAL') {
-    if (currentSetSide === 'LEFT') {
-      exercise.currentSetIndex = currentSetIndex
-      exercise.currentSetSide = 'RIGHT'
-    } else {
-      exercise.currentSetIndex = currentSetIndex + 1
-      exercise.currentSetSide = 'LEFT'
-    }
-  } else {
-    exercise.currentSetIndex = currentSetIndex + 1
-    exercise.currentSetSide = 'BILATERAL'
-  }
-  exercise.skippedAt = null
-
-  return nextPlan
-}
-
-export const withLatestCompletedSetRemoved = (
-  plan: WorkoutPlan,
-  exerciseIndex: number,
-): WorkoutPlan => {
-  const nextPlan = cloneWorkoutPlan(plan)
-  const exercise = nextPlan.exercises[exerciseIndex]
-
-  if (!exercise || exercise.completedSets.length === 0) {
-    return nextPlan
-  }
-
-  const setTrackingMode = normalizeSetTrackingMode(exercise.setTrackingMode)
-  if (setTrackingMode === 'UNILATERAL') {
-    const latestSetIndex = exercise.completedSets.reduce(
-      (max, set) => Math.max(max, set.setIndex),
-      0,
-    )
-    exercise.completedSets = exercise.completedSets.filter(
-      (set) => set.setIndex !== latestSetIndex,
-    )
-
-    const latestRemainingSet =
-      exercise.completedSets.reduce<CompletedExerciseSet | null>(
-        (latest, set) => {
-          if (!latest) {
-            return set
-          }
-
-          if (set.setIndex > latest.setIndex) {
-            return set
-          }
-
-          if (
-            set.setIndex === latest.setIndex &&
-            set.setSide === 'RIGHT' &&
-            latest.setSide !== 'RIGHT'
-          ) {
-            return set
-          }
-
-          return latest
-        },
-        null,
-      )
-
-    if (!latestRemainingSet) {
-      exercise.currentSetIndex = 1
-      exercise.currentSetSide = 'LEFT'
-    } else if (latestRemainingSet.setSide === 'LEFT') {
-      exercise.currentSetIndex = latestRemainingSet.setIndex
-      exercise.currentSetSide = 'RIGHT'
-    } else {
-      exercise.currentSetIndex = latestRemainingSet.setIndex + 1
-      exercise.currentSetSide = 'LEFT'
-    }
-  } else {
-    exercise.completedSets = exercise.completedSets.slice(0, -1)
-    const latestRemainingSet = exercise.completedSets.at(-1)
-    exercise.currentSetIndex = latestRemainingSet
-      ? latestRemainingSet.setIndex + 1
-      : 1
-    exercise.currentSetSide = 'BILATERAL'
-  }
-
-  exercise.isSecsTimerRunning = false
-  exercise.skippedAt = null
-
-  return nextPlan
-}
-
 export const withExerciseMarkedSkipped = (
   plan: WorkoutPlan,
   exerciseIndex: number,
@@ -422,7 +289,7 @@ export const normalizeExerciseActiveSet = (
   exerciseStep.activeSetInput.reps = String(normalizedRepsValue)
 }
 
-export const hasCompletedSets = (
+const hasCompletedSets = (
   exerciseStep: Pick<ExerciseStep, 'completedSets'>,
 ): boolean => exerciseStep.completedSets.length > 0
 
@@ -460,12 +327,6 @@ export const hasPendingUnilateralRightSide = (
 
   return hasLeft && !hasRight
 }
-
-export const isDraftModified = (
-  exerciseStep: Pick<ExerciseStep, 'activeSet' | 'suggestedSet'>,
-): boolean =>
-  exerciseStep.activeSet.loadValue !== exerciseStep.suggestedSet.loadValue ||
-  exerciseStep.activeSet.reps !== exerciseStep.suggestedSet.reps
 
 export const shouldConfirmForwardNavigation = (
   exerciseStep: ExerciseStep,

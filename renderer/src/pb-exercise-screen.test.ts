@@ -1,7 +1,6 @@
 import { requireFixtureValue } from '../test-support/fixtures'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import {
-  formatElapsedTime,
   registerPbExerciseScreen,
   pbExerciseScreenTag,
 } from './pb-exercise-screen'
@@ -109,13 +108,6 @@ describe('pb-exercise-screen', () => {
     } finally {
       vi.useRealTimers()
     }
-  })
-
-  it('formats elapsed time as unbounded, two-digit minutes and seconds', () => {
-    expect(formatElapsedTime(5)).toBe('00:05')
-    expect(formatElapsedTime(65)).toBe('01:05')
-    expect(formatElapsedTime(3600)).toBe('60:00')
-    expect(formatElapsedTime(7542)).toBe('125:42')
   })
 
   it('emits next-set action on button click', () => {

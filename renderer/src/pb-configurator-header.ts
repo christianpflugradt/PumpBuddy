@@ -1,4 +1,4 @@
-export const pbConfiguratorHeaderTag = 'pb-configurator-header'
+const pbConfiguratorHeaderTag = 'pb-configurator-header'
 
 const escapeHtml = (value: string): string =>
   value
@@ -32,7 +32,7 @@ class PbConfiguratorHeaderElement extends HTMLElement {
   }
 }
 
-export const registerPbConfiguratorHeader = (): void => {
+const registerPbConfiguratorHeader = (): void => {
   if (
     typeof customElements !== 'undefined' &&
     !customElements.get(pbConfiguratorHeaderTag)

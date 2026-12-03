@@ -1,14 +1,9 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-import {
-  pbConfiguratorHeaderTag,
-  registerPbConfiguratorHeader,
-} from './pb-configurator-header'
+import { describe, expect, it } from 'vitest'
+import './pb-configurator-header'
 
 describe('pb-configurator-header', () => {
-  beforeEach(() => registerPbConfiguratorHeader())
-
   it('renders its Configurator title, context, and accessible banner in light DOM', () => {
-    const element = document.createElement(pbConfiguratorHeaderTag)
+    const element = document.createElement('pb-configurator-header')
     element.setAttribute('title', 'Exercises')
     element.setAttribute(
       'context',
@@ -26,7 +21,7 @@ describe('pb-configurator-header', () => {
   })
 
   it('omits optional context and banner markup', () => {
-    const element = document.createElement(pbConfiguratorHeaderTag)
+    const element = document.createElement('pb-configurator-header')
     element.setAttribute('title', 'Current plan')
     document.body.append(element)
 

@@ -33,7 +33,6 @@ module.exports = defineConfig({
     timeout: 240 * 1000,
   },
   testMatch: ['**/*.spec.*'],
-  testIgnore: ['**/page-objects/**'],
   projects: [
     {
       name: 'chromium',
