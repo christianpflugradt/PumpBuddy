@@ -1,0 +1,8 @@
+id: REQ-0001
+name: Weighted performance score
+description: The performance score of an exercise must be the sum of load times repetition value over its sets that have
+  both, with loads taken at 0.001 kg precision and the sum truncated to a whole number.
+rationale: Heavier or longer work must raise the score so that sessions can be compared.
+area: progression
+decisions:
+- DEC-0002

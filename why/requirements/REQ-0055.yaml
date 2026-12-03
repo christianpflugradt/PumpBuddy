@@ -1,0 +1,8 @@
+id: REQ-0055
+name: Primary station of the strength trend
+description: A strength point must be marked as primary when it belongs to the station with the most sessions of that variant,
+  ties going to the most recently used station.
+rationale: The trend can show the main station without hiding the others.
+area: insights
+decisions:
+- DEC-0009

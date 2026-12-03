@@ -1,0 +1,5 @@
+id: DEC-0008
+name: Estimated one-repetition maximum by Epley
+context: The strength view needs one comparable number for sets with different loads and repetition counts.
+decision: Estimate the one-repetition maximum as the load times one plus the repetitions divided by 30.
+rationale: A single well-known formula keeps the estimate explainable.

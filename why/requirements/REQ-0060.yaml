@@ -1,0 +1,6 @@
+id: REQ-0060
+name: Metric family of records
+description: The metric family of a variant's records must be load_x_reps, load_x_seconds, reps_only or seconds_only depending
+  on whether loads exist and whether the variant counts repetitions.
+rationale: The client needs to know how to present the entries.
+area: insights

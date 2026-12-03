@@ -1,0 +1,7 @@
+id: REQ-0025
+name: Mapping to a total-load station
+description: For a station that enters the total load, a suggestion must be snapped to the profile without unit conversion.
+rationale: The profile and the history use the same unit.
+area: progression
+decisions:
+- DEC-0005

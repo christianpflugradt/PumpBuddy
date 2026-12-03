@@ -1,0 +1,8 @@
+id: REQ-0005
+name: Saturating performance score
+description: A performance score that exceeds the range of a signed 32-bit integer must saturate at the nearest bound instead
+  of overflowing.
+rationale: An extreme input must not wrap into a small or negative score.
+area: progression
+decisions:
+- DEC-0002

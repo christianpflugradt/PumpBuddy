@@ -1,0 +1,6 @@
+id: DEC-0003
+name: Clamped progress ratios
+context: A single exercise with a very low or very high score compared with its baseline could dominate a whole workout's
+  progress and its tone.
+decision: Limit every exercise progress ratio to the range 0.70 through 1.20 before it is averaged.
+rationale: One outlier cannot turn an otherwise ordinary workout into an extreme one.

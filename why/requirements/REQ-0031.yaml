@@ -1,0 +1,8 @@
+id: REQ-0031
+name: Weighted history windows
+description: The weighted repetitions and loads must average the most recent 3 and 5 sessions with weights 0.6 and 0.4,
+  and the most recent 3, 5 and 8 sessions with weights 0.5, 0.3 and 0.2 once the history holds at least eight sessions.
+rationale: Recent sessions count more, and a longer history adds a longer view.
+area: progression
+decisions:
+- DEC-0006

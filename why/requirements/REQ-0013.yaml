@@ -1,0 +1,8 @@
+id: REQ-0013
+name: Repetition progression readiness
+description: The repetition entry point must count as having sufficient data, so that only the set coverage rule decides
+  whether history is sufficient.
+rationale: Repetition progression is the agreed form of progression.
+area: progression
+decisions:
+- DEC-0007

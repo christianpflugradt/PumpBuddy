@@ -1,0 +1,6 @@
+id: DEC-0006
+name: Weighted recent history
+context: A suggestion should follow how the user trained recently without reacting to a single session.
+decision: Average the repetitions and loads of the most recent sessions over overlapping windows with fixed weights, require
+  at least five sessions, and raise the load when the upper repetition bound is reached.
+rationale: Suggestions follow a stable trend, and a user who reaches the top of the repetition range moves to the next load.

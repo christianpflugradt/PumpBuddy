@@ -1,0 +1,7 @@
+id: REQ-0021
+name: Float tolerance when snapping
+description: A load that differs from a profile load only by floating-point noise must snap to that profile load.
+rationale: Binary rounding must not move a suggestion to a neighbouring load.
+area: progression
+decisions:
+- DEC-0005

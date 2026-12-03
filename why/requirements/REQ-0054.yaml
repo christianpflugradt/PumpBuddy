@@ -1,0 +1,7 @@
+id: REQ-0054
+name: Strength modes without a load
+description: Variants without any load must offer the reps mode with the highest repetitions per session when repetition-based,
+  and the time mode with the longest duration per session when timed, while timed variants with loads must offer the weight
+  mode only.
+rationale: The progress view uses the measure that exists.
+area: insights

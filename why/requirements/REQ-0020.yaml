@@ -1,0 +1,7 @@
+id: REQ-0020
+name: Snapping to the nearest profile load
+description: A suggested load must snap to the nearest profile load, and to the lower one when both are equally near.
+rationale: A suggestion that is slightly off must still be realizable, and the lower load is the conservative choice.
+area: progression
+decisions:
+- DEC-0005

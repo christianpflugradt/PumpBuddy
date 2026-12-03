@@ -1,0 +1,7 @@
+id: DEC-0001
+name: Pure calculation modules
+context: Scores, progress ratios, suggested sets and performance projections feed completion feedback, history and the next-set
+  suggestion. They must be reproducible and verifiable without a database, and the renderer stays thin.
+decision: Keep metrics, progression and suggestion logic as pure, crate-private functions that take loaded data and return
+  values, and let the application layer load and persist.
+rationale: The rules can be tested in isolation with plain data, and no network or database access can change an outcome.

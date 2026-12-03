@@ -1,0 +1,6 @@
+id: REQ-0039
+name: Next set otherwise
+description: After any other completed set, the next set must be the next set index, starting with the left side for unilateral
+  exercises and on the bilateral side otherwise, and set 1 when nothing is completed.
+rationale: Sets advance in a predictable order.
+area: progression

@@ -1,0 +1,5 @@
+id: REQ-0023
+name: Default suggested set
+description: Without any other basis, the suggested set must be set 1 on the bilateral side with 10 kg and 10 repetitions.
+rationale: A new user needs a sensible, light first suggestion.
+area: progression

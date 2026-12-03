@@ -1,0 +1,5 @@
+id: REQ-0038
+name: Next set of a unilateral exercise
+description: After a completed left set, the next set of a unilateral exercise must be the right side of the same set index.
+rationale: Both sides of a set belong together.
+area: progression

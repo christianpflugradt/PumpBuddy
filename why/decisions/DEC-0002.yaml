@@ -1,0 +1,7 @@
+id: DEC-0002
+name: Integer score at milli-kilogram precision
+context: Performance scores are persisted as nullable integers and compared across workouts. Summing floating-point loads
+  would let rounding noise change the stored value.
+decision: Convert each load to whole milli-kilograms, accumulate the products with repetition values in a wide integer and
+  store the sum divided by 1000 as a saturating 32-bit integer.
+rationale: Equal training produces an equal score, and extreme inputs saturate instead of wrapping.

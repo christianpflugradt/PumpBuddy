@@ -1,0 +1,6 @@
+id: REQ-0051
+name: Order of rows and groups
+description: Performance groups must follow the fixed tone order and omit empty tones, and rows within a group must be ordered
+  by most recent performance, then variant name and variant identifier.
+rationale: A stable order lets the user find the same variant in the same place.
+area: insights

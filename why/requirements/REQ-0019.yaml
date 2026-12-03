@@ -1,0 +1,8 @@
+id: REQ-0019
+name: Stepping at profile bounds
+description: Stepping a load that lies below the lowest or above the highest profile load must return the nearest profile
+  bound in either direction.
+rationale: A station cannot be set beyond its bounds.
+area: progression
+decisions:
+- DEC-0005

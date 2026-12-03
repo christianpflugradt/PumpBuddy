@@ -1,0 +1,7 @@
+id: REQ-0032
+name: Repetition bounds for weighted progression
+description: A weighted repetition suggestion must be limited to the configured repetition range.
+rationale: The suggestion must respect the range planned for the exercise.
+area: progression
+decisions:
+- DEC-0006

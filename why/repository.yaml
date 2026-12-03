@@ -12,7 +12,7 @@ code:
   - renderer/src/**/*.scss
 tests:
   - backend/tests/**
-  - backend/src/persistence/tests.rs
+  - backend/src/**/tests.rs
   - backend/src/test_runtime.rs
   - backend/src/test_support.rs
   - backend/src/test_support/**

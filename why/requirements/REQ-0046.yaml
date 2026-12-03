@@ -1,0 +1,6 @@
+id: REQ-0046
+name: Average and availability
+description: A performance row with at least three scored entries must have the status AVAILABLE and expose the average
+  of those entries at its selected station.
+rationale: An average of one or two sessions would be presented with more confidence than it deserves.
+area: insights

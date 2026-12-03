@@ -1,0 +1,6 @@
+id: REQ-0047
+name: Rows without enough data
+description: A performance row with fewer than three scored entries must have the status NOT_ENOUGH_DATA, a gray tone and
+  no average.
+rationale: The user must see that more sessions are needed.
+area: insights

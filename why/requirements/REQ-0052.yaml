@@ -1,0 +1,8 @@
+id: REQ-0052
+name: Strength modes with a load
+description: For repetition-based variants with loads, the strength progression must offer the weight mode with the highest
+  load per session and the estimated 1RM mode with the highest estimate per session.
+rationale: Both the heaviest load and the estimated capacity show progress.
+area: insights
+decisions:
+- DEC-0008

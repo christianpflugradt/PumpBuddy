@@ -1,0 +1,6 @@
+id: REQ-0044
+name: First-set display without data
+description: The first-set display must read No set data when the first set has neither a load nor a repetition value or
+  is unknown.
+rationale: An honest placeholder avoids an empty or misleading line.
+area: insights

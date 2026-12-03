@@ -620,8 +620,6 @@ invariants:
     rule: ExerciseVariant.repetition_kind permits only REPS or SECS and defines how WorkoutSet.repetition_value is interpreted.
   - id: invariant.training_plan_exercise_variant_rep_range_ownership
     rule: TrainingPlanExerciseVariant is the canonical owner of rep_min/rep_max progression bounds and nullable target_sets; TrainingPlanExercise does not persist rep or target set fields.
-  - id: invariant.training_plan_exercise_variant_progression_fallback_disablement
-    rule: Progression fallback suggestions are disabled when TrainingPlanExerciseVariant.rep_min is null, TrainingPlanExerciseVariant.rep_max is null, or rep_min >= rep_max (degenerate bounds).
   - id: invariant.workout_set_repetition_value_semantics
     rule: WorkoutSet.repetition_value is an integer where REPS means repetition count and SECS means total whole seconds.
   - id: invariant.unilateral_resume_progression

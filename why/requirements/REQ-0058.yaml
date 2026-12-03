@@ -1,0 +1,5 @@
+id: REQ-0058
+name: Personal record limit
+description: A variant must list at most ten personal records, the heaviest first.
+rationale: The list must stay readable.
+area: insights

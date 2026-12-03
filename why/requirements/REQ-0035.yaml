@@ -1,0 +1,6 @@
+id: REQ-0035
+name: Timed sets without suggested repetitions
+description: A suggested set for a timed exercise must carry no repetition value unless a no-load option was selected or
+  a prior value exists.
+rationale: The timer, not the suggestion, determines the duration.
+area: progression

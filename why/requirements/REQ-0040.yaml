@@ -1,0 +1,6 @@
+id: REQ-0040
+name: Last current set
+description: The last current set must repeat the last completed set. When it has no load, it must use the default load
+  for a stationless exercise and none for an exercise with a station.
+rationale: A set without a load carries no information for a station.
+area: progression

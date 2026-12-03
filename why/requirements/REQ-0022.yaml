@@ -1,0 +1,7 @@
+id: REQ-0022
+name: Invalid snapping input
+description: Snapping or stepping with an empty profile or a non-finite load must yield no load.
+rationale: Invalid input must not produce a load.
+area: progression
+decisions:
+- DEC-0005

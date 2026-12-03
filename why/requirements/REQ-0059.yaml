@@ -1,0 +1,6 @@
+id: REQ-0059
+name: Personal record without load
+description: A variant without any load must list one personal record, the highest repetition value or duration with ties
+  going to the most recent.
+rationale: Without loads, the best result is the record.
+area: insights

@@ -1,0 +1,5 @@
+id: REQ-0049
+name: Session count of a variant
+description: The session count of a variant must count distinct workouts.
+rationale: Several exercises of one workout are one session.
+area: insights

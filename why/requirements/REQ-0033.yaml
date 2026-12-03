@@ -1,0 +1,8 @@
+id: REQ-0033
+name: Load promotion at the upper repetition bound
+description: When the weighted repetitions reach the upper bound and a higher profile load exists, the suggestion must use
+  the next profile load and two fewer repetitions, limited to the repetition range.
+rationale: Reaching the top of the range is the signal to make the exercise harder.
+area: progression
+decisions:
+- DEC-0006

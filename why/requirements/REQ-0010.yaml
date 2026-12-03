@@ -1,0 +1,5 @@
+id: REQ-0010
+name: Unrounded workout progress
+description: Workout progress must be returned as an unrounded number.
+rationale: Rounding belongs to presentation, and tone thresholds depend on the exact value.
+area: progression

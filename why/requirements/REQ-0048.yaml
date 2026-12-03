@@ -1,0 +1,5 @@
+id: REQ-0048
+name: Score trend entries
+description: The score trend of a row must list only samples that have a progress ratio, and be absent when none has.
+rationale: A sample without a baseline has no place on a trend.
+area: insights

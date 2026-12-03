@@ -1,0 +1,8 @@
+id: REQ-0045
+name: Station of a performance row
+description: The performance of a variant must be calculated from the station with the most scored samples, ties going to
+  the most recently used station.
+rationale: One variant is shown with the average of the station the user trains on.
+area: insights
+decisions:
+- DEC-0009

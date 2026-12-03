@@ -1,0 +1,8 @@
+id: REQ-0015
+name: Start load for discrete profiles
+description: For a load profile whose steps are not uniform, the start load must be the lowest profile load that is at least
+  30 percent of the highest load, or the highest load when none qualifies.
+rationale: A start load near a third of the maximum is a safe first load on a discrete stack.
+area: progression
+decisions:
+- DEC-0005

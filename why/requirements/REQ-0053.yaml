@@ -1,0 +1,7 @@
+id: REQ-0053
+name: Estimated one-repetition maximum
+description: The estimated one-repetition maximum of a set must be its load times one plus its repetitions divided by 30.
+rationale: A single formula makes sets with different loads comparable.
+area: insights
+decisions:
+- DEC-0008

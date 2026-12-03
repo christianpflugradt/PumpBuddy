@@ -1,0 +1,8 @@
+id: REQ-0027
+name: Start suggestions in profile units
+description: A start suggestion that is already expressed in profile units must be snapped without halving and returned
+  as the doubled canonical total for a per-side station.
+rationale: Halving twice would suggest half the intended load.
+area: progression
+decisions:
+- DEC-0005

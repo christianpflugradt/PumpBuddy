@@ -1,0 +1,8 @@
+id: REQ-0016
+name: Start load for uniform-step profiles
+description: For a load profile with at least two loads and one constant positive step, the start load must be 20 kg when
+  the profile contains it, otherwise the lowest load above 20 kg, otherwise the highest load.
+rationale: A uniform profile represents a barbell-like range where 20 kg is the usual starting weight.
+area: progression
+decisions:
+- DEC-0005

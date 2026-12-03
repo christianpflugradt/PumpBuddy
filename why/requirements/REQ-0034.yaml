@@ -1,0 +1,9 @@
+id: REQ-0034
+name: Applicability of weighted progression
+description: Weighted progression must be applied only to repetition-based exercises with data sufficient for repetition
+  progression and a repetition range whose minimum is lower than its maximum.
+rationale: A degenerate or missing range cannot guide progression, and timed exercises have no repetitions to progress.
+area: progression
+decisions:
+- DEC-0006
+- DEC-0007

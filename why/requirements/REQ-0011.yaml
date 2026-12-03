@@ -1,0 +1,8 @@
+id: REQ-0011
+name: Set coverage for historical references
+description: A historical reference must count as sufficient only when, for every set index up to the one being suggested,
+  at least 80 percent of the matched workouts contain that set index.
+rationale: A suggestion should rest on history that resembles the set being planned.
+area: progression
+decisions:
+- DEC-0007

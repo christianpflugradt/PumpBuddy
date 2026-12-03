@@ -1,0 +1,6 @@
+id: REQ-0002
+name: Repetition-only performance score
+description: When no set of an exercise has both a load and a repetition value, its performance score must be the sum of
+  the repetition values of its sets.
+rationale: Exercises without a load can still be compared by how much was done.
+area: progression

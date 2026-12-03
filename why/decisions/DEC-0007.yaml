@@ -1,0 +1,7 @@
+id: DEC-0007
+name: Repetition progression before load progression
+context: The full progression algorithm is deferred. Repetition ranges are configured per plan exercise variant, while a
+  load-based entry point has no agreed rules.
+decision: Treat history as sufficient for repetition progression when the coverage rule is met, and never as sufficient
+  for load progression.
+rationale: Progression stays limited to behavior that has been agreed and can be explained.

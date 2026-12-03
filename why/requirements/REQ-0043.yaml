@@ -1,0 +1,6 @@
+id: REQ-0043
+name: Compact first-set display
+description: The first-set display of the last performance must show the load without trailing zeros, the repetition value
+  and the unit that matches the repetition kind.
+rationale: A compact line lets the user recognize the last session at a glance.
+area: insights

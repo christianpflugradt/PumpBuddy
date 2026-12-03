@@ -1,0 +1,5 @@
+id: REQ-0004
+name: Incomplete sets ignored by the weighted score
+description: When the weighted score applies, sets without a load or without a repetition value must not contribute to it.
+rationale: A set that lacks one of the two values cannot be weighed against the others.
+area: progression

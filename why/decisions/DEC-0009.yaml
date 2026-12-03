@@ -1,0 +1,7 @@
+id: DEC-0009
+name: Primary station of a variant
+context: One variant can be performed on several stations whose loads are not comparable, but the performance view shows
+  one average per variant.
+decision: Use the station with the most scored samples for the performance average, and mark the station with the most sessions
+  as the primary station of the strength trend. Ties go to the most recent use.
+rationale: The shown numbers describe the station the user actually trains on.

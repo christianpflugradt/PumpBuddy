@@ -1,0 +1,7 @@
+id: REQ-0028
+name: Suggestions above the profile
+description: A suggested load above the highest profile load must be mapped to the highest profile load.
+rationale: The suggestion must stay within what the station offers.
+area: progression
+decisions:
+- DEC-0005

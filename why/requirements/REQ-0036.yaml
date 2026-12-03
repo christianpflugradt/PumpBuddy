@@ -1,0 +1,6 @@
+id: REQ-0036
+name: Keeping the repetition value for no-load options
+description: When a no-load option is selected for a timed exercise, the suggested set must keep the repetition value of
+  the historical suggestion.
+rationale: Without a load, the repetition value is the only thing worth carrying over.
+area: progression

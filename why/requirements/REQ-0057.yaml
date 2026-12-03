@@ -1,0 +1,5 @@
+id: REQ-0057
+name: Dominated records omitted
+description: A personal record must be omitted when a heavier load has at least the same repetition value.
+rationale: A lighter set that is not better than a heavier one is not a record.
+area: insights

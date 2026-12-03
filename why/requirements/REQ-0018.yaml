@@ -1,0 +1,8 @@
+id: REQ-0018
+name: Stepping between profile loads
+description: Stepping a load up or down must return the adjacent profile load, and for a load between two profile loads
+  the next one in the requested direction.
+rationale: The user moves in the increments the station really offers.
+area: progression
+decisions:
+- DEC-0005

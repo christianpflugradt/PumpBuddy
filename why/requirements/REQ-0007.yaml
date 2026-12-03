@@ -1,0 +1,8 @@
+id: REQ-0007
+name: Workout progress average
+description: Workout progress must be the arithmetic mean of the clamped ratios of the exercises that have both a score
+  and a positive baseline, limited to 0.70 through 1.20 per exercise with both bounds inclusive.
+rationale: Every compared exercise counts equally toward how the whole workout compares.
+area: progression
+decisions:
+- DEC-0003

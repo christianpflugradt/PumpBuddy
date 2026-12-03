@@ -1,0 +1,7 @@
+id: REQ-0030
+name: Minimum history for weighted progression
+description: A weighted progression suggestion must be produced only when the history holds at least five sessions.
+rationale: A trend needs enough data points.
+area: progression
+decisions:
+- DEC-0006

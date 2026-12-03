@@ -1,0 +1,6 @@
+id: REQ-0050
+name: Last performed
+description: The last performed data of a row must come from the sample with the latest completion, ties being broken by
+  the greater workout identifier and then by the lower exercise position.
+rationale: The summary must be stable when two samples share a time.
+area: insights

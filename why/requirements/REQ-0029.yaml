@@ -1,0 +1,9 @@
+id: REQ-0029
+name: Start suggestion without history
+description: When no historical suggestion exists for a selected station and load progression has insufficient data, the
+  suggested load must be the profile's start load, or the default load when the profile has none.
+rationale: A first session on a station starts from the station's own profile.
+area: progression
+decisions:
+- DEC-0005
+- DEC-0007

@@ -1,0 +1,6 @@
+id: REQ-0056
+name: Personal records per load
+description: The personal records of a variant with loads must keep one entry per distinct load at 0.001 kg precision, with
+  the highest repetition value and ties going to the most recent.
+rationale: The best result at each load is the record.
+area: insights

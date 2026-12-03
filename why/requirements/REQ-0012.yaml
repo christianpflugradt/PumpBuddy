@@ -1,0 +1,7 @@
+id: REQ-0012
+name: No coverage without matched workouts
+description: A historical reference without matched workouts or without a positive set index must never count as sufficient.
+rationale: Missing history cannot support a suggestion.
+area: progression
+decisions:
+- DEC-0007

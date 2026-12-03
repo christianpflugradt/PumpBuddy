@@ -1,0 +1,7 @@
+id: REQ-0017
+name: No start load without profile loads
+description: A load profile without loads must yield no start load.
+rationale: There is nothing to start from.
+area: progression
+decisions:
+- DEC-0005

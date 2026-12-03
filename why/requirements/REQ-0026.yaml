@@ -1,0 +1,8 @@
+id: REQ-0026
+name: Mapping to a per-side station
+description: For a station that enters the load per side, a suggestion given as a total must be halved before snapping and
+  the snapped load doubled afterwards, so that the returned load is the canonical total.
+rationale: The user enters per side, while history stores the total.
+area: progression
+decisions:
+- DEC-0005
