@@ -28,6 +28,7 @@ for file in ${changed_files}; do
   renderer/src/openapi-contract.ts | renderer/src/workout-contract-state.ts | renderer/src/workout-contract.ts | renderer/src/workout-api.ts)
     renderer_api_boundary_changed="true"
     ;;
+  *) ;;
   esac
 done
 
