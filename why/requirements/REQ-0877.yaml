@@ -1,0 +1,6 @@
+id: REQ-0877
+name: Station detail variant metadata
+description: Each suitable variant must show its repetition kind (Reps or Timed), load mode (Total or Per-side load) and
+  tracking mode (Bilateral or Unilateral).
+rationale: These properties tell how a variant is performed at the station.
+area: catalog

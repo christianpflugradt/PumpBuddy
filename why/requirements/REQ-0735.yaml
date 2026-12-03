@@ -1,0 +1,6 @@
+id: REQ-0735
+name: Target sets emphasis
+description: Complete Set must be a filled button below the target set count and an outlined button once the logical sets
+  reach it, a left and right side counting as one set.
+rationale: The user sees when the planned work is done without being stopped.
+area: interface

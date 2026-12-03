@@ -1,0 +1,6 @@
+id: REQ-0802
+name: History newest first within a month
+description: Within each month section of the History screen, workouts must be listed newest first by completion time, falling
+  back to start time.
+rationale: The most recent workout is the one a user most often wants to reopen.
+area: insights

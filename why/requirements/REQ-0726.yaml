@@ -1,0 +1,5 @@
+id: REQ-0726
+name: Set deletion confirmation
+description: Deleting the latest set must ask for confirmation before it is carried out.
+rationale: A recorded set is lost by a stray tap otherwise.
+area: workout

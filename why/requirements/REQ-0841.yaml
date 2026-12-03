@@ -1,0 +1,6 @@
+id: REQ-0841
+name: Exercises row opens variant detail
+description: Activating an Exercises row must emit an open-exercise-variant-detail action carrying the variant id and the
+  current scroll position.
+rationale: The scroll position is needed to restore the list on return.
+area: interface

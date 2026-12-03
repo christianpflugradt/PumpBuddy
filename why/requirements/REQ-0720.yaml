@@ -1,0 +1,5 @@
+id: REQ-0720
+name: Per-side load label
+description: An exercise entered per side must label its load field Load per Side while its history keeps the kg heading.
+rationale: The user must know which load the field takes.
+area: interface

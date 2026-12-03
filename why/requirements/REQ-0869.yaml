@@ -1,0 +1,6 @@
+id: REQ-0869
+name: Station chooser dismissal
+description: The station chooser must emit a dismiss-gym-station-chooser action on a pointer press outside the chooser and
+  the variant rows (even when its state was set before the screen was connected) and when Escape is pressed.
+rationale: An open popup must not trap the user.
+area: interface

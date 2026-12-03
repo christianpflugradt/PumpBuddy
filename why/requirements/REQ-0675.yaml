@@ -1,0 +1,6 @@
+id: REQ-0675
+name: Confirm dialog focus management
+description: An opened confirm dialog must focus its first control, the safe dismiss action, and keep Tab and Shift+Tab
+  inside the dialog.
+rationale: Keyboard users must not reach the page behind a modal.
+area: interface

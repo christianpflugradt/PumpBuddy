@@ -1,0 +1,6 @@
+id: REQ-0708
+name: Blocked start dialog
+description: When the backend rejects a gym-mode start because exercises lack a realizable option, the start screen must
+  show a dialog naming the plan, the gym and the missing exercises in plan order, and must close it on OK.
+rationale: The user needs to know which exercises the gym cannot realize.
+area: workout

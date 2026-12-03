@@ -1,0 +1,5 @@
+id: REQ-0678
+name: Confirm dialog returns focus
+description: Closing a confirm dialog must return focus to the element that opened it.
+rationale: Keyboard users keep their place.
+area: interface

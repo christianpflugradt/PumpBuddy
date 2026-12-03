@@ -1,0 +1,6 @@
+id: REQ-0801
+name: History grouped by month
+description: The History screen must group completed workouts into month sections labelled with month and year, newest month
+  first.
+rationale: Grouping by month keeps a long history scannable.
+area: insights

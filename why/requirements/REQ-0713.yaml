@@ -1,0 +1,6 @@
+id: REQ-0713
+name: Resume keeps pending right side
+description: Resuming an exercise whose left side is saved without the right side must offer the right side of that set
+  again without changing the workout position.
+rationale: A unilateral set is completed only with its right side.
+area: workout

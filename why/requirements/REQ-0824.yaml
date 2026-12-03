@@ -1,0 +1,6 @@
+id: REQ-0824
+name: Consistency heat map window
+description: The Consistency heat map must show exactly 30 day cells for the last 30 local days ending today, label the
+  newest cell "Today" when no workout happened today, and label every cell that has a workout with its date as month/day.
+rationale: The fixed window makes gaps between workouts visible.
+area: insights

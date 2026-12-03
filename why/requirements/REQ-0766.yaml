@@ -1,0 +1,5 @@
+id: REQ-0766
+name: Return to start action
+description: The completion screen must offer Return to Start.
+rationale: The user leaves the finished workout.
+area: interface

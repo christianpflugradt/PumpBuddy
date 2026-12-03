@@ -1,0 +1,5 @@
+id: REQ-0758
+name: Cancel confirmation
+description: Cancelling a workout must ask for confirmation, and the cancel action must be offered while a workout is active.
+rationale: Cancelling deletes the workout.
+area: workout

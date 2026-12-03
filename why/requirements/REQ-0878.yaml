@@ -1,0 +1,5 @@
+id: REQ-0878
+name: Station variant opens variant detail
+description: Activating a suitable variant must emit an open-station-variant-detail action carrying the variant id.
+rationale: Variant drill-down must use the ids already present in the payload.
+area: interface

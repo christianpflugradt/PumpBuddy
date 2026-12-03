@@ -1,0 +1,6 @@
+id: REQ-0763
+name: Completion duration
+description: The completion screen must show the duration in whole minutes, at least 1, and a shorter or longer than usual
+  line only when the deviation is 5 minutes or more.
+rationale: Small deviations are noise.
+area: interface

@@ -1,0 +1,5 @@
+id: REQ-0759
+name: Cancel returns to start
+description: A confirmed cancellation must delete the workout through the backend and return to the start screen.
+rationale: No data of a cancelled workout remains.
+area: workout

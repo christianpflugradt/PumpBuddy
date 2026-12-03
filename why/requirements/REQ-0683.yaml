@@ -1,0 +1,5 @@
+id: REQ-0683
+name: Create button rendering
+description: The create button must render a primary '+ label' button whose data-ui-action is the action attribute.
+rationale: Create entry points look the same everywhere.
+area: interface

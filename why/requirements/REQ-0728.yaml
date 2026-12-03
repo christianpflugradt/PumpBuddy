@@ -1,0 +1,5 @@
+id: REQ-0728
+name: Bilateral history layout
+description: The history of a bilateral exercise must list set number, kg and reps per set.
+rationale: The user compares sets at a glance.
+area: interface

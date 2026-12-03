@@ -1,0 +1,5 @@
+id: REQ-0707
+name: First exercise after start
+description: A successful start must open the exercise screen on the first exercise.
+rationale: The user starts training right away.
+area: workout

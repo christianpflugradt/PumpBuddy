@@ -1,0 +1,5 @@
+id: REQ-0717
+name: Repetition bounds
+description: Counted repetitions entered through the spinner or the picker must stay between 1 and 99.
+rationale: Out of range values would be saved as set data.
+area: interface

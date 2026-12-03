@@ -1,0 +1,6 @@
+id: REQ-0855
+name: Strength progression empty states
+description: The strength progression section must show "Not enough strength data yet." when no metric mode exists and "Not
+  enough strength data for this mode." for a mode without points in the selected station mode.
+rationale: Empty charts must be explained.
+area: insights

@@ -1,0 +1,5 @@
+id: REQ-0748
+name: Skip saved
+description: Skipping an exercise must persist its skip time and the next position.
+rationale: The skip must survive a reload.
+area: workout

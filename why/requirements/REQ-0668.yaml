@@ -1,0 +1,5 @@
+id: REQ-0668
+name: Profile values are rendered as text
+description: The settings screen must render login, display name and gym names as text, never as markup.
+rationale: User-controlled text must not inject markup.
+area: security

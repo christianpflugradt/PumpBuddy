@@ -1,0 +1,5 @@
+id: REQ-0857
+name: Variant detail back navigation
+description: Activating the back button of the variant detail screen must emit a navigate-back-from-variant-detail action.
+rationale: The user must be able to return to where they came from.
+area: interface

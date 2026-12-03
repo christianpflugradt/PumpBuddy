@@ -1,0 +1,6 @@
+id: REQ-0756
+name: Return to option selection
+description: A confirmed multi-option exercise without recorded sets must offer Back to Selection, and must not once a set
+  is recorded.
+rationale: A wrong choice is correctable until work is recorded.
+area: workout

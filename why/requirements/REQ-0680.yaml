@@ -1,0 +1,5 @@
+id: REQ-0680
+name: Confirm dialog text is escaped
+description: The confirm dialog must render caller text as text, never as markup.
+rationale: Entity names in messages are user-controlled.
+area: security

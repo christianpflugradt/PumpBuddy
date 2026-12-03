@@ -1,0 +1,6 @@
+id: REQ-0670
+name: About metadata unavailable
+description: Without metadata the About screen must show 'Loading build metadata...', or the error message when loading
+  failed.
+rationale: The user can tell loading from failure.
+area: interface

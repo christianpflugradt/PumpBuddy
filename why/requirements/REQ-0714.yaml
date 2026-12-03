@@ -1,0 +1,5 @@
+id: REQ-0714
+name: No running timer after restore
+description: Applying a backend state must never leave a timer running.
+rationale: A timer cannot continue across a reload or a refresh.
+area: workout

@@ -1,0 +1,5 @@
+id: REQ-0864
+name: Station row opens station detail
+description: Activating a station row must emit an open-station-detail action carrying the station id.
+rationale: The detail screen needs to know which station to load.
+area: interface

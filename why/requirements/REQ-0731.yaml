@@ -1,0 +1,6 @@
+id: REQ-0731
+name: Set phase labels
+description: The current set must be headed Current Set with the action Complete Set, except for the left side of a unilateral
+  exercise (Current Set (Left Side), Complete Left Side) and its right side (Current Set (Right Side), Complete Set).
+rationale: The user must know which side is recorded.
+area: interface

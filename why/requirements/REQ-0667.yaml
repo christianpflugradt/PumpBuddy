@@ -1,0 +1,5 @@
+id: REQ-0667
+name: Controls locked while saving
+description: While a save is pending the editor must disable its inputs and Discard button and label Save as 'Saving...'.
+rationale: Prevents conflicting edits.
+area: access

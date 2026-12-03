@@ -1,0 +1,5 @@
+id: REQ-0754
+name: Single option confirmed
+description: An exercise with one option must have it selected and confirmed without user action.
+rationale: There is nothing to choose.
+area: workout

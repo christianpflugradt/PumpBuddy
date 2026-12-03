@@ -1,0 +1,5 @@
+id: REQ-0666
+name: Typing keeps focus
+description: Typing in a password field must not rebuild the field or move focus.
+rationale: Re-rendering would interrupt input.
+area: interface

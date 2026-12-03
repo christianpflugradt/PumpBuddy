@@ -1,0 +1,6 @@
+id: REQ-0727
+name: Set deletion persisted
+description: Deleting the latest set must remove it through the backend, repeatedly in last-in-first-out order, and make
+  the previous exercise reopenable again when the last set is deleted.
+rationale: The workout state must match the backend after a correction.
+area: workout

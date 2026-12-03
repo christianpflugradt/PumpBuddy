@@ -1,0 +1,5 @@
+id: REQ-0669
+name: About shows build metadata
+description: The About screen must show version, commit, build timestamp and channel from the build metadata.
+rationale: Users and support need to identify the running build.
+area: interface

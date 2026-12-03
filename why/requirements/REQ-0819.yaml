@@ -1,0 +1,7 @@
+id: REQ-0819
+name: Workout detail status messages
+description: The workout detail screen must show a loading status while the detail loads, the error message when loading
+  fails, "No exercise details available." for a workout without exercises and "No completed sets recorded." for an exercise
+  without sets.
+rationale: The user must know whether the detail is coming or failed.
+area: insights

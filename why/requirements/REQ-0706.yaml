@@ -1,0 +1,6 @@
+id: REQ-0706
+name: Start request content
+description: Starting a workout must create it with the selected plan, the selected gym in gym mode or no gym in free mode,
+  and the client time as start time.
+rationale: The backend binds the workout to its plan and mode from this request.
+area: workout

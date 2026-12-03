@@ -1,0 +1,5 @@
+id: REQ-0740
+name: Timer counts seconds
+description: A running timer must add one second per second to the draft and show it as m:ss.
+rationale: The saved value is the time held.
+area: workout

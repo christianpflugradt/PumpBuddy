@@ -1,0 +1,6 @@
+id: REQ-0837
+name: Personal records ignore unusable data
+description: Derived personal records must be empty for a missing row, no entries or an unsupported metric family, and must
+  ignore entries that lack a field required by the metric family, such as a missing repetition count or a negative load.
+rationale: Incomplete entries cannot form a comparable record.
+area: insights

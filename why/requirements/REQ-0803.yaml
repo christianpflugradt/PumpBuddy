@@ -1,0 +1,7 @@
+id: REQ-0803
+name: History months and dates in local time
+description: The History screen must assign each workout to its month and show its date using the local calendar, not UTC.
+rationale: A workout must appear on the day and in the month the user experienced it.
+area: insights
+decisions:
+- DEC-0802

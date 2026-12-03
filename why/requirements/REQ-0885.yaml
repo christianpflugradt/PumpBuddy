@@ -1,0 +1,7 @@
+id: REQ-0885
+name: Plan detail with a selected gym
+description: With a selected gym on the current version the training plan detail must show whether the plan is executable
+  with a summary and the executable variant total, and mark each exercise green, yellow or red with its available variant
+  count.
+rationale: The user sees whether a plan can be done at that gym before starting.
+area: catalog

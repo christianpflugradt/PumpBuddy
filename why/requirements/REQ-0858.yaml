@@ -1,0 +1,8 @@
+id: REQ-0858
+name: Gym list rows
+description: Each row of the Gyms screen must show the gym name, "Last visited" with its date or "Never visited", the station
+  count in singular or plural and a chevron.
+rationale: A user can compare gyms without opening them.
+area: catalog
+decisions:
+- DEC-0803

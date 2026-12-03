@@ -1,0 +1,5 @@
+id: REQ-0684
+name: Create button needs both attributes
+description: The create button must render nothing when its label or action attribute is missing.
+rationale: No unusable button.
+area: interface

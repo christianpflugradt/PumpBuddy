@@ -1,0 +1,7 @@
+id: REQ-0767
+name: Fallback selector keeps its element
+description: Changing the selected option must keep the selector element and update its value in place.
+rationale: An open selector must not be rebuilt.
+area: interface
+decisions:
+- DEC-0701

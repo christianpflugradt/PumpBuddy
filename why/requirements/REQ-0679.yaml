@@ -1,0 +1,5 @@
+id: REQ-0679
+name: Confirm dialog skips unusable invoker
+description: Closing a confirm dialog must not focus an invoker that was removed or disabled.
+rationale: Focus must not jump to invalid elements.
+area: interface

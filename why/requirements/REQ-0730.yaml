@@ -1,0 +1,5 @@
+id: REQ-0730
+name: Timed history in minutes and seconds
+description: Timed sets must appear in the history as m:ss under a secs heading.
+rationale: Seconds are easier to read as a duration.
+area: interface

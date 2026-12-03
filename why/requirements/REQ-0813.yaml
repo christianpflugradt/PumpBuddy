@@ -1,0 +1,6 @@
+id: REQ-0813
+name: Workout volume calculation
+description: The volume stat must sum load times repetitions in kilograms over all sets, counting a timed set as one repetition
+  and a complete unilateral pair as the average of its two sides, and ignoring incomplete pairs.
+rationale: Volume must be comparable across bilateral, unilateral and timed work.
+area: insights

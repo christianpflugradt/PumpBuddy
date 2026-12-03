@@ -1,0 +1,5 @@
+id: REQ-0883
+name: Training plan row opens plan detail
+description: Activating a training plan row must emit an open-training-plan-detail action carrying the plan id.
+rationale: The detail screen needs to know which plan to load.
+area: interface

@@ -1,0 +1,6 @@
+id: REQ-0811
+name: Workout detail completion stat tiles
+description: The workout detail screen must show four stat tiles for exercises, sets, reps and volume in kilograms, with
+  integers formatted with thousands separators.
+rationale: The tiles summarize the workout at a glance.
+area: insights

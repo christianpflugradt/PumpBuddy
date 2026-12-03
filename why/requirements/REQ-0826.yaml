@@ -1,0 +1,5 @@
+id: REQ-0826
+name: Unrated workouts in the heat map
+description: A workout without a progress score must appear as a gray heat map cell that can still be opened.
+rationale: Every completed workout must remain reachable from the heat map.
+area: insights

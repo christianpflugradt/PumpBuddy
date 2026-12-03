@@ -1,0 +1,9 @@
+id: REQ-0823
+name: Trend chart points
+description: The Performance Trend chart must plot one point per scored workout in chronological order, each colored by
+  the tone the backend supplied for that workout, and the screen must show "No scored workouts yet." instead of a chart
+  when none is scored.
+rationale: The chart must show the backend-owned tone without recomputing it.
+area: insights
+decisions:
+- DEC-0801

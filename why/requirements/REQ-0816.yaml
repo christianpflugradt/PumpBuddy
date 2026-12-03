@@ -1,0 +1,6 @@
+id: REQ-0816
+name: Unilateral set rows
+description: The workout detail screen must render unilateral sets as one row per set index in ascending order, with the
+  left and right values labelled L and R.
+rationale: Both sides of one set belong on one row regardless of payload order.
+area: insights

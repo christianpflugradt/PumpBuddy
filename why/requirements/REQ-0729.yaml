@@ -1,0 +1,6 @@
+id: REQ-0729
+name: Unilateral history layout
+description: The history of a unilateral exercise must merge both sides of a set index into one row with left and right
+  columns and leave the right cells empty while it is pending.
+rationale: Both sides of one set belong together.
+area: interface

@@ -1,0 +1,5 @@
+id: REQ-0738
+name: Time since last set
+description: After a set is saved the exercise screen must show the time since that set and update it every second.
+rationale: The user keeps track of the rest period.
+area: interface

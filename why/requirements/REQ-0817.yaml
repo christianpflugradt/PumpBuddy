@@ -1,0 +1,6 @@
+id: REQ-0817
+name: Exercise variant subtitle
+description: Each exercise in the workout detail screen must show its variant name as a subtitle, or "Variant context unavailable"
+  when there is none.
+rationale: The variant tells which equipment variation was trained.
+area: insights

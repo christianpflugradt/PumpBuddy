@@ -1,0 +1,8 @@
+id: REQ-0761
+name: Completion feedback categories
+description: The completion screen must show Lower below 0.95, Stable from 0.95 to 1.03 inclusive, Higher above 1.03, and
+  a neutral state without comparison data.
+rationale: The result is a relative indicator.
+area: progression
+decisions:
+- DEC-0704

@@ -1,0 +1,6 @@
+id: REQ-0863
+name: Gym detail station list
+description: The Stations sheet must list stations alphabetically by name, each with its load profile name and its number
+  of suitable variants.
+rationale: A predictable order and the key facts make a station easy to pick.
+area: catalog

@@ -1,0 +1,6 @@
+id: REQ-0849
+name: Score trend point tones and clamping
+description: Each score trend point must be colored red below 0.95, yellow up to 1.03 and green above, and its position
+  must be clamped to the 0.70 to 1.20 axis range.
+rationale: Outliers must stay on the chart and share one color scale with the other views.
+area: insights

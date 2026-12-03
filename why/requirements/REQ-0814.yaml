@@ -1,0 +1,6 @@
+id: REQ-0814
+name: Exercises in payload order with positions
+description: The workout detail screen must list exercises in the order of the response payload and label each with its
+  position as "n of N".
+rationale: The exercise order is part of what was performed.
+area: insights

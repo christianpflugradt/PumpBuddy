@@ -1,0 +1,5 @@
+id: REQ-0665
+name: Password fields are masked
+description: The password editor fields must be masked and carry current-password and new-password autocomplete hints.
+rationale: Passwords must not be shown and managers must work.
+area: security

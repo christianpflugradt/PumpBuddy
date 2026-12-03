@@ -1,0 +1,6 @@
+id: REQ-0843
+name: Exercises name filter
+description: The Exercises screen must filter variants by case-insensitive variant name only, drop groups without matches,
+  show "No variants match this filter." for no match and show all rows again when cleared.
+rationale: The user can find one variant among many quickly.
+area: interface

@@ -1,0 +1,5 @@
+id: REQ-0746
+name: Timer stops on option selection
+description: Returning an exercise to option selection must stop its timer.
+rationale: The option can change the kind of set.
+area: workout

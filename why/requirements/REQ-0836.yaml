@@ -1,0 +1,6 @@
+id: REQ-0836
+name: Personal records grouped and ordered
+description: Derived personal records must keep one row per repetition or duration group, holding its best entry, ordered
+  by load, repetitions or duration from highest to lowest, with at most ten rows.
+rationale: A user wants the best result for each target, strongest first.
+area: insights

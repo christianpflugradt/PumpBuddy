@@ -1,0 +1,6 @@
+id: REQ-0809
+name: History restore reporting and timing
+description: The History screen must emit a history-restore-complete action reporting that nothing was restored when the
+  row for the restore workout id is absent, and must not attempt a restore while history is loading or showing an error.
+rationale: The caller must be able to clear its pending restore even when the row is gone.
+area: interface

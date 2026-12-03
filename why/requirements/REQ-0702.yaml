@@ -1,0 +1,5 @@
+id: REQ-0702
+name: Default gym
+description: The start screen must preselect the favorite gym of the user when it is listed and the first listed gym otherwise.
+rationale: Most users train in one gym and should not choose it every time.
+area: workout

@@ -1,0 +1,6 @@
+id: REQ-0764
+name: Completion set and rep counts
+description: The completion screen must count a unilateral set only when both sides exist and must exclude timed sets from
+  total reps.
+rationale: Counts must match the recorded work.
+area: interface

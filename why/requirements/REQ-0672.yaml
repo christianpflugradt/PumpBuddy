@@ -1,0 +1,8 @@
+id: REQ-0672
+name: Confirm dialog content and semantics
+description: The confirm dialog must render the caller's title, message, labels and actions as a modal alertdialog labelled
+  by its title in the light DOM, using data-ui-action buttons.
+rationale: Hosting screens handle the actions and assistive technology announces it.
+area: interface
+decisions:
+- DEC-0605

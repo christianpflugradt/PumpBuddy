@@ -1,0 +1,6 @@
+id: REQ-0747
+name: Next exercise saved
+description: Moving forward from an exercise with recorded sets must persist the new position and show the left exercise
+  read-only.
+rationale: Resume must return to the same exercise.
+area: workout

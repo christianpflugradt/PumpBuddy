@@ -1,0 +1,5 @@
+id: REQ-0711
+name: Resume restores timed sets
+description: Resuming must restore every persisted set of an exercise, a timed set with its whole seconds.
+rationale: Resume must continue from the exact persisted state.
+area: workout

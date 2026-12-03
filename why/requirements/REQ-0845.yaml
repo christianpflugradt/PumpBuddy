@@ -1,0 +1,7 @@
+id: REQ-0845
+name: Variant detail header names
+description: The variant detail header must show the exercise name as title and the variant name as subtitle, and without
+  an exercise name must split a variant name written as "Exercise - Variant" or "Exercise (Variant)" into title and subtitle,
+  otherwise using the whole name for both.
+rationale: The header identifies the variant being reviewed.
+area: insights

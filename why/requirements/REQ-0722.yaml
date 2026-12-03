@@ -1,0 +1,6 @@
+id: REQ-0722
+name: Draft normalization
+description: Before saving, an entry that is not a whole number must keep the previous value, counted repetitions must be
+  at least 1, timed seconds at least 0 and a stationless load must be empty.
+rationale: Only valid values may be saved.
+area: workout

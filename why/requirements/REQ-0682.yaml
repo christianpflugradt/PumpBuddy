@@ -1,0 +1,5 @@
+id: REQ-0682
+name: Closed confirm dialog is empty
+description: A confirm dialog without state must render nothing.
+rationale: A closed dialog must not remain in the page.
+area: interface

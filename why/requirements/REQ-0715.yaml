@@ -1,0 +1,5 @@
+id: REQ-0715
+name: Timed draft starts at zero
+description: The draft of the first set of a timed exercise must start at 0:00.
+rationale: A timed set records the time actually held.
+area: workout

@@ -1,0 +1,9 @@
+id: REQ-0875
+name: Load profile popup is read-only
+description: The possible loads in the load profile popup must be displayed without any button, input, select or text area,
+  and the popup must emit a dismiss-station-load-profile action only from its close button, not from a click on the backdrop
+  or on a load value.
+rationale: Browsing a station must not edit its load profile.
+area: catalog
+decisions:
+- DEC-0803

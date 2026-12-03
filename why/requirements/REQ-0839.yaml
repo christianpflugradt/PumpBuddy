@@ -1,0 +1,7 @@
+id: REQ-0839
+name: Exercises row content
+description: Each Exercises row must show the variant name, the first set of the last performance (decimals limited to two
+  places, no repetitions unit when a load is shown, seconds as m:ss), the number of scored sessions, the time since last
+  performed, a tone icon and a chevron.
+rationale: A row summarizes a variant's recent performance.
+area: insights

@@ -1,0 +1,6 @@
+id: REQ-0848
+name: Score trend chart or empty message
+description: The variant detail score trend must plot one point per valid score entry when the status is available and at
+  least three exist, and otherwise show "Not enough sessions for a trend." without a chart.
+rationale: A line through fewer than three points is not a trend.
+area: insights

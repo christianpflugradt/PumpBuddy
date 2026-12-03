@@ -1,0 +1,8 @@
+id: REQ-0847
+name: Variant detail trend hero
+description: The variant detail trend hero must follow the performance tone (Improving, Stable or Lighter Phase) only when
+  the status is available and at least three scored sessions with valid entries exist, and otherwise read "Not enough data".
+rationale: A trend rating needs enough comparable sessions.
+area: insights
+decisions:
+- DEC-0801

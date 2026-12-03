@@ -1,0 +1,6 @@
+id: REQ-0752
+name: Default option
+description: Among several options the renderer must preselect the one ranked first by the backend, else the most recently
+  completed one, the first listed on equal timestamps.
+rationale: The user usually repeats the last choice.
+area: workout

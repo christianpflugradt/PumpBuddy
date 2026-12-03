@@ -1,0 +1,5 @@
+id: REQ-0737
+name: Prior-set guidance without load
+description: A set without load must show the previous repetitions or time as try followed by at-least and the value.
+rationale: Bodyweight progress is measured against the last result.
+area: interface

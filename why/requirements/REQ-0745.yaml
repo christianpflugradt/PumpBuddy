@@ -1,0 +1,5 @@
+id: REQ-0745
+name: Timed draft reset after save
+description: After a timed set is saved the next draft must be reset to zero seconds.
+rationale: Each timed set starts from zero.
+area: workout

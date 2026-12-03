@@ -1,0 +1,7 @@
+id: REQ-0805
+name: History row fallbacks
+description: A History row must show "No gym" without a gym, take its date from the start time when there is no completion
+  time, show "Unknown date" and an "Unknown month" section when neither time parses, and show a positive duration as at
+  least 1 min.
+rationale: Incomplete workout data must still render as a readable row.
+area: insights

@@ -1,0 +1,7 @@
+id: REQ-0835
+name: Comparable scored sessions
+description: The comparable scored session count must be the number of score trend entries with a valid timestamp and a
+  finite score, and when none exist it must be the 30-day session count rounded down if the status is available and zero
+  otherwise.
+rationale: Only sessions that contribute to the trend are comparable.
+area: insights

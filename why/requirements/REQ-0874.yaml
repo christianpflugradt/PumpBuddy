@@ -1,0 +1,6 @@
+id: REQ-0874
+name: Inspecting possible loads
+description: The station detail screen must offer an inspect control that emits an open-station-load-profile action, and
+  it must be disabled when the profile has no possible loads.
+rationale: The full list of loads is available on demand and never empty.
+area: catalog

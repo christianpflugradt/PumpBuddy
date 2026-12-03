@@ -1,0 +1,6 @@
+id: REQ-0873
+name: Load range formatting
+description: The load range of a station must be shown as the lowest and highest possible load, as one value when both are
+  equal and as "No loads provided" without loads.
+rationale: The range summarizes a possibly long list of loads.
+area: catalog

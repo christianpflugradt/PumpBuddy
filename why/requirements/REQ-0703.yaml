@@ -1,0 +1,6 @@
+id: REQ-0703
+name: Start needs plan and gym
+description: Start Workout must be enabled only when a training plan is selected and, in gym mode, a gym is selected; free
+  mode needs no gym.
+rationale: A workout cannot be created without its plan and, in gym mode, its gym.
+area: workout

@@ -1,0 +1,5 @@
+id: REQ-0867
+name: Gym variant row action
+description: Activating a variant row of the Exercises sheet must emit an open-gym-variant action carrying the variant id.
+rationale: The origin screen decides between a station choice and variant detail.
+area: interface

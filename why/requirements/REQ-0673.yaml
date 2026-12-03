@@ -1,0 +1,7 @@
+id: REQ-0673
+name: Confirm dialog intent styling
+description: A destructive confirmation must use the danger style and any other the primary style for the confirm button.
+rationale: Destructive choices must look different.
+area: interface
+decisions:
+- DEC-0605

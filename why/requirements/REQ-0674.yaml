@@ -1,0 +1,5 @@
+id: REQ-0674
+name: Confirm dialog disabled controls
+description: When the caller disables controls both buttons must be disabled.
+rationale: In-flight actions must not be repeated.
+area: interface

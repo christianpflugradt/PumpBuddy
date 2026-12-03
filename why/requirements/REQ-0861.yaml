@@ -1,0 +1,6 @@
+id: REQ-0861
+name: User-provided names rendered as text
+description: The Gyms and Training Plans screens must render gym and plan names as inert text, so that markup in a name
+  is displayed and never interpreted.
+rationale: A name must not be able to inject markup into the page.
+area: security

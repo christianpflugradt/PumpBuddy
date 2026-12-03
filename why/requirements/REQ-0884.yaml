@@ -1,0 +1,6 @@
+id: REQ-0884
+name: Plan detail without a gym
+description: Without a selected gym the training plan detail must list exercises ordered by position with their configured
+  variant counts and no availability or executability information.
+rationale: Executability only has meaning for a concrete gym.
+area: catalog

@@ -1,0 +1,6 @@
+id: REQ-0820
+name: Workout detail back navigation
+description: The back button of the workout detail screen must be labelled "Back to history" or, when the detail was opened
+  from Progress, "Back to progress", and must emit a navigate-history action.
+rationale: The label must tell the user where back leads.
+area: interface

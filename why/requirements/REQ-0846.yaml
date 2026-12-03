@@ -1,0 +1,6 @@
+id: REQ-0846
+name: Variant detail without performance row
+description: When no performance row exists, the variant detail header must use the fallback names supplied by the origin
+  screen, and without those it must show "Exercise Variant", "Variant context unavailable" and a not-enough-data hero.
+rationale: Variants without history are still reachable from gym and station screens.
+area: insights

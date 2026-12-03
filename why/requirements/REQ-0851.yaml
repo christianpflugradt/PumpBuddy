@@ -1,0 +1,6 @@
+id: REQ-0851
+name: Strength station mode toggle
+description: The strength progression section must offer Primary station and All stations, default to the primary station,
+  and enable All stations only when points from other stations exist.
+rationale: Showing other stations only makes sense when there is data for them.
+area: insights

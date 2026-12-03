@@ -1,0 +1,6 @@
+id: REQ-0701
+name: Default training plan
+description: The start screen must preselect the training plan completed longest ago, counting a never completed plan as
+  the oldest and the first listed plan on equal timestamps, and must follow a start_selection_rank given by the backend.
+rationale: Starting the plan that is due next needs no extra tap.
+area: workout

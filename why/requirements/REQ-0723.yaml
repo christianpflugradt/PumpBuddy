@@ -1,0 +1,7 @@
+id: REQ-0723
+name: Set saved immediately
+description: Confirming a set must save it through the backend at once and show the set list the backend returns.
+rationale: A confirmed set must survive a reload.
+area: workout
+decisions:
+- DEC-0703

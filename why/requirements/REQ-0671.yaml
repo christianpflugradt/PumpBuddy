@@ -1,0 +1,5 @@
+id: REQ-0671
+name: About shows legal notice
+description: The About screen must show the copyright, the license and a mailto contact link.
+rationale: Required attribution and contact.
+area: interface

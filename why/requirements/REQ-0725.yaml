@@ -1,0 +1,5 @@
+id: REQ-0725
+name: Only latest set deletable
+description: Only the latest row of the completed set history may offer a delete control.
+rationale: Deleting from the middle would break the set order.
+area: workout

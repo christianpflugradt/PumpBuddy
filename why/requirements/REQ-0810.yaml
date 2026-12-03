@@ -1,0 +1,6 @@
+id: REQ-0810
+name: Workout detail hero
+description: The workout detail hero must show the training plan name, the completion date with year, the start and end
+  time range and the gym name, with "Unknown date", "Time unavailable" and "Unknown gym" when these are missing.
+rationale: The hero identifies which session the user is reviewing.
+area: insights

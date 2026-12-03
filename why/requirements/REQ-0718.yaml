@@ -1,0 +1,6 @@
+id: REQ-0718
+name: Station profile load steps
+description: In gym mode the load buttons must step through the loads of the selected station profile and stop at its smallest
+  and largest load.
+rationale: Only loads the station can realize may be entered.
+area: workout

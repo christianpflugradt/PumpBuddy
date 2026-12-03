@@ -1,0 +1,6 @@
+id: REQ-0865
+name: Gym detail exercise ordering
+description: The Exercises sheet must list exercise groups alphabetically by exercise name and the variants within a group
+  alphabetically by variant name.
+rationale: A predictable order makes a variant easy to find.
+area: catalog

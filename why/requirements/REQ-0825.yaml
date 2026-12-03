@@ -1,0 +1,6 @@
+id: REQ-0825
+name: Heat map day tone selection
+description: When several workouts fall on one local day, the heat map cell must take the best tone (green over yellow over
+  red over unrated) and, among equal tones, the latest workout, and link to that workout.
+rationale: One cell per day must represent the day's strongest result.
+area: insights

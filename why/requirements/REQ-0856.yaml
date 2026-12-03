@@ -1,0 +1,7 @@
+id: REQ-0856
+name: Personal records table
+description: The variant detail personal records table must show columns for the metric family (Load and Reps, Load and
+  Duration, Reps or Duration) with formatted values and without dates, and "No personal records yet." instead of a table
+  without record rows.
+rationale: Records state the achievement, not when it happened.
+area: insights

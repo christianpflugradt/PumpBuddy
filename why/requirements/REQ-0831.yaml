@@ -1,0 +1,7 @@
+id: REQ-0831
+name: Mostly consistent rating
+description: The Progress screen must rate consistency as "Mostly consistent" for at least four workouts on four distinct
+  days with a gap variance of at most 12, at most one gap above 8 days and at most three consecutive training days, unless
+  the stronger rating applies.
+rationale: A fairly regular routine with some unevenness deserves recognition.
+area: insights

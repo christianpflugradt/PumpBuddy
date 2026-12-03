@@ -1,0 +1,8 @@
+id: REQ-0881
+name: Training plan list rows
+description: Each row of the Training Plans screen must show the plan name, its exercise count, "Last completed" with its
+  date or "Never completed" and a chevron.
+rationale: A user can compare plans without opening them.
+area: catalog
+decisions:
+- DEC-0803

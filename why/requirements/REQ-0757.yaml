@@ -1,0 +1,5 @@
+id: REQ-0757
+name: Option sets exercise behavior
+description: Selecting an option must adopt its set tracking mode, load input mode and repetition kind.
+rationale: Each variant defines how its sets are entered.
+area: workout

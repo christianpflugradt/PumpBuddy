@@ -1,0 +1,5 @@
+id: REQ-0871
+name: Gym detail back navigation
+description: The back button of the gym detail screen must be labelled "Back to gyms" and emit a navigate-gyms action.
+rationale: The user must be able to return to the gym list.
+area: interface

@@ -1,0 +1,6 @@
+id: REQ-0808
+name: History restores the opened workout row
+description: When returning to History with a restore workout id, the screen must scroll the matching row into view, focus
+  it and emit a history-restore-complete action reporting success.
+rationale: A user returning from a detail screen must find their place again.
+area: interface

@@ -1,0 +1,5 @@
+id: REQ-0736
+name: Repetition range guidance
+description: A load-based repetition field must show the planned range as try min-max and omit it when the minimum is missing.
+rationale: The plan guides the set without restricting it.
+area: interface

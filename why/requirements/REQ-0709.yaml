@@ -1,0 +1,6 @@
+id: REQ-0709
+name: Realizable option guard
+description: The renderer must refuse to build a gym-mode workout when a plan exercise has no realizable option in the selected
+  gym.
+rationale: A workout that cannot be performed in the gym must never be entered.
+area: workout

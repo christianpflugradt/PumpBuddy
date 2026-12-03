@@ -1,0 +1,6 @@
+id: REQ-0721
+name: Per-side draft sent as entered
+description: A per-side draft must be sent to the backend as entered, and completed sets must show the totals the backend
+  returns.
+rationale: The backend derives the total load from the entered per-side load.
+area: workout

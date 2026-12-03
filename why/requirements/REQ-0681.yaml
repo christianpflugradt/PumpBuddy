@@ -1,0 +1,5 @@
+id: REQ-0681
+name: Confirm dialog backdrop is optional
+description: The confirm dialog must render a backdrop unless the caller disables it.
+rationale: Some hosts provide their own dimming.
+area: interface

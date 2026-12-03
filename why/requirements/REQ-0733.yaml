@@ -1,0 +1,5 @@
+id: REQ-0733
+name: Forward controls locked on pending right
+description: Next and Finish must be disabled while the right side of a unilateral set is pending.
+rationale: An exercise must not be left with one side missing.
+area: workout

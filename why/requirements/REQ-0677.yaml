@@ -1,0 +1,5 @@
+id: REQ-0677
+name: Confirm dialog Escape ignored while disabled
+description: Pressing Escape in a dialog with disabled controls must not dismiss it.
+rationale: An in-flight safety action cannot be bypassed.
+area: interface

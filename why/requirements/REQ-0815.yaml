@@ -1,0 +1,6 @@
+id: REQ-0815
+name: Bilateral set line formats
+description: The workout detail screen must render one line per bilateral set as "Set n" followed by the load and repetitions,
+  repetitions alone, or a timed value as mm:ss.
+rationale: Set lines must read the same way every time.
+area: insights

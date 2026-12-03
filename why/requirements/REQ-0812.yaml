@@ -1,0 +1,8 @@
+id: REQ-0812
+name: Sets stat counts complete unilateral pairs
+description: The sets stat of the workout detail screen must count one set per set line for bilateral exercises and one
+  set per set index that has both a left and a right line for unilateral exercises.
+rationale: A unilateral set is only complete when both sides were performed.
+area: insights
+decisions:
+- DEC-1004

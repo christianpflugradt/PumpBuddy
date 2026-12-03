@@ -1,0 +1,6 @@
+id: REQ-0712
+name: Resume restores option confirmation
+description: Resuming an exercise with persisted sets must treat its option selection as confirmed and keep the persisted
+  option and station.
+rationale: The user must not choose again an option that is already in use.
+area: workout

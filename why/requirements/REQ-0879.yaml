@@ -1,0 +1,6 @@
+id: REQ-0879
+name: Station detail loading, error and empty state
+description: The station detail screen must show a loading status while loading, the error message after a failed load,
+  "Station detail unavailable." without detail and "No suitable variants are linked to this station." without variants.
+rationale: The user must know why content may be missing.
+area: catalog

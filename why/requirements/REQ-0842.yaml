@@ -1,0 +1,6 @@
+id: REQ-0842
+name: Exercises restores scroll position
+description: When given a saved scroll position, the Exercises screen must scroll the window there and emit an exercises-restore-complete
+  action.
+rationale: A user returning from variant detail must find their place again.
+area: interface

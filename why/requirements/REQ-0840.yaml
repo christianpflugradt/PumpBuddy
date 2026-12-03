@@ -1,0 +1,8 @@
+id: REQ-0840
+name: Exercises last performed in local days
+description: The Exercises screen must compute the time since last performed in local calendar days, and use the backend
+  day count when the timestamp is unparseable ("Unknown" when that is negative).
+rationale: Days ago must match the user's calendar.
+area: insights
+decisions:
+- DEC-0802

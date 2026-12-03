@@ -1,0 +1,6 @@
+id: REQ-0765
+name: Completion kg moved
+description: The completion screen must show the volume moved in whole kg, averaging the two sides of unilateral sets and
+  counting a timed set as one repetition.
+rationale: One comparable volume number per workout.
+area: interface

@@ -1,0 +1,9 @@
+id: REQ-0834
+name: Exercise performance label and defaults
+description: The derived exercise performance must show the 30-day average score with two decimals and carry the backend
+  status and tone unchanged, and without a performance row it must show "--", the not-enough-data status, the gray tone
+  and zero sessions.
+rationale: Score, status and tone must match what the backend computed.
+area: insights
+decisions:
+- DEC-0801

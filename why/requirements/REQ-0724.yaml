@@ -1,0 +1,5 @@
+id: REQ-0724
+name: Controls locked while saving
+description: While a save is running the set controls and the navigation controls must be disabled.
+rationale: Input during a save could duplicate or lose a set.
+area: interface

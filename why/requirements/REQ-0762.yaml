@@ -1,0 +1,8 @@
+id: REQ-0762
+name: Completion message pool
+description: The completion message must be picked uniformly at random from the approved messages of the category, with
+  no message shared between categories.
+rationale: The copy must not judge the workout.
+area: progression
+decisions:
+- DEC-0704

@@ -1,0 +1,6 @@
+id: REQ-0870
+name: Gym detail loading, error and empty state
+description: The gym detail screen must show a loading status while loading, the error message after a failed load, "No
+  stations available yet." for a gym without stations and "No exercises available yet." for a gym without exercises.
+rationale: The user must know why a sheet may be empty.
+area: catalog

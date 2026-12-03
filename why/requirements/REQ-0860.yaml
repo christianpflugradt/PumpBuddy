@@ -1,0 +1,5 @@
+id: REQ-0860
+name: Gym row opens gym detail
+description: Activating a gym row must emit an open-gym-detail action carrying the gym id.
+rationale: The detail screen needs to know which gym to load.
+area: interface

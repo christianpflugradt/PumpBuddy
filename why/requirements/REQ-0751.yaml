@@ -1,0 +1,5 @@
+id: REQ-0751
+name: Read-only view of earlier exercises
+description: An earlier exercise viewed read-only must show history only and offer a jump to the current exercise.
+rationale: Earlier work is for review.
+area: interface

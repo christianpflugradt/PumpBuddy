@@ -1,0 +1,6 @@
+id: REQ-0844
+name: Exercises empty, loading and error status
+description: The Exercises screen must show "No performance rows available yet." without data, a loading status while loading
+  and the error message after a failed load.
+rationale: The user must know why the list may be empty.
+area: insights

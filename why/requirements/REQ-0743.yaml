@@ -1,0 +1,5 @@
+id: REQ-0743
+name: Zero seconds not saveable
+description: Complete Set must be refused for a timed set of zero seconds.
+rationale: A set without a duration holds no information.
+area: workout

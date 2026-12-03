@@ -1,0 +1,6 @@
+id: REQ-0876
+name: Station detail variant ordering
+description: The station detail screen must list suitable variants grouped by exercise, with groups sorted by exercise name
+  and variants by variant name.
+rationale: A predictable order makes a variant easy to find.
+area: catalog

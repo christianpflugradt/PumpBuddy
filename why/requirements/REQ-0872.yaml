@@ -1,0 +1,6 @@
+id: REQ-0872
+name: Station detail heading and profile summary
+description: The station detail screen must show the station name, the gym name and a load profile summary with the profile
+  name, the number of loads and the load range.
+rationale: The user sees which station and which loads it offers.
+area: catalog

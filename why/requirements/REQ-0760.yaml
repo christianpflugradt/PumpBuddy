@@ -1,0 +1,7 @@
+id: REQ-0760
+name: Completion summary
+description: Completing a workout must show the completion screen with the average duration and progress result of the backend.
+rationale: The result comes from the backend.
+area: workout
+decisions:
+- DEC-0703

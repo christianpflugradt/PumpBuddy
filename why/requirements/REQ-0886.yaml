@@ -1,0 +1,6 @@
+id: REQ-0886
+name: Plan detail gym selection
+description: The training plan detail must offer a gym dropdown with a "No gym selected" option and emit a select-training-plan-detail-gym
+  action with the gym id, or null for no gym.
+rationale: The user chooses the gym context of the plan view.
+area: interface

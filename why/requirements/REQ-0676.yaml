@@ -1,0 +1,5 @@
+id: REQ-0676
+name: Confirm dialog Escape dismisses
+description: Pressing Escape in an enabled confirm dialog must trigger the dismiss action.
+rationale: A familiar, safe way to cancel.
+area: interface

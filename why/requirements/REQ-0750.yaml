@@ -1,0 +1,5 @@
+id: REQ-0750
+name: Reopen persisted
+description: Reopening the previous exercise must be persisted through the backend and make it editable.
+rationale: The position survives a reload.
+area: workout

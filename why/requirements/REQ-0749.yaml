@@ -1,0 +1,6 @@
+id: REQ-0749
+name: Reopen eligibility
+description: The previous exercise may be reopened only while the current exercise has no recorded set and is not skipped,
+  and the previous one has sets or was skipped.
+rationale: Recorded work must not be orphaned.
+area: workout

@@ -1,0 +1,9 @@
+id: REQ-0828
+name: Heat map drill-down feedback and delay
+description: Activating a heat map cell must mark it as launching and selected and emit an open-workout-detail action with
+  its workout id only after 150 ms, and the cell of the selected workout id must stay highlighted with a selection ring,
+  only on that cell.
+rationale: The user sees which tile was tapped before the screen changes.
+area: interface
+decisions:
+- DEC-0804

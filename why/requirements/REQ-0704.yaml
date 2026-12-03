@@ -1,0 +1,6 @@
+id: REQ-0704
+name: Start blocked while busy
+description: Start Workout must be disabled while selections load, while a start is in progress, after a start error and
+  while the blocked-start dialog is open.
+rationale: A second start request or a start from stale selections must not create another workout.
+area: workout

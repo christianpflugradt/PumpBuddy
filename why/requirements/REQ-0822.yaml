@@ -1,0 +1,9 @@
+id: REQ-0822
+name: Scored workouts definition
+description: The Progress screen must count as scored only workouts completed within the last 30 local days whose progress
+  status is available and whose progress is a finite number, and its Performance Trend card must state how many scored workouts
+  it is based on.
+rationale: Unrated or stale workouts must not shape the trend.
+area: insights
+decisions:
+- DEC-0801

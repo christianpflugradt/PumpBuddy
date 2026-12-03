@@ -1,0 +1,5 @@
+id: REQ-0853
+name: Strength axis formatting by family
+description: Strength chart axis labels must be formatted by metric family as kilograms, repetitions or time.
+rationale: Axis values must be readable in the unit of the metric.
+area: insights

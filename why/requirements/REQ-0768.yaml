@@ -1,0 +1,7 @@
+id: REQ-0768
+name: Picker wheel survives updates
+description: Scrolling a time picker wheel must not recreate the wheel.
+rationale: A recreated wheel loses its scroll position.
+area: interface
+decisions:
+- DEC-0701

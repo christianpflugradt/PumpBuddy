@@ -1,0 +1,8 @@
+id: REQ-0862
+name: Gym detail sheets
+description: The gym detail screen must offer a Stations sheet, selected by default, and an Exercises sheet, and must emit
+  a switch-gym-detail-sheet action with the chosen sheet.
+rationale: Stations and exercises are two views of one gym.
+area: catalog
+decisions:
+- DEC-0803

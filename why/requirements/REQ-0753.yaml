@@ -1,0 +1,7 @@
+id: REQ-0753
+name: Option confirmation first
+description: With several options the set controls and Next must stay hidden until the selection is confirmed.
+rationale: The sets depend on the chosen option.
+area: workout
+decisions:
+- DEC-0701

@@ -1,0 +1,5 @@
+id: REQ-0705
+name: Free mode start screen
+description: In free mode the start screen must hide the gym selector and show Free Mode (No Gym) as the location.
+rationale: Free mode has no gym and must not suggest otherwise.
+area: interface

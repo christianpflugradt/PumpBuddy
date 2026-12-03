@@ -1,0 +1,6 @@
+id: REQ-0804
+name: History row content
+description: Each History row must show the training plan name, the duration in minutes, the date, the gym name and a chevron
+  affordance.
+rationale: A row has to identify a workout well enough to choose it without opening it.
+area: insights

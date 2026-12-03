@@ -1,0 +1,6 @@
+id: REQ-0852
+name: All-stations lines per station
+description: In all-stations mode each station must have its own line, points of different stations must not be connected,
+  and a legend must name the stations.
+rationale: A line across stations would suggest progress that comes from changing equipment.
+area: insights

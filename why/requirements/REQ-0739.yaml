@@ -1,0 +1,6 @@
+id: REQ-0739
+name: Timed set controls
+description: A timed exercise must show reset, start or pause and the time as m:ss, with the label of the play button following
+  the timer state.
+rationale: The user controls the timed set directly.
+area: interface

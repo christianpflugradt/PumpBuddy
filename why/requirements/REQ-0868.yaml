@@ -1,0 +1,6 @@
+id: REQ-0868
+name: Station chooser
+description: The station chooser for a multi-station variant must list its stations alphabetically as options and emit a
+  choose-gym-variant-station action with the station id for the chosen option.
+rationale: The user picks which station context to inspect.
+area: catalog

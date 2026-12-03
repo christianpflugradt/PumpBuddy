@@ -1,0 +1,5 @@
+id: REQ-0854
+name: Strength window of twelve months
+description: The strength charts must plot only points from the last twelve months.
+rationale: The section is defined as a twelve month view.
+area: insights

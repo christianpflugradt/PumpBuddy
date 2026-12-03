@@ -1,0 +1,6 @@
+id: REQ-0887
+name: Plan version selector
+description: The training plan detail must offer a version selector only when the plan has more than one version, and choosing
+  a version must emit a select-training-plan-detail-version action carrying the version number.
+rationale: A selector with a single choice is noise.
+area: catalog

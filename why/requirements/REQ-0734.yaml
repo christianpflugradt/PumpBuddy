@@ -1,0 +1,6 @@
+id: REQ-0734
+name: Forward transitions refused on pending right
+description: Moving to the next exercise or finishing must be refused while the right side of a unilateral set is pending,
+  and allowed once it is saved.
+rationale: The rule must hold even when the controls are bypassed.
+area: workout

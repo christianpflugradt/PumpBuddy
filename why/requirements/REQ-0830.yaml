@@ -1,0 +1,6 @@
+id: REQ-0830
+name: Very consistent rating
+description: The Progress screen must rate consistency as "Very consistent" for at least six workouts on six distinct days
+  with a gap variance of at most 4, no gap above 6 days and at most three consecutive training days.
+rationale: Only a steady rhythm deserves the top rating.
+area: insights

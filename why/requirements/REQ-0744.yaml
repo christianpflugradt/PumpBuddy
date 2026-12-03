@@ -1,0 +1,7 @@
+id: REQ-0744
+name: Manual time entry
+description: The time of a timed set must be settable through a picker as m:ss, but not while the timer runs.
+rationale: Entering a time held without the timer must be possible.
+area: interface
+decisions:
+- DEC-0701

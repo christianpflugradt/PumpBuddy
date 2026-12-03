@@ -1,0 +1,5 @@
+id: REQ-0806
+name: History row opens workout detail
+description: Activating a History row must emit an open-workout-detail action carrying the id of that workout.
+rationale: The detail screen needs to know which workout to load.
+area: interface

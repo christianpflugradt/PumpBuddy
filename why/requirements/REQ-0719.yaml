@@ -1,0 +1,5 @@
+id: REQ-0719
+name: Stationless set without load
+description: A stationless option must show no load control and must save its sets without a load.
+rationale: There is no station profile to take a load from.
+area: workout

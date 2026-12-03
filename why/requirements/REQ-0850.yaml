@@ -1,0 +1,6 @@
+id: REQ-0850
+name: Strength trend headlines per metric
+description: The strength progression section must render one chart per metric mode, titled "Load Trend", "Estimated 1RM
+  Trend", "Rep Trend" or "Time Trend" by its family and id.
+rationale: Each metric tells a different part of the story.
+area: insights

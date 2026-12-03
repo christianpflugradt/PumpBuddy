@@ -1,0 +1,9 @@
+id: REQ-0821
+name: Overall trend rating
+description: The Progress screen must show "Not enough data" unless at least three scored workouts exist, and otherwise
+  rate the overall trend from their average progress as "Lighter Phase" below 0.95, "Stable" up to and including 1.03 and
+  "Improving" above 1.03.
+rationale: The headline must reflect how recent workouts compare with the user's usual level.
+area: insights
+decisions:
+- DEC-0801

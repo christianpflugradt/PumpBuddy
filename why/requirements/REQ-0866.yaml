@@ -1,0 +1,6 @@
+id: REQ-0866
+name: Gym detail variant station metadata
+description: Each variant row of the Exercises sheet must show "Stationless" or its station count, with a dropdown icon
+  for variants available at several stations and a link icon otherwise.
+rationale: The icon tells whether activating the row opens a choice or navigates directly.
+area: catalog

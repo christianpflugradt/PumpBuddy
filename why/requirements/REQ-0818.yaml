@@ -1,0 +1,7 @@
+id: REQ-0818
+name: Variant subtitle link
+description: A variant subtitle in the workout detail screen must be an interactive link only when variant navigation is
+  enabled and the exercise carries a variant id, and activating it must emit an open-exercise-variant-detail action carrying
+  that id.
+rationale: A link without a target or outside the supported flow would dead-end.
+area: insights

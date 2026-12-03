@@ -1,0 +1,5 @@
+id: REQ-0833
+name: Progress loading and error status
+description: The Progress screen must show a loading status while progress loads and the error message when loading fails.
+rationale: The user must know why the cards may be empty.
+area: insights

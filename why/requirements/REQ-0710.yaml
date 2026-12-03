@@ -1,0 +1,5 @@
+id: REQ-0710
+name: No active workout shows start
+description: Without an active workout the application must show the start screen with fresh selections and no workout state.
+rationale: Stale workout data must not leak into the next workout.
+area: workout

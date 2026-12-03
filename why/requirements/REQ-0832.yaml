@@ -1,0 +1,6 @@
+id: REQ-0832
+name: Four consecutive training days are not very consistent
+description: The Progress screen must not rate consistency as "Very consistent" when the user trained on four or more consecutive
+  days.
+rationale: A streak without rest does not show a sustainable cadence.
+area: insights

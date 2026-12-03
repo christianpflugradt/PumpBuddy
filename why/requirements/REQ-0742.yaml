@@ -1,0 +1,5 @@
+id: REQ-0742
+name: Running timer locks actions
+description: While a timer runs, Complete Set, Previous, Next and Finish must be disabled and refused.
+rationale: A running timer must not be left or saved by accident.
+area: workout

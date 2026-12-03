@@ -1,0 +1,8 @@
+id: REQ-0741
+name: Timer tick keeps the DOM
+description: A timer tick must update the displayed time in place and keep the exercise screen and its buttons in the DOM.
+rationale: Replaced buttons lose taps on touch devices.
+area: interface
+decisions:
+- DEC-0701
+- DEC-0702

@@ -1,0 +1,6 @@
+id: REQ-0859
+name: Gyms loading, error and empty state
+description: The Gyms screen must show a loading status while loading, the error message after a failed load and "No gyms
+  available yet." without gyms.
+rationale: The user must know why the list may be empty.
+area: catalog

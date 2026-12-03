@@ -1,0 +1,6 @@
+id: REQ-0807
+name: History loading, error and empty state
+description: The History screen must show a loading status while history loads, the error message after a failed load and
+  "No completed workouts yet." when there are no completed workouts, instead of rows.
+rationale: The user must see why no workouts are listed.
+area: insights

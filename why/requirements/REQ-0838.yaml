@@ -1,0 +1,6 @@
+id: REQ-0838
+name: Exercises grouped by performance tone
+description: The Exercises screen must render performance groups in payload order, each titled by its tone (Improving, Stable,
+  Lighter Phase or Not enough data) and showing its variant count.
+rationale: Grouping by tone shows where the user progresses and where not.
+area: insights

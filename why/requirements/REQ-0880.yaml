@@ -1,0 +1,6 @@
+id: REQ-0880
+name: Station detail back navigation
+description: The back button of the station detail screen must be labelled "Back to gym detail" unless another label is
+  given, and emit a navigate-back-from-station-detail action.
+rationale: The label must tell the user where back leads.
+area: interface

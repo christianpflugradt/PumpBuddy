@@ -1,0 +1,5 @@
+id: REQ-0755
+name: Option locked after first set
+description: The option of an exercise must not change once a set is recorded.
+rationale: Sets of different variants must not mix.
+area: workout
