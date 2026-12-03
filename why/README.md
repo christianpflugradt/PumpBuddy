@@ -32,4 +32,4 @@ Components follow the layers of the code, because the Rust dependency check assi
 
 State independently testable product obligations in separate requirements. Add or refine the relevant requirements and record significant decisions with their rationale as the product evolves. Update affected Why artifacts, tests, test citations and user documentation together. Use `mise exec -- please run --at pre-commit --checks-only` for local conformance.
 
-The earlier [specifications](../specs/README.md) are being moved into Why component by component. Content that Why already covers is removed from `specs/` in the same commit.
+Behavior, decisions and engineering rules live in Why. `specs/` keeps only the domain model, the persistence model and the OpenAPI contract, which guide how the data model and the API evolve.

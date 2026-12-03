@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from .common import Formatting, References, StrictModel
+from .common import Formatting, StrictModel
 
 
 class ValueSet(StrictModel):
@@ -40,7 +40,6 @@ class DomainModelDoc(StrictModel):
     version: Literal[1]
     scope: str
     source_of_truth: Literal["domain-structure"]
-    references: References
     formatting: Formatting
     value_sets: list[ValueSet] = Field(min_length=1)
     lifecycle_policies: list[LifecyclePolicy] = Field(min_length=1)

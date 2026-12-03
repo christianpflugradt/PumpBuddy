@@ -1,28 +1,12 @@
 # Specifications
 
-Product and engineering specifications. They are the source of truth for
-behavior, domain and engineering rules; code and tests follow them. Pydantic
-models in `validation/models` validate every YAML file; run `make check-framework`.
+Models that guide the deliberate evolution of the product's data and API. Behavior,
+decisions and engineering rules live in [Why](../why/README.md). Pydantic models in
+`validation/models` validate every YAML file; run `make check-framework`.
 
-## Design (`design/`)
+- `design/domain-model.yaml`: entities, value sets, invariants and lifecycle policies
+- `design/persistence-model.yaml`: tables, constraints and how lifecycle policies are stored
+- `design/api-contract.yaml`: OpenAPI contract, source for the generated API models
 
-What the product does and how it is modeled. Read in this order:
-
-1. `domain-context.md`: narrative domain overview
-2. `glossary.yaml`: shared vocabulary and identifiers
-3. `workout-capabilities.yaml`, `workout-use-cases.yaml`, `workout-insights-*.yaml`, `configurator-use-cases.yaml`: capabilities and use cases
-4. `domain-model.yaml`, `persistence-model.yaml`, `*-to-domain-model.yaml`: entities, storage and use-case mappings
-5. `api-contract.yaml`: OpenAPI contract, source for generated API models
-6. `workout-ui-smoke-test.yaml`: UI smoke scenarios
-
-## Strategy (`strategy/`)
-
-Rules for how the product is built:
-
-- `tech-stack.yaml`: technologies and architectural intent
-- `engineering-guardrails.yaml`: repository and code rules
-- `test-strategy.yaml`, `quality-gates.yaml`: tests and quality bars
-- `security.yaml`: security requirements
-- `commit-policy.yaml`: commit and versioning rules
-
-Change a specification in the same commit as the behavior it describes.
+Change a model in the same commit as the behavior it describes. A change to the
+backend API surface also changes the contract (`make check-api-contract`).

@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from .common import Formatting, References, StrictModel
+from .common import Formatting, StrictModel
 
 
 class DbLifecycleImplementation(StrictModel):
@@ -54,7 +54,6 @@ class PersistenceModelDoc(StrictModel):
     version: Literal[1]
     database: Literal["postgresql"]
     source_of_truth: Literal["persistence-layout"]
-    references: References
     formatting: Formatting
     lifecycle_policy_implementation: list[DbLifecycleImplementation] = Field(min_length=1)
     principles: list[str] = Field(min_length=1)
