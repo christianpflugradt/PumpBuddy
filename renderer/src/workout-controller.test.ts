@@ -3384,6 +3384,7 @@ describe('workout-controller (createApp)', () => {
     }
   })
 
+  // @verifies REQ-0758
   it('opens and confirms cancel-workout dialog', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
       state?: AppState
@@ -3403,6 +3404,7 @@ describe('workout-controller (createApp)', () => {
     expect(app.state?.confirmDialog.message).toBe(null)
   })
 
+  // @verifies REQ-0726
   it('opens and confirms delete-latest-set dialog', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
       state?: AppState
@@ -3429,6 +3431,7 @@ describe('workout-controller (createApp)', () => {
     expect(app.state?.confirmDialog.message).toBe(null)
   })
 
+  // @verifies REQ-0746
   it('returns a confirmed multi-option exercise to selection without persisting immediately', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
       state?: AppState
@@ -3497,6 +3500,7 @@ describe('workout-controller (createApp)', () => {
     expect(orchestratorSpies.persistFallbackSelection).not.toHaveBeenCalled()
   })
 
+  // @verifies REQ-0717
   it('enforces reps spinner bounds between 1 and 99', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
       state?: AppState
@@ -3565,6 +3569,7 @@ describe('workout-controller (createApp)', () => {
     )
   })
 
+  // @verifies REQ-0742
   it('blocks next-set and next navigation while SECS timer runs, then allows actions after pause', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
       state?: AppState
@@ -3649,6 +3654,7 @@ describe('workout-controller (createApp)', () => {
     expect(orchestratorSpies.finishWorkout).not.toHaveBeenCalled()
   })
 
+  // @verifies REQ-0742
   it('blocks previous navigation while SECS timer runs and resumes safely after pause', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
       state?: AppState
@@ -3680,6 +3686,7 @@ describe('workout-controller (createApp)', () => {
     ).toHaveBeenCalledTimes(1)
   })
 
+  // @verifies REQ-0750
   it('uses persisted reopen transition when moving back from an untouched exercise', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
       state?: AppState
@@ -3700,6 +3707,7 @@ describe('workout-controller (createApp)', () => {
     ).toHaveBeenCalledTimes(1)
   })
 
+  // @verifies REQ-0750
   it('uses persisted reopen transition when the current untouched exercise has skippedAt omitted', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
       state?: AppState
@@ -3722,6 +3730,7 @@ describe('workout-controller (createApp)', () => {
     ).toHaveBeenCalledTimes(1)
   })
 
+  // @verifies REQ-0750
   it('uses persisted reopen transition when the previous untouched exercise was skipped', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
       state?: AppState
@@ -3745,6 +3754,7 @@ describe('workout-controller (createApp)', () => {
     ).toHaveBeenCalledTimes(1)
   })
 
+  // @verifies REQ-0744
   it('parses m:ss input from single SECS field', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
       state?: AppState
@@ -3765,6 +3775,7 @@ describe('workout-controller (createApp)', () => {
     expect(app.state?.workoutPlan?.exercises[0]?.activeSet.reps).toBe(125)
   })
 
+  // @verifies REQ-0740, REQ-0741
   it('increments SECS value from 0:00 to 0:01 after one second while running', async () => {
     vi.useFakeTimers()
     try {
@@ -3814,6 +3825,7 @@ describe('workout-controller (createApp)', () => {
     }
   })
 
+  // @verifies REQ-0743
   it('blocks next-set when SECS value is zero and allows once above zero', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
       state?: AppState

@@ -52,6 +52,7 @@ describe('pb-history-screen', () => {
     restoreWorkoutId: null,
   })
 
+  // @verifies REQ-0801, REQ-0802, REQ-0804
   it('renders grouped history rows with required metadata and chevrons', () => {
     const el = document.createElement(pbHistoryScreenTag) as HTMLElement & {
       state: HistoryScreenState
@@ -92,6 +93,7 @@ describe('pb-history-screen', () => {
     ).toBe(true)
   })
 
+  // @verifies REQ-0803
   it('groups month labels by local timezone instead of UTC', () => {
     process.env.TZ = 'Asia/Dubai'
 
@@ -128,6 +130,7 @@ describe('pb-history-screen', () => {
     expect(firstMetadata).toBe('Fri, May 1 · Downtown')
   })
 
+  // @verifies REQ-0807
   it('renders loading status when history is loading', () => {
     const el = document.createElement(pbHistoryScreenTag) as HTMLElement & {
       state: HistoryScreenState
@@ -143,6 +146,7 @@ describe('pb-history-screen', () => {
     expect(el.textContent ?? '').toContain('Loading workout history...')
   })
 
+  // @verifies REQ-0807
   it('renders error message when loading history fails', () => {
     const el = document.createElement(pbHistoryScreenTag) as HTMLElement & {
       state: HistoryScreenState
@@ -243,6 +247,7 @@ describe('pb-history-screen', () => {
     )
   })
 
+  // @verifies REQ-0806
   it('emits row-open action with selected workout id when a history row is clicked', () => {
     const el = document.createElement(pbHistoryScreenTag) as HTMLElement & {
       state: HistoryScreenState
@@ -266,6 +271,7 @@ describe('pb-history-screen', () => {
     })
   })
 
+  // @verifies REQ-0808
   it('restores focus to anchored workout row and emits completion action', () => {
     const el = document.createElement(pbHistoryScreenTag) as HTMLElement & {
       state: HistoryScreenState
@@ -335,5 +341,116 @@ describe('pb-history-screen', () => {
     expect(styles).toMatch(
       /\.history-workout-row-meta\s*\{[\s\S]*?font-weight:\s*500;/u,
     )
+  })
+
+  // @verifies REQ-0805
+  it('renders fallbacks for missing gym, date and duration values', () => {
+    const el = document.createElement(pbHistoryScreenTag) as HTMLElement & {
+      state: HistoryScreenState
+    }
+    document.body.append(el)
+    el.state = {
+      workouts: [
+        {
+          id: 'w-no-gym',
+          training_plan_name: 'Leg Day',
+          started_at: new Date(2026, 3, 17, 10, 0, 0).toISOString(),
+          completed_at: null,
+          gym_name: null,
+          duration_minutes: 0.4,
+        },
+        {
+          id: 'w-no-date',
+          training_plan_name: 'Mobility',
+          started_at: null,
+          completed_at: null,
+          gym_name: 'Downtown',
+          duration_minutes: 0,
+        },
+      ],
+      isLoading: false,
+      errorMessage: null,
+      restoreWorkoutId: null,
+    }
+
+    const normalize = (node: Element): string =>
+      node.textContent?.replace(/\s+/gu, ' ').trim() ?? ''
+    expect(
+      Array.from(el.querySelectorAll('.history-month-label')).map(normalize),
+    ).toEqual(['April 2026', 'Unknown month'])
+    expect(
+      Array.from(el.querySelectorAll('.history-workout-row-title')).map(
+        normalize,
+      ),
+    ).toEqual(['Leg Day · 1 min', 'Mobility · 0 min'])
+    expect(
+      Array.from(el.querySelectorAll('.history-workout-row-meta')).map(
+        normalize,
+      ),
+    ).toEqual(['Fri, Apr 17 · No gym', 'Unknown date · Downtown'])
+  })
+
+  // @verifies REQ-0807
+  it('renders an empty message when no completed workouts exist', () => {
+    const el = document.createElement(pbHistoryScreenTag) as HTMLElement & {
+      state: HistoryScreenState
+    }
+    document.body.append(el)
+    el.state = { ...createState(), workouts: [] }
+
+    expect(el.textContent ?? '').toContain('No completed workouts yet.')
+    expect(el.querySelector('.history-workout-row')).toBeNull()
+  })
+
+  // @verifies REQ-0809
+  it('reports an unsuccessful restore when the anchored workout row is missing', () => {
+    const el = document.createElement(pbHistoryScreenTag) as HTMLElement & {
+      state: HistoryScreenState
+    }
+    document.body.append(el)
+    el.state = createState()
+
+    const handler = vi.fn()
+    el.addEventListener('pb-ui-action', handler)
+    el.state = { ...createState(), restoreWorkoutId: 'missing-workout' }
+
+    expect(handler).toHaveBeenCalledWith(
+      expect.objectContaining({
+        detail: {
+          action: 'history-restore-complete',
+          payload: { workoutId: 'missing-workout', restored: false },
+        },
+      }),
+    )
+  })
+
+  // @verifies REQ-0809
+  it('waits for loading to finish before restoring the anchored workout row', () => {
+    const el = document.createElement(pbHistoryScreenTag) as HTMLElement & {
+      state: HistoryScreenState
+    }
+    document.body.append(el)
+    el.state = createState()
+
+    const scrollIntoViewSpy = vi.fn()
+    const originalScrollIntoView = HTMLElement.prototype.scrollIntoView
+    HTMLElement.prototype.scrollIntoView = scrollIntoViewSpy
+    const handler = vi.fn()
+    el.addEventListener('pb-ui-action', handler)
+
+    try {
+      el.state = {
+        ...createState(),
+        isLoading: true,
+        restoreWorkoutId: 'workout-2',
+      }
+      expect(handler).not.toHaveBeenCalled()
+
+      el.state = { ...createState(), restoreWorkoutId: 'workout-2' }
+      expect(scrollIntoViewSpy).toHaveBeenCalledTimes(1)
+      expect(handler).toHaveBeenCalledTimes(1)
+    } finally {
+      HTMLElement.prototype.scrollIntoView = originalScrollIntoView
+    }
   })
 })

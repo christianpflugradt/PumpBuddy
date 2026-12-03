@@ -5,6 +5,11 @@ import {
   registerPbProgressScreen,
   type ProgressScreenState,
 } from './pb-progress-screen'
+import type {
+  WorkoutProgressEntry,
+  WorkoutProgressStatus,
+  WorkoutProgressTone,
+} from './workout-contract'
 
 describe('pb-progress-screen', () => {
   const originalTimeZone = process.env.TZ
@@ -53,6 +58,7 @@ describe('pb-progress-screen', () => {
     selectedWorkoutId: null,
   })
 
+  // @verifies REQ-0822, REQ-0824, REQ-0898
   it('renders progress sections and trend subtitle', () => {
     const el = document.createElement(pbProgressScreenTag) as HTMLElement & {
       state: ProgressScreenState
@@ -68,6 +74,7 @@ describe('pb-progress-screen', () => {
     expect(el.textContent ?? '').toContain('Irregular')
   })
 
+  // @verifies REQ-0824
   it('labels the newest empty heatmap tile as today without changing the heatmap size', () => {
     const el = document.createElement(pbProgressScreenTag) as HTMLElement & {
       state: ProgressScreenState
@@ -89,6 +96,7 @@ describe('pb-progress-screen', () => {
     ).toBe('Today')
   })
 
+  // @verifies REQ-0824
   it('renders compact date labels on every workout heatmap tile', () => {
     const el = document.createElement(pbProgressScreenTag) as HTMLElement & {
       state: ProgressScreenState
@@ -176,6 +184,7 @@ describe('pb-progress-screen', () => {
     ).toHaveLength(4)
   })
 
+  // @verifies REQ-0821
   it('shows gray message when fewer than three scored workouts exist', () => {
     const el = document.createElement(pbProgressScreenTag) as HTMLElement & {
       state: ProgressScreenState
@@ -200,6 +209,7 @@ describe('pb-progress-screen', () => {
     expect(el.textContent ?? '').toContain('Not enough data')
   })
 
+  // @verifies REQ-0826
   it('shows unrated sessions as gray heatmap cells and keeps them drillable', () => {
     const el = document.createElement(pbProgressScreenTag) as HTMLElement & {
       state: ProgressScreenState
@@ -238,6 +248,7 @@ describe('pb-progress-screen', () => {
     })
   })
 
+  // @verifies REQ-0827
   it('uses local calendar days for heatmap buckets and recent activity near midnight', () => {
     process.env.TZ = 'Asia/Dubai'
     vi.setSystemTime(new Date(2026, 2, 2, 2, 0, 0))
@@ -338,6 +349,7 @@ describe('pb-progress-screen', () => {
     )
   })
 
+  // @verifies REQ-0828
   it('delays heatmap drill-down briefly and marks the tapped tile as launching', () => {
     const el = document.createElement(pbProgressScreenTag) as HTMLElement & {
       state: ProgressScreenState
@@ -377,6 +389,7 @@ describe('pb-progress-screen', () => {
     })
   })
 
+  // @verifies REQ-0828
   it('renders a persistent selection ring for the selected workout tile', () => {
     const el = document.createElement(pbProgressScreenTag) as HTMLElement & {
       state: ProgressScreenState
@@ -401,6 +414,7 @@ describe('pb-progress-screen', () => {
     ).toBe(false)
   })
 
+  // @verifies REQ-0830
   it('shows very consistent rating for evenly spaced rhythm with no long gaps', () => {
     const el = document.createElement(pbProgressScreenTag) as HTMLElement & {
       state: ProgressScreenState
@@ -464,6 +478,7 @@ describe('pb-progress-screen', () => {
     expect(el.textContent ?? '').toContain('Very consistent')
   })
 
+  // @verifies REQ-0832
   it('does not show very consistent when there are 4 consecutive training days', () => {
     const el = document.createElement(pbProgressScreenTag) as HTMLElement & {
       state: ProgressScreenState
@@ -609,6 +624,7 @@ describe('pb-progress-screen', () => {
     expect(text).toContain('Irregular')
   })
 
+  // @verifies REQ-0831
   it('shows mostly consistent rating for some unevenness with one larger gap', () => {
     const el = document.createElement(pbProgressScreenTag) as HTMLElement & {
       state: ProgressScreenState
@@ -656,6 +672,7 @@ describe('pb-progress-screen', () => {
     expect(el.textContent ?? '').toContain('Mostly consistent')
   })
 
+  // @verifies REQ-0898
   it('shows irregular rating when many workouts are clustered on one day', () => {
     const el = document.createElement(pbProgressScreenTag) as HTMLElement & {
       state: ProgressScreenState
@@ -727,6 +744,7 @@ describe('pb-progress-screen', () => {
     expect(el.textContent ?? '').toContain('Irregular')
   })
 
+  // @verifies REQ-0898
   it('shows irregular rating when any day has multiple workouts', () => {
     const el = document.createElement(pbProgressScreenTag) as HTMLElement & {
       state: ProgressScreenState
@@ -788,5 +806,185 @@ describe('pb-progress-screen', () => {
     }
 
     expect(el.textContent ?? '').toContain('Irregular')
+  })
+
+  const progressEntry = (
+    id: string,
+    daysAgo: number,
+    progress: number | null,
+    {
+      tone,
+      status = 'AVAILABLE',
+      hour = 10,
+    }: {
+      tone: WorkoutProgressTone
+      status?: WorkoutProgressStatus
+      hour?: number
+    },
+  ): WorkoutProgressEntry => ({
+    id,
+    training_plan_name: 'Plan',
+    completed_at: new Date(2026, 3, 19 - daysAgo, hour, 0, 0).toISOString(),
+    workout_progress: progress,
+    workout_progress_status: status,
+    progress_tone: tone,
+  })
+
+  const renderProgress = (
+    workouts: WorkoutProgressEntry[],
+  ): HTMLElement & { state: ProgressScreenState } => {
+    vi.setSystemTime(new Date(2026, 3, 19, 12, 0, 0))
+    const el = document.createElement(pbProgressScreenTag) as HTMLElement & {
+      state: ProgressScreenState
+    }
+    document.body.append(el)
+    el.state = {
+      workouts,
+      isLoading: false,
+      errorMessage: null,
+      selectedWorkoutId: null,
+    }
+    return el
+  }
+
+  const heroTitle = (workouts: WorkoutProgressEntry[]): string =>
+    renderProgress(workouts)
+      .querySelector('.progress-hero-title')
+      ?.textContent?.trim() ?? ''
+
+  // @verifies REQ-0821
+  it('requires three scored workouts before rating the overall trend', () => {
+    const scored = [1, 2, 3].map((daysAgo) =>
+      progressEntry(`w${daysAgo}`, daysAgo, 1.0, { tone: 'YELLOW' }),
+    )
+
+    expect(heroTitle(scored.slice(0, 2))).toBe('Not enough data')
+    expect(heroTitle(scored)).toBe('Stable')
+  })
+
+  // @verifies REQ-0821
+  it('derives the overall trend title from the average of scored workouts', () => {
+    const withProgress = (values: number[]): WorkoutProgressEntry[] =>
+      values.map((value, index) =>
+        progressEntry(`w${index}`, index + 1, value, { tone: 'GREEN' }),
+      )
+
+    expect(heroTitle(withProgress([1.2, 1.1, 1.0]))).toBe('Improving')
+    expect(heroTitle(withProgress([1.0, 1.0, 1.0]))).toBe('Stable')
+    expect(heroTitle(withProgress([0.9, 0.9, 0.9]))).toBe('Lighter Phase')
+  })
+
+  // @verifies REQ-0822
+  it('counts only available scored workouts from the last 30 days', () => {
+    const el = renderProgress([
+      progressEntry('valid-1', 1, 1.0, { tone: 'YELLOW' }),
+      progressEntry('valid-2', 2, 1.1, { tone: 'GREEN' }),
+      progressEntry('too-old', 40, 1.0, { tone: 'YELLOW' }),
+      progressEntry('unavailable', 3, null, {
+        tone: 'GRAY',
+        status: 'NOT_ENOUGH_DATA',
+      }),
+      progressEntry('no-number', 5, null, { tone: 'GRAY' }),
+    ])
+
+    expect(el.textContent ?? '').toContain('Based on 2 workouts with data')
+    expect(el.querySelectorAll('.progress-trend-dot')).toHaveLength(2)
+  })
+
+  // @verifies REQ-0823
+  it('plots one toned point per scored workout in chronological order', () => {
+    const el = renderProgress([
+      progressEntry('newest', 1, 1.1, { tone: 'GREEN' }),
+      progressEntry('middle', 4, 1.0, { tone: 'YELLOW' }),
+      progressEntry('oldest', 7, 0.9, { tone: 'RED' }),
+    ])
+
+    const tones = Array.from(el.querySelectorAll('.progress-trend-dot')).map(
+      (dot) => dot.getAttribute('class')?.split('--')[1],
+    )
+    expect(tones).toEqual(['red', 'yellow', 'green'])
+  })
+
+  // @verifies REQ-0823
+  it('renders an empty trend message when no workout is scored', () => {
+    const el = renderProgress([])
+
+    expect(el.textContent ?? '').toContain('No scored workouts yet.')
+    expect(el.querySelector('.progress-trend-svg')).toBeNull()
+  })
+
+  // @verifies REQ-0825
+  it('colors a heatmap day by its best tone and latest workout', () => {
+    const el = renderProgress([
+      progressEntry('w-red', 2, 0.8, { tone: 'RED', hour: 8 }),
+      progressEntry('w-yellow', 2, 1.0, { tone: 'YELLOW', hour: 9 }),
+      progressEntry('w-gray', 2, null, {
+        tone: 'GRAY',
+        status: 'NOT_ENOUGH_DATA',
+        hour: 11,
+      }),
+      progressEntry('w-a', 4, 1.0, { tone: 'YELLOW', hour: 8 }),
+      progressEntry('w-b', 4, 1.0, { tone: 'YELLOW', hour: 18 }),
+    ])
+
+    const best = el.querySelector('[data-workout-id="w-yellow"]')
+    expect(best?.classList.contains('progress-heatmap-cell--l2')).toBe(true)
+    expect(el.querySelector('[data-workout-id="w-red"]')).toBeNull()
+    expect(el.querySelector('[data-workout-id="w-gray"]')).toBeNull()
+    expect(el.querySelector('[data-workout-id="w-b"]')).not.toBeNull()
+    expect(el.querySelector('[data-workout-id="w-a"]')).toBeNull()
+  })
+
+  // @verifies REQ-0829
+  it('summarizes recent activity by last workout and 7 and 30 day counts', () => {
+    const values = (el: HTMLElement): string[] =>
+      Array.from(el.querySelectorAll('.progress-activity-value')).map(
+        (node) => node.textContent?.trim() ?? '',
+      )
+
+    expect(
+      values(
+        renderProgress(
+          [1, 6, 7, 29, 35].map((daysAgo) =>
+            progressEntry(`w${daysAgo}`, daysAgo, 1.0, { tone: 'YELLOW' }),
+          ),
+        ),
+      ),
+    ).toEqual(['1 day ago', '2 workouts', '4 workouts'])
+    expect(values(renderProgress([]))).toEqual([
+      'No workouts',
+      '0 workouts',
+      '0 workouts',
+    ])
+  })
+
+  // @verifies REQ-0831, REQ-0898
+  it('rates a training pattern irregular when a gap exceeds ten days', () => {
+    const rating = (daysAgo: number[]): string =>
+      renderProgress(
+        daysAgo.map((days) =>
+          progressEntry(`w${days}`, days, 1.0, { tone: 'YELLOW' }),
+        ),
+      )
+        .querySelector('.progress-consistency-title')
+        ?.textContent?.trim() ?? ''
+
+    expect(rating([18, 14, 10, 5])).toBe('Irregular')
+    expect(rating([19, 15, 10, 5])).toBe('Mostly consistent')
+  })
+
+  // @verifies REQ-0833
+  it('renders loading and error statuses for progress', () => {
+    const el = renderProgress([])
+
+    el.state = { ...el.state, isLoading: true }
+    expect(el.textContent ?? '').toContain('Loading progress')
+
+    el.state = {
+      ...el.state,
+      isLoading: false,
+      errorMessage: 'Unable to load progress right now.',
+    }
+    expect(el.textContent ?? '').toContain('Unable to load progress right now.')
   })
 })

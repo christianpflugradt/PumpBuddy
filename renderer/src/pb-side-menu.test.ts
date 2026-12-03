@@ -23,6 +23,7 @@ const middleEntryLabels = (el: Element): string[] =>
   )
 
 describe('pb-side-menu', () => {
+  // @verifies REQ-0630, REQ-0631
   it('renders the prescribed main navigation order with Workout as the only orange entry', () => {
     const el = document.createElement('pb-side-menu')
     el.setAttribute('active-screen', 'progress')
@@ -62,6 +63,7 @@ describe('pb-side-menu', () => {
     ).toBe(false)
   })
 
+  // @verifies REQ-0634
   it('maps every active screen entry to close-side-menu', () => {
     for (const { screen, label } of activeScreens) {
       const el = document.createElement('pb-side-menu')
@@ -73,6 +75,7 @@ describe('pb-side-menu', () => {
     }
   })
 
+  // @verifies REQ-0634, REQ-0635, REQ-0636
   it('owns open state and emits navigation and logout actions', () => {
     const el = document.createElement('pb-side-menu')
     el.setAttribute('active-screen', 'settings')
@@ -109,6 +112,7 @@ describe('pb-side-menu', () => {
     expect(handler.mock.calls[2]?.[0].detail).toEqual({ action: 'logout' })
   })
 
+  // @verifies REQ-0638
   it('closes when pressing the backdrop outside the menu panel', () => {
     const el = document.createElement('pb-side-menu')
     document.body.append(el)
@@ -132,6 +136,7 @@ describe('pb-side-menu', () => {
     ).toBe(false)
   })
 
+  // @verifies REQ-0630
   it('keeps the prescribed main navigation order', () => {
     const el = document.createElement('pb-side-menu')
     document.body.append(el)
@@ -146,6 +151,7 @@ describe('pb-side-menu', () => {
     ])
   })
 
+  // @verifies REQ-0630
   it('keeps the prescribed main navigation order while the menu is open', () => {
     const el = document.createElement('pb-side-menu')
     document.body.append(el)
@@ -164,6 +170,7 @@ describe('pb-side-menu', () => {
     ])
   })
 
+  // @verifies REQ-0632, REQ-0633
   it('renders configurator mode with a neutral return action and no utility exit paths', () => {
     const el = document.createElement('pb-side-menu')
     el.setAttribute('mode', 'configurator')
@@ -202,5 +209,68 @@ describe('pb-side-menu', () => {
       'Training Plans',
       'Gyms',
     ])
+  })
+
+  // @verifies REQ-0637
+  it('exposes its open state and panel to assistive technology', () => {
+    const el = document.createElement('pb-side-menu')
+    document.body.append(el)
+
+    const toggleOf = (): HTMLButtonElement =>
+      el.querySelector<HTMLButtonElement>(
+        '[data-ui-action="toggle-side-menu"]',
+      ) as HTMLButtonElement
+    const shellOf = (): HTMLElement =>
+      el.querySelector('.side-menu-shell') as HTMLElement
+
+    expect(toggleOf().getAttribute('aria-expanded')).toBe('false')
+    expect(toggleOf().getAttribute('aria-label')).toBe('Open navigation menu')
+    expect(shellOf().getAttribute('aria-hidden')).toBe('true')
+    expect(toggleOf().getAttribute('aria-controls')).toBe(
+      el.querySelector('nav')?.id,
+    )
+
+    toggleOf().click()
+
+    expect(toggleOf().getAttribute('aria-expanded')).toBe('true')
+    expect(toggleOf().getAttribute('aria-label')).toBe('Close navigation menu')
+    expect(shellOf().getAttribute('aria-hidden')).toBe('false')
+  })
+
+  // @verifies REQ-0639
+  it('closes when Escape is pressed while open', () => {
+    const el = document.createElement('pb-side-menu')
+    document.body.append(el)
+
+    el.querySelector<HTMLButtonElement>(
+      '[data-ui-action="toggle-side-menu"]',
+    )?.click()
+    expect(
+      el.querySelector('.side-menu-shell')?.classList.contains('is-open'),
+    ).toBe(true)
+
+    el.querySelector('.side-menu-panel')?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    )
+
+    expect(
+      el.querySelector('.side-menu-shell')?.classList.contains('is-open'),
+    ).toBe(false)
+  })
+
+  // @verifies REQ-0636
+  it('keeps Log out emitting logout even when Workout is the active screen', () => {
+    const el = document.createElement('pb-side-menu')
+    el.setAttribute('active-screen', 'workout')
+    document.body.append(el)
+
+    const handler = vi.fn()
+    el.addEventListener('pb-ui-action', handler)
+
+    expect(buttonByText(el, 'Log out')?.dataset.uiAction).toBe('logout')
+    buttonByText(el, 'Log out')?.click()
+
+    expect(handler).toHaveBeenCalledTimes(1)
+    expect(handler.mock.calls[0]?.[0].detail).toEqual({ action: 'logout' })
   })
 })

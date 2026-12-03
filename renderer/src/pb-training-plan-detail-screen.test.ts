@@ -64,6 +64,7 @@ describe('pb-training-plan-detail-screen', () => {
     ...overrides,
   })
 
+  // @verifies REQ-0884
   it('renders no-gym ordered exercise cards with configured counts and no availability UI', () => {
     const el = document.createElement(
       pbTrainingPlanDetailScreenTag,
@@ -126,6 +127,7 @@ describe('pb-training-plan-detail-screen', () => {
     expect(el.textContent ?? '').not.toContain('Ready in selected gym.')
   })
 
+  // @verifies REQ-0885
   it('renders selected-gym plan status, summary, executable counts, and status tones', () => {
     const el = document.createElement(
       pbTrainingPlanDetailScreenTag,
@@ -215,6 +217,7 @@ describe('pb-training-plan-detail-screen', () => {
     expect(el.textContent ?? '').not.toContain('Red')
   })
 
+  // @verifies REQ-0886
   it('emits selected gym changes from the controlled dropdown', () => {
     const el = document.createElement(
       pbTrainingPlanDetailScreenTag,
@@ -248,6 +251,7 @@ describe('pb-training-plan-detail-screen', () => {
     expect(el.textContent ?? '').not.toContain('Select gym')
   })
 
+  // @verifies REQ-0887
   it('only exposes the version selector when the plan has multiple versions', () => {
     const el = document.createElement(
       pbTrainingPlanDetailScreenTag,
@@ -265,6 +269,7 @@ describe('pb-training-plan-detail-screen', () => {
     expect(el.textContent ?? '').not.toContain('Version 1')
   })
 
+  // @verifies REQ-0887, REQ-0888
   it('renders historical versions as gym-independent exercise snapshots', () => {
     const el = document.createElement(
       pbTrainingPlanDetailScreenTag,
@@ -319,6 +324,7 @@ describe('pb-training-plan-detail-screen', () => {
     expect(el.textContent ?? '').toContain('Wide Lat Pulldown')
   })
 
+  // @verifies REQ-0887
   it('emits version selection changes', () => {
     const el = document.createElement(
       pbTrainingPlanDetailScreenTag,
@@ -350,6 +356,7 @@ describe('pb-training-plan-detail-screen', () => {
     })
   })
 
+  // @verifies REQ-0889
   it('emits exercise detail and back navigation actions', () => {
     const el = document.createElement(
       pbTrainingPlanDetailScreenTag,
@@ -382,6 +389,7 @@ describe('pb-training-plan-detail-screen', () => {
     })
   })
 
+  // @verifies REQ-0890
   it('renders loading, error, and unavailable states', () => {
     const el = document.createElement(
       pbTrainingPlanDetailScreenTag,

@@ -157,6 +157,7 @@ const respondToSaveImpact = (
 
 describe('pb-configurator-training-plan-editor-screen', () => {
   beforeEach(() => registerPbConfiguratorTrainingPlanEditorScreen())
+  // @verifies REQ-0961
   it('returns focus to the exact row that opened a repeated dialog action', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlanEditorScreenTag,
@@ -197,6 +198,7 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     })
     el.remove()
   })
+  // @verifies REQ-0967, REQ-0968
   it('reports semantic structure and committed guidance drafts, but not picker or open-overlay input', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlanEditorScreenTag,
@@ -283,6 +285,7 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     ])
     el.remove()
   })
+  // @verifies REQ-0923, REQ-0981
   it('uses stable optional guidance fields and connects validation errors', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlanEditorScreenTag,
@@ -332,6 +335,7 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     ).toContain('cannot exceed')
     el.remove()
   })
+  // @verifies REQ-0982
   it('saves all-blank optional guidance as null values', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlanEditorScreenTag,
@@ -388,6 +392,7 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     ])
     el.remove()
   })
+  // @verifies REQ-0981, REQ-0983
   it('stages validated default guidance locally and includes it only in Save Training Plan', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlanEditorScreenTag,
@@ -552,6 +557,7 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     el.remove()
   })
 
+  // @verifies REQ-0978, REQ-0984
   it('shows only overridden Variant guidance, can clear it, and confirms replacement using the existing count', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlanEditorScreenTag,
@@ -619,6 +625,7 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     el.remove()
   })
 
+  // @verifies REQ-0984
   it('hides Use inherited guidance when the Variant already inherits Exercise guidance', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlanEditorScreenTag,
@@ -651,6 +658,7 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     el.remove()
   })
 
+  // @verifies REQ-0973
   it('uses compact Variant rows, counts variants in the Exercise heading, and hides a spent add action', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlanEditorScreenTag,
@@ -726,6 +734,7 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     el.remove()
   })
 
+  // @verifies REQ-0985
   it('switches between normal editing and a compact reorder view without saving or losing the local draft', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlanEditorScreenTag,
@@ -797,6 +806,7 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     el.remove()
   })
 
+  // @verifies REQ-0975, REQ-0985
   it('keeps a reordered draft local across Reorder mode, then assesses and saves it in visible order', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlanEditorScreenTag,
@@ -951,6 +961,7 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     el.remove()
   })
 
+  // @verifies REQ-0985
   it('inserts a downward drag at the indicated row without skipping an intervening Exercise', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlanEditorScreenTag,
@@ -1109,6 +1120,7 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     el.remove()
   })
 
+  // @verifies REQ-0975
   it('saves an additive Variant change directly with the complete definition', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlanEditorScreenTag,
@@ -1160,6 +1172,7 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     el.remove()
   })
 
+  // @verifies REQ-0977
   it('confirms a case-only rename without a version warning, then saves it', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlanEditorScreenTag,
@@ -1202,6 +1215,7 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     el.remove()
   })
 
+  // @verifies REQ-0977
   it('confirms and saves a whitespace-only rename without normalizing it', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlanEditorScreenTag,
@@ -1244,6 +1258,7 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     el.remove()
   })
 
+  // @verifies REQ-0974
   it('adds one searchable Exercise through a picker and closes it immediately', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlanEditorScreenTag,
@@ -1282,6 +1297,7 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     el.remove()
   })
 
+  // @verifies REQ-0976
   it('requires confirmation before saving an added Exercise', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlanEditorScreenTag,
@@ -1342,6 +1358,7 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     el.remove()
   })
 
+  // @verifies REQ-0976
   it('requires confirmation before saving a removed Exercise', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlanEditorScreenTag,
@@ -1402,6 +1419,7 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     el.remove()
   })
 
+  // @verifies REQ-0976, REQ-0979
   it('confirms a removed Variant, retains the draft on cancel, and emits the complete changed definition after confirmation', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlanEditorScreenTag,
@@ -1466,6 +1484,7 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     el.remove()
   })
 
+  // @verifies REQ-0925, REQ-0976, REQ-0977
   it('combines rename and structural warnings, then keeps a failed save visible', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlanEditorScreenTag,
@@ -1524,6 +1543,7 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     el.remove()
   })
 
+  // @verifies REQ-0959, REQ-0960, REQ-0961
   it('focuses, traps, and restores guidance dialog controls without committing changes', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlanEditorScreenTag,
@@ -1551,6 +1571,147 @@ describe('pb-configurator-training-plan-editor-screen', () => {
     )
     expect(document.activeElement).toBe(
       el.querySelector('[data-ui-action="open-exercise-guidance"]'),
+    )
+    el.remove()
+  })
+  // @verifies REQ-0972
+  it('refuses to save without a name, an exercise or a variant per exercise', () => {
+    const el = document.createElement(
+      pbConfiguratorTrainingPlanEditorScreenTag,
+    ) as HTMLElement & { state: ConfiguratorTrainingPlanEditorScreenState }
+    document.body.append(el)
+    el.state = state()
+    const actions: string[] = []
+    el.addEventListener('pb-ui-action', (event) =>
+      actions.push((event as CustomEvent).detail.action),
+    )
+    const save = (): void =>
+      (
+        el.querySelector(
+          '[data-ui-action="save-configurator-training-plan"]',
+        ) as HTMLButtonElement
+      ).click()
+    const alert = (): string | null | undefined =>
+      el.querySelector('[role="alert"]')?.textContent
+
+    const name = el.querySelector<HTMLInputElement>('[data-field="plan-name"]')!
+    name.value = ' '
+    name.dispatchEvent(new Event('input', { bubbles: true }))
+    save()
+    expect(alert()).toBe('Plan name is required.')
+
+    const restored = el.querySelector<HTMLInputElement>(
+      '[data-field="plan-name"]',
+    )!
+    restored.value = 'Upper'
+    restored.dispatchEvent(new Event('input', { bubbles: true }))
+    ;(
+      el.querySelector(
+        '[data-ui-action="remove-plan-exercise"][data-exercise-id="exercise-1"]',
+      ) as HTMLButtonElement
+    ).click()
+    save()
+    expect(alert()).toBe('Add at least one Exercise.')
+
+    ;(
+      el.querySelector(
+        '[data-ui-action="open-plan-exercise-picker"]',
+      ) as HTMLButtonElement
+    ).click()
+    ;(
+      el.querySelector(
+        '[data-ui-action="add-plan-exercise"][data-exercise-id="exercise-1"]',
+      ) as HTMLButtonElement
+    ).click()
+    save()
+    expect(alert()).toBe('Choose at least one Variant for every Exercise.')
+    expect(actions).not.toContain('assess-configurator-training-plan-save')
+    el.remove()
+  })
+
+  // @verifies REQ-0980
+  it('shows an assessment failure and sends no save', () => {
+    const el = document.createElement(
+      pbConfiguratorTrainingPlanEditorScreenTag,
+    ) as HTMLElement & { state: ConfiguratorTrainingPlanEditorScreenState }
+    document.body.append(el)
+    el.state = state()
+    const actions: string[] = []
+    el.addEventListener('pb-ui-action', (event) => {
+      const detail = (event as CustomEvent).detail
+      actions.push(detail.action)
+      if (detail.action === 'assess-configurator-training-plan-save') {
+        detail.respond({ ok: false, errorMessage: 'Assessment unavailable.' })
+      }
+    })
+    ;(
+      el.querySelector(
+        '[data-ui-action="save-configurator-training-plan"]',
+      ) as HTMLButtonElement
+    ).click()
+
+    expect(el.querySelector('[role="alert"]')?.textContent).toBe(
+      'Assessment unavailable.',
+    )
+    expect(actions).not.toContain('save-configurator-training-plan')
+    el.remove()
+  })
+
+  // @verifies REQ-0981
+  it('rejects fractional guidance and a one-sided repetition range', () => {
+    const el = document.createElement(
+      pbConfiguratorTrainingPlanEditorScreenTag,
+    ) as HTMLElement & { state: ConfiguratorTrainingPlanEditorScreenState }
+    document.body.append(el)
+    el.state = state()
+    ;(
+      el.querySelector(
+        '[data-ui-action="open-exercise-guidance"]',
+      ) as HTMLButtonElement
+    ).click()
+    const set = (field: string, value: string): void => {
+      const input = el.querySelector<HTMLInputElement>(
+        `[data-field="${field}"]`,
+      )!
+      input.value = value
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    }
+    const commit = (): void =>
+      (
+        el.querySelector(
+          '[data-ui-action="save-guidance-overlay"]',
+        ) as HTMLButtonElement
+      ).click()
+    const error = (): string | null | undefined =>
+      el.querySelector('#configurator-training-plan-guidance-error')
+        ?.textContent
+
+    set('guidance-targetSets', '2.5')
+    commit()
+    expect(error()).toBe('Guidance values must be positive whole numbers.')
+    set('guidance-targetSets', '3')
+    set('guidance-repMin', '')
+    commit()
+    expect(error()).toBe('Enter both repetition bounds, or leave both blank.')
+    expect(el.querySelector('[role="dialog"]')).not.toBeNull()
+    el.remove()
+  })
+
+  // @verifies REQ-0944
+  it('shows loading, error and unavailable states instead of the editor', () => {
+    const el = document.createElement(
+      pbConfiguratorTrainingPlanEditorScreenTag,
+    ) as HTMLElement & { state: ConfiguratorTrainingPlanEditorScreenState }
+    document.body.append(el)
+    el.state = { ...state(), isLoading: true }
+    expect(el.textContent).toContain('Loading training plan...')
+    el.state = { ...state(), errorMessage: 'Unable to load plan.' }
+    expect(el.querySelector('[role="alert"]')?.textContent).toBe(
+      'Unable to load plan.',
+    )
+    el.state = { ...state(), detail: null }
+    expect(el.querySelector('[role="alert"]')?.textContent).toBe(
+      'Training plan unavailable.',
     )
     el.remove()
   })

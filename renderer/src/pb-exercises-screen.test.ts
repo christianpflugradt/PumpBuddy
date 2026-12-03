@@ -78,6 +78,7 @@ describe('pb-exercises-screen', () => {
     errorMessage: null,
   })
 
+  // @verifies REQ-0839
   it('renders grouped rows with compact detail copy, trend icon and chevron affordance', () => {
     const el = document.createElement(pbExercisesScreenTag) as HTMLElement & {
       state: ExercisesScreenState
@@ -102,6 +103,7 @@ describe('pb-exercises-screen', () => {
     expect(el.textContent ?? '').not.toContain('1.07')
   })
 
+  // @verifies REQ-0840
   it('uses local calendar days for last performed labels near midnight', () => {
     process.env.TZ = 'Asia/Dubai'
     vi.setSystemTime(new Date(2026, 2, 2, 2, 0, 0))
@@ -121,6 +123,7 @@ describe('pb-exercises-screen', () => {
     expect(el.textContent ?? '').not.toContain('Today')
   })
 
+  // @verifies REQ-0841
   it('emits open detail action with variant ID and current scroll position', () => {
     const el = document.createElement(pbExercisesScreenTag) as HTMLElement & {
       state: ExercisesScreenState
@@ -144,6 +147,7 @@ describe('pb-exercises-screen', () => {
     })
   })
 
+  // @verifies REQ-0842
   it('restores saved scroll position and emits completion', () => {
     const originalRequestAnimationFrame = window.requestAnimationFrame
     const originalScrollTo = window.scrollTo
@@ -183,6 +187,7 @@ describe('pb-exercises-screen', () => {
     }
   })
 
+  // @verifies REQ-0839
   it('formats single-second timed sets as m:ss', () => {
     const el = document.createElement(pbExercisesScreenTag) as HTMLElement & {
       state: ExercisesScreenState
@@ -196,6 +201,7 @@ describe('pb-exercises-screen', () => {
     expect(el.textContent ?? '').not.toContain('1 secs')
   })
 
+  // @verifies REQ-0843
   it('filters by case-insensitive variant name only and clear restores all rows', () => {
     const el = document.createElement(pbExercisesScreenTag) as HTMLElement & {
       state: ExercisesScreenState
@@ -320,6 +326,67 @@ describe('pb-exercises-screen', () => {
     )
     expect(requireFixtureValue(handler.mock.calls[3])[0].detail.action).toBe(
       'navigate-gyms',
+    )
+  })
+
+  // @verifies REQ-0838
+  it('renders performance groups in payload order with tone titles and counts', () => {
+    const el = document.createElement(pbExercisesScreenTag) as HTMLElement & {
+      state: ExercisesScreenState
+    }
+    document.body.append(el)
+    el.state = createState()
+
+    expect(
+      Array.from(el.querySelectorAll('.exercises-group-title')).map((node) =>
+        node.textContent?.trim(),
+      ),
+    ).toEqual(['Improving', 'Not enough data'])
+    expect(
+      Array.from(el.querySelectorAll('.exercises-group-count')).map((node) =>
+        node.textContent?.trim(),
+      ),
+    ).toEqual(['1', '1'])
+  })
+
+  // @verifies REQ-0840
+  it('falls back to the backend day count for unparseable last performed timestamps', () => {
+    const el = document.createElement(pbExercisesScreenTag) as HTMLElement & {
+      state: ExercisesScreenState
+    }
+    document.body.append(el)
+    const state = createState()
+    state.groups = [state.groups[0]!]
+    state.groups[0]!.rows[0]!.last_performed_at = 'not-a-date'
+    state.groups[0]!.rows[0]!.last_performed_days_ago = 3
+    el.state = state
+    expect(el.textContent ?? '').toContain('3 days ago')
+
+    state.groups[0]!.rows[0]!.last_performed_days_ago = -1
+    el.state = { ...state }
+    expect(el.textContent ?? '').toContain('Unknown')
+  })
+
+  // @verifies REQ-0844
+  it('renders empty, loading and error statuses for exercises', () => {
+    const el = document.createElement(pbExercisesScreenTag) as HTMLElement & {
+      state: ExercisesScreenState
+    }
+    document.body.append(el)
+
+    el.state = { groups: [], isLoading: false, errorMessage: null }
+    expect(el.textContent ?? '').toContain('No performance rows available yet.')
+
+    el.state = { groups: [], isLoading: true, errorMessage: null }
+    expect(el.textContent ?? '').toContain('Loading exercises performance...')
+
+    el.state = {
+      groups: [],
+      isLoading: false,
+      errorMessage: 'Unable to load exercises right now.',
+    }
+    expect(el.textContent ?? '').toContain(
+      'Unable to load exercises right now.',
     )
   })
 })

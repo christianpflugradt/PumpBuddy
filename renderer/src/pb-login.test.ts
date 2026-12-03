@@ -34,6 +34,7 @@ describe('pb-login', () => {
   const queryPasswordToggle = (el: HTMLElement): HTMLButtonElement | null =>
     query(el, '[data-ui-action="toggle-password"]') as HTMLButtonElement | null
 
+  // @verifies REQ-0622
   it('renders login form', () => {
     const el = document.createElement(pbLoginTag) as HTMLElement & {
       state: LoginState
@@ -84,6 +85,7 @@ describe('pb-login', () => {
     expect(passwordShell).not.toBeNull()
   })
 
+  // @verifies REQ-0622
   it('renders form controls for authentication', () => {
     const el = document.createElement(pbLoginTag) as HTMLElement & {
       state: LoginState
@@ -102,6 +104,7 @@ describe('pb-login', () => {
     expect(submitButton).not.toBeNull()
   })
 
+  // @verifies REQ-0627
   it('shows error message', () => {
     const el = document.createElement(pbLoginTag) as HTMLElement & {
       state: LoginState
@@ -117,6 +120,7 @@ describe('pb-login', () => {
     expect(text).toContain('Invalid login or password')
   })
 
+  // @verifies REQ-0628
   it('disables inputs when loading', () => {
     const el = document.createElement(pbLoginTag) as HTMLElement & {
       state: LoginState
@@ -137,8 +141,31 @@ describe('pb-login', () => {
     }
     expect(loginInput.disabled).toBe(true)
     expect(passwordInput.disabled).toBe(true)
+    expect(queryPasswordToggle(el)?.disabled).toBe(true)
+    const submitButton = query(
+      el,
+      'button[type="submit"]',
+    ) as HTMLButtonElement | null
+    expect(submitButton?.disabled).toBe(true)
+    expect(submitButton?.textContent?.trim()).toBe('Signing in...')
   })
 
+  // @verifies REQ-0624
+  it('declares autocomplete hints so password managers can fill the form', () => {
+    const el = document.createElement(pbLoginTag) as HTMLElement & {
+      state: LoginState
+    }
+    document.body.append(el)
+
+    el.state = createState()
+
+    expect(queryLoginInput(el)?.getAttribute('autocomplete')).toBe('username')
+    expect(queryPasswordInput(el)?.getAttribute('autocomplete')).toBe(
+      'current-password',
+    )
+  })
+
+  // @verifies REQ-0629
   it('focuses login input when ready', () => {
     const el = document.createElement(pbLoginTag) as HTMLElement & {
       state: LoginState
@@ -156,6 +183,7 @@ describe('pb-login', () => {
     expect(activeElement?.id).toBe('login')
   })
 
+  // @verifies REQ-0625
   it('emits auth-submit action with entered login and password', () => {
     const el = document.createElement(pbLoginTag) as HTMLElement & {
       state: LoginState
@@ -193,6 +221,7 @@ describe('pb-login', () => {
     })
   })
 
+  // @verifies REQ-0626
   it('rejects blank login submission and renders inline validation', () => {
     const el = document.createElement(pbLoginTag) as HTMLElement & {
       state: LoginState
@@ -222,6 +251,7 @@ describe('pb-login', () => {
     expect(error?.textContent).toContain('Login is required.')
   })
 
+  // @verifies REQ-0623
   it('toggles password visibility from the UI action button', () => {
     const el = document.createElement(pbLoginTag) as HTMLElement & {
       state: LoginState
@@ -257,6 +287,7 @@ describe('pb-login', () => {
     expect(toggle.querySelector('svg[data-icon="eye-off"]')).not.toBeNull()
   })
 
+  // @verifies REQ-0623
   it('toggles password visibility when clicking nested element', () => {
     const el = document.createElement(pbLoginTag) as HTMLElement & {
       state: LoginState

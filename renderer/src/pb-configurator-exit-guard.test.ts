@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import './pb-configurator-exit-guard'
 
 describe('pb-configurator-exit-guard', () => {
+  // @verifies REQ-0966
   it('uses the shared confirmation dialog with the required discard choices', () => {
     const element = document.createElement(
       'pb-configurator-exit-guard',

@@ -79,6 +79,7 @@ describe('pb-exercise-screen', () => {
     expect(text).toContain('Bench Press')
   })
 
+  // @verifies REQ-0738
   it('only shows the workout-wide elapsed timer after a set completes and updates it', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-09-08T12:30:00.000Z'))
@@ -133,6 +134,7 @@ describe('pb-exercise-screen', () => {
     )
   })
 
+  // @verifies REQ-0724
   it('disables controls when saving', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -152,6 +154,7 @@ describe('pb-exercise-screen', () => {
     expect(button.disabled).toBe(true)
   })
 
+  // @verifies REQ-0720
   it('renders per-side load label while keeping history header canonical', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -176,6 +179,7 @@ describe('pb-exercise-screen', () => {
     expect(historyHeader).toContain('kg')
   })
 
+  // @verifies REQ-0736
   it('renders prefixed rep-range guidance with one-row heading for load-based current set', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -218,6 +222,7 @@ describe('pb-exercise-screen', () => {
     expect(repsFieldChildren).toEqual(['DIV', 'DIV'])
   })
 
+  // @verifies REQ-0736
   it('does not render rep-range guidance when rep_min is missing', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -293,6 +298,7 @@ describe('pb-exercise-screen', () => {
     expect(repsGuidance).toBeNull()
   })
 
+  // @verifies REQ-0737
   it('renders no-load reps prior-set guidance as try >=reps', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -329,6 +335,7 @@ describe('pb-exercise-screen', () => {
     expect(repsGuidance).toBe('try >=12')
   })
 
+  // @verifies REQ-0737
   it('renders no-load secs prior-set guidance as try >=m:ss', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -401,6 +408,7 @@ describe('pb-exercise-screen', () => {
     expect(repsGuidance).toBeNull()
   })
 
+  // @verifies REQ-0731
   it('renders unilateral left-side current-set heading and action label', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -427,6 +435,7 @@ describe('pb-exercise-screen', () => {
     expect(setCounter).toContain('Set 2')
   })
 
+  // @verifies REQ-0731
   it('renders unilateral right-side current-set heading with complete set action', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -451,6 +460,7 @@ describe('pb-exercise-screen', () => {
     expect(buttonText).toContain('Complete Set')
   })
 
+  // @verifies REQ-0733
   it('disables generic Next while unilateral right side is pending', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -489,6 +499,7 @@ describe('pb-exercise-screen', () => {
     expect(nextButton.disabled).toBe(true)
   })
 
+  // @verifies REQ-0733
   it('disables generic Finish while unilateral right side is pending', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -543,6 +554,7 @@ describe('pb-exercise-screen', () => {
     )
   })
 
+  // @verifies REQ-0735
   it('keeps Complete Set filled when logical sets are below target_sets', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -583,6 +595,7 @@ describe('pb-exercise-screen', () => {
     )
   })
 
+  // @verifies REQ-0735
   it('switches Complete Set to outlined once bilateral logical sets reach target_sets', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -623,6 +636,7 @@ describe('pb-exercise-screen', () => {
     )
   })
 
+  // @verifies REQ-0735
   it('counts completed unilateral logical sets as left+right pairs for target_sets threshold', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -766,6 +780,7 @@ describe('pb-exercise-screen', () => {
     )
   })
 
+  // @verifies REQ-0728
   it('renders bilateral history as Set|kg|reps without status column', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -794,6 +809,7 @@ describe('pb-exercise-screen', () => {
     expect(rowCells).toEqual(['1', '80 kg', '6'])
   })
 
+  // @verifies REQ-0725
   it('renders delete affordance only for the latest completed bilateral row', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -857,6 +873,7 @@ describe('pb-exercise-screen', () => {
     })
   })
 
+  // @verifies REQ-0730
   it('renders bilateral timed history with secs header', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -885,6 +902,7 @@ describe('pb-exercise-screen', () => {
     expect(rowCells).toEqual(['1', '0 kg', '2:05'])
   })
 
+  // @verifies REQ-0729
   it('renders unilateral history with blank right-side cells while right is pending', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -1113,6 +1131,7 @@ describe('pb-exercise-screen', () => {
     expect(loadRows).toEqual(['20 kg', '22.5 kg', '25 kg', '27.5 kg'])
   })
 
+  // @verifies REQ-0718
   it('keeps load and reps spinner-first while preserving over-max history display', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -1149,6 +1168,7 @@ describe('pb-exercise-screen', () => {
     expect(historyLabels.some((label) => label.includes('230 kg'))).toBe(true)
   })
 
+  // @verifies REQ-0753, REQ-0767
   it('hides set controls and next button until fallback option is confirmed', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -1203,6 +1223,7 @@ describe('pb-exercise-screen', () => {
     expect(select?.value).toBe('opt-2::s2')
   })
 
+  // @verifies REQ-0756
   it('renders return-to-selection control for confirmed multi-option exercises with no completed sets', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -1298,6 +1319,7 @@ describe('pb-exercise-screen', () => {
     })
   })
 
+  // @verifies REQ-0756
   it('hides return-to-selection control after a set has been recorded', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -1343,6 +1365,7 @@ describe('pb-exercise-screen', () => {
     ).toBeNull()
   })
 
+  // @verifies REQ-0719
   it('hides load field when selected fallback option is stationless', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -1361,6 +1384,7 @@ describe('pb-exercise-screen', () => {
     expect(el.textContent ?? '').toContain('REPS')
   })
 
+  // @verifies REQ-0758
   it('renders cancel workout action when an active workout exists', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -1381,6 +1405,7 @@ describe('pb-exercise-screen', () => {
     expect(cancelButton).toBeTruthy()
   })
 
+  // @verifies REQ-0739
   it('renders timed set controls for SECS variants', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -1414,6 +1439,7 @@ describe('pb-exercise-screen', () => {
     ).toBe('Pause timer')
   })
 
+  // @verifies REQ-0744, REQ-0768
   it('opens secs picker and applies m:ss selection', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -1464,6 +1490,7 @@ describe('pb-exercise-screen', () => {
     })
   })
 
+  // @verifies REQ-0744
   it('does not open secs picker while timer is running', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -1486,6 +1513,7 @@ describe('pb-exercise-screen', () => {
     expect(el.querySelector('.secs-picker-layer')).toBeNull()
   })
 
+  // @verifies REQ-0742
   it('disables complete-set and navigation actions while SECS timer is running', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -1521,6 +1549,7 @@ describe('pb-exercise-screen', () => {
     expect(nextButton.disabled).toBe(true)
   })
 
+  // @verifies REQ-0743
   it('keeps complete-set disabled at 0 secs and enables above zero', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -1551,6 +1580,7 @@ describe('pb-exercise-screen', () => {
     expect(enabledCompleteSetButton.disabled).toBe(false)
   })
 
+  // @verifies REQ-0751
   it('renders read-only jump button and enables it when another editable exercise exists', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
@@ -1608,6 +1638,7 @@ describe('pb-exercise-screen', () => {
     ).toBeTruthy()
   })
 
+  // @verifies REQ-0739
   it('dispatches timer action when clicking icon SVG inside button', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState

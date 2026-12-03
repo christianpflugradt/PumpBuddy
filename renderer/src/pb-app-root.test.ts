@@ -19,6 +19,7 @@ describe('pb-app-root', () => {
     expect(el.innerHTML).toContain('pb-app-root')
   })
 
+  // @verifies REQ-0645
   it('updates visible data on the current screen while preserving it for draft-only changes', () => {
     const el = document.createElement(pbAppRootTag) as HTMLElement & {
       state: AppState
@@ -60,6 +61,7 @@ describe('pb-app-root', () => {
     el.remove()
   })
 
+  // @verifies REQ-0644
   it('passes session user to start screen for personalized greeting', () => {
     const el = document.createElement(pbAppRootTag) as HTMLElement & {
       state: AppState
@@ -102,6 +104,7 @@ describe('pb-app-root', () => {
     expect(completionEl).toBeTruthy()
   })
 
+  // @verifies REQ-0643
   it('falls back to start screen with error when plan is missing outside start view', () => {
     const el = document.createElement(pbAppRootTag) as HTMLElement & {
       state: AppState
@@ -120,6 +123,7 @@ describe('pb-app-root', () => {
     )
   })
 
+  // @verifies REQ-0646
   it('preserves exercise controls and picker scroll when the active exercise updates', () => {
     const el = document.createElement(pbAppRootTag) as HTMLElement & {
       state: AppState
@@ -192,6 +196,7 @@ describe('pb-app-root', () => {
     )
   })
 
+  // @verifies REQ-0641, REQ-0647
   it('renders settings screen when settings view is selected', () => {
     const el = document.createElement(pbAppRootTag) as HTMLElement & {
       state: AppState
@@ -219,6 +224,7 @@ describe('pb-app-root', () => {
     expect(settingsEl?.textContent ?? '').toContain('April 10, 2026')
   })
 
+  // @verifies REQ-0641
   it('renders configurator load profiles screen when configurator view is selected', () => {
     const el = document.createElement(pbAppRootTag) as HTMLElement & {
       state: AppState
@@ -292,6 +298,7 @@ describe('pb-app-root', () => {
     )
   })
 
+  // @verifies REQ-0641
   it('renders about screen when about view is selected', () => {
     const el = document.createElement(pbAppRootTag) as HTMLElement & {
       state: AppState
@@ -308,6 +315,7 @@ describe('pb-app-root', () => {
     expect(aboutEl?.textContent ?? '').toContain('About')
   })
 
+  // @verifies REQ-0641
   it('renders history screen when history view is selected', () => {
     const el = document.createElement(pbAppRootTag) as HTMLElement & {
       state: AppState
@@ -430,6 +438,7 @@ describe('pb-app-root', () => {
     expect(exercisesEl?.textContent ?? '').toContain('Barbell Squat')
   })
 
+  // @verifies REQ-0641
   it('renders gyms screen when gyms view is selected', () => {
     const el = document.createElement(pbAppRootTag) as HTMLElement & {
       state: AppState
@@ -823,6 +832,7 @@ describe('pb-app-root', () => {
     expect(detailEl?.textContent ?? '').toContain('Last 30 days')
   })
 
+  // @verifies REQ-0648
   it('renders exercise variant detail fallback for stale variant IDs', () => {
     const el = document.createElement(pbAppRootTag) as HTMLElement & {
       state: AppState
@@ -890,5 +900,19 @@ describe('pb-app-root', () => {
         ?.querySelector('[data-ui-action="navigate-history"]')
         ?.getAttribute('aria-label'),
     ).toBe('Back to progress')
+  })
+
+  // @verifies REQ-0642
+  it('renders nothing while there is no state', () => {
+    const el = document.createElement(pbAppRootTag) as HTMLElement & {
+      state: AppState | null
+    }
+    document.body.append(el)
+    el.state = createAppStateFixture()
+    expect(el.innerHTML).not.toBe('')
+
+    el.state = null
+
+    expect(el.innerHTML).toBe('')
   })
 })

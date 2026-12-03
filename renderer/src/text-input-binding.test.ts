@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { TextInputBinding } from './text-input-binding'
 
 describe('TextInputBinding', () => {
+  // @verifies REQ-0963
   it('restores focus and caret after a renderer replaces the input', async () => {
     const host = document.createElement('div')
     document.body.append(host)
@@ -28,6 +29,7 @@ describe('TextInputBinding', () => {
     binding.disconnect()
   })
 
+  // @verifies REQ-0964
   it('keeps focus on the next field when the input restore is queued', async () => {
     const host = document.createElement('div')
     document.body.append(host)

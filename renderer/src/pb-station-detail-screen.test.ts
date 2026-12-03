@@ -72,6 +72,7 @@ describe('pb-station-detail-screen', () => {
     },
   })
 
+  // @verifies REQ-0872, REQ-0873, REQ-0876
   it('renders station heading, load profile summary, and sorted suitable variants without metadata bubbles', () => {
     const el = document.createElement(
       pbStationDetailScreenTag,
@@ -136,6 +137,7 @@ describe('pb-station-detail-screen', () => {
     expect(variantNames).toEqual(['Barbell Bench', 'Back Squat', 'Front Squat'])
   })
 
+  // @verifies REQ-0874, REQ-0878
   it('emits variant and load profile actions without changing values into controls', () => {
     const el = document.createElement(
       pbStationDetailScreenTag,
@@ -168,6 +170,7 @@ describe('pb-station-detail-screen', () => {
     })
   })
 
+  // @verifies REQ-0873, REQ-0874
   it('keeps the inline inspect control disabled when no possible loads are present', () => {
     const el = document.createElement(
       pbStationDetailScreenTag,
@@ -207,6 +210,7 @@ describe('pb-station-detail-screen', () => {
     expect(handler).not.toHaveBeenCalled()
   })
 
+  // @verifies REQ-0875
   it('renders load profile values read-only and closes only from the close button', () => {
     const el = document.createElement(
       pbStationDetailScreenTag,
@@ -254,6 +258,7 @@ describe('pb-station-detail-screen', () => {
     })
   })
 
+  // @verifies REQ-0879
   it('renders loading and error states without detail controls', () => {
     const el = document.createElement(
       pbStationDetailScreenTag,
@@ -284,5 +289,78 @@ describe('pb-station-detail-screen', () => {
     expect(el.textContent ?? '').toContain(
       'Unable to load station detail right now.',
     )
+  })
+
+  // @verifies REQ-0877
+  it('renders variant metadata with repetition, load and tracking modes', () => {
+    const el = document.createElement(
+      pbStationDetailScreenTag,
+    ) as HTMLElement & {
+      state: StationDetailScreenState
+    }
+    document.body.append(el)
+    const state = createState()
+    state.detail!.suitable_variant_groups[0]!.variants[1]!.repetition_kind =
+      'SECS'
+    el.state = state
+
+    expect(
+      Array.from(el.querySelectorAll('.station-detail-variant-meta')).map(
+        (node) => node.textContent?.trim(),
+      ),
+    ).toEqual([
+      'Reps / Total load / Bilateral',
+      'Timed / Total load / Bilateral',
+      'Reps / Per-side load / Unilateral',
+    ])
+  })
+
+  // @verifies REQ-0879
+  it('renders unavailable and empty variant states', () => {
+    const el = document.createElement(
+      pbStationDetailScreenTag,
+    ) as HTMLElement & {
+      state: StationDetailScreenState
+    }
+    document.body.append(el)
+    const state = createState()
+
+    el.state = { ...state, detail: null }
+    expect(el.textContent ?? '').toContain('Station detail unavailable.')
+
+    el.state = {
+      ...state,
+      detail: { ...state.detail!, suitable_variant_groups: [] },
+    }
+    expect(el.textContent ?? '').toContain(
+      'No suitable variants are linked to this station.',
+    )
+  })
+
+  // @verifies REQ-0880
+  it('labels and emits the back action', () => {
+    const el = document.createElement(
+      pbStationDetailScreenTag,
+    ) as HTMLElement & {
+      state: StationDetailScreenState
+    }
+    document.body.append(el)
+    el.state = createState()
+
+    const back = (): HTMLButtonElement =>
+      el.querySelector(
+        '[data-ui-action="navigate-back-from-station-detail"]',
+      ) as HTMLButtonElement
+    expect(back().getAttribute('aria-label')).toBe('Back to gym detail')
+
+    el.state = { ...createState(), backLabel: 'Back to plan exercise' }
+    expect(back().getAttribute('aria-label')).toBe('Back to plan exercise')
+
+    const handler = vi.fn()
+    el.addEventListener('pb-ui-action', handler)
+    back().click()
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail).toEqual({
+      action: 'navigate-back-from-station-detail',
+    })
   })
 })

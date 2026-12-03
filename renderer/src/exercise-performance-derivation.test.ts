@@ -29,6 +29,7 @@ const baseRow = (): WorkoutExercisesPerformanceRow => ({
 })
 
 describe('exercise-performance-derivation', () => {
+  // @verifies REQ-0834
   it('normalizes score and comparable scored sessions from a performance row', () => {
     const derived = deriveExercisePerformance(baseRow())
 
@@ -43,6 +44,7 @@ describe('exercise-performance-derivation', () => {
     })
   })
 
+  // @verifies REQ-0834
   it('returns not-enough-data defaults when row is unavailable', () => {
     const derived = deriveExercisePerformance(null)
 
@@ -57,6 +59,7 @@ describe('exercise-performance-derivation', () => {
     })
   })
 
+  // @verifies REQ-0835
   it('counts comparable scored sessions from score trend entries instead of total variant sessions', () => {
     const derived = deriveExercisePerformance({
       ...baseRow(),
@@ -79,6 +82,7 @@ describe('exercise-performance-derivation', () => {
     })
   })
 
+  // @verifies REQ-0836
   it('derives grouped and load-sorted rows for load x reps records', () => {
     const row = {
       ...baseRow(),
@@ -118,6 +122,7 @@ describe('exercise-performance-derivation', () => {
     ])
   })
 
+  // @verifies REQ-0836
   it('derives grouped and load-sorted rows for load x seconds records', () => {
     const row = {
       ...baseRow(),
@@ -157,6 +162,7 @@ describe('exercise-performance-derivation', () => {
     ])
   })
 
+  // @verifies REQ-0836
   it('derives reps-only rows with deterministic tie breaking and limit', () => {
     const row = {
       ...baseRow(),
@@ -196,6 +202,7 @@ describe('exercise-performance-derivation', () => {
     ])
   })
 
+  // @verifies REQ-0836
   it('derives seconds-only rows sorted by duration descending', () => {
     const row = {
       ...baseRow(),
@@ -229,6 +236,7 @@ describe('exercise-performance-derivation', () => {
     ])
   })
 
+  // @verifies REQ-0837
   it('returns empty rows for missing or unsupported record payloads', () => {
     const unsupported = {
       ...baseRow(),
@@ -250,5 +258,64 @@ describe('exercise-performance-derivation', () => {
     expect(derivedUnsupported.rows).toEqual([])
     expect(derivedMissing.metricFamily).toBeNull()
     expect(derivedMissing.rows).toEqual([])
+  })
+
+  // @verifies REQ-0835
+  it('falls back to the variant session count only when scored entries are absent', () => {
+    const available = deriveExercisePerformance({
+      ...baseRow(),
+      variant_session_count_30d: 6.9,
+      score_trend_30d: { entries: [] },
+    })
+    const unavailable = deriveExercisePerformance({
+      ...baseRow(),
+      variant_session_count_30d: 5,
+      performance_status: 'NOT_ENOUGH_DATA',
+      score_trend_30d: null,
+    })
+
+    expect(available.comparableScoredSessions.count).toBe(6)
+    expect(unavailable.comparableScoredSessions.count).toBe(0)
+  })
+
+  // @verifies REQ-0836
+  it('limits personal records to ten rows', () => {
+    const row = {
+      ...baseRow(),
+      personal_records_12m: {
+        metric_family: 'reps_only',
+        entries: Array.from({ length: 12 }, (_, index) => ({
+          reps: index + 1,
+          occurred_at: '2026-02-01T00:00:00.000Z',
+        })),
+      },
+    } as unknown as WorkoutExercisesPerformanceRow
+
+    const derived = derivePersonalRecords(row)
+
+    expect(derived.rows).toHaveLength(10)
+    expect(derived.rows[0]?.groupKey).toBe('reps:12')
+    expect(derived.rows.at(-1)?.groupKey).toBe('reps:3')
+  })
+
+  // @verifies REQ-0837
+  it('ignores personal record entries that lack a field required by the metric family', () => {
+    const row = {
+      ...baseRow(),
+      personal_records_12m: {
+        metric_family: 'load_x_reps',
+        entries: [
+          { load_kg: 100, reps: 5 },
+          { load_kg: 80 },
+          { reps: 8 },
+          { load_kg: 60, reps: 0 },
+          { load_kg: -5, reps: 3 },
+        ],
+      },
+    } as unknown as WorkoutExercisesPerformanceRow
+
+    const derived = derivePersonalRecords(row)
+
+    expect(derived.rows.map((record) => record.groupKey)).toEqual(['reps:5'])
   })
 })

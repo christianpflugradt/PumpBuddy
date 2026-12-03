@@ -22,6 +22,7 @@ const createState = (
 describe('pb-configurator-exercise-editor-screen', () => {
   beforeEach(() => registerPbConfiguratorExerciseEditorScreen())
 
+  // @verifies REQ-0934, REQ-0967
   it('reports meaningful create and reverted edit drafts to the shared exit guard', () => {
     const el = document.createElement(
       pbConfiguratorExerciseEditorScreenTag,
@@ -54,6 +55,7 @@ describe('pb-configurator-exercise-editor-screen', () => {
     ])
   })
 
+  // @verifies REQ-0924
   it('creates a trimmed Draft Exercise and presents its read-only lifecycle detail', () => {
     const el = document.createElement(
       pbConfiguratorExerciseEditorScreenTag,
@@ -88,6 +90,7 @@ describe('pb-configurator-exercise-editor-screen', () => {
     expect(el.textContent).toContain('0 variants')
   })
 
+  // @verifies REQ-0921, REQ-0925, REQ-0927
   it('shows validation, draft-only deletion, and request failures in place', () => {
     const el = document.createElement(
       pbConfiguratorExerciseEditorScreenTag,
@@ -136,6 +139,7 @@ describe('pb-configurator-exercise-editor-screen', () => {
     expect(el.querySelector('[data-field="name"]')).toBeTruthy()
   })
 
+  // @verifies REQ-0923
   it("exposes the name field's stable accessible validation contract", () => {
     const el = document.createElement(
       pbConfiguratorExerciseEditorScreenTag,
@@ -160,6 +164,7 @@ describe('pb-configurator-exercise-editor-screen', () => {
     el.remove()
   })
 
+  // @verifies REQ-0931, REQ-0933
   it('requires confirmation before renaming active and inactive Exercises', () => {
     for (const status of ['active', 'inactive'] as const) {
       const el = document.createElement(
@@ -196,6 +201,7 @@ describe('pb-configurator-exercise-editor-screen', () => {
     }
   })
 
+  // @verifies REQ-0928
   it('emits a draft deletion request', () => {
     const el = document.createElement(
       pbConfiguratorExerciseEditorScreenTag,
@@ -216,6 +222,7 @@ describe('pb-configurator-exercise-editor-screen', () => {
     })
   })
 
+  // @verifies REQ-0930
   it('confirms deletion only when a Draft Exercise has Variants', () => {
     const el = document.createElement(
       pbConfiguratorExerciseEditorScreenTag,
@@ -300,5 +307,97 @@ describe('pb-configurator-exercise-editor-screen', () => {
     expect(el.querySelector('pb-configurator-status')?.textContent).toBe(
       'Inactive',
     )
+  })
+  // @verifies REQ-0920
+  it('rejects a blank Exercise name as required', () => {
+    const el = document.createElement(
+      pbConfiguratorExerciseEditorScreenTag,
+    ) as HTMLElement & {
+      state: ConfiguratorExerciseEditorScreenState
+    }
+    document.body.append(el)
+    el.state = { ...createState(), mode: 'create', detail: null }
+    const handler = vi.fn()
+    el.addEventListener('pb-ui-action', handler)
+    const input = el.querySelector<HTMLInputElement>('[data-field="name"]')!
+    input.value = '   '
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+
+    expect(
+      el.querySelector('#configurator-exercise-name-error')?.textContent,
+    ).toBe('Name is required.')
+    const save = el.querySelector<HTMLButtonElement>(
+      '[data-ui-action="save-configurator-exercise"]',
+    )!
+    expect(save.disabled).toBe(true)
+    save.click()
+    expect(
+      handler.mock.calls.map((call) => call[0].detail.action),
+    ).not.toContain('save-configurator-exercise')
+  })
+
+  // @verifies REQ-0946
+  it('lists nested Variants with their attributes and opens or creates them in the Exercise context', () => {
+    const el = document.createElement(
+      pbConfiguratorExerciseEditorScreenTag,
+    ) as HTMLElement & {
+      state: ConfiguratorExerciseEditorScreenState
+    }
+    document.body.append(el)
+    el.state = {
+      ...createState(),
+      detail: { ...createState().detail!, variant_count: 2 },
+      variants: [
+        {
+          id: 'variant-1',
+          exercise_id: 'exercise-1',
+          name: 'Hold',
+          status: 'active',
+          requires_station: true,
+          load_input_mode: 'TOTAL',
+          set_tracking_mode: 'BILATERAL',
+          repetition_kind: 'SECS',
+        },
+        {
+          id: 'variant-2',
+          exercise_id: 'exercise-1',
+          name: 'Free',
+          status: 'new',
+          requires_station: false,
+          load_input_mode: 'TOTAL',
+          set_tracking_mode: 'BILATERAL',
+          repetition_kind: 'REPS',
+        },
+      ],
+    }
+    const handler = vi.fn()
+    el.addEventListener('pb-ui-action', handler)
+
+    const cards = [
+      ...el.querySelectorAll<HTMLElement>(
+        '[data-ui-action="open-configurator-exercise-variant-detail"]',
+      ),
+    ]
+    expect(cards.map((card) => card.textContent)).toEqual([
+      expect.stringContaining('Station required · Seconds'),
+      expect.stringContaining('Stationless · Reps'),
+    ])
+    ;(
+      el.querySelector(
+        '[data-ui-action="start-configurator-exercise-variant-create"]',
+      ) as HTMLButtonElement
+    ).click()
+    cards[0]!.click()
+
+    expect(handler.mock.calls.map((call) => call[0].detail)).toEqual([
+      {
+        action: 'start-configurator-exercise-variant-create',
+        payload: { exerciseId: 'exercise-1' },
+      },
+      {
+        action: 'open-configurator-exercise-variant-detail',
+        payload: { exerciseId: 'exercise-1', variantId: 'variant-1' },
+      },
+    ])
   })
 })

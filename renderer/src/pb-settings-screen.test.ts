@@ -38,6 +38,7 @@ describe('pb-settings-screen', () => {
     await Promise.resolve()
   }
 
+  // @verifies REQ-0649, REQ-0651
   it('renders session user fields with registration date before display name and editable entries after display name', () => {
     process.env.TZ = 'Asia/Dubai'
 
@@ -87,6 +88,7 @@ describe('pb-settings-screen', () => {
     ).toBeTruthy()
   })
 
+  // @verifies REQ-0650
   it('uses unavailable fallback values when session user is missing', () => {
     const el = document.createElement(pbSettingsScreenTag) as HTMLElement & {
       state: SettingsScreenState
@@ -100,6 +102,7 @@ describe('pb-settings-screen', () => {
     expect(text).toContain('Not set')
   })
 
+  // @verifies REQ-0640
   it('toggles side menu from burger button', () => {
     const el = document.createElement(pbSettingsScreenTag) as HTMLElement & {
       state: SettingsScreenState
@@ -282,6 +285,7 @@ describe('pb-settings-screen', () => {
     )
   })
 
+  // @verifies REQ-0640
   it('closes side menu when clicking settings entry while already on settings screen', () => {
     const el = document.createElement(pbSettingsScreenTag) as HTMLElement & {
       state: SettingsScreenState
@@ -306,6 +310,7 @@ describe('pb-settings-screen', () => {
     expect(menuShell.classList.contains('is-open')).toBe(false)
   })
 
+  // @verifies REQ-0652
   it('enters display-name edit mode from the pen button and exits after save success', async () => {
     const el = document.createElement(pbSettingsScreenTag) as HTMLElement & {
       state: SettingsScreenState
@@ -360,6 +365,7 @@ describe('pb-settings-screen', () => {
     expect(editButton.querySelector('svg[data-icon="pen"]')).not.toBeNull()
   })
 
+  // @verifies REQ-0653
   it('exits display-name edit mode and restores previous value after discard', () => {
     const el = document.createElement(pbSettingsScreenTag) as HTMLElement & {
       state: SettingsScreenState
@@ -388,6 +394,7 @@ describe('pb-settings-screen', () => {
     expect(el.textContent ?? '').not.toContain('Changed Name')
   })
 
+  // @verifies REQ-0654
   it('keeps edit mode open with draft value after display-name save failure', async () => {
     const el = document.createElement(pbSettingsScreenTag) as HTMLElement & {
       state: SettingsScreenState
@@ -447,6 +454,7 @@ describe('pb-settings-screen', () => {
     expect(discardButton.classList.contains('nav-button-secondary')).toBe(true)
   })
 
+  // @verifies REQ-0652
   it('enters favorite-gym edit mode and exits after save success', async () => {
     const el = document.createElement(pbSettingsScreenTag) as HTMLElement & {
       state: SettingsScreenState
@@ -493,6 +501,7 @@ describe('pb-settings-screen', () => {
     expect(el.textContent ?? '').toContain('North')
   })
 
+  // @verifies REQ-0653
   it('exits favorite-gym edit mode and restores previous value after discard', () => {
     const el = document.createElement(pbSettingsScreenTag) as HTMLElement & {
       state: SettingsScreenState
@@ -521,6 +530,7 @@ describe('pb-settings-screen', () => {
     expect(el.textContent ?? '').not.toContain('North')
   })
 
+  // @verifies REQ-0654
   it('keeps favorite-gym edit mode open after save failure', async () => {
     const el = document.createElement(pbSettingsScreenTag) as HTMLElement & {
       state: SettingsScreenState
@@ -571,6 +581,7 @@ describe('pb-settings-screen', () => {
     )
   })
 
+  // @verifies REQ-0652
   it('enters max-load edit mode and exits after save success', async () => {
     const el = document.createElement(pbSettingsScreenTag) as HTMLElement & {
       state: SettingsScreenState
@@ -619,6 +630,7 @@ describe('pb-settings-screen', () => {
     expect(el.textContent ?? '').toContain('275 kg')
   })
 
+  // @verifies REQ-0657
   it('keeps max-load save action available while showing inline validation hints for invalid input', () => {
     const el = document.createElement(pbSettingsScreenTag) as HTMLElement & {
       state: SettingsScreenState
@@ -718,6 +730,7 @@ describe('pb-settings-screen', () => {
     expect(saveButton.disabled).toBe(false)
   })
 
+  // @verifies REQ-0658
   it('shows Not set for unset max-load and keeps edit field empty until a value is entered', () => {
     const el = document.createElement(pbSettingsScreenTag) as HTMLElement & {
       state: SettingsScreenState
@@ -779,6 +792,7 @@ describe('pb-settings-screen', () => {
     expect(discardButton.classList.contains('nav-button-secondary')).toBe(true)
   })
 
+  // @verifies REQ-0654
   it('keeps max-load edit mode open after save failure', async () => {
     const el = document.createElement(pbSettingsScreenTag) as HTMLElement & {
       state: SettingsScreenState
@@ -827,6 +841,7 @@ describe('pb-settings-screen', () => {
     expect(el.textContent ?? '').toContain('Unable to save max load right now.')
   })
 
+  // @verifies REQ-0661
   it('shows password mismatch validation and blocks save until values match', () => {
     const el = document.createElement(pbSettingsScreenTag) as HTMLElement & {
       state: SettingsScreenState
@@ -888,6 +903,7 @@ describe('pb-settings-screen', () => {
     expect(enabledSaveButton.disabled).toBe(false)
   })
 
+  // @verifies REQ-0666
   it('keeps focus in password inputs while typing', () => {
     const el = document.createElement(pbSettingsScreenTag) as HTMLElement & {
       state: SettingsScreenState
@@ -916,6 +932,7 @@ describe('pb-settings-screen', () => {
     expect(document.activeElement).toBe(newInput)
   })
 
+  // @verifies REQ-0660
   it('shows minimum-length validation and blocks save until new password has at least 8 characters', () => {
     const el = document.createElement(pbSettingsScreenTag) as HTMLElement & {
       state: SettingsScreenState
@@ -985,6 +1002,7 @@ describe('pb-settings-screen', () => {
     )
   })
 
+  // @verifies REQ-0662
   it('returns to read-only password mode and shows success feedback after save', async () => {
     const el = document.createElement(pbSettingsScreenTag) as HTMLElement & {
       state: SettingsScreenState
@@ -1039,6 +1057,7 @@ describe('pb-settings-screen', () => {
     expect(el.textContent ?? '').toContain('Password updated successfully.')
   })
 
+  // @verifies REQ-0663
   it('returns to read-only password mode and shows error feedback after save failure', async () => {
     const el = document.createElement(pbSettingsScreenTag) as HTMLElement & {
       state: SettingsScreenState
@@ -1093,5 +1112,247 @@ describe('pb-settings-screen', () => {
       el.querySelector('[data-ui-input="password-current-draft"]'),
     ).toBeNull()
     expect(el.textContent ?? '').toContain('Current password is incorrect.')
+  })
+
+  const mountSettings = (
+    state: SettingsScreenState = createState(),
+  ): HTMLElement & { state: SettingsScreenState } => {
+    const el = document.createElement(pbSettingsScreenTag) as HTMLElement & {
+      state: SettingsScreenState
+    }
+    document.body.append(el)
+    el.state = state
+    return el
+  }
+
+  const clickAction = (el: HTMLElement, action: string): void => {
+    ;(
+      el.querySelector(`[data-ui-action="${action}"]`) as HTMLButtonElement
+    ).click()
+  }
+
+  const typeInto = (el: HTMLElement, input: string, value: string): void => {
+    const field = el.querySelector(
+      `[data-ui-input="${input}"]`,
+    ) as HTMLInputElement
+    field.value = value
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+  }
+
+  const recordSaveRequests = (el: HTMLElement, action: string): string[] => {
+    const requests: string[] = []
+    el.addEventListener('pb-ui-action', (event: Event) => {
+      const detail = (event as CustomEvent<{ action?: string }>).detail
+      if (detail?.action === action) {
+        requests.push(action)
+      }
+    })
+    return requests
+  }
+
+  const holdSaveRequests = (el: HTMLElement, action: string): void => {
+    el.addEventListener('pb-ui-action', (event: Event) => {
+      const detail = (event as CustomEvent<{ action?: string }>).detail
+      if (detail?.action === action) {
+        event.preventDefault()
+      }
+    })
+  }
+
+  // @verifies REQ-0655
+  it('does not allow saving a blank display name', () => {
+    const el = mountSettings()
+    const requests = recordSaveRequests(el, 'save-display-name')
+
+    clickAction(el, 'enter-display-name-edit')
+    typeInto(el, 'display-name-draft', '   ')
+
+    const saveButton = el.querySelector(
+      '[data-ui-action="save-display-name-edit"]',
+    ) as HTMLButtonElement
+    expect(saveButton.disabled).toBe(true)
+    saveButton.click()
+    expect(requests).toEqual([])
+    expect(
+      el.querySelector('[data-ui-input="display-name-draft"]'),
+    ).toBeTruthy()
+  })
+
+  // @verifies REQ-0656
+  it('offers the gyms and a no-favorite choice and requires a changed selection to save', () => {
+    const el = mountSettings()
+
+    clickAction(el, 'enter-favorite-gym-edit')
+
+    const select = el.querySelector(
+      '[data-ui-input="favorite-gym-draft"]',
+    ) as HTMLSelectElement
+    expect(
+      Array.from(select.options).map((option) => [
+        option.value,
+        option.textContent?.trim(),
+      ]),
+    ).toEqual([
+      ['', 'No favorite gym'],
+      ['gym-1', 'Downtown'],
+      ['gym-2', 'North'],
+    ])
+    expect(select.value).toBe('gym-1')
+
+    const saveButton = (): HTMLButtonElement =>
+      el.querySelector(
+        '[data-ui-action="save-favorite-gym-edit"]',
+      ) as HTMLButtonElement
+    expect(saveButton().disabled).toBe(true)
+
+    select.value = 'gym-2'
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+    expect(saveButton().disabled).toBe(false)
+
+    select.value = ''
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+    expect(saveButton().disabled).toBe(false)
+
+    select.value = 'gym-1'
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+    expect(saveButton().disabled).toBe(true)
+  })
+
+  // @verifies REQ-0653
+  it('exits max-load edit mode and restores the previous value after discard', () => {
+    const el = mountSettings()
+
+    clickAction(el, 'enter-max-load-edit')
+    typeInto(el, 'max-load-draft', '350')
+    clickAction(el, 'discard-max-load-edit')
+
+    expect(el.querySelector('[data-ui-input="max-load-draft"]')).toBeNull()
+    expect(el.textContent ?? '').toContain('200 kg')
+    expect(el.textContent ?? '').not.toContain('350 kg')
+  })
+
+  // @verifies REQ-0659
+  it('does not request a save when the max load is unchanged', () => {
+    const el = mountSettings()
+    const requests = recordSaveRequests(el, 'save-max-load')
+
+    clickAction(el, 'enter-max-load-edit')
+    clickAction(el, 'save-max-load-edit')
+
+    expect(requests).toEqual([])
+    expect(el.querySelector('[data-ui-input="max-load-draft"]')).toBeNull()
+    expect(el.textContent ?? '').toContain('200 kg')
+  })
+
+  // @verifies REQ-0664, REQ-0665
+  it('masks password fields, hints autocomplete and keeps no draft after discarding', () => {
+    const el = mountSettings()
+
+    clickAction(el, 'enter-password-edit')
+
+    const field = (name: string): HTMLInputElement =>
+      el.querySelector(`[data-ui-input="${name}"]`) as HTMLInputElement
+    expect(field('password-current-draft').type).toBe('password')
+    expect(field('password-new-draft').type).toBe('password')
+    expect(field('password-confirm-draft').type).toBe('password')
+    expect(field('password-current-draft').getAttribute('autocomplete')).toBe(
+      'current-password',
+    )
+    expect(field('password-new-draft').getAttribute('autocomplete')).toBe(
+      'new-password',
+    )
+    expect(field('password-confirm-draft').getAttribute('autocomplete')).toBe(
+      'new-password',
+    )
+
+    typeInto(el, 'password-current-draft', 'old-secret')
+    typeInto(el, 'password-new-draft', 'new-secret')
+    typeInto(el, 'password-confirm-draft', 'new-secret')
+    clickAction(el, 'discard-password-edit')
+    expect(el.textContent ?? '').toContain('********')
+    expect(el.querySelector('[data-ui-input="password-new-draft"]')).toBeNull()
+
+    clickAction(el, 'enter-password-edit')
+    expect(field('password-current-draft').value).toBe('')
+    expect(field('password-new-draft').value).toBe('')
+    expect(field('password-confirm-draft').value).toBe('')
+  })
+
+  // @verifies REQ-0667
+  it('locks the edit controls while a save is pending', async () => {
+    const el = mountSettings()
+    const disabledWhileSaving = (action: string, input: string): void => {
+      const saveButton = el.querySelector(
+        `[data-ui-action="save-${action}-edit"]`,
+      ) as HTMLButtonElement
+      expect(saveButton.disabled).toBe(true)
+      expect(saveButton.textContent?.trim()).toBe('Saving...')
+      expect(
+        (
+          el.querySelector(
+            `[data-ui-action="discard-${action}-edit"]`,
+          ) as HTMLButtonElement
+        ).disabled,
+      ).toBe(true)
+      expect(
+        (el.querySelector(`[data-ui-input="${input}"]`) as HTMLInputElement)
+          .disabled,
+      ).toBe(true)
+    }
+
+    holdSaveRequests(el, 'save-display-name')
+    clickAction(el, 'enter-display-name-edit')
+    typeInto(el, 'display-name-draft', 'Jordan Prime')
+    clickAction(el, 'save-display-name-edit')
+    await flush()
+    disabledWhileSaving('display-name', 'display-name-draft')
+
+    holdSaveRequests(el, 'save-max-load')
+    clickAction(el, 'enter-max-load-edit')
+    typeInto(el, 'max-load-draft', '250')
+    clickAction(el, 'save-max-load-edit')
+    await flush()
+    disabledWhileSaving('max-load', 'max-load-draft')
+
+    holdSaveRequests(el, 'save-favorite-gym')
+    clickAction(el, 'enter-favorite-gym-edit')
+    const select = el.querySelector(
+      '[data-ui-input="favorite-gym-draft"]',
+    ) as HTMLSelectElement
+    select.value = 'gym-2'
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+    clickAction(el, 'save-favorite-gym-edit')
+    await flush()
+    disabledWhileSaving('favorite-gym', 'favorite-gym-draft')
+
+    holdSaveRequests(el, 'save-password')
+    clickAction(el, 'enter-password-edit')
+    typeInto(el, 'password-current-draft', 'old-secret')
+    typeInto(el, 'password-new-draft', 'new-secret')
+    typeInto(el, 'password-confirm-draft', 'new-secret')
+    clickAction(el, 'save-password-edit')
+    await flush()
+    disabledWhileSaving('password', 'password-new-draft')
+  })
+
+  // @verifies REQ-0668
+  it('renders profile values as text and never as markup', () => {
+    const el = mountSettings({
+      sessionUser: {
+        id: 'user-1',
+        displayName: '<img src=x onerror=alert(1)>',
+        login: '<b>login</b>',
+        registrationDate: '2026-04-11T23:30:00.000Z',
+        favoriteGymId: 'gym-1',
+      },
+      gyms: [{ id: 'gym-1', name: '<i>Gym</i>' }],
+    })
+
+    const details = el.querySelector('.settings-details') as HTMLElement
+    expect(details.querySelector('img')).toBeNull()
+    expect(details.querySelector('b')).toBeNull()
+    expect(details.querySelector('i')).toBeNull()
+    expect(details.textContent ?? '').toContain('<b>login</b>')
+    expect(details.textContent ?? '').toContain('<i>Gym</i>')
   })
 })

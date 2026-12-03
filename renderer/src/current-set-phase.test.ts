@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { resolveCurrentSetPhase } from './current-set-phase'
 
 describe('current-set-phase', () => {
+  // @verifies REQ-0731, REQ-0732
   it('defaults unilateral phase to left side when explicit side is missing', () => {
     const phase = resolveCurrentSetPhase({
       completedSetsCount: 1,
@@ -17,6 +18,7 @@ describe('current-set-phase', () => {
     })
   })
 
+  // @verifies REQ-0731
   it('keeps unilateral right-side phase labels aligned with right-side completion', () => {
     const phase = resolveCurrentSetPhase({
       completedSetsCount: 1,
@@ -33,6 +35,7 @@ describe('current-set-phase', () => {
     })
   })
 
+  // @verifies REQ-0731
   it('keeps bilateral phase labels canonical', () => {
     const phase = resolveCurrentSetPhase({
       completedSetsCount: 2,

@@ -156,6 +156,7 @@ describe('pb-start-screen', () => {
     })
   })
 
+  // @verifies REQ-0705
   it('hides gym selector and renders free mode preview context', () => {
     const el = document.createElement(pbStartScreenTag) as HTMLElement & {
       state: StartScreenState
@@ -171,6 +172,7 @@ describe('pb-start-screen', () => {
     expect(el.textContent ?? '').toContain('Free Mode (No Gym)')
   })
 
+  // @verifies REQ-0708
   it('renders blocked-start modal and emits dismiss action', () => {
     const el = document.createElement(pbStartScreenTag) as HTMLElement & {
       state: StartScreenState

@@ -125,6 +125,7 @@ describe('pb-exercise-variant-detail-screen', () => {
       },
     }) as ExerciseVariantDetailScreenState['row']
 
+  // @verifies REQ-0847, REQ-0848
   it('renders detail header and trend hero from shared derivation', () => {
     const el = document.createElement(
       pbExerciseVariantDetailScreenTag,
@@ -184,6 +185,7 @@ describe('pb-exercise-variant-detail-screen', () => {
     expect(el.querySelector('.progress-hero-icon svg')).not.toBeNull()
   })
 
+  // @verifies REQ-0846, REQ-0847, REQ-0848
   it('renders fallback copy when variant context is unavailable', () => {
     const el = document.createElement(
       pbExerciseVariantDetailScreenTag,
@@ -208,6 +210,7 @@ describe('pb-exercise-variant-detail-screen', () => {
     expect(el.querySelector('.exercise-variant-score-trend-svg')).toBeNull()
   })
 
+  // @verifies REQ-0846
   it('renders gym detail fallback names when performance context is unavailable', () => {
     const el = document.createElement(
       pbExerciseVariantDetailScreenTag,
@@ -232,6 +235,7 @@ describe('pb-exercise-variant-detail-screen', () => {
     expect(el.textContent ?? '').toContain('Not enough sessions for a trend.')
   })
 
+  // @verifies REQ-0847, REQ-0848
   it('renders gray score trend fallback when comparable scored sessions are fewer than three', () => {
     const el = document.createElement(
       pbExerciseVariantDetailScreenTag,
@@ -265,6 +269,7 @@ describe('pb-exercise-variant-detail-screen', () => {
     expect(el.querySelector('.exercise-variant-score-trend-svg')).toBeNull()
   })
 
+  // @verifies REQ-0845
   it('uses explicit exercise and variant names when both are available', () => {
     const el = document.createElement(
       pbExerciseVariantDetailScreenTag,
@@ -296,6 +301,7 @@ describe('pb-exercise-variant-detail-screen', () => {
     expect(subtitle?.textContent).toBe('Cable Row - Pronated Grip')
   })
 
+  // @verifies REQ-0850, REQ-0851
   it('renders metric-specific trend headlines without metric selector', () => {
     const el = document.createElement(
       pbExerciseVariantDetailScreenTag,
@@ -328,6 +334,7 @@ describe('pb-exercise-variant-detail-screen', () => {
     )
   })
 
+  // @verifies REQ-0850, REQ-0851
   it('renders both load and estimated 1RM trend headlines for load x reps variants', () => {
     const el = document.createElement(
       pbExerciseVariantDetailScreenTag,
@@ -410,6 +417,7 @@ describe('pb-exercise-variant-detail-screen', () => {
     expect(allStationsButton.disabled).toBe(true)
   })
 
+  // @verifies REQ-0852
   it('does not connect different stations in all-stations mode', () => {
     const el = document.createElement(
       pbExerciseVariantDetailScreenTag,
@@ -434,6 +442,7 @@ describe('pb-exercise-variant-detail-screen', () => {
     ).toHaveLength(2)
   })
 
+  // @verifies REQ-0853
   it('renders family-specific axis formatting across multiple metric charts', () => {
     const el = document.createElement(
       pbExerciseVariantDetailScreenTag,
@@ -463,6 +472,7 @@ describe('pb-exercise-variant-detail-screen', () => {
     ).toBe(true)
   })
 
+  // @verifies REQ-0848, REQ-0855, REQ-0856
   it('renders empty and low-data fallback copy across detail sections', () => {
     const el = document.createElement(
       pbExerciseVariantDetailScreenTag,
@@ -500,6 +510,7 @@ describe('pb-exercise-variant-detail-screen', () => {
     expect(el.querySelector('.exercise-variant-records-table')).toBeNull()
   })
 
+  // @verifies REQ-0851, REQ-0855
   it('shows per-mode strength fallback when primary mode has no primary-station points', () => {
     const el = document.createElement(
       pbExerciseVariantDetailScreenTag,
@@ -562,6 +573,7 @@ describe('pb-exercise-variant-detail-screen', () => {
     expect(el.querySelector('.exercise-variant-strength-svg')).not.toBeNull()
   })
 
+  // @verifies REQ-0856
   it('renders personal records rows with metric formatting and no dates', () => {
     const el = document.createElement(
       pbExerciseVariantDetailScreenTag,
@@ -589,6 +601,7 @@ describe('pb-exercise-variant-detail-screen', () => {
     expect(el.textContent ?? '').not.toContain('2001')
   })
 
+  // @verifies REQ-0857
   it('emits navigate-back-from-variant-detail action when back button is clicked', () => {
     const el = document.createElement(
       pbExerciseVariantDetailScreenTag,
@@ -610,5 +623,140 @@ describe('pb-exercise-variant-detail-screen', () => {
     expect(handler.mock.calls[0]?.[0].detail).toEqual({
       action: 'navigate-back-from-variant-detail',
     })
+  })
+
+  const scoredRow = (
+    tone: 'GREEN' | 'YELLOW' | 'RED',
+    scores: number[],
+  ): NonNullable<ExerciseVariantDetailScreenState['row']> => ({
+    variant_id: 'variant-scored',
+    exercise_name: 'Row',
+    variant_name: 'Row',
+    last_performed_at: '2026-04-17T10:45:00.000Z',
+    last_performed_days_ago: 2,
+    last_performed_first_set_display: '100 kg x 5 reps',
+    selected_station_average_score_30d: 1,
+    variant_session_count_30d: scores.length,
+    performance_status: 'AVAILABLE',
+    performance_tone: tone,
+    score_trend_30d: {
+      entries: scores.map((score, index) => ({
+        occurred_at: `2026-04-${String(index + 1).padStart(2, '0')}T10:45:00.000Z`,
+        score,
+      })),
+    },
+  })
+
+  const mountDetail = (
+    state: ExerciseVariantDetailScreenState,
+  ): HTMLElement & { state: ExerciseVariantDetailScreenState } => {
+    const el = document.createElement(
+      pbExerciseVariantDetailScreenTag,
+    ) as HTMLElement & {
+      state: ExerciseVariantDetailScreenState
+    }
+    document.body.append(el)
+    el.state = state
+    return el
+  }
+
+  // @verifies REQ-0845
+  it('derives exercise and variant titles from a combined variant name', () => {
+    const titles = (variantName: string): string[] => {
+      const el = mountDetail({
+        variantId: 'v',
+        row: null,
+        fallbackVariantName: variantName,
+      })
+      return [
+        '.exercise-variant-detail-header-title',
+        '.exercise-variant-detail-header-subtitle',
+      ].map((selector) => el.querySelector(selector)?.textContent ?? '')
+    }
+
+    expect(titles('Cable Row - Pronated Grip')).toEqual([
+      'Cable Row',
+      'Pronated Grip',
+    ])
+    expect(titles('Cable Row (Pronated Grip)')).toEqual([
+      'Cable Row',
+      'Pronated Grip',
+    ])
+    expect(titles('Plank')).toEqual(['Plank', 'Plank'])
+  })
+
+  // @verifies REQ-0847
+  it('rates the trend hero by performance tone only with three scored sessions', () => {
+    const hero = (row: ExerciseVariantDetailScreenState['row']): string =>
+      mountDetail({ variantId: 'v', row }).querySelector(
+        '.exercise-variant-trend-hero',
+      )?.className ?? ''
+
+    expect(hero(scoredRow('YELLOW', [1, 1, 1]))).toContain('--yellow')
+    expect(hero(scoredRow('RED', [0.9, 0.9, 0.9]))).toContain('--red')
+    expect(hero(scoredRow('GREEN', [1.1, 1.1]))).toContain('--gray')
+  })
+
+  // @verifies REQ-0849
+  it('colors score trend points by score band and clamps them to the axis', () => {
+    const el = mountDetail({
+      variantId: 'v',
+      row: scoredRow('GREEN', [0.5, 0.97, 1.5]),
+    })
+
+    const dots = Array.from(
+      el.querySelectorAll(
+        '.exercise-variant-score-trend-svg .progress-trend-dot',
+      ),
+    )
+    expect(
+      dots.map((dot) => dot.getAttribute('class')?.split('--')[1]),
+    ).toEqual(['red', 'yellow', 'green'])
+    expect(Number(dots[0]?.getAttribute('cy'))).toBeCloseTo(202, 5)
+    expect(Number(dots[2]?.getAttribute('cy'))).toBeCloseTo(14, 5)
+  })
+
+  // @verifies REQ-0854
+  it('plots only strength points from the last twelve months', () => {
+    const rowWith = (
+      occurredAt: string[],
+    ): ExerciseVariantDetailScreenState['row'] =>
+      ({
+        ...scoredRow('GREEN', [1, 1, 1]),
+        strength_progression_12m: {
+          metric_modes: [
+            {
+              id: 'load-top',
+              label: 'Top Set Load',
+              family: 'kg',
+              station_modes: ['primary', 'all'],
+              points: occurredAt.map((at, index) => ({
+                occurred_at: at,
+                value: 80 + index,
+                station_id: 'station-a',
+                station_label: 'Station A',
+                is_primary_station: true,
+              })),
+            },
+          ],
+        },
+      }) as ExerciseVariantDetailScreenState['row']
+
+    const onlyOld = mountDetail({
+      variantId: 'v',
+      row: rowWith(['2020-01-01T00:00:00.000Z']),
+    })
+    expect(onlyOld.textContent ?? '').toContain(
+      'Not enough strength data for this mode.',
+    )
+    expect(onlyOld.querySelector('.exercise-variant-strength-svg')).toBeNull()
+
+    const mixed = mountDetail({
+      variantId: 'v',
+      row: rowWith(['2020-01-01T00:00:00.000Z', '2026-04-01T10:00:00.000Z']),
+    })
+    expect(
+      mixed.querySelectorAll('.exercise-variant-strength-dot'),
+    ).toHaveLength(1)
   })
 })

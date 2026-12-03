@@ -43,6 +43,7 @@ describe('pb-configurator-load-profiles-screen', () => {
     errorMessage: null,
   })
 
+  // @verifies REQ-0905
   it('renders compact load profile cards with subdued metadata', () => {
     const el = document.createElement(
       pbConfiguratorLoadProfilesScreenTag,
@@ -73,6 +74,7 @@ describe('pb-configurator-load-profiles-screen', () => {
     expect(el.querySelector('[data-ui-action="navigate-workout"]')).toBeTruthy()
   })
 
+  // @verifies REQ-0906
   it('filters load profiles by name', () => {
     const el = document.createElement(
       pbConfiguratorLoadProfilesScreenTag,
@@ -93,6 +95,7 @@ describe('pb-configurator-load-profiles-screen', () => {
     expect(el.textContent ?? '').not.toContain('Charlie Inactive')
   })
 
+  // @verifies REQ-0911
   it('renders loading, error, and empty list states', () => {
     const el = document.createElement(
       pbConfiguratorLoadProfilesScreenTag,
@@ -117,6 +120,7 @@ describe('pb-configurator-load-profiles-screen', () => {
     expect(el.textContent ?? '').toContain('No load profiles available yet.')
   })
 
+  // @verifies REQ-0912, REQ-0913
   it('emits create and existing-detail actions from the list screen', () => {
     const el = document.createElement(
       pbConfiguratorLoadProfilesScreenTag,
@@ -209,5 +213,70 @@ describe('pb-configurator-load-profiles-screen', () => {
 
     expect(handler).toHaveBeenCalledTimes(1)
     expect(handler.mock.calls[0]?.[0].detail.action).toBe('navigate-workout')
+  })
+  // @verifies REQ-0903, REQ-0904
+  it('maps every row to its lifecycle status and subdues only inactive rows', () => {
+    const el = document.createElement(
+      pbConfiguratorLoadProfilesScreenTag,
+    ) as HTMLElement & {
+      state: ConfiguratorLoadProfilesScreenState
+    }
+    document.body.append(el)
+    el.state = createState()
+
+    expect(
+      [...el.querySelectorAll('pb-configurator-status')].map(
+        (status) => status.textContent,
+      ),
+    ).toEqual(['Draft', 'Active', 'Inactive'])
+    const subdued = (id: string): boolean | undefined =>
+      el
+        .querySelector(`[data-load-profile-id="${id}"]`)
+        ?.classList.contains('configurator-entity-row--inactive')
+    expect(subdued('profile-new')).toBe(false)
+    expect(subdued('profile-active')).toBe(false)
+    expect(subdued('profile-inactive')).toBe(true)
+  })
+
+  // @verifies REQ-0908
+  it('tells the user when no load profile matches the search', () => {
+    const el = document.createElement(
+      pbConfiguratorLoadProfilesScreenTag,
+    ) as HTMLElement & {
+      state: ConfiguratorLoadProfilesScreenState
+    }
+    document.body.append(el)
+    el.state = createState()
+
+    const searchInput = el.querySelector<HTMLInputElement>(
+      '[data-role="load-profile-search"]',
+    )!
+    searchInput.value = 'zzz'
+    searchInput.dispatchEvent(new Event('input', { bubbles: true }))
+
+    expect(el.textContent ?? '').toContain(
+      'No load profiles match your search.',
+    )
+    expect(el.querySelector('.configurator-entity-row')).toBeNull()
+  })
+
+  // @verifies REQ-0919
+  it('renders a markup-like load profile name as plain text', () => {
+    const el = document.createElement(
+      pbConfiguratorLoadProfilesScreenTag,
+    ) as HTMLElement & {
+      state: ConfiguratorLoadProfilesScreenState
+    }
+    document.body.append(el)
+    const [first] = createState().loadProfiles
+    el.state = {
+      ...createState(),
+      loadProfiles: [{ ...first!, name: '<img src=x onerror=alert(1)>' }],
+    }
+
+    expect(el.querySelector('.configurator-entity-row-name')?.textContent).toBe(
+      '<img src=x onerror=alert(1)>',
+    )
+    expect(el.querySelector('.configurator-entity-list img')).toBeNull()
   })
 })

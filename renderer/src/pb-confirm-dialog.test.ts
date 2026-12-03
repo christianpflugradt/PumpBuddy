@@ -3,6 +3,7 @@ import './pb-confirm-dialog'
 import type { ConfirmDialogState } from './pb-confirm-dialog'
 
 describe('pb-confirm-dialog', () => {
+  // @verifies REQ-0672, REQ-0674
   it('renders caller-supplied accessible content, actions, disabled state, and affirmative intent in light DOM', () => {
     const element = document.createElement(
       'pb-confirm-dialog',
@@ -45,6 +46,7 @@ describe('pb-confirm-dialog', () => {
     ).toBe(true)
   })
 
+  // @verifies REQ-0673
   it('renders caller-supplied destructive confirmation presentation', () => {
     const element = document.createElement(
       'pb-confirm-dialog',
@@ -73,6 +75,7 @@ describe('pb-confirm-dialog', () => {
     ).toBe(true)
   })
 
+  // @verifies REQ-0675, REQ-0676, REQ-0678
   it('focuses the safe dismiss action, contains Tab, dismisses on Escape, and returns focus to its invoker', () => {
     const invoker = document.createElement('button')
     invoker.textContent = 'Delete gym'
@@ -125,6 +128,7 @@ describe('pb-confirm-dialog', () => {
     expect(document.activeElement).toBe(invoker)
   })
 
+  // @verifies REQ-0677, REQ-0679
   it('does not dismiss a disabled confirmation with Escape or return focus to a removed invoker', () => {
     const invoker = document.createElement('button')
     document.body.append(invoker)
@@ -157,5 +161,59 @@ describe('pb-confirm-dialog', () => {
     invoker.remove()
     element.remove()
     expect(document.activeElement).not.toBe(invoker)
+  })
+
+  // @verifies REQ-0680
+  it('renders caller-supplied text as text, never as markup', () => {
+    const element = document.createElement(
+      'pb-confirm-dialog',
+    ) as HTMLElement & { state: ConfirmDialogState | null }
+    document.body.append(element)
+    element.state = {
+      accessibleName: 'Delete <b>gym</b>?',
+      message: '<i>Really</i> delete?',
+      dismissAction: 'dismiss',
+      dismissLabel: '<u>Cancel</u>',
+      confirmAction: 'confirm',
+      confirmLabel: 'Delete',
+    }
+
+    expect(element.querySelector('b, i, u')).toBeNull()
+    expect(element.querySelector('.confirm-dialog-message')?.textContent).toBe(
+      '<i>Really</i> delete?',
+    )
+  })
+
+  // @verifies REQ-0681
+  it('omits the backdrop when the caller disables it', () => {
+    const element = document.createElement(
+      'pb-confirm-dialog',
+    ) as HTMLElement & { state: ConfirmDialogState | null }
+    document.body.append(element)
+    const state: ConfirmDialogState = {
+      accessibleName: 'Leave?',
+      message: 'Leave this page?',
+      dismissAction: 'dismiss',
+      dismissLabel: 'Stay',
+      confirmAction: 'confirm',
+      confirmLabel: 'Leave',
+    }
+    element.state = state
+    expect(element.querySelector('.confirm-dialog-backdrop')).not.toBeNull()
+
+    element.state = { ...state, backdrop: false }
+    expect(element.querySelector('.confirm-dialog-backdrop')).toBeNull()
+    expect(element.querySelector('.confirm-dialog')).not.toBeNull()
+  })
+
+  // @verifies REQ-0682
+  it('renders nothing while the state is null', () => {
+    const element = document.createElement(
+      'pb-confirm-dialog',
+    ) as HTMLElement & { state: ConfirmDialogState | null }
+    document.body.append(element)
+    element.state = null
+
+    expect(element.innerHTML).toBe('')
   })
 })

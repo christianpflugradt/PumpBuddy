@@ -81,6 +81,7 @@ describe('workout-state (core utils)', () => {
     expect(state.trainingPlans).toEqual([])
   })
 
+  // @verifies REQ-0704
   it('canStartWorkout returns false when loading', () => {
     const state = createInitialStartScreenState()
     expect(canStartWorkout(state)).toBe(false)
@@ -96,6 +97,7 @@ describe('workout-state (core utils)', () => {
     expect(canStartWorkout(state)).toBe(true)
   })
 
+  // @verifies REQ-0703
   it('canStartWorkout allows free mode without selected gym', () => {
     const state = {
       ...createInitialStartScreenState(),
@@ -109,6 +111,7 @@ describe('workout-state (core utils)', () => {
     expect(canStartWorkout(state)).toBe(true)
   })
 
+  // @verifies REQ-0704
   it('canStartWorkout returns false while blocked-start modal is open', () => {
     const state = {
       ...createInitialStartScreenState(),
@@ -133,6 +136,7 @@ describe('workout-state (core utils)', () => {
     expect(canStartWorkout(state)).toBe(false)
   })
 
+  // @verifies REQ-0708
   it('buildBlockedStartModalState normalizes deterministic missing exercise order', () => {
     const modalState = buildBlockedStartModalState(
       {
@@ -188,6 +192,7 @@ describe('workout-state (core utils)', () => {
     expect(next).toEqual({ screen: 'completion' })
   })
 
+  // @verifies REQ-0701
   it('selects the training plan completed longest ago by default', () => {
     const selectedId = selectDefaultTrainingPlanId([
       {
@@ -213,6 +218,7 @@ describe('workout-state (core utils)', () => {
     expect(selectedId).toBe('plan-oldest')
   })
 
+  // @verifies REQ-0701
   it('keeps first option order when oldest completion timestamps tie', () => {
     const selectedId = selectDefaultTrainingPlanId([
       {
@@ -238,6 +244,7 @@ describe('workout-state (core utils)', () => {
     expect(selectedId).toBe('plan-first')
   })
 
+  // @verifies REQ-0702
   it('selects favorite gym as default when available', () => {
     const selectedGymId = selectDefaultGymId(
       [
@@ -250,6 +257,7 @@ describe('workout-state (core utils)', () => {
     expect(selectedGymId).toBe('gym-2')
   })
 
+  // @verifies REQ-0702
   it('falls back to first gym when favorite gym is missing', () => {
     const selectedGymId = selectDefaultGymId(
       [
@@ -274,6 +282,7 @@ describe('workout-state (core utils)', () => {
     expect(selectedGymId).toBe('gym-1')
   })
 
+  // @verifies REQ-0752
   it('buildWorkoutPlan keeps first fallback option when no completion history exists', () => {
     const plan = buildWorkoutPlan(
       { id: 'plan-1', name: 'Plan', exercise_count: 1 },
@@ -313,6 +322,7 @@ describe('workout-state (core utils)', () => {
     expect(plan.exercises[0]?.selectedStationId).toBe('station-a')
   })
 
+  // @verifies REQ-0715
   it('buildWorkoutPlan initializes SECS variants at zero seconds', () => {
     const plan = buildWorkoutPlan(
       { id: 'plan-1', name: 'Plan', exercise_count: 1 },
@@ -344,6 +354,7 @@ describe('workout-state (core utils)', () => {
     expect(plan.exercises[0]?.setTrackingMode).toBe('UNILATERAL')
   })
 
+  // @verifies REQ-0752
   it('buildWorkoutPlan selects the most recent fallback option by variant+station', () => {
     const plan = buildWorkoutPlan(
       { id: 'plan-1', name: 'Plan', exercise_count: 1 },
@@ -398,6 +409,7 @@ describe('workout-state (core utils)', () => {
     expect(plan.exercises[0]?.selectedStationId).toBe('station-cable-2')
   })
 
+  // @verifies REQ-0752
   it('buildWorkoutPlan keeps first-order tie break when fallback recency is equal', () => {
     const plan = buildWorkoutPlan(
       { id: 'plan-1', name: 'Plan', exercise_count: 1 },
@@ -439,6 +451,7 @@ describe('workout-state (core utils)', () => {
     expect(plan.exercises[0]?.selectedStationId).toBe('station-a')
   })
 
+  // @verifies REQ-0709
   it('rejects configured-gym plans when exercises are missing realizable exercise_variants', () => {
     expect(() =>
       buildWorkoutPlan(
@@ -463,6 +476,7 @@ describe('workout-state (core utils)', () => {
     ).toThrow(/workout start is blocked/iu)
   })
 
+  // @verifies REQ-0755
   it('does not switch fallback option after set completion', () => {
     const plan = baseWorkoutPlan()
     plan.exercises[0]!.completedSets = [{ setIndex: 1, reps: 8, loadValue: 25 }]
@@ -475,6 +489,7 @@ describe('workout-state (core utils)', () => {
     expect(next.exercises[0]?.completedSets).toHaveLength(1)
   })
 
+  // @verifies REQ-0732, REQ-0757
   it('applies selected option set_tracking_mode when switching fallback option', () => {
     const plan = buildWorkoutPlan(
       { id: 'plan-1', name: 'Plan', exercise_count: 1 },
@@ -537,6 +552,7 @@ describe('workout-state (core utils)', () => {
     expect(next.exercises[0]?.isFallbackOptionConfirmed).toBe(false)
   })
 
+  // @verifies REQ-0713
   it('detects unilateral left-only progress while the right side is pending', () => {
     const plan = baseWorkoutPlan()
     plan.exercises[0]!.setTrackingMode = 'UNILATERAL'
@@ -572,6 +588,7 @@ describe('workout-state (core utils)', () => {
     expect(hasPendingUnilateralRightSide(plan.exercises[0]!)).toBe(false)
   })
 
+  // @verifies REQ-0756
   it('withFallbackOptionSelectionReopened reopens a confirmed multi-option selection without clearing it', () => {
     const plan = baseWorkoutPlan()
     plan.exercises[0]!.fallbackOptions = [
@@ -612,6 +629,7 @@ describe('workout-state (core utils)', () => {
     expect(next.exercises[0]?.isSecsTimerRunning).toBe(false)
   })
 
+  // @verifies REQ-0755
   it('withFallbackOptionSelectionReopened keeps confirmed selection locked when sets remain', () => {
     const plan = baseWorkoutPlan()
     plan.exercises[0]!.fallbackOptions = [
@@ -652,6 +670,7 @@ describe('workout-state (core utils)', () => {
     ])
   })
 
+  // @verifies REQ-0749
   it('canReopenPreviousExercise is true when current exercise is untouched and previous has sets', () => {
     const plan: WorkoutPlan = {
       id: 'plan-1',
@@ -701,6 +720,7 @@ describe('workout-state (core utils)', () => {
     expect(canReopenPreviousExercise(plan, 1)).toBe(true)
   })
 
+  // @verifies REQ-0749
   it('canReopenPreviousExercise treats missing current skippedAt the same as null', () => {
     const plan: WorkoutPlan = {
       id: 'plan-1',
@@ -753,6 +773,7 @@ describe('workout-state (core utils)', () => {
     expect(canReopenPreviousExercise(plan, 1)).toBe(true)
   })
 
+  // @verifies REQ-0749
   it('canReopenPreviousExercise is true when current exercise is untouched and previous was skipped', () => {
     const plan: WorkoutPlan = {
       id: 'plan-1',
@@ -800,6 +821,7 @@ describe('workout-state (core utils)', () => {
     expect(canReopenPreviousExercise(plan, 1)).toBe(true)
   })
 
+  // @verifies REQ-0749
   it('canReopenPreviousExercise is false once the current exercise has recorded sets', () => {
     const plan: WorkoutPlan = {
       id: 'plan-1',
@@ -851,6 +873,7 @@ describe('workout-state (core utils)', () => {
     expect(canReopenPreviousExercise(plan, 1)).toBe(false)
   })
 
+  // @verifies REQ-0711
   it('hydrates SECS completed set history from repetition_value', () => {
     const plan = buildWorkoutPlan(
       { id: 'plan-1', name: 'Plan', exercise_count: 1 },
@@ -919,6 +942,7 @@ describe('workout-state (core utils)', () => {
     expect(applied.exercises[0]?.completedSets[0]?.reps).toBe(125)
   })
 
+  // @verifies REQ-0715
   it('initializes first-set SECS active input at zero while retaining prior suggestion', () => {
     const plan = buildWorkoutPlan(
       { id: 'plan-1', name: 'Plan', exercise_count: 1 },
@@ -1121,6 +1145,7 @@ describe('workout-state (core utils)', () => {
     ])
   })
 
+  // @verifies REQ-0712
   it('restores multi-option fallback confirmation when resumed exercise already has persisted sets', () => {
     const optionsResponse: TrainingPlanExerciseVariantsResponse = {
       training_plan_id: 'plan-1',
@@ -1204,6 +1229,7 @@ describe('workout-state (core utils)', () => {
     expect(hydrated.exercises[0]?.selectedStationId).toBe('station-left')
   })
 
+  // @verifies REQ-0719, REQ-0722
   it('normalizes active set inputs with stationless and rep bounds', () => {
     const plan = baseWorkoutPlan()
     const exercise = plan.exercises[0]!
@@ -1220,6 +1246,7 @@ describe('workout-state (core utils)', () => {
     expect(exercise.activeSetInput.reps).toBe('1')
   })
 
+  // @verifies REQ-0713
   it('buildWorkoutPlanFromFreeModeActiveWorkout infers unilateral side and counts persisted', () => {
     const response: ActiveWorkoutResponse = {
       workout: {
@@ -1410,5 +1437,202 @@ describe('workout-state (core utils)', () => {
     const next = setExerciseReadOnly(plan, 1, true)
     expect(next.exercises[1]?.isReadOnly).toBe(true)
     expect(next.exercises[0]?.isReadOnly).toBe(false)
+  })
+  // @verifies REQ-0701
+  it('follows the backend start_selection_rank for the default training plan', () => {
+    const selectedId = selectDefaultTrainingPlanId([
+      {
+        id: 'plan-old',
+        name: 'Old',
+        exercise_count: 5,
+        last_completed_at: '2026-01-04T10:00:00.000Z',
+        start_selection_rank: 2,
+      },
+      {
+        id: 'plan-ranked',
+        name: 'Ranked',
+        exercise_count: 5,
+        last_completed_at: '2026-03-20T10:00:00.000Z',
+        start_selection_rank: 1,
+      },
+    ])
+
+    expect(selectedId).toBe('plan-ranked')
+  })
+
+  // @verifies REQ-0701
+  it('treats a never completed training plan as the oldest', () => {
+    const selectedId = selectDefaultTrainingPlanId([
+      {
+        id: 'plan-done',
+        name: 'Done',
+        exercise_count: 5,
+        last_completed_at: '2026-01-04T10:00:00.000Z',
+      },
+      { id: 'plan-never', name: 'Never', exercise_count: 5 },
+    ])
+
+    expect(selectedId).toBe('plan-never')
+  })
+
+  // @verifies REQ-0752
+  it('follows the backend fallback_selection_rank for the default option', () => {
+    const plan = buildWorkoutPlan(
+      { id: 'plan-1', name: 'Plan', exercise_count: 1 },
+      {
+        training_plan_id: 'plan-1',
+        gym_id: 'gym-1',
+        exercise_variants: [
+          {
+            id: 'opt-recent',
+            training_plan_exercise_id: 'tpe-1',
+            exercise_name: 'Row',
+            exercise_position: 1,
+            variant_id: 'variant-a',
+            variant_name: 'Cable',
+            station_id: 'station-a',
+            station_name: 'Cable 1',
+            last_completed_at: '2026-04-01T10:00:00.000Z',
+            fallback_selection_rank: 2,
+          },
+          {
+            id: 'opt-ranked',
+            training_plan_exercise_id: 'tpe-1',
+            exercise_name: 'Row',
+            exercise_position: 1,
+            variant_id: 'variant-b',
+            variant_name: 'Machine',
+            station_id: 'station-b',
+            station_name: 'Machine 1',
+            last_completed_at: '2026-01-01T10:00:00.000Z',
+            fallback_selection_rank: 1,
+          },
+        ],
+      },
+    )
+
+    expect(plan.exercises[0]?.selectedTrainingPlanExerciseVariantId).toBe(
+      'opt-ranked',
+    )
+  })
+
+  // @verifies REQ-0754
+  it('confirms the only option of an exercise automatically', () => {
+    const plan = baseWorkoutPlan()
+
+    expect(plan.exercises[0]?.fallbackOptions).toHaveLength(1)
+    expect(plan.exercises[0]?.isFallbackOptionConfirmed).toBe(true)
+  })
+
+  // @verifies REQ-0703
+  it('canStartWorkout requires a plan, and a gym unless free mode is selected', () => {
+    const ready = {
+      ...createInitialStartScreenState(),
+      isLoading: false,
+      selectedTrainingPlanId: 'plan-1',
+      selectedGymId: 'gym-1',
+    }
+
+    expect(canStartWorkout(ready)).toBe(true)
+    expect(canStartWorkout({ ...ready, selectedTrainingPlanId: '' })).toBe(
+      false,
+    )
+    expect(canStartWorkout({ ...ready, selectedGymId: '' })).toBe(false)
+    expect(
+      canStartWorkout({
+        ...ready,
+        selectedGymId: '',
+        selectedWorkoutMode: 'free-mode',
+      }),
+    ).toBe(true)
+  })
+
+  // @verifies REQ-0704
+  it('canStartWorkout is false while starting or after a start error', () => {
+    const ready = {
+      ...createInitialStartScreenState(),
+      isLoading: false,
+      selectedTrainingPlanId: 'plan-1',
+      selectedGymId: 'gym-1',
+    }
+
+    expect(canStartWorkout({ ...ready, isStarting: true })).toBe(false)
+    expect(canStartWorkout({ ...ready, errorMessage: 'Unable to start' })).toBe(
+      false,
+    )
+  })
+
+  // @verifies REQ-0722
+  it('keeps the previous draft values when entered values are not whole numbers', () => {
+    const exercise = baseWorkoutPlan().exercises[0]!
+    exercise.activeSet.loadValue = 25
+    exercise.activeSet.reps = 8
+    exercise.activeSetInput = { loadValue: 'abc', reps: '-3' }
+
+    normalizeExerciseActiveSet(exercise, 'free-mode')
+
+    expect(exercise.activeSet.loadValue).toBe(25)
+    expect(exercise.activeSet.reps).toBe(8)
+    expect(exercise.activeSetInput.reps).toBe('8')
+  })
+
+  // @verifies REQ-0722
+  it('allows a timed draft of zero seconds while repetitions need at least one', () => {
+    const timed = baseWorkoutPlan().exercises[0]!
+    timed.repetitionKind = 'SECS'
+    timed.activeSetInput = { loadValue: '25', reps: '0' }
+    normalizeExerciseActiveSet(timed, 'free-mode')
+
+    const counted = baseWorkoutPlan().exercises[0]!
+    counted.activeSetInput = { loadValue: '25', reps: '0' }
+    normalizeExerciseActiveSet(counted, 'free-mode')
+
+    expect(timed.activeSet.reps).toBe(0)
+    expect(counted.activeSet.reps).toBe(1)
+  })
+
+  // @verifies REQ-0714
+  it('never restores a running timer from a backend response', () => {
+    const plan = baseWorkoutPlan()
+    plan.exercises[0]!.repetitionKind = 'SECS'
+    plan.exercises[0]!.isSecsTimerRunning = true
+
+    const hydrated = applyActiveWorkoutResponse(plan, {
+      workout: {
+        id: 'active-1',
+        training_plan_id: 'plan-1',
+        training_plan_name: 'Plan',
+        gym_id: 'gym-1',
+        gym_name: 'Gym',
+        started_at: '2026-04-03T09:00:00.000Z',
+        updated_at: '2026-04-03T09:05:00.000Z',
+        current_exercise_position: 1,
+        total_exercise_count: 1,
+        exercises: [
+          {
+            training_plan_exercise_id: 'tpe-1',
+            position: 1,
+            exercise_name: 'Row',
+            selected_training_plan_exercise_variant_id: 'opt-1',
+            selected_variant_id: 'variant-1',
+            selected_variant_name: 'Cable',
+            selected_station_id: 'station-1',
+            selected_station_name: 'Cable 1',
+            set_tracking_mode: 'BILATERAL',
+            skipped_at: null,
+            completed_sets: [],
+            suggested_set: {
+              set_index: 1,
+              set_side: 'BILATERAL',
+              load_value: 25,
+              repetition_kind: 'SECS',
+              repetition_value: 30,
+            },
+          },
+        ],
+      },
+    })
+
+    expect(hydrated.exercises[0]?.isSecsTimerRunning).toBe(false)
   })
 })

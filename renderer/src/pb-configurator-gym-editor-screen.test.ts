@@ -38,6 +38,7 @@ const createState = (
 describe('pb-configurator-gym-editor-screen', () => {
   beforeEach(() => registerPbConfiguratorGymEditorScreen())
 
+  // @verifies REQ-0934, REQ-0967
   it('reports meaningful create and reverted edit drafts to the shared exit guard', () => {
     const el = document.createElement(
       pbConfiguratorGymEditorScreenTag,
@@ -68,6 +69,7 @@ describe('pb-configurator-gym-editor-screen', () => {
     ])
   })
 
+  // @verifies REQ-0924
   it('creates a trimmed Draft Gym with its single name field', () => {
     const el = document.createElement(
       pbConfiguratorGymEditorScreenTag,
@@ -93,6 +95,7 @@ describe('pb-configurator-gym-editor-screen', () => {
     ).toEqual({ mode: 'create', gymId: null, request: { name: 'New Gym' } })
   })
 
+  // @verifies REQ-0921, REQ-0927
   it('shows client name feedback and keeps Draft-only deletion', () => {
     const el = document.createElement(
       pbConfiguratorGymEditorScreenTag,
@@ -108,6 +111,7 @@ describe('pb-configurator-gym-editor-screen', () => {
     expect(el.querySelector('[data-ui-action="delete-gym"]')).toBeNull()
   })
 
+  // @verifies REQ-0920, REQ-0923
   it('exposes its required name field and live validation through the shared contract', () => {
     const el = document.createElement(
       pbConfiguratorGymEditorScreenTag,
@@ -129,6 +133,7 @@ describe('pb-configurator-gym-editor-screen', () => {
     )
   })
 
+  // @verifies REQ-0929, REQ-0928
   it('confirms deletion only when a Draft Gym has Stations', () => {
     const el = document.createElement(
       pbConfiguratorGymEditorScreenTag,
@@ -164,6 +169,7 @@ describe('pb-configurator-gym-editor-screen', () => {
     })
   })
 
+  // @verifies REQ-0928
   it('deletes a Draft Gym without Stations immediately', () => {
     const el = document.createElement(
       pbConfiguratorGymEditorScreenTag,
@@ -181,6 +187,7 @@ describe('pb-configurator-gym-editor-screen', () => {
     })
   })
 
+  // @verifies REQ-0925
   it('keeps the editor open and presents request failures', () => {
     const el = document.createElement(
       pbConfiguratorGymEditorScreenTag,
@@ -208,6 +215,7 @@ describe('pb-configurator-gym-editor-screen', () => {
     expect(el.querySelector('[data-field="name"]')).toBeTruthy()
   })
 
+  // @verifies REQ-0931, REQ-0933
   it('requires confirmation before renaming active and inactive Gyms', () => {
     for (const status of ['active', 'inactive'] as const) {
       const el = document.createElement(
@@ -238,6 +246,7 @@ describe('pb-configurator-gym-editor-screen', () => {
     }
   })
 
+  // @verifies REQ-0934
   it('does not warn or save for a case-only historical name edit', () => {
     const el = document.createElement(
       pbConfiguratorGymEditorScreenTag,
@@ -254,6 +263,7 @@ describe('pb-configurator-gym-editor-screen', () => {
     expect(el.textContent).not.toContain('historical workouts')
   })
 
+  // @verifies REQ-0945
   it('renders compact Stations and emits contextual create and detail actions', () => {
     const el = document.createElement(
       pbConfiguratorGymEditorScreenTag,
@@ -328,5 +338,54 @@ describe('pb-configurator-gym-editor-screen', () => {
         ?.classList.contains('configurator-action-danger'),
     ).toBe(true)
     el.remove()
+  })
+  // @verifies REQ-0943
+  it('keeps unsaved input across a refresh of the same Gym and resets for another Gym', () => {
+    const el = document.createElement(
+      pbConfiguratorGymEditorScreenTag,
+    ) as HTMLElement & { state: ConfiguratorGymEditorScreenState }
+    document.body.append(el)
+    el.state = createState()
+    const input = el.querySelector<HTMLInputElement>('[data-field="name"]')!
+    input.value = 'Typed name'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+
+    el.state = createState()
+    expect(
+      el.querySelector<HTMLInputElement>('[data-field="name"]')!.value,
+    ).toBe('Typed name')
+
+    const other = createState()
+    el.state = {
+      ...other,
+      detail: { ...other.detail!, id: 'gym-2', name: 'Bravo' },
+    }
+    expect(
+      el.querySelector<HTMLInputElement>('[data-field="name"]')!.value,
+    ).toBe('Bravo')
+  })
+
+  // @verifies REQ-0944
+  it('replaces the form with a loading, error, or not-found message', () => {
+    const el = document.createElement(
+      pbConfiguratorGymEditorScreenTag,
+    ) as HTMLElement & { state: ConfiguratorGymEditorScreenState }
+    document.body.append(el)
+
+    el.state = { ...createState(), isLoading: true }
+    expect(el.querySelector('[role=status]')?.textContent).toBe(
+      'Loading gym detail...',
+    )
+    expect(el.querySelector('[data-field="name"]')).toBeNull()
+
+    el.state = { ...createState(), errorMessage: 'Unable to load the gym.' }
+    expect(el.querySelector('[role="alert"]')?.textContent).toBe(
+      'Unable to load the gym.',
+    )
+
+    el.state = { ...createState(), detail: null }
+    expect(el.querySelector('[role="alert"]')?.textContent).toBe(
+      'Unable to find that Gym right now.',
+    )
   })
 })

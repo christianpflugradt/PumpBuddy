@@ -92,6 +92,7 @@ describe('pb-training-plan-exercise-detail-screen', () => {
     registerPbTrainingPlanExerciseDetailScreen()
   })
 
+  // @verifies REQ-0891, REQ-0892, REQ-0893
   it('renders all variants and conditionally formats target cases', () => {
     const el = appendScreen(
       createState({
@@ -167,6 +168,7 @@ describe('pb-training-plan-exercise-detail-screen', () => {
     ).toBeNull()
   })
 
+  // @verifies REQ-0893, REQ-0894
   it('omits selected-gym availability and station rows in no-gym mode', () => {
     const el = appendScreen(
       createState({
@@ -214,6 +216,7 @@ describe('pb-training-plan-exercise-detail-screen', () => {
     expect(el.textContent ?? '').not.toContain('Available at')
   })
 
+  // @verifies REQ-0895, REQ-0896
   it('renders selected-gym availability, station rows, unavailable status, and actions', () => {
     const el = appendScreen(
       createState({
@@ -330,6 +333,7 @@ describe('pb-training-plan-exercise-detail-screen', () => {
     })
   })
 
+  // @verifies REQ-0897
   it('renders loading, error, and unavailable states', () => {
     expect(
       appendScreen(createState({ exercise: null, isLoading: true }))

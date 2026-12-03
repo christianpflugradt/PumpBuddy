@@ -93,6 +93,7 @@ describe('pb-gym-detail-screen', () => {
     },
   })
 
+  // @verifies REQ-0862, REQ-0863
   it('opens with Stations selected and lists stations alphabetically', () => {
     const el = document.createElement(pbGymDetailScreenTag) as HTMLElement & {
       state: GymDetailScreenState
@@ -123,6 +124,7 @@ describe('pb-gym-detail-screen', () => {
     ).toBeTruthy()
   })
 
+  // @verifies REQ-0862, REQ-0864
   it('emits sheet and station navigation actions', () => {
     const el = document.createElement(pbGymDetailScreenTag) as HTMLElement & {
       state: GymDetailScreenState
@@ -154,6 +156,7 @@ describe('pb-gym-detail-screen', () => {
     })
   })
 
+  // @verifies REQ-0866, REQ-0867
   it('renders exercise variants with station metadata and emits variant action', () => {
     const el = document.createElement(pbGymDetailScreenTag) as HTMLElement & {
       state: GymDetailScreenState
@@ -198,6 +201,7 @@ describe('pb-gym-detail-screen', () => {
     })
   })
 
+  // @verifies REQ-0868
   it('renders station chooser as a popup list and emits selection actions', () => {
     const el = document.createElement(pbGymDetailScreenTag) as HTMLElement & {
       state: GymDetailScreenState
@@ -244,6 +248,7 @@ describe('pb-gym-detail-screen', () => {
     })
   })
 
+  // @verifies REQ-0869
   it('dismisses the chooser on outside pointerdown when state is set before connection', () => {
     const el = document.createElement(pbGymDetailScreenTag) as HTMLElement & {
       state: GymDetailScreenState
@@ -273,6 +278,110 @@ describe('pb-gym-detail-screen', () => {
     expect(handler).toHaveBeenCalledTimes(1)
     expect(requireFixtureValue(handler.mock.calls[0])[0].detail).toEqual({
       action: 'dismiss-gym-station-chooser',
+    })
+  })
+
+  // @verifies REQ-0863
+  it('lists stations with load profile and suitable variant counts', () => {
+    const el = document.createElement(pbGymDetailScreenTag) as HTMLElement & {
+      state: GymDetailScreenState
+    }
+    document.body.append(el)
+    el.state = createState()
+
+    const meta = (stationId: string): string =>
+      el
+        .querySelector(
+          `[data-station-id="${stationId}"] .history-workout-row-meta`,
+        )
+        ?.textContent?.replace(/\s+/gu, ' ')
+        .trim() ?? ''
+    expect(meta('station-a')).toBe('Cable Stack · 1 variant')
+    expect(meta('station-b')).toBe('Barbell · 6 variants')
+  })
+
+  // @verifies REQ-0865
+  it('sorts exercise groups and their variants by name', () => {
+    const el = document.createElement(pbGymDetailScreenTag) as HTMLElement & {
+      state: GymDetailScreenState
+    }
+    document.body.append(el)
+    el.state = { ...createState(), activeSheet: 'exercises' }
+
+    expect(
+      Array.from(el.querySelectorAll('.workout-detail-exercise-name')).map(
+        (node) => node.textContent?.trim(),
+      ),
+    ).toEqual(['Pushup', 'Squat'])
+    expect(
+      Array.from(el.querySelectorAll('.gym-detail-variant-title')).map((node) =>
+        node.textContent?.trim(),
+      ),
+    ).toEqual(['Pushup', 'Back Squat', 'Front Squat'])
+  })
+
+  // @verifies REQ-0869
+  it('dismisses the chooser when Escape is pressed', () => {
+    const el = document.createElement(pbGymDetailScreenTag) as HTMLElement & {
+      state: GymDetailScreenState
+    }
+    document.body.append(el)
+    el.state = {
+      ...createState(),
+      activeSheet: 'exercises',
+      stationChooser: {
+        variantId: 'variant-multi',
+        exerciseName: 'Squat',
+        variantName: 'Back Squat',
+        stationOptions: [{ station_id: 'station-a', station_name: 'A Cable' }],
+      },
+    }
+
+    const handler = vi.fn()
+    el.addEventListener('pb-ui-action', handler)
+    el.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    )
+
+    expect(handler).toHaveBeenCalledTimes(1)
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail).toEqual({
+      action: 'dismiss-gym-station-chooser',
+    })
+  })
+
+  // @verifies REQ-0870, REQ-0871
+  it('renders loading, error and empty states and emits back navigation', () => {
+    const el = document.createElement(pbGymDetailScreenTag) as HTMLElement & {
+      state: GymDetailScreenState
+    }
+    document.body.append(el)
+    const state = createState()
+
+    el.state = { ...state, detail: null, isLoading: true }
+    expect(el.textContent ?? '').toContain('Loading gym detail...')
+
+    el.state = { ...state, detail: null, errorMessage: 'Unable to load gym.' }
+    expect(el.textContent ?? '').toContain('Unable to load gym.')
+
+    el.state = { ...state, detail: { ...state.detail!, stations: [] } }
+    expect(el.textContent ?? '').toContain('No stations available yet.')
+
+    el.state = {
+      ...state,
+      activeSheet: 'exercises',
+      detail: { ...state.detail!, exercise_groups: [] },
+    }
+    expect(el.textContent ?? '').toContain('No exercises available yet.')
+
+    const handler = vi.fn()
+    el.addEventListener('pb-ui-action', handler)
+    const back = el.querySelector(
+      '[data-ui-action="navigate-gyms"]',
+    ) as HTMLButtonElement
+    expect(back.getAttribute('aria-label')).toBe('Back to gyms')
+    back.click()
+    expect(requireFixtureValue(handler.mock.calls[0])[0].detail).toEqual({
+      action: 'navigate-gyms',
     })
   })
 })

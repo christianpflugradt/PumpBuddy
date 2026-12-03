@@ -57,6 +57,7 @@ const createState = (
 
 describe('pb-configurator-station-editor-screen', () => {
   beforeEach(() => registerPbConfiguratorStationEditorScreen())
+  // @verifies REQ-0934, REQ-0967
   it('reports reverted fields and staged compatibility selections to the shared exit guard', () => {
     const el = document.createElement(
       pbConfiguratorStationEditorScreenTag,
@@ -114,6 +115,7 @@ describe('pb-configurator-station-editor-screen', () => {
     ])
   })
 
+  // @verifies REQ-0924, REQ-0955
   it('creates a trimmed Draft Station with an assignable active or new Load Profile', () => {
     const el = document.createElement(
       pbConfiguratorStationEditorScreenTag,
@@ -157,6 +159,7 @@ describe('pb-configurator-station-editor-screen', () => {
     })
   })
 
+  // @verifies REQ-0920, REQ-0925
   it('shows client validation and server failures without leaving the editor', () => {
     const el = document.createElement(
       pbConfiguratorStationEditorScreenTag,
@@ -192,6 +195,7 @@ describe('pb-configurator-station-editor-screen', () => {
     expect(el.querySelector('[data-field="name"]')).toBeTruthy()
   })
 
+  // @verifies REQ-0923
   it('exposes stable required field semantics and only links visible validation errors', () => {
     const el = document.createElement(
       pbConfiguratorStationEditorScreenTag,
@@ -222,6 +226,7 @@ describe('pb-configurator-station-editor-screen', () => {
     el.remove()
   })
 
+  // @verifies REQ-0926, REQ-0957
   it('preserves the contract while controls are disabled and historical fields are read-only', () => {
     const el = document.createElement(
       pbConfiguratorStationEditorScreenTag,
@@ -252,6 +257,7 @@ describe('pb-configurator-station-editor-screen', () => {
     el.remove()
   })
 
+  // @verifies REQ-0927, REQ-0931, REQ-0933, REQ-0957
   it('limits active and inactive Stations to rename after a historical warning', () => {
     for (const status of ['active', 'inactive'] as const) {
       const el = document.createElement(
@@ -297,6 +303,7 @@ describe('pb-configurator-station-editor-screen', () => {
     }
   })
 
+  // @verifies REQ-0927, REQ-0928
   it('offers hard deletion only for a Draft Station', () => {
     const el = document.createElement(
       pbConfiguratorStationEditorScreenTag,
@@ -317,6 +324,7 @@ describe('pb-configurator-station-editor-screen', () => {
     ).toEqual({ gymId: 'gym-1', stationId: 'station-1' })
   })
 
+  // @verifies REQ-0955
   it('searches a scrollable picker and never offers inactive profiles for a draft reassignment', () => {
     const el = document.createElement(
       pbConfiguratorStationEditorScreenTag,
@@ -342,6 +350,7 @@ describe('pb-configurator-station-editor-screen', () => {
     expect(el.textContent).not.toContain('Retired Stack')
   })
 
+  // @verifies REQ-0956
   it('requires a replacement when a draft Station retains an inactive Load Profile', () => {
     const el = document.createElement(
       pbConfiguratorStationEditorScreenTag,
@@ -371,6 +380,7 @@ describe('pb-configurator-station-editor-screen', () => {
     ).toBe(true)
   })
 
+  // @verifies REQ-0958
   it('renders every backend-enabled compatible Exercise Variant with its Exercise context', () => {
     const el = document.createElement(
       pbConfiguratorStationEditorScreenTag,
@@ -411,6 +421,7 @@ describe('pb-configurator-station-editor-screen', () => {
     expect(el.textContent).toContain('Cable')
   })
 
+  // @verifies REQ-0958
   it('renders an explicit empty compatibility state and opens the picker', () => {
     const el = document.createElement(
       pbConfiguratorStationEditorScreenTag,
@@ -440,6 +451,7 @@ describe('pb-configurator-station-editor-screen', () => {
     expect(el.textContent).toContain('0 selected')
   })
 
+  // @verifies REQ-0950, REQ-0951, REQ-0954
   it('filters eligible variants and stages multi-selection without persisting toggles', () => {
     const el = document.createElement(
       pbConfiguratorStationEditorScreenTag,
@@ -531,6 +543,7 @@ describe('pb-configurator-station-editor-screen', () => {
     ).toBeTruthy()
   })
 
+  // @verifies REQ-0950
   it('saves one completed selection and discards staged changes on Cancel or Escape', () => {
     const el = document.createElement(
       pbConfiguratorStationEditorScreenTag,
@@ -645,6 +658,7 @@ describe('pb-configurator-station-editor-screen', () => {
     expect(el.querySelector('[role="dialog"]')).toBeNull()
   })
 
+  // @verifies REQ-0952
   it('retains staged selection after a compatibility save failure', () => {
     const el = document.createElement(
       pbConfiguratorStationEditorScreenTag,
@@ -700,6 +714,7 @@ describe('pb-configurator-station-editor-screen', () => {
     ).toBe('true')
   })
 
+  // @verifies REQ-0954, REQ-0960
   it('keeps focus contained after a filtered compatibility toggle and failed save', () => {
     const el = document.createElement(
       pbConfiguratorStationEditorScreenTag,
@@ -876,6 +891,7 @@ describe('pb-configurator-station-editor-screen', () => {
     },
   )
 
+  // @verifies REQ-0958
   it('keeps the summary failure-safe while compatibility data is loading or unavailable', () => {
     const el = document.createElement(
       pbConfiguratorStationEditorScreenTag,
@@ -898,6 +914,7 @@ describe('pb-configurator-station-editor-screen', () => {
     ).toBeNull()
   })
 
+  // @verifies REQ-0959, REQ-0960, REQ-0961
   it('gives the Load Profile picker focus, traps Tab, and restores its trigger after Escape', () => {
     const el = document.createElement(
       pbConfiguratorStationEditorScreenTag,

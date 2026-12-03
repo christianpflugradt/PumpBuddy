@@ -7,6 +7,7 @@ describe('pb-about-screen', () => {
     registerPbAboutScreen()
   })
 
+  // @verifies REQ-0669, REQ-0671
   it('renders about shell content', () => {
     const el = document.createElement(pbAboutScreenTag) as HTMLElement & {
       state: {
@@ -57,6 +58,7 @@ describe('pb-about-screen', () => {
     expect(mailtoLink?.textContent).toBe('dev@pflugradts.de')
   })
 
+  // @verifies REQ-0640
   it('toggles side menu from burger button', () => {
     const el = document.createElement(pbAboutScreenTag)
     document.body.append(el)
@@ -73,6 +75,7 @@ describe('pb-about-screen', () => {
     expect(menuShell.classList.contains('is-open')).toBe(true)
   })
 
+  // @verifies REQ-0640
   it('emits navigation and logout actions from side menu', () => {
     const el = document.createElement(pbAboutScreenTag)
     document.body.append(el)
@@ -150,6 +153,27 @@ describe('pb-about-screen', () => {
     )
     expect(requireFixtureValue(handler.mock.calls[6])[0].detail.action).toBe(
       'logout',
+    )
+  })
+
+  // @verifies REQ-0670
+  it('shows a loading notice without metadata and the error message when loading failed', () => {
+    const el = document.createElement(pbAboutScreenTag) as HTMLElement & {
+      state: { metadata: null; errorMessage: string | null }
+    }
+    document.body.append(el)
+
+    el.state = { metadata: null, errorMessage: null }
+    expect(el.querySelector('.about-meta-status')?.textContent).toContain(
+      'Loading build metadata...',
+    )
+
+    el.state = {
+      metadata: null,
+      errorMessage: 'Unable to load build metadata.',
+    }
+    expect(el.querySelector('.about-meta-status')?.textContent).toContain(
+      'Unable to load build metadata.',
     )
   })
 })

@@ -31,6 +31,7 @@ const buildPerSidePlan = (): WorkoutPlan => ({
 })
 
 describe('per-side workout state', () => {
+  // @verifies REQ-0716, REQ-0721
   it('hydrates per-side active suggestions as per-side input while keeping completed totals canonical', () => {
     const plan = buildPerSidePlan()
     const response: ActiveWorkoutResponse = {
@@ -92,6 +93,7 @@ describe('per-side workout state', () => {
     })
   })
 
+  // @verifies REQ-0718
   it('steps configured-gym loads on per-side profile values', () => {
     expect(
       stepWithinProfileLoadsForInputMode(

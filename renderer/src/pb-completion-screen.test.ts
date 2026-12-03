@@ -128,6 +128,7 @@ describe('pb-completion-screen', () => {
     ).toBeNull()
   })
 
+  // @verifies REQ-0761
   it('renders gray no-data progress indicator by default', () => {
     const el = document.createElement(pbCompletionScreenTag) as HTMLElement & {
       state: CompletionScreenState
@@ -148,6 +149,7 @@ describe('pb-completion-screen', () => {
     )
   })
 
+  // @verifies REQ-0761
   it('renders neutral lower progress feedback when workout progress is below 0.95', () => {
     const el = document.createElement(pbCompletionScreenTag) as HTMLElement & {
       state: CompletionScreenState
@@ -168,6 +170,7 @@ describe('pb-completion-screen', () => {
     expect(completionProgressMessages.lower).toContain(message)
   })
 
+  // @verifies REQ-0761
   it('renders positive stable progress feedback when workout progress is between 0.95 and 1.03', () => {
     const el = document.createElement(pbCompletionScreenTag) as HTMLElement & {
       state: CompletionScreenState
@@ -188,6 +191,7 @@ describe('pb-completion-screen', () => {
     expect(completionProgressMessages.stable).toContain(message)
   })
 
+  // @verifies REQ-0761
   it('renders celebratory higher progress feedback when workout progress is above 1.03', () => {
     const el = document.createElement(pbCompletionScreenTag) as HTMLElement & {
       state: CompletionScreenState
@@ -208,6 +212,7 @@ describe('pb-completion-screen', () => {
     expect(completionProgressMessages.higher).toContain(message)
   })
 
+  // @verifies REQ-0762
   it.each([
     ['lower', 0, 0],
     ['stable', 0.5, 4],
@@ -234,6 +239,7 @@ describe('pb-completion-screen', () => {
     },
   )
 
+  // @verifies REQ-0763
   it('renders actual workout duration in minutes', () => {
     const el = document.createElement(pbCompletionScreenTag) as HTMLElement & {
       state: CompletionScreenState
@@ -250,6 +256,7 @@ describe('pb-completion-screen', () => {
     expect(text).toContain('42 min')
   })
 
+  // @verifies REQ-0763
   it('renders shorter-than-usual duration line when deviation is at least 5 minutes', () => {
     const el = document.createElement(pbCompletionScreenTag) as HTMLElement & {
       state: CompletionScreenState
@@ -266,6 +273,7 @@ describe('pb-completion-screen', () => {
     expect(text).toContain('8 min shorter than usual')
   })
 
+  // @verifies REQ-0763
   it('hides duration delta line when deviation is less than 5 minutes', () => {
     const el = document.createElement(pbCompletionScreenTag) as HTMLElement & {
       state: CompletionScreenState
@@ -314,6 +322,7 @@ describe('pb-completion-screen', () => {
     )
   })
 
+  // @verifies REQ-0766
   it('preserves return-to-start action control', () => {
     const el = document.createElement(pbCompletionScreenTag) as HTMLElement & {
       state: CompletionScreenState
@@ -327,6 +336,7 @@ describe('pb-completion-screen', () => {
     expect(button?.textContent).toContain('Return to Start')
   })
 
+  // @verifies REQ-0764
   it('excludes SECS exercise sets from total reps stat', () => {
     const el = document.createElement(pbCompletionScreenTag) as HTMLElement & {
       state: CompletionScreenState
@@ -360,6 +370,7 @@ describe('pb-completion-screen', () => {
     expect(repsStat).toBe('10')
   })
 
+  // @verifies REQ-0764
   it('counts only complete unilateral left+right pairs in sets stat', () => {
     const el = document.createElement(pbCompletionScreenTag) as HTMLElement & {
       state: CompletionScreenState
@@ -381,6 +392,7 @@ describe('pb-completion-screen', () => {
     expect(setsStat).toBe('1')
   })
 
+  // @verifies REQ-0765
   it('computes kg moved with reps, unilateral averaging, and secs-as-one-rep', () => {
     const el = document.createElement(pbCompletionScreenTag) as HTMLElement & {
       state: CompletionScreenState
@@ -419,6 +431,7 @@ describe('pb-completion-screen', () => {
     expect(kgMovedStat).toBe('250')
   })
 
+  // @verifies REQ-0766
   it('emits return action when clicking nested element inside button', () => {
     const el = document.createElement(pbCompletionScreenTag) as HTMLElement & {
       state: CompletionScreenState

@@ -36,6 +36,7 @@ const state = (
 
 describe('pb-configurator-exercise-variant-editor-screen', () => {
   beforeEach(() => registerPbConfiguratorExerciseVariantEditorScreen())
+  // @verifies REQ-0967
   it('reports semantic field and staged compatibility changes to the shared exit guard', () => {
     const el = document.createElement(
       pbConfiguratorExerciseVariantEditorScreenTag,
@@ -102,6 +103,7 @@ describe('pb-configurator-exercise-variant-editor-screen', () => {
       { source: 'configurator-exercise-variant-detail', isDirty: false },
     ])
   })
+  // @verifies REQ-0901
   it.each(['new', 'active', 'inactive'] as const)(
     'renders the %s lifecycle label in metadata',
     (status) => {
@@ -119,6 +121,7 @@ describe('pb-configurator-exercise-variant-editor-screen', () => {
       )
     },
   )
+  // @verifies REQ-0927, REQ-0928, REQ-0948
   it('emits parent-scoped draft save and delete actions', () => {
     const el = document.createElement(
       pbConfiguratorExerciseVariantEditorScreenTag,
@@ -161,6 +164,7 @@ describe('pb-configurator-exercise-variant-editor-screen', () => {
       variantId: 'variant-1',
     })
   })
+  // @verifies REQ-0963
   it('retains focus while typing a variant name', () => {
     const el = document.createElement(
       pbConfiguratorExerciseVariantEditorScreenTag,
@@ -181,6 +185,7 @@ describe('pb-configurator-exercise-variant-editor-screen', () => {
     expect(document.activeElement).toBe(input)
     expect(input.value).toBe('Ca')
   })
+  // @verifies REQ-0947
   it('uses named fieldsets with individually labelled draft options and preserves their changes', () => {
     const el = document.createElement(
       pbConfiguratorExerciseVariantEditorScreenTag,
@@ -249,6 +254,7 @@ describe('pb-configurator-exercise-variant-editor-screen', () => {
       )?.checked,
     ).toBe(true)
   })
+  // @verifies REQ-0920, REQ-0923
   it('provides stable required and optional field semantics', () => {
     const el = document.createElement(
       pbConfiguratorExerciseVariantEditorScreenTag,
@@ -286,6 +292,7 @@ describe('pb-configurator-exercise-variant-editor-screen', () => {
     ).toBe('Name is required.')
     el.remove()
   })
+  // @verifies REQ-0927, REQ-0931, REQ-0932, REQ-0933, REQ-0947
   it.each(['active', 'inactive'] as const)(
     'requires confirmation before saving a renamed %s variant',
     (status) => {
@@ -348,6 +355,7 @@ describe('pb-configurator-exercise-variant-editor-screen', () => {
       ).toEqual({ name: 'Neutral' })
     },
   )
+  // @verifies REQ-0949
   it('renders compact gym-grouped Station rows only for station-required variants', () => {
     const el = document.createElement(
       pbConfiguratorExerciseVariantEditorScreenTag,
@@ -401,6 +409,7 @@ describe('pb-configurator-exercise-variant-editor-screen', () => {
     }
     expect(el.textContent).not.toContain('Compatible Stations')
   })
+  // @verifies REQ-0950, REQ-0951, REQ-0954
   it('filters by Station or Gym and persists only the saved staged selection', () => {
     const el = document.createElement(
       pbConfiguratorExerciseVariantEditorScreenTag,
@@ -545,6 +554,7 @@ describe('pb-configurator-exercise-variant-editor-screen', () => {
     ).toBe('station-2')
   })
 
+  // @verifies REQ-0959, REQ-0961
   it('labels, focuses, and safely dismisses the compatible Stations dialog', () => {
     const el = document.createElement(
       pbConfiguratorExerciseVariantEditorScreenTag,
@@ -573,6 +583,7 @@ describe('pb-configurator-exercise-variant-editor-screen', () => {
     )
   })
 
+  // @verifies REQ-0960, REQ-0961, REQ-0954
   it('keeps focus contained after a filtered compatibility toggle and failed save', () => {
     const el = document.createElement(
       pbConfiguratorExerciseVariantEditorScreenTag,
@@ -663,6 +674,7 @@ describe('pb-configurator-exercise-variant-editor-screen', () => {
     )
   })
 
+  // @verifies REQ-0952, REQ-0953
   it.each([true, false])(
     'keeps the compatible Stations picker pending through every dismissal path until a deferred save resolves (%s)',
     (ok) => {

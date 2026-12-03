@@ -35,6 +35,7 @@ const createState = (): ConfiguratorExercisesScreenState => ({
 describe('pb-configurator-exercises-screen', () => {
   beforeEach(() => registerPbConfiguratorExercisesScreen())
 
+  // @verifies REQ-0903, REQ-0904, REQ-0906, REQ-0909
   it('renders searchable lifecycle-aware exercise cards', () => {
     const el = document.createElement(
       pbConfiguratorExercisesScreenTag,
@@ -60,6 +61,7 @@ describe('pb-configurator-exercises-screen', () => {
     expect(el.textContent).not.toContain('Alpha Draft')
   })
 
+  // @verifies REQ-0911
   it('renders loading, error, empty, and no-search-result states', () => {
     const el = document.createElement(
       pbConfiguratorExercisesScreenTag,
@@ -77,6 +79,7 @@ describe('pb-configurator-exercises-screen', () => {
     expect(el.textContent).toContain('No exercises available yet.')
   })
 
+  // @verifies REQ-0912, REQ-0913
   it('emits create, detail, and back actions without a Variant destination', () => {
     const el = document.createElement(
       pbConfiguratorExercisesScreenTag,
@@ -119,5 +122,22 @@ describe('pb-configurator-exercises-screen', () => {
       },
       { action: 'navigate-back-from-configurator-exercise-detail' },
     ])
+  })
+  // @verifies REQ-0908
+  it('tells the user when no exercise matches the search', () => {
+    const el = document.createElement(
+      pbConfiguratorExercisesScreenTag,
+    ) as HTMLElement & { state: ConfiguratorExercisesScreenState }
+    document.body.append(el)
+    el.state = createState()
+
+    const search = el.querySelector<HTMLInputElement>(
+      '[data-role="exercise-search"]',
+    )!
+    search.value = 'zzz'
+    search.dispatchEvent(new Event('input', { bubbles: true }))
+
+    expect(el.textContent).toContain('No exercises match your search.')
+    expect(el.querySelector('.configurator-entity-row')).toBeNull()
   })
 })

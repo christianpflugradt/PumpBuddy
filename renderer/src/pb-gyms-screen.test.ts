@@ -37,6 +37,7 @@ describe('pb-gyms-screen', () => {
     errorMessage: null,
   })
 
+  // @verifies REQ-0858, REQ-0861
   it('renders gym rows with name, last visit, station count, and chevron', () => {
     const el = document.createElement(pbGymsScreenTag) as HTMLElement & {
       state: GymsScreenState
@@ -56,6 +57,7 @@ describe('pb-gyms-screen', () => {
     expect(secondRow?.textContent ?? '').toContain('Never visited · 1 station')
   })
 
+  // @verifies REQ-0859
   it('renders loading, error, and empty states', () => {
     const el = document.createElement(pbGymsScreenTag) as HTMLElement & {
       state: GymsScreenState
@@ -76,6 +78,7 @@ describe('pb-gyms-screen', () => {
     expect(el.textContent ?? '').toContain('No gyms available yet.')
   })
 
+  // @verifies REQ-0860
   it('emits open-gym-detail with selected gym id when a row is clicked', () => {
     const el = document.createElement(pbGymsScreenTag) as HTMLElement & {
       state: GymsScreenState

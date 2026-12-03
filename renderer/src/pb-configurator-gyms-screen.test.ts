@@ -20,6 +20,7 @@ describe('pb-configurator-gyms-screen', () => {
     errorMessage: null,
   })
 
+  // @verifies REQ-0903, REQ-0904
   it('renders only name and mapped lifecycle status, with inactive rows subdued', () => {
     const el = document.createElement(
       pbConfiguratorGymsScreenTag,
@@ -42,6 +43,7 @@ describe('pb-configurator-gyms-screen', () => {
     )
   })
 
+  // @verifies REQ-0911
   it('renders loading, error, and empty states', () => {
     const el = document.createElement(
       pbConfiguratorGymsScreenTag,
@@ -59,6 +61,7 @@ describe('pb-configurator-gyms-screen', () => {
     expect(el.textContent).toContain('No gyms available yet.')
   })
 
+  // @verifies REQ-0912, REQ-0913
   it('emits create, existing-detail, and back actions', () => {
     const el = document.createElement(
       pbConfiguratorGymsScreenTag,

@@ -82,6 +82,7 @@ describe('pb-workout-detail-screen', () => {
     },
   })
 
+  // @verifies REQ-0810, REQ-0811
   it('renders hero metadata and stat tiles', () => {
     const el = document.createElement(
       pbWorkoutDetailScreenTag,
@@ -108,6 +109,7 @@ describe('pb-workout-detail-screen', () => {
     expect(statValues).toEqual(['8', '3', '15', '1,200 kg'])
   })
 
+  // @verifies REQ-0820
   it('uses a progress-specific back label when the detail screen returns to progress', () => {
     const el = document.createElement(
       pbWorkoutDetailScreenTag,
@@ -127,6 +129,7 @@ describe('pb-workout-detail-screen', () => {
     ).toBe('Back to progress')
   })
 
+  // @verifies REQ-0814, REQ-0815, REQ-0816, REQ-0817, REQ-0818
   it('renders exercise sections in payload order with deterministic mixed-format set lines', () => {
     const el = document.createElement(
       pbWorkoutDetailScreenTag,
@@ -256,6 +259,7 @@ describe('pb-workout-detail-screen', () => {
     ])
   })
 
+  // @verifies REQ-0810
   it('renders stable fallbacks when metadata values are nullable or missing', () => {
     const el = document.createElement(
       pbWorkoutDetailScreenTag,
@@ -288,6 +292,7 @@ describe('pb-workout-detail-screen', () => {
     expect(el.textContent ?? '').toContain('Unknown gym')
   })
 
+  // @verifies REQ-0812
   it('counts only complete unilateral pairs for sets stat', () => {
     const el = document.createElement(
       pbWorkoutDetailScreenTag,
@@ -346,6 +351,7 @@ describe('pb-workout-detail-screen', () => {
     expect(statValues[1]).toBe('1')
   })
 
+  // @verifies REQ-0813
   it('computes volume with reps, unilateral averaging, and secs-as-one-rep', () => {
     const el = document.createElement(
       pbWorkoutDetailScreenTag,
@@ -436,6 +442,7 @@ describe('pb-workout-detail-screen', () => {
     expect(statValues[3]).toBe('486 kg')
   })
 
+  // @verifies REQ-0820
   it('emits back navigation action from top-left button', () => {
     const el = document.createElement(
       pbWorkoutDetailScreenTag,
@@ -463,6 +470,7 @@ describe('pb-workout-detail-screen', () => {
     )
   })
 
+  // @verifies REQ-0818
   it('emits exercise-detail action when clicking an interactive variant row in workout detail context', () => {
     const el = document.createElement(
       pbWorkoutDetailScreenTag,
@@ -491,6 +499,7 @@ describe('pb-workout-detail-screen', () => {
     )
   })
 
+  // @verifies REQ-0818
   it('renders non-interactive subtitles when workout-detail navigation guard is disabled', () => {
     const el = document.createElement(
       pbWorkoutDetailScreenTag,
@@ -509,5 +518,62 @@ describe('pb-workout-detail-screen', () => {
     expect(
       el.querySelectorAll('.workout-detail-exercise-subtitle-link-icon'),
     ).toHaveLength(0)
+  })
+
+  // @verifies REQ-0819
+  it('renders empty messages when a workout has no exercises or an exercise has no sets', () => {
+    const el = document.createElement(
+      pbWorkoutDetailScreenTag,
+    ) as HTMLElement & {
+      state: WorkoutDetailScreenState
+    }
+    document.body.append(el)
+
+    const state = createState()
+    const detail = requireFixtureValue(state.detail)
+    el.state = { ...state, detail: { ...detail, exercises: [] } }
+    expect(el.textContent ?? '').toContain('No exercise details available.')
+
+    el.state = {
+      ...state,
+      detail: {
+        ...detail,
+        exercises: [
+          {
+            training_plan_exercise_id: 'tpe-empty',
+            exercise_position: 1,
+            exercise_name: 'Plank',
+            variant_name: 'Bodyweight',
+            station_name: 'Mat',
+            set_tracking_mode: 'BILATERAL',
+            repetition_kind: 'SECS',
+            sets: [],
+          },
+        ],
+      },
+    }
+    expect(el.textContent ?? '').toContain('No completed sets recorded.')
+  })
+
+  // @verifies REQ-0819
+  it('renders loading and error statuses for the workout detail', () => {
+    const el = document.createElement(
+      pbWorkoutDetailScreenTag,
+    ) as HTMLElement & {
+      state: WorkoutDetailScreenState
+    }
+    document.body.append(el)
+
+    el.state = { ...createState(), detail: null, isLoading: true }
+    expect(el.textContent ?? '').toContain('Loading workout detail...')
+
+    el.state = {
+      ...createState(),
+      detail: null,
+      errorMessage: 'Unable to load workout detail right now.',
+    }
+    expect(el.textContent ?? '').toContain(
+      'Unable to load workout detail right now.',
+    )
   })
 })

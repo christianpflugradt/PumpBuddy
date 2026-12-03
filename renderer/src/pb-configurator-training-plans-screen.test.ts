@@ -62,6 +62,7 @@ const createState = (): ConfiguratorTrainingPlansScreenState => ({
 
 describe('pb-configurator-training-plans-screen', () => {
   registerPbConfiguratorTrainingPlansScreen()
+  // @verifies REQ-0963
   it('keeps the active input and caret while typing the name and both picker searches', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlansScreenTag,
@@ -126,6 +127,7 @@ describe('pb-configurator-training-plans-screen', () => {
     )
     el.remove()
   })
+  // @verifies REQ-0967, REQ-0968
   it('reports only meaningful creation fields as a discardable draft', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlansScreenTag,
@@ -192,6 +194,7 @@ describe('pb-configurator-training-plans-screen', () => {
     ])
     el.remove()
   })
+  // @verifies REQ-0923, REQ-0969
   it('marks required creation fields invalid only when their matching error is shown', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlansScreenTag,
@@ -227,6 +230,7 @@ describe('pb-configurator-training-plans-screen', () => {
     ).toBe('Plan name is required.')
     el.remove()
   })
+  // @verifies REQ-0910, REQ-0913
   it('lists current plans and opens one', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlansScreenTag,
@@ -258,6 +262,7 @@ describe('pb-configurator-training-plans-screen', () => {
     ])
     el.remove()
   })
+  // @verifies REQ-0912, REQ-0925, REQ-0971
   it('uses searchable, Exercise-scoped pickers for initial structure and prevents duplicate Variants', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlansScreenTag,
@@ -348,6 +353,7 @@ describe('pb-configurator-training-plans-screen', () => {
     )
     el.remove()
   })
+  // @verifies REQ-0969
   it('rejects creation without an allowed Variant', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlansScreenTag,
@@ -383,6 +389,7 @@ describe('pb-configurator-training-plans-screen', () => {
     el.remove()
   })
 
+  // @verifies REQ-0961
   it('focuses and restores the create Exercise picker trigger after keyboard dismissal', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlansScreenTag,
@@ -411,6 +418,7 @@ describe('pb-configurator-training-plans-screen', () => {
     el.remove()
   })
 
+  // @verifies REQ-0962
   it('focuses the plan name after selecting the final Variant removes its picker trigger', () => {
     const el = document.createElement(
       pbConfiguratorTrainingPlansScreenTag,
@@ -458,6 +466,99 @@ describe('pb-configurator-training-plans-screen', () => {
     expect(document.activeElement).toBe(
       el.querySelector('[data-field="plan-name"]'),
     )
+    el.remove()
+  })
+  const openCreate = (el: HTMLElement): void => {
+    ;(
+      el.querySelector(
+        '[data-ui-action="start-configurator-training-plan-create"]',
+      ) as HTMLButtonElement
+    ).click()
+  }
+  const click = (el: HTMLElement, selector: string): void => {
+    ;(el.querySelector(selector) as HTMLButtonElement).click()
+  }
+
+  // @verifies REQ-0911
+  it('shows loading, error and empty states for the plan list', () => {
+    const el = document.createElement(
+      pbConfiguratorTrainingPlansScreenTag,
+    ) as HTMLElement & { state: ConfiguratorTrainingPlansScreenState }
+    document.body.append(el)
+    el.state = { ...createState(), trainingPlans: [], isLoading: true }
+    expect(el.textContent).toContain('Loading training plans...')
+    el.state = {
+      ...createState(),
+      trainingPlans: [],
+      errorMessage: 'Unable to load plans.',
+    }
+    expect(el.textContent).toContain('Unable to load plans.')
+    el.state = { ...createState(), trainingPlans: [] }
+    expect(el.textContent).toContain('No training plans available yet.')
+    el.remove()
+  })
+
+  // @verifies REQ-0969
+  it('asks for an initial exercise before a named plan can be created', () => {
+    const el = document.createElement(
+      pbConfiguratorTrainingPlansScreenTag,
+    ) as HTMLElement & { state: ConfiguratorTrainingPlansScreenState }
+    el.state = createState()
+    document.body.append(el)
+    openCreate(el)
+    const name = el.querySelector('[data-role="plan-name"]') as HTMLInputElement
+    name.value = 'Upper'
+    name.dispatchEvent(new Event('input', { bubbles: true }))
+    click(el, '[data-ui-action="save-configurator-training-plan"]')
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain(
+      'Choose an initial exercise.',
+    )
+    el.remove()
+  })
+
+  // @verifies REQ-0970
+  it('creates a plan with the trimmed name, the exercise and its chosen variants', () => {
+    const el = document.createElement(
+      pbConfiguratorTrainingPlansScreenTag,
+    ) as HTMLElement & { state: ConfiguratorTrainingPlansScreenState }
+    el.state = createState()
+    document.body.append(el)
+    const requests: unknown[] = []
+    el.addEventListener('pb-ui-action', (event) => {
+      const detail = (event as CustomEvent).detail
+      if (detail.action === 'save-configurator-training-plan') {
+        requests.push(detail.payload.request)
+      }
+    })
+    openCreate(el)
+    const name = el.querySelector('[data-role="plan-name"]') as HTMLInputElement
+    name.value = '  Upper  '
+    name.dispatchEvent(new Event('input', { bubbles: true }))
+    click(el, '[data-ui-action="open-create-plan-exercise-picker"]')
+    click(
+      el,
+      '[data-ui-action="select-create-plan-exercise"][data-exercise-id="exercise-1"]',
+    )
+    for (const variantId of ['variant-1', 'variant-2']) {
+      click(el, '[data-ui-action="open-create-plan-variant-picker"]')
+      click(
+        el,
+        `[data-ui-action="select-create-plan-variant"][data-variant-id="${variantId}"]`,
+      )
+    }
+    click(el, '[data-ui-action="save-configurator-training-plan"]')
+
+    expect(requests).toEqual([
+      {
+        name: 'Upper',
+        exercises: [
+          {
+            exercise_id: 'exercise-1',
+            allowed_variant_ids: ['variant-1', 'variant-2'],
+          },
+        ],
+      },
+    ])
     el.remove()
   })
 })

@@ -65,6 +65,7 @@ describe('workout-api credentials', () => {
     },
   })
 
+  // @verifies REQ-1001
   it('uses same-origin credentials for fetchJson', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
@@ -80,6 +81,7 @@ describe('workout-api credentials', () => {
     })
   })
 
+  // @verifies REQ-1024
   it('assesses a training-plan save through the generated backend contract', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
@@ -173,6 +175,7 @@ describe('workout-api credentials', () => {
     )
   })
 
+  // @verifies REQ-1027
   it('reconciles a complete Station compatibility selection in one PUT request', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
@@ -205,6 +208,7 @@ describe('workout-api credentials', () => {
     )
   })
 
+  // @verifies REQ-1029
   it('loads Variant compatibility through the generated response boundary', async () => {
     const fetchJson = vi.fn().mockResolvedValue({
       exercise_id: 'exercise-1',
@@ -222,6 +226,7 @@ describe('workout-api credentials', () => {
     )
   })
 
+  // @verifies REQ-1028
   it('reconciles a complete Variant Station selection in one PUT request', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
@@ -250,6 +255,7 @@ describe('workout-api credentials', () => {
     )
   })
 
+  // @verifies REQ-1038
   it('loads load profile summaries through generated renderer models', async () => {
     const fetchJson = vi.fn().mockResolvedValue([
       {
@@ -275,6 +281,7 @@ describe('workout-api credentials', () => {
     expect(fetchJson).toHaveBeenCalledWith('/api/load-profiles')
   })
 
+  // @verifies REQ-1002, REQ-1023
   it('uses same-origin credentials for JSON submissions', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
@@ -316,6 +323,7 @@ describe('workout-api credentials', () => {
     })
   })
 
+  // @verifies REQ-1003
   it('uses same-origin credentials for body-less submissions', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
@@ -332,6 +340,7 @@ describe('workout-api credentials', () => {
     })
   })
 
+  // @verifies REQ-1018
   it('posts active-workout set confirmation commands', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
@@ -363,6 +372,7 @@ describe('workout-api credentials', () => {
     )
   })
 
+  // @verifies REQ-1019
   it('deletes the latest active-workout set with a JSON response boundary', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
@@ -383,6 +393,7 @@ describe('workout-api credentials', () => {
     )
   })
 
+  // @verifies REQ-1006, REQ-1009
   it('dispatches unauthorized event and preserves error body for fetchJson', async () => {
     const dispatchEvent = vi.fn()
     Object.defineProperty(globalThis, 'window', {
@@ -408,6 +419,7 @@ describe('workout-api credentials', () => {
     expect(dispatchEvent.mock.calls[0]?.[0].type).toBe('pb-unauthorized')
   })
 
+  // @verifies REQ-1007, REQ-1008
   it('creates fallback request error when error response JSON cannot be parsed', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: false,
@@ -424,6 +436,7 @@ describe('workout-api credentials', () => {
     })
   })
 
+  // @verifies REQ-1015
   it('loadStartScreenData fetches plans and gyms in parallel', async () => {
     const fetchJson = vi
       .fn()
@@ -455,6 +468,7 @@ describe('workout-api credentials', () => {
     expect(fetchJson).toHaveBeenNthCalledWith(2, '/api/gyms')
   })
 
+  // @verifies REQ-1035
   it('loads enriched gym summaries from backend endpoint', async () => {
     const fetchJson = vi.fn().mockResolvedValue([
       {
@@ -477,6 +491,7 @@ describe('workout-api credentials', () => {
     expect(fetchJson).toHaveBeenCalledWith('/api/gyms')
   })
 
+  // @verifies REQ-1005, REQ-1036
   it('loads gym detail from backend endpoint with encoded id', async () => {
     const fetchJson = vi.fn().mockResolvedValue({
       id: 'gym/1',
@@ -551,6 +566,7 @@ describe('workout-api credentials', () => {
     expect(fetchJson).toHaveBeenCalledWith('/api/gyms/gym%2F1')
   })
 
+  // @verifies REQ-1037
   it('loads station detail from backend endpoint with encoded ids', async () => {
     const fetchJson = vi.fn().mockResolvedValue({
       gym_id: 'gym/1',
@@ -617,6 +633,7 @@ describe('workout-api credentials', () => {
     )
   })
 
+  // @verifies REQ-1034
   it('loads about metadata from backend endpoint', async () => {
     const fetchJson = vi.fn().mockResolvedValue({
       app_version: '0.1.0',
@@ -634,6 +651,7 @@ describe('workout-api credentials', () => {
     expect(fetchJson).toHaveBeenCalledWith('/api/about')
   })
 
+  // @verifies REQ-1030
   it('loads workout history from backend endpoint', async () => {
     const fetchJson = vi.fn().mockResolvedValue([
       {
@@ -659,6 +677,7 @@ describe('workout-api credentials', () => {
     expect(fetchJson).toHaveBeenCalledWith('/api/workouts')
   })
 
+  // @verifies REQ-1005, REQ-1031
   it('loads workout detail from backend endpoint with encoded id', async () => {
     const fetchJson = vi.fn().mockResolvedValue({
       id: 'w/1',
@@ -701,6 +720,7 @@ describe('workout-api credentials', () => {
     expect(fetchJson).toHaveBeenCalledWith('/api/workouts/w%2F1')
   })
 
+  // @verifies REQ-1032
   it('loads workout progress from backend endpoint', async () => {
     const fetchJson = vi.fn().mockResolvedValue({
       workouts: [
@@ -730,6 +750,7 @@ describe('workout-api credentials', () => {
     expect(fetchJson).toHaveBeenCalledWith('/api/workouts/progress')
   })
 
+  // @verifies REQ-1033
   it('loads exercises performance from backend endpoint', async () => {
     const fetchJson = vi.fn().mockResolvedValue({
       groups: [
@@ -1049,6 +1070,7 @@ describe('workout-api credentials', () => {
     )
   })
 
+  // @verifies REQ-1014
   it('loads active-workout-scoped training plan options when resuming configured workouts', async () => {
     const fetchJson = vi.fn().mockResolvedValue({
       training_plan_id: 'plan/with/slash',
@@ -1068,6 +1090,7 @@ describe('workout-api credentials', () => {
     )
   })
 
+  // @verifies REQ-1016
   it('returns null for active workout 404 responses', async () => {
     const fetchJson = vi
       .fn()
@@ -1076,6 +1099,7 @@ describe('workout-api credentials', () => {
     await expect(loadActiveWorkout(fetchJson)).resolves.toBeNull()
   })
 
+  // @verifies REQ-1016
   it('returns null for plain error message containing status 404', async () => {
     const fetchJson = vi
       .fn()
@@ -1084,6 +1108,7 @@ describe('workout-api credentials', () => {
     await expect(loadActiveWorkout(fetchJson)).resolves.toBeNull()
   })
 
+  // @verifies REQ-1017
   it('rethrows non-404 active workout errors', async () => {
     const rootError = new Error('network down')
     const fetchJson = vi.fn().mockRejectedValue(rootError)
@@ -1091,6 +1116,7 @@ describe('workout-api credentials', () => {
     await expect(loadActiveWorkout(fetchJson)).rejects.toBe(rootError)
   })
 
+  // @verifies REQ-1009
   it('propagates request errors from API submit calls', async () => {
     const dispatchEvent = vi.fn()
     Object.defineProperty(globalThis, 'window', {

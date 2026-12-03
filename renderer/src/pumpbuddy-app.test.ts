@@ -52,6 +52,7 @@ describe('pumpbuddy-app', () => {
     expect(customElements.get(pumpbuddyAppTag)).toBeDefined()
   })
 
+  // @verifies REQ-0604, REQ-0620
   it('bootstraps auth gate and mounts app root on successful init', async () => {
     const initImpl = vi.fn(async () => {})
 
@@ -97,6 +98,7 @@ describe('pumpbuddy-app', () => {
     expect(mountedEvent.detail.root.tagName.toLowerCase()).toBe('pb-app-root')
   })
 
+  // @verifies REQ-0618
   it('re-initializes auth gate when unauthorized event is fired', async () => {
     registerAppShell()
 
@@ -105,13 +107,16 @@ describe('pumpbuddy-app', () => {
     await Promise.resolve()
 
     expect(gateInitMock).toHaveBeenCalledTimes(1)
+    el.append(document.createElement('span'))
 
     window.dispatchEvent(new Event('pb-unauthorized'))
     await Promise.resolve()
 
     expect(gateInitMock).toHaveBeenCalledTimes(2)
+    expect(el.querySelector('span')).toBeNull()
   })
 
+  // @verifies REQ-0619
   it('removes unauthorized listener on disconnect', async () => {
     registerAppShell()
 
@@ -123,11 +128,14 @@ describe('pumpbuddy-app', () => {
 
     el.remove()
     window.dispatchEvent(new Event('pb-unauthorized'))
+    window.dispatchEvent(new Event('pb-logout'))
     await Promise.resolve()
 
     expect(gateInitMock).toHaveBeenCalledTimes(1)
+    expect(gateLogoutMock).not.toHaveBeenCalled()
   })
 
+  // @verifies REQ-0617
   it('clears session cookie and re-initializes auth gate on logout event', async () => {
     registerAppShell()
 
@@ -136,11 +144,13 @@ describe('pumpbuddy-app', () => {
     await Promise.resolve()
 
     expect(gateInitMock).toHaveBeenCalledTimes(1)
+    el.append(document.createElement('span'))
 
     window.dispatchEvent(new Event('pb-logout'))
     await Promise.resolve()
 
     expect(gateLogoutMock).toHaveBeenCalledTimes(1)
     expect(gateInitMock).toHaveBeenCalledTimes(2)
+    expect(el.querySelector('span')).toBeNull()
   })
 })

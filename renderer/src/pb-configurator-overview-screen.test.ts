@@ -9,6 +9,7 @@ import {
 describe('pb-configurator-overview-screen', () => {
   beforeEach(() => registerPbConfiguratorOverviewScreen())
 
+  // @verifies REQ-0914
   it('renders the compact inventory as navigable rows', () => {
     const el = document.createElement(
       pbConfiguratorOverviewScreenTag,
@@ -60,6 +61,7 @@ describe('pb-configurator-overview-screen', () => {
     ).toBe('Configure')
   })
 
+  // @verifies REQ-0915
   it('emits the selected row navigation action', () => {
     const el = document.createElement(
       pbConfiguratorOverviewScreenTag,
@@ -80,6 +82,7 @@ describe('pb-configurator-overview-screen', () => {
     )
   })
 
+  // @verifies REQ-0916
   it('opens the existing Configurator side menu from Configure', () => {
     const el = document.createElement(
       pbConfiguratorOverviewScreenTag,
@@ -97,5 +100,35 @@ describe('pb-configurator-overview-screen', () => {
         .querySelector('pb-side-menu [data-ui-action="toggle-side-menu"]')
         ?.getAttribute('aria-expanded'),
     ).toBe('true')
+  })
+  // @verifies REQ-0917
+  it('shows a loading status or the load error above the inventory', () => {
+    const el = document.createElement(
+      pbConfiguratorOverviewScreenTag,
+    ) as HTMLElement & { state: ConfiguratorOverviewScreenState }
+    document.body.append(el)
+    const counts = {
+      loadProfiles: 0,
+      gyms: 0,
+      stations: 0,
+      exercises: 0,
+      exerciseVariants: 0,
+      trainingPlans: 0,
+    }
+
+    el.state = { counts, isLoading: true, errorMessage: null }
+    expect(el.querySelector('[role=status]')?.textContent).toBe(
+      'Loading configurator overview...',
+    )
+
+    el.state = {
+      counts,
+      isLoading: false,
+      errorMessage: 'Unable to load the overview.',
+    }
+    expect(el.querySelector('[role=alert]')?.textContent).toBe(
+      'Unable to load the overview.',
+    )
+    expect(el.querySelector('[role=status]')).toBeNull()
   })
 })

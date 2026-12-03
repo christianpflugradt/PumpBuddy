@@ -57,6 +57,7 @@ describe('workflow-orchestrator', () => {
     expect(getState().activeWorkout.id).toBe(null)
   })
 
+  // @verifies REQ-0759
   it('cancelWorkout cancels an active workout before any set is recorded', async () => {
     const { orchestrator, getState, fetchJson, activeWorkoutApi } = setup()
     const state = getState()
@@ -118,6 +119,7 @@ describe('workflow-orchestrator', () => {
     expect(true).toBe(true)
   })
 
+  // @verifies REQ-0760
   it('completeWorkout stores workout progress from completion summary', async () => {
     const { orchestrator, getState, activeWorkoutApi } = setup()
     const state = getState()
@@ -179,6 +181,7 @@ describe('workflow-orchestrator', () => {
     expect(getState().completion.workoutProgressStatus).toBe('AVAILABLE')
   })
 
+  // @verifies REQ-0706, REQ-0716
   it('startWorkout in configured-gym mode creates active workout and applies backend suggestions', async () => {
     const { orchestrator, getState, fetchJson, activeWorkoutApi } = setup()
     const state = getState()
@@ -257,6 +260,7 @@ describe('workflow-orchestrator', () => {
     })
   })
 
+  // @verifies REQ-0753
   it('startWorkout keeps fallback selection unconfirmed when multiple options exist', async () => {
     const { orchestrator, getState, fetchJson, activeWorkoutApi } = setup()
     const state = getState()
@@ -335,6 +339,7 @@ describe('workflow-orchestrator', () => {
     expect(exercise?.isFallbackOptionConfirmed).toBe(false)
   })
 
+  // @verifies REQ-0723
   it('persistActiveSet confirms the current draft and applies backend-returned workout state', async () => {
     const { orchestrator, getState, activeWorkoutApi } = setup()
     const state = getState()
@@ -500,6 +505,7 @@ describe('workflow-orchestrator', () => {
     expect(getState().activeWorkout.lastSetCompletedAt).toBe('now')
   })
 
+  // @verifies REQ-0721
   it('persistActiveSet sends per-side draft loads for configured-gym PER_SIDE variants', async () => {
     const { orchestrator, getState, activeWorkoutApi } = setup()
     const state = getState()
@@ -625,6 +631,7 @@ describe('workflow-orchestrator', () => {
     })
   })
 
+  // @verifies REQ-0745
   it('persistActiveSet keeps SECS active draft reset to zero after save refresh', async () => {
     const { orchestrator, getState, activeWorkoutApi } = setup()
     const state = getState()
@@ -733,6 +740,7 @@ describe('workflow-orchestrator', () => {
     expect(getState().workoutPlan?.exercises[0]?.activeSetInput.reps).toBe('0')
   })
 
+  // @verifies REQ-0750
   it('persistPreviousExerciseTransition moves the cursor back and reopens the previous exercise', async () => {
     const { orchestrator, getState, activeWorkoutApi } = setup()
     const state = getState()
@@ -876,6 +884,7 @@ describe('workflow-orchestrator', () => {
     expect(getState().workoutPlan?.exercises[1]?.isReadOnly).toBe(false)
   })
 
+  // @verifies REQ-0710
   it('bootstrapStartScreen refreshes selections and clears active workout state', async () => {
     const { orchestrator, getState } = setup()
     const state = getState()
@@ -911,6 +920,7 @@ describe('workflow-orchestrator', () => {
     expect(getState().startScreen.selectedGymId).toBe('gym-1')
   })
 
+  // @verifies REQ-0706, REQ-0707
   it('startWorkout in free mode creates an active workout immediately', async () => {
     const { orchestrator, getState, fetchJson, activeWorkoutApi } = setup()
     const state = getState()
@@ -1023,6 +1033,7 @@ describe('workflow-orchestrator', () => {
     })
   })
 
+  // @verifies REQ-0708
   it('startWorkout sets blocked modal for realizability errors in configured-gym mode', async () => {
     const { orchestrator, getState, activeWorkoutApi } = setup()
     const state = getState()
@@ -1071,6 +1082,7 @@ describe('workflow-orchestrator', () => {
     ).toEqual([1, 2])
   })
 
+  // @verifies REQ-0727
   it('persistDeleteLatestSet removes latest completed set and persists workout progress', async () => {
     const { orchestrator, getState, activeWorkoutApi } = setup()
     const state = getState()
@@ -1155,6 +1167,7 @@ describe('workflow-orchestrator', () => {
     expect(getState().workoutPlan?.exercises[0]?.completedSets).toEqual([])
   })
 
+  // @verifies REQ-0727
   it('persistDeleteLatestSet supports repeated LIFO deletion until no completed sets remain', async () => {
     const { orchestrator, getState, activeWorkoutApi } = setup()
     const state = getState()
@@ -1354,6 +1367,7 @@ describe('workflow-orchestrator', () => {
     expect(activeWorkoutApi.updateActiveWorkout).not.toHaveBeenCalled()
   })
 
+  // @verifies REQ-0727
   it('persistDeleteLatestSet restores back-navigation eligibility after deleting the only recorded set', async () => {
     const { orchestrator, getState, activeWorkoutApi } = setup()
     const state = getState()
@@ -1493,6 +1507,7 @@ describe('workflow-orchestrator', () => {
     expect(canReopenPreviousExercise(getState().workoutPlan!, 1)).toBe(true)
   })
 
+  // @verifies REQ-0748
   it('persistSkipTransition marks the exercise as skipped and persists next cursor', async () => {
     const { orchestrator, getState, activeWorkoutApi } = setup()
     const state = getState()
@@ -1603,6 +1618,7 @@ describe('workflow-orchestrator', () => {
     ])
   })
 
+  // @verifies REQ-0747
   it('persistNextExerciseTransition advances the cursor without flattening local state', async () => {
     const { orchestrator, getState, activeWorkoutApi } = setup()
     const state = getState()
@@ -1725,6 +1741,7 @@ describe('workflow-orchestrator', () => {
     expect(getState().workoutPlan?.exercises[1]?.isReadOnly).toBe(false)
   })
 
+  // @verifies REQ-0734
   it('persistNextExerciseTransition blocks unilateral left-only progress while preserving the pending right side', async () => {
     const { orchestrator, getState, activeWorkoutApi } = setup()
     const state = getState()
@@ -1821,6 +1838,7 @@ describe('workflow-orchestrator', () => {
     expect(getState().workoutPlan?.exercises[1]?.currentSetSide).toBe('RIGHT')
   })
 
+  // @verifies REQ-0734
   it('finishWorkout blocks unilateral left-only progress on the last exercise', async () => {
     const { orchestrator, getState, activeWorkoutApi } = setup()
     const state = getState()
@@ -1870,6 +1888,7 @@ describe('workflow-orchestrator', () => {
     expect(getState().workoutSave.isSaving).toBe(false)
   })
 
+  // @verifies REQ-0734
   it('persistNextExerciseTransition advances after the pending unilateral right side is complete', async () => {
     const { orchestrator, getState, activeWorkoutApi } = setup()
     const state = getState()

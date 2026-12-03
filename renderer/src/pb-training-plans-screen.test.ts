@@ -37,6 +37,7 @@ describe('pb-training-plans-screen', () => {
     errorMessage: null,
   })
 
+  // @verifies REQ-0861, REQ-0881
   it('renders training plan rows with name, exercise count, history metadata, and chevron', () => {
     const el = document.createElement(
       pbTrainingPlansScreenTag,
@@ -60,6 +61,7 @@ describe('pb-training-plans-screen', () => {
     expect(secondRow?.textContent ?? '').toContain('Never completed')
   })
 
+  // @verifies REQ-0882
   it('renders loading, error, and empty states', () => {
     const el = document.createElement(
       pbTrainingPlansScreenTag,
@@ -84,6 +86,7 @@ describe('pb-training-plans-screen', () => {
     expect(el.textContent ?? '').toContain('No training plans available yet.')
   })
 
+  // @verifies REQ-0883
   it('emits open-training-plan-detail with selected plan id when a row is clicked', () => {
     const el = document.createElement(
       pbTrainingPlansScreenTag,

@@ -3,6 +3,7 @@ import { buildCompletedSetHistoryModel } from './completed-set-history'
 import type { CompletedExerciseSet } from './workout-types'
 
 describe('completed-set-history', () => {
+  // @verifies REQ-0728
   it('builds bilateral rows as Set|kg|reps', () => {
     const completedSets: CompletedExerciseSet[] = [
       { setIndex: 1, setSide: 'BILATERAL', loadValue: 60, reps: 8 },
@@ -21,6 +22,7 @@ describe('completed-set-history', () => {
     ])
   })
 
+  // @verifies REQ-0729
   it('builds unilateral rows with blank right-side cells when only left exists', () => {
     const completedSets: CompletedExerciseSet[] = [
       { setIndex: 3, setSide: 'LEFT', loadValue: 24, reps: 10 },
@@ -46,6 +48,7 @@ describe('completed-set-history', () => {
     ])
   })
 
+  // @verifies REQ-0729
   it('builds unilateral rows with both sides merged by set index while keeping bilateral layout stable', () => {
     const unilateralSets: CompletedExerciseSet[] = [
       { setIndex: 2, setSide: 'LEFT', loadValue: 22, reps: 10 },
@@ -92,6 +95,7 @@ describe('completed-set-history', () => {
     ])
   })
 
+  // @verifies REQ-0730
   it('formats bilateral timed rows as durations', () => {
     const model = buildCompletedSetHistoryModel(
       [{ setIndex: 1, setSide: 'BILATERAL', loadValue: null, reps: 125 }],
@@ -110,6 +114,7 @@ describe('completed-set-history', () => {
     ])
   })
 
+  // @verifies REQ-0730
   it('formats unilateral timed rows as durations', () => {
     const model = buildCompletedSetHistoryModel(
       [
@@ -137,6 +142,7 @@ describe('completed-set-history', () => {
     ])
   })
 
+  // @verifies REQ-0725
   it('marks only the latest bilateral row as deletable', () => {
     const model = buildCompletedSetHistoryModel(
       [
@@ -157,6 +163,7 @@ describe('completed-set-history', () => {
     ])
   })
 
+  // @verifies REQ-0725
   it('marks only the latest unilateral row as deletable', () => {
     const model = buildCompletedSetHistoryModel(
       [
