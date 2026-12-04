@@ -761,18 +761,18 @@ export const createWorkflowOrchestrator = (dependencies: {
       !state.workoutPlan ||
       state.workoutSave.isSaving
     ) {
-      return false
+      return Promise.resolve(false)
     }
 
     const exerciseIndex = state.viewState.exerciseIndex
     const currentExercisePosition = exerciseIndex + 1
     const currentExercise = state.workoutPlan.exercises[exerciseIndex]
     if (!currentExercise || currentExercise.completedSets.length === 0) {
-      return false
+      return Promise.resolve(false)
     }
 
     if (hasPendingUnilateralRightSide(currentExercise)) {
-      return false
+      return Promise.resolve(false)
     }
 
     const nextCursorPosition = Math.min(
@@ -780,7 +780,7 @@ export const createWorkflowOrchestrator = (dependencies: {
       state.workoutPlan.exercises.length,
     )
     if (!state.activeWorkout.id) {
-      return false
+      return Promise.resolve(false)
     }
 
     return persistCursorTransition(
@@ -801,7 +801,7 @@ export const createWorkflowOrchestrator = (dependencies: {
       !state.workoutPlan ||
       state.workoutSave.isSaving
     ) {
-      return false
+      return Promise.resolve(false)
     }
 
     const exerciseIndex = state.viewState.exerciseIndex
@@ -811,7 +811,7 @@ export const createWorkflowOrchestrator = (dependencies: {
         canReopenPreviousExercise(state.workoutPlan, exerciseIndex)
       )
     ) {
-      return false
+      return Promise.resolve(false)
     }
 
     const previousCursorPosition = exerciseIndex
