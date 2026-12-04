@@ -3,6 +3,8 @@ import './pb-create-button'
 import './pb-configurator-header'
 import { formatConfiguratorLifecycleStatus } from './pb-configurator-status'
 import type { ExerciseSummary } from './workout-contract'
+import { escapeHtml } from './escape-html'
+import { dispatchUiAction, findClickedAction } from './ui-action-events'
 
 export const pbConfiguratorExercisesScreenTag =
   'pb-configurator-exercises-screen'
@@ -19,14 +21,6 @@ type UiAction =
   | 'start-configurator-exercise-create'
   | 'open-configurator-exercise-detail'
   | 'navigate-back-from-configurator-exercise-detail'
-
-const escapeHtml = (value: string): string =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
 
 class PbConfiguratorExercisesScreenElement extends HTMLElement {
   #state: ConfiguratorExercisesScreenState = {
@@ -55,36 +49,20 @@ class PbConfiguratorExercisesScreenElement extends HTMLElement {
     return this.#state
   }
 
-  #emit(action: UiAction, payload?: Record<string, unknown>): void {
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: payload ? { action, payload } : { action },
-      }),
-    )
-  }
   readonly #onClick = (event: Event): void => {
-    const target = event.target
-    if (!(target instanceof Element)) {
+    const clicked = findClickedAction<UiAction>(this, event)
+    if (!clicked) {
       return
     }
-    const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!(actionElement && this.contains(actionElement))) {
-      return
-    }
-    const action = actionElement.dataset.uiAction as UiAction | undefined
-    if (!action) {
-      return
-    }
+    const { actionElement, action } = clicked
     if (action === 'open-configurator-exercise-detail') {
       const exerciseId = actionElement.dataset.exerciseId?.trim() ?? ''
       if (exerciseId) {
-        this.#emit(action, { exerciseId })
+        dispatchUiAction(this, action, { exerciseId })
       }
       return
     }
-    this.#emit(action)
+    dispatchUiAction(this, action)
   }
   readonly #onInput = (event: Event): void => {
     const target = event.target

@@ -1,16 +1,10 @@
 import type { GymSummary } from './workout-contract'
 import type { SessionUser } from './workout-types'
+import { escapeHtml } from './escape-html'
+import { dispatchUiAction, findClickedAction } from './ui-action-events'
 import './pb-side-menu'
 
 export const pbSettingsScreenTag = 'pb-settings-screen'
-
-const escapeHtml = (value: string): string =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
 
 const NEW_PASSWORD_MIN_LENGTH = 8
 const NEW_PASSWORD_MIN_LENGTH_ERROR = `New password must be at least ${NEW_PASSWORD_MIN_LENGTH} characters.`
@@ -240,16 +234,6 @@ class PbSettingsScreenElement extends HTMLElement {
     return this.#state
   }
 
-  #emitUiAction(action: UiAction): void {
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: { action },
-      }),
-    )
-  }
-
   #getCurrentDisplayNameValue(): string {
     const stateValue = this.#state?.sessionUser?.displayName ?? null
     return this.#savedDisplayName ?? stateValue ?? 'Unavailable'
@@ -318,20 +302,11 @@ class PbSettingsScreenElement extends HTMLElement {
   }
 
   readonly #onClick = (event: Event): void => {
-    const target = event.target
-    if (!(target instanceof Element)) {
+    const clicked = findClickedAction<UiAction>(this, event)
+    if (!clicked) {
       return
     }
-
-    const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!(actionElement && this.contains(actionElement))) {
-      return
-    }
-
-    const action = actionElement.dataset.uiAction as UiAction | undefined
-    if (!action) {
-      return
-    }
+    const { action } = clicked
 
     if (action === 'enter-display-name-edit') {
       const currentDisplayName = this.#getCurrentDisplayNameValue()
@@ -451,7 +426,7 @@ class PbSettingsScreenElement extends HTMLElement {
       return
     }
 
-    this.#emitUiAction(action)
+    dispatchUiAction(this, action)
   }
 
   readonly #onInput = (event: Event): void => {

@@ -1,3 +1,4 @@
+import { dispatchUiAction, findClickedAction } from './ui-action-events'
 export const pbLoginTag = 'pb-login'
 
 type LoginState = {
@@ -50,31 +51,12 @@ class PbLoginElement extends HTMLElement {
     )
   }
 
-  #emit(action: UiAction, payload?: unknown): void {
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: { action, payload },
-      }),
-    )
-  }
-
   readonly #onClick = (event: Event): void => {
-    const target = event.target
-    if (!(target instanceof Element)) {
+    const clicked = findClickedAction<UiAction>(this, event)
+    if (!clicked) {
       return
     }
-
-    const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!(actionElement && this.contains(actionElement))) {
-      return
-    }
-
-    const action = actionElement.dataset.uiAction as UiAction | undefined
-    if (!action) {
-      return
-    }
+    const { actionElement, action } = clicked
 
     if (action === 'toggle-password') {
       const input = this.#query('#password') as HTMLInputElement | null
@@ -116,7 +98,7 @@ class PbLoginElement extends HTMLElement {
       login: normalizedLogin,
       password: passwordInput.value,
     }
-    this.#emit('auth-submit', payload)
+    dispatchUiAction(this, 'auth-submit', payload)
   }
 
   #render(): void {

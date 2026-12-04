@@ -7,6 +7,7 @@ import type {
 import { TextInputBinding } from './text-input-binding'
 import { ModalFocus } from './modal-focus'
 import { formatConfiguratorLifecycleStatus } from './pb-configurator-status'
+import { dispatchUiAction } from './ui-action-events'
 import './pb-configurator-header'
 import './pb-confirm-dialog'
 export const pbConfiguratorExerciseVariantEditorScreenTag =
@@ -316,33 +317,25 @@ class PbConfiguratorExerciseVariantEditorScreenElement extends HTMLElement {
       this.#compatError = null
       this.#render()
       this.#modalFocus.focusInitial('[data-field="compatibility-search"]')
-      this.dispatchEvent(
-        new CustomEvent('pb-ui-action', {
-          bubbles: true,
-          composed: true,
-          detail: {
-            action,
-            payload: {
-              exerciseId: this.#state.exerciseId,
-              variantId,
-              stationIds: [...this.#selected],
-            },
-            respond: (r: Result) => {
-              this.#compatSaving = false
-              if (r.ok) {
-                this.#dismissPicker()
-              } else {
-                this.#compatError =
-                  r.errorMessage ??
-                  'Unable to save compatible Stations right now.'
-                this.#render()
-                this.#modalFocus.focusInitial(
-                  '[data-field="compatibility-search"]',
-                )
-              }
-            },
-          },
-        }),
+      dispatchUiAction(
+        this,
+        action,
+        {
+          exerciseId: this.#state.exerciseId,
+          variantId,
+          stationIds: [...this.#selected],
+        },
+        (r: Result) => {
+          this.#compatSaving = false
+          if (r.ok) {
+            this.#dismissPicker()
+          } else {
+            this.#compatError =
+              r.errorMessage ?? 'Unable to save compatible Stations right now.'
+            this.#render()
+            this.#modalFocus.focusInitial('[data-field="compatibility-search"]')
+          }
+        },
       )
       return
     }
@@ -383,26 +376,21 @@ class PbConfiguratorExerciseVariantEditorScreenElement extends HTMLElement {
       this.#saving = true
       this.#warning = false
       this.#render()
-      this.dispatchEvent(
-        new CustomEvent('pb-ui-action', {
-          bubbles: true,
-          composed: true,
-          detail: {
-            action,
-            payload: {
-              exerciseId: this.#state.exerciseId,
-              variantId: this.#state.variant?.id ?? null,
-              request: request as
-                | ConfiguratorExerciseVariantCreateRequest
-                | ConfiguratorExerciseVariantUpdateRequest,
-            },
-            respond: (r: Result) => {
-              this.#saving = false
-              this.#error = r.ok ? null : (r.errorMessage ?? null)
-              this.#render()
-            },
-          },
-        }),
+      dispatchUiAction(
+        this,
+        action,
+        {
+          exerciseId: this.#state.exerciseId,
+          variantId: this.#state.variant?.id ?? null,
+          request: request as
+            | ConfiguratorExerciseVariantCreateRequest
+            | ConfiguratorExerciseVariantUpdateRequest,
+        },
+        (r: Result) => {
+          this.#saving = false
+          this.#error = r.ok ? null : (r.errorMessage ?? null)
+          this.#render()
+        },
       )
       return
     }
@@ -413,20 +401,15 @@ class PbConfiguratorExerciseVariantEditorScreenElement extends HTMLElement {
       }
       this.#deleting = true
       this.#render()
-      this.dispatchEvent(
-        new CustomEvent('pb-ui-action', {
-          bubbles: true,
-          composed: true,
-          detail: {
-            action,
-            payload: { exerciseId: this.#state.exerciseId, variantId: v.id },
-            respond: (r: Result) => {
-              this.#deleting = false
-              this.#error = r.ok ? null : (r.errorMessage ?? null)
-              this.#render()
-            },
-          },
-        }),
+      dispatchUiAction(
+        this,
+        action,
+        { exerciseId: this.#state.exerciseId, variantId: v.id },
+        (r: Result) => {
+          this.#deleting = false
+          this.#error = r.ok ? null : (r.errorMessage ?? null)
+          this.#render()
+        },
       )
     }
   }

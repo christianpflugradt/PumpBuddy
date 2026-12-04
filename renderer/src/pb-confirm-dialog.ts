@@ -1,3 +1,5 @@
+import { escapeHtml } from './escape-html'
+import { trapTabFocus } from './modal-focus'
 const pbConfirmDialogTag = 'pb-confirm-dialog'
 
 export type ConfirmDialogState = {
@@ -13,14 +15,6 @@ export type ConfirmDialogState = {
   intent?: 'affirmative' | 'destructive'
   title?: string | null
 }
-
-const escapeHtml = (value: string): string =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
 
 class PbConfirmDialogElement extends HTMLElement {
   #state: ConfirmDialogState | null = null
@@ -142,17 +136,7 @@ class PbConfirmDialogElement extends HTMLElement {
       return
     }
 
-    const activeIndex = controls.indexOf(document.activeElement as HTMLElement)
-    if (
-      activeIndex === -1 ||
-      (!event.shiftKey && activeIndex === controls.length - 1)
-    ) {
-      event.preventDefault()
-      controls[0]?.focus()
-    } else if (event.shiftKey && activeIndex === 0) {
-      event.preventDefault()
-      controls.at(-1)?.focus()
-    }
+    trapTabFocus(event, controls)
   }
 }
 

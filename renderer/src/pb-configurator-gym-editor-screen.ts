@@ -1,12 +1,13 @@
 import type {
   ConfiguratorStation,
-  GymCreateRequest,
   GymDetailResponse,
   GymSummary,
-  GymUpdateRequest,
 } from './workout-contract'
 import { TextInputBinding } from './text-input-binding'
 import { formatConfiguratorLifecycleStatus } from './pb-configurator-status'
+import { dispatchUiAction } from './ui-action-events'
+import { escapeHtml } from './escape-html'
+import { normalizeName } from './format-text'
 import './pb-configurator-header'
 import './pb-confirm-dialog'
 
@@ -21,32 +22,6 @@ export type ConfiguratorGymEditorScreenState = {
   isLoading: boolean
   errorMessage: string | null
 }
-
-type SaveResult = { ok: boolean; errorMessage?: string }
-type SaveDetail = {
-  action: 'save-configurator-gym'
-  payload: {
-    mode: 'create' | 'edit'
-    gymId: string | null
-    request: GymCreateRequest | GymUpdateRequest
-  }
-  respond: (result: SaveResult) => void
-}
-type DeleteDetail = {
-  action: 'delete-configurator-gym'
-  payload: { gymId: string }
-  respond: (result: SaveResult) => void
-}
-
-const escapeHtml = (value: string): string =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
-const normalizeName = (value: string): string =>
-  value.trim().toLocaleLowerCase('en-US')
 
 class PbConfiguratorGymEditorScreenElement extends HTMLElement {
   #state: ConfiguratorGymEditorScreenState = {
@@ -129,28 +104,10 @@ class PbConfiguratorGymEditorScreenElement extends HTMLElement {
     )
   }
   #emitDraftState(): void {
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: {
-          action: 'configurator-draft-state-changed',
-          payload: {
-            source: 'configurator-gym-detail',
-            isDirty: this.#hasChanges(),
-          },
-        },
-      }),
-    )
-  }
-  #emit(action: string, payload?: Record<string, string>): void {
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: payload ? { action, payload } : { action },
-      }),
-    )
+    dispatchUiAction(this, 'configurator-draft-state-changed', {
+      source: 'configurator-gym-detail',
+      isDirty: this.#hasChanges(),
+    })
   }
   readonly #onTextInput = (field: string, value: string): void => {
     if (field !== 'name') {
@@ -203,13 +160,13 @@ class PbConfiguratorGymEditorScreenElement extends HTMLElement {
       return
     }
     if (action === 'navigate-back-from-configurator-gym-detail') {
-      this.#emit(action)
+      dispatchUiAction(this, action)
       return
     }
     if (action === 'start-configurator-station-create') {
       const gymId = this.#state.detail?.id
       if (gymId) {
-        this.#emit(action, { gymId })
+        dispatchUiAction(this, action, { gymId })
       }
       return
     }
@@ -219,7 +176,7 @@ class PbConfiguratorGymEditorScreenElement extends HTMLElement {
         .closest<HTMLElement>('[data-station-id]')
         ?.dataset.stationId?.trim()
       if (gymId && stationId) {
-        this.#emit(action, { gymId, stationId })
+        dispatchUiAction(this, action, { gymId, stationId })
       }
       return
     }
@@ -257,26 +214,19 @@ class PbConfiguratorGymEditorScreenElement extends HTMLElement {
       this.#renameWarningOpen = false
       this.#submitError = null
       this.#render()
-      this.dispatchEvent(
-        new CustomEvent<SaveDetail>('pb-ui-action', {
-          bubbles: true,
-          composed: true,
-          detail: {
-            action: 'save-configurator-gym',
-            payload: {
-              mode: this.#state.mode,
-              gymId: this.#state.detail?.id ?? null,
-              request: { name: this.#nameDraft.trim() },
-            },
-            respond: (result) => {
-              this.#isSaving = false
-              this.#submitError = result.ok
-                ? null
-                : (result.errorMessage ?? null)
-              this.#render()
-            },
-          },
-        }),
+      dispatchUiAction(
+        this,
+        'save-configurator-gym',
+        {
+          mode: this.#state.mode,
+          gymId: this.#state.detail?.id ?? null,
+          request: { name: this.#nameDraft.trim() },
+        },
+        (result) => {
+          this.#isSaving = false
+          this.#submitError = result.ok ? null : (result.errorMessage ?? null)
+          this.#render()
+        },
       )
       return
     }
@@ -293,23 +243,11 @@ class PbConfiguratorGymEditorScreenElement extends HTMLElement {
       this.#isDeleting = true
       this.#submitError = null
       this.#render()
-      this.dispatchEvent(
-        new CustomEvent<DeleteDetail>('pb-ui-action', {
-          bubbles: true,
-          composed: true,
-          detail: {
-            action: 'delete-configurator-gym',
-            payload: { gymId },
-            respond: (result) => {
-              this.#isDeleting = false
-              this.#submitError = result.ok
-                ? null
-                : (result.errorMessage ?? null)
-              this.#render()
-            },
-          },
-        }),
-      )
+      dispatchUiAction(this, 'delete-configurator-gym', { gymId }, (result) => {
+        this.#isDeleting = false
+        this.#submitError = result.ok ? null : (result.errorMessage ?? null)
+        this.#render()
+      })
     }
   }
   #render(): void {

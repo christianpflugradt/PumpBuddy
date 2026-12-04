@@ -9,6 +9,7 @@ import type {
   TrainingPlanDefinitionRequest,
   TrainingPlanSummary,
 } from './workout-contract'
+import { escapeHtml } from './escape-html'
 
 export const pbConfiguratorTrainingPlansScreenTag =
   'pb-configurator-training-plans-screen'
@@ -24,13 +25,6 @@ export type ConfiguratorTrainingPlansScreenState = {
 }
 
 type SaveResult = { ok: boolean; errorMessage?: string }
-const escapeHtml = (value: string): string =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
 
 class PbConfiguratorTrainingPlansScreenElement extends HTMLElement {
   #state: ConfiguratorTrainingPlansScreenState = {

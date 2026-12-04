@@ -3,6 +3,8 @@ import './pb-create-button'
 import './pb-configurator-header'
 import { formatConfiguratorLifecycleStatus } from './pb-configurator-status'
 import type { GymSummary } from './workout-contract'
+import { dispatchUiAction, findClickedAction } from './ui-action-events'
+import { escapeAttribute, escapeHtml } from './escape-html'
 
 export const pbConfiguratorGymsScreenTag = 'pb-configurator-gyms-screen'
 
@@ -18,17 +20,6 @@ type UiAction =
   | 'start-configurator-gym-create'
   | 'open-configurator-gym-detail'
   | 'navigate-back-from-configurator-gym-detail'
-
-const escapeHtml = (value: string): string =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
-
-const escapeAttribute = (value: string): string =>
-  escapeHtml(value).replaceAll('`', '&#96;')
 
 class PbConfiguratorGymsScreenElement extends HTMLElement {
   #state: ConfiguratorGymsScreenState = {
@@ -57,37 +48,20 @@ class PbConfiguratorGymsScreenElement extends HTMLElement {
     return this.#state
   }
 
-  #emitUiAction(action: UiAction, payload?: Record<string, unknown>): void {
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: payload ? { action, payload } : { action },
-      }),
-    )
-  }
-
   readonly #onClick = (event: Event): void => {
-    const target = event.target
-    if (!(target instanceof Element)) {
+    const clicked = findClickedAction<UiAction>(this, event)
+    if (!clicked) {
       return
     }
-    const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!(actionElement && this.contains(actionElement))) {
-      return
-    }
-    const action = actionElement.dataset.uiAction as UiAction | undefined
-    if (!action) {
-      return
-    }
+    const { actionElement, action } = clicked
     if (action === 'open-configurator-gym-detail') {
       const gymId = actionElement.dataset.gymId?.trim() ?? ''
       if (gymId) {
-        this.#emitUiAction(action, { gymId })
+        dispatchUiAction(this, action, { gymId })
       }
       return
     }
-    this.#emitUiAction(action)
+    dispatchUiAction(this, action)
   }
 
   #renderListBody(): string {

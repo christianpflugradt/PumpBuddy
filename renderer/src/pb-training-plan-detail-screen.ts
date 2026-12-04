@@ -4,6 +4,9 @@ import type {
   TrainingPlanExerciseDetail,
   TrainingPlanExecutionStatus,
 } from './workout-contract'
+import { dispatchUiAction, findClickedAction } from './ui-action-events'
+import { escapeAttribute, escapeHtml } from './escape-html'
+import { pluralize } from './format-text'
 
 export const pbTrainingPlanDetailScreenTag = 'pb-training-plan-detail-screen'
 
@@ -24,26 +27,6 @@ type UiAction =
   | 'open-training-plan-exercise-detail'
 
 type StatusTone = 'green' | 'yellow' | 'red' | 'gray'
-
-const escapeHtml = (value: string): string =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
-
-const escapeAttribute = (value: string): string =>
-  escapeHtml(value).replaceAll('`', '&#96;')
-
-const pluralize = (
-  count: number,
-  singular: string,
-  plural = `${singular}s`,
-): string =>
-  `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.max(0, Math.floor(count)))} ${
-    Math.floor(count) === 1 ? singular : plural
-  }`
 
 const sortExercises = (
   exercises: TrainingPlanExerciseDetail[],
@@ -183,31 +166,12 @@ class PbTrainingPlanDetailScreenElement extends HTMLElement {
     return this.#state
   }
 
-  #emitUiAction(action: UiAction, payload?: Record<string, unknown>): void {
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: payload ? { action, payload } : { action },
-      }),
-    )
-  }
-
   readonly #onClick = (event: Event): void => {
-    const target = event.target
-    if (!(target instanceof Element)) {
+    const clicked = findClickedAction<UiAction>(this, event)
+    if (!clicked) {
       return
     }
-
-    const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!(actionElement && this.contains(actionElement))) {
-      return
-    }
-
-    const action = actionElement.dataset.uiAction as UiAction | undefined
-    if (!action) {
-      return
-    }
+    const { actionElement, action } = clicked
 
     if (action === 'open-training-plan-exercise-detail') {
       const trainingPlanExerciseId =
@@ -215,11 +179,11 @@ class PbTrainingPlanDetailScreenElement extends HTMLElement {
       if (trainingPlanExerciseId.length === 0) {
         return
       }
-      this.#emitUiAction(action, { trainingPlanExerciseId })
+      dispatchUiAction(this, action, { trainingPlanExerciseId })
       return
     }
 
-    this.#emitUiAction(action)
+    dispatchUiAction(this, action)
   }
 
   readonly #onChange = (event: Event): void => {
@@ -234,7 +198,7 @@ class PbTrainingPlanDetailScreenElement extends HTMLElement {
         Number.isInteger(selectedVersionNumber) &&
         selectedVersionNumber > 0
       ) {
-        this.#emitUiAction('select-training-plan-detail-version', {
+        dispatchUiAction(this, 'select-training-plan-detail-version', {
           selectedVersionNumber,
         })
       }
@@ -246,7 +210,7 @@ class PbTrainingPlanDetailScreenElement extends HTMLElement {
     }
 
     const selectedGymId = target.value.trim()
-    this.#emitUiAction('select-training-plan-detail-gym', {
+    dispatchUiAction(this, 'select-training-plan-detail-gym', {
       selectedGymId: selectedGymId.length > 0 ? selectedGymId : null,
     })
   }

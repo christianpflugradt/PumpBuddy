@@ -2,6 +2,8 @@ import type {
   WorkoutProgressEntry,
   WorkoutProgressTone,
 } from './workout-contract'
+import { dispatchUiAction, findClickedAction } from './ui-action-events'
+import { escapeAttribute, escapeHtml } from './escape-html'
 import './pb-side-menu'
 
 export const pbProgressScreenTag = 'pb-progress-screen'
@@ -34,17 +36,6 @@ const MID_PROGRESS = 0.95
 const MAX_PROGRESS = 1.2
 const DAY_MS = 24 * 60 * 60 * 1000
 const HEATMAP_DRILL_DELAY_MS = 150
-
-const escapeHtml = (value: string): string =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
-
-const escapeAttribute = (value: string): string =>
-  escapeHtml(value).replaceAll('`', '&#96;')
 
 const parseDate = (value: string): Date | null => {
   const parsed = new Date(value)
@@ -577,27 +568,11 @@ class PbProgressScreenElement extends HTMLElement {
     return this.#state
   }
 
-  #emitUiAction(action: UiAction): void {
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: { action },
-      }),
-    )
-  }
-
   #emitUiActionWithPayload(
     action: UiAction,
     payload: Record<string, unknown>,
   ): void {
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: { action, payload },
-      }),
-    )
+    dispatchUiAction(this, action, payload)
   }
 
   #cancelPendingHeatMapLaunch(options: { rerender?: boolean } = {}): void {
@@ -634,20 +609,11 @@ class PbProgressScreenElement extends HTMLElement {
   }
 
   readonly #onClick = (event: Event): void => {
-    const target = event.target
-    if (!(target instanceof Element)) {
+    const clicked = findClickedAction<UiAction>(this, event)
+    if (!clicked) {
       return
     }
-
-    const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!(actionElement && this.contains(actionElement))) {
-      return
-    }
-
-    const action = actionElement.dataset.uiAction as UiAction | undefined
-    if (!action) {
-      return
-    }
+    const { actionElement, action } = clicked
 
     if (action !== 'open-workout-detail') {
       this.#cancelPendingHeatMapLaunch()
@@ -663,7 +629,7 @@ class PbProgressScreenElement extends HTMLElement {
       return
     }
 
-    this.#emitUiAction(action)
+    dispatchUiAction(this, action)
   }
 
   #render(): void {

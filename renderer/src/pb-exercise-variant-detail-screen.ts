@@ -7,6 +7,8 @@ import {
   type DerivedPersonalRecords,
   type PersonalRecordMetricFamily,
 } from './exercise-performance-derivation'
+import { dispatchUiAction } from './ui-action-events'
+import { escapeHtml } from './escape-html'
 
 export const pbExerciseVariantDetailScreenTag =
   'pb-exercise-variant-detail-screen'
@@ -93,14 +95,6 @@ const trendHeroCopy: Record<
     subtitle: 'We need at least 3 scored sessions in the last 30 days.',
   },
 }
-
-const escapeHtml = (value: string): string =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
 
 const resolveTrendHeroToneClass = (
   tone: WorkoutExercisesPerformanceRow['performance_tone'],
@@ -951,16 +945,6 @@ class PbExerciseVariantDetailScreenElement extends HTMLElement {
     return this.#state
   }
 
-  #emitUiAction(action: UiAction): void {
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: { action },
-      }),
-    )
-  }
-
   readonly #onClick = (event: Event): void => {
     const target = event.target
     if (!(target instanceof Element)) {
@@ -989,7 +973,7 @@ class PbExerciseVariantDetailScreenElement extends HTMLElement {
       return
     }
 
-    this.#emitUiAction(action)
+    dispatchUiAction(this, action)
   }
 
   #render(): void {

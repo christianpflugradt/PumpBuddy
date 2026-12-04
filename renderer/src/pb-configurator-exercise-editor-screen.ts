@@ -1,11 +1,12 @@
 import type {
-  ExerciseCreateRequest,
   ExerciseSummary,
-  ExerciseUpdateRequest,
   ConfiguratorExerciseVariant,
 } from './workout-contract'
 import { TextInputBinding } from './text-input-binding'
 import { formatConfiguratorLifecycleStatus } from './pb-configurator-status'
+import { dispatchUiAction } from './ui-action-events'
+import { escapeHtml } from './escape-html'
+import { normalizeName } from './format-text'
 import './pb-configurator-header'
 import './pb-confirm-dialog'
 
@@ -21,31 +22,6 @@ export type ConfiguratorExerciseEditorScreenState = {
   variants: ConfiguratorExerciseVariant[]
 }
 
-type SaveResult = { ok: boolean; errorMessage?: string }
-type SaveDetail = {
-  action: 'save-configurator-exercise'
-  payload: {
-    mode: 'create' | 'edit'
-    exerciseId: string | null
-    request: ExerciseCreateRequest | ExerciseUpdateRequest
-  }
-  respond: (result: SaveResult) => void
-}
-type DeleteDetail = {
-  action: 'delete-configurator-exercise'
-  payload: { exerciseId: string }
-  respond: (result: SaveResult) => void
-}
-
-const escapeHtml = (value: string): string =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
-const normalizeName = (value: string): string =>
-  value.trim().toLocaleLowerCase('en-US')
 class PbConfiguratorExerciseEditorScreenElement extends HTMLElement {
   #state: ConfiguratorExerciseEditorScreenState = {
     mode: 'create',
@@ -134,29 +110,10 @@ class PbConfiguratorExerciseEditorScreenElement extends HTMLElement {
   }
 
   #emitDraftState(): void {
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: {
-          action: 'configurator-draft-state-changed',
-          payload: {
-            source: 'configurator-exercise-detail',
-            isDirty: this.#hasChanges(),
-          },
-        },
-      }),
-    )
-  }
-
-  #emit(action: string): void {
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: { action },
-      }),
-    )
+    dispatchUiAction(this, 'configurator-draft-state-changed', {
+      source: 'configurator-exercise-detail',
+      isDirty: this.#hasChanges(),
+    })
   }
 
   readonly #onTextInput = (field: string, value: string): void => {
@@ -211,18 +168,12 @@ class PbConfiguratorExerciseEditorScreenElement extends HTMLElement {
     }
 
     if (action === 'navigate-back-from-configurator-exercise-detail') {
-      this.#emit(action)
+      dispatchUiAction(this, action)
       return
     }
     if (action === 'start-configurator-exercise-variant-create') {
       if (this.#state.detail) {
-        this.dispatchEvent(
-          new CustomEvent('pb-ui-action', {
-            bubbles: true,
-            composed: true,
-            detail: { action, payload: { exerciseId: this.#state.detail.id } },
-          }),
-        )
+        dispatchUiAction(this, action, { exerciseId: this.#state.detail.id })
       }
       return
     }
@@ -230,16 +181,10 @@ class PbConfiguratorExerciseEditorScreenElement extends HTMLElement {
       const variantId =
         target.closest<HTMLElement>('[data-variant-id]')?.dataset.variantId
       if (this.#state.detail && variantId) {
-        this.dispatchEvent(
-          new CustomEvent('pb-ui-action', {
-            bubbles: true,
-            composed: true,
-            detail: {
-              action,
-              payload: { exerciseId: this.#state.detail.id, variantId },
-            },
-          }),
-        )
+        dispatchUiAction(this, action, {
+          exerciseId: this.#state.detail.id,
+          variantId,
+        })
       }
       return
     }
@@ -277,26 +222,19 @@ class PbConfiguratorExerciseEditorScreenElement extends HTMLElement {
       this.#renameWarningOpen = false
       this.#submitError = null
       this.#render()
-      this.dispatchEvent(
-        new CustomEvent<SaveDetail>('pb-ui-action', {
-          bubbles: true,
-          composed: true,
-          detail: {
-            action,
-            payload: {
-              mode: this.#state.mode,
-              exerciseId: this.#state.detail?.id ?? null,
-              request: { name: this.#nameDraft.trim() },
-            },
-            respond: (result) => {
-              this.#isSaving = false
-              this.#submitError = result.ok
-                ? null
-                : (result.errorMessage ?? null)
-              this.#render()
-            },
-          },
-        }),
+      dispatchUiAction(
+        this,
+        action,
+        {
+          mode: this.#state.mode,
+          exerciseId: this.#state.detail?.id ?? null,
+          request: { name: this.#nameDraft.trim() },
+        },
+        (result) => {
+          this.#isSaving = false
+          this.#submitError = result.ok ? null : (result.errorMessage ?? null)
+          this.#render()
+        },
       )
       return
     }
@@ -313,23 +251,11 @@ class PbConfiguratorExerciseEditorScreenElement extends HTMLElement {
       this.#isDeleting = true
       this.#submitError = null
       this.#render()
-      this.dispatchEvent(
-        new CustomEvent<DeleteDetail>('pb-ui-action', {
-          bubbles: true,
-          composed: true,
-          detail: {
-            action,
-            payload: { exerciseId: exercise.id },
-            respond: (result) => {
-              this.#isDeleting = false
-              this.#submitError = result.ok
-                ? null
-                : (result.errorMessage ?? null)
-              this.#render()
-            },
-          },
-        }),
-      )
+      dispatchUiAction(this, action, { exerciseId: exercise.id }, (result) => {
+        this.#isDeleting = false
+        this.#submitError = result.ok ? null : (result.errorMessage ?? null)
+        this.#render()
+      })
     }
   }
 

@@ -1,13 +1,14 @@
 import type {
   ConfiguratorStation,
   ConfiguratorStationCompatibilityResponse,
-  ConfiguratorStationCreateRequest,
-  ConfiguratorStationUpdateRequest,
   LoadProfileSummary,
 } from './workout-contract'
 import { TextInputBinding } from './text-input-binding'
 import { ModalFocus } from './modal-focus'
 import { formatConfiguratorLifecycleStatus } from './pb-configurator-status'
+import { dispatchUiAction } from './ui-action-events'
+import { escapeHtml } from './escape-html'
+import { normalizeName } from './format-text'
 import './pb-configurator-header'
 import './pb-confirm-dialog'
 
@@ -22,36 +23,6 @@ export type ConfiguratorStationEditorScreenState = {
   isCompatibilityLoading?: boolean
   compatibilityError?: string | null
 }
-type SaveResult = { ok: boolean; errorMessage?: string }
-type SaveDetail = {
-  action: 'save-configurator-station'
-  payload: {
-    gymId: string
-    stationId: string | null
-    request: ConfiguratorStationCreateRequest | ConfiguratorStationUpdateRequest
-  }
-  respond: (result: SaveResult) => void
-}
-type DeleteDetail = {
-  action: 'delete-configurator-station'
-  payload: { gymId: string; stationId: string }
-  respond: (result: SaveResult) => void
-}
-type SaveCompatibilityDetail = {
-  action: 'save-configurator-station-compatibilities'
-  payload: { gymId: string; stationId: string; exerciseVariantIds: string[] }
-  respond: (result: SaveResult) => void
-}
-const escapeHtml = (value: string): string =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
-const normalizeName = (value: string): string =>
-  value.trim().toLocaleLowerCase('en-US')
-
 class PbConfiguratorStationEditorScreenElement extends HTMLElement {
   #state: ConfiguratorStationEditorScreenState = {
     gymId: '',
@@ -180,28 +151,10 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
     )
   }
   #emitDraftState(): void {
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: {
-          action: 'configurator-draft-state-changed',
-          payload: {
-            source: 'configurator-station-detail',
-            isDirty: this.#hasChanges() || this.#hasCompatibilityChanges(),
-          },
-        },
-      }),
-    )
-  }
-  #emit(action: string): void {
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: { action },
-      }),
-    )
+    dispatchUiAction(this, 'configurator-draft-state-changed', {
+      source: 'configurator-station-detail',
+      isDirty: this.#hasChanges() || this.#hasCompatibilityChanges(),
+    })
   }
   readonly #onTextInput = (field: string, value: string): void => {
     if (field === 'load-profile-search') {
@@ -294,7 +247,7 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
       return
     }
     if (action === 'navigate-back-from-configurator-station-detail') {
-      this.#emit(action)
+      dispatchUiAction(this, action)
       return
     }
     if (action === 'open-configurator-station-compatibility-picker') {
@@ -342,33 +295,26 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
       this.#compatibilitySubmitError = null
       this.#render()
       this.#modalFocus.focusInitial('[data-field="compatibility-search"]')
-      this.dispatchEvent(
-        new CustomEvent<SaveCompatibilityDetail>('pb-ui-action', {
-          bubbles: true,
-          composed: true,
-          detail: {
-            action,
-            payload: {
-              gymId: this.#state.gymId,
-              stationId,
-              exerciseVariantIds: [...this.#compatibilitySelectionDraft],
-            },
-            respond: (result) => {
-              this.#isCompatibilitySaving = false
-              if (result.ok) {
-                this.#dismissCompatibilityPicker()
-              } else {
-                this.#compatibilitySubmitError =
-                  result.errorMessage ??
-                  'Unable to save compatible Exercise Variants right now.'
-                this.#render()
-                this.#modalFocus.focusInitial(
-                  '[data-field="compatibility-search"]',
-                )
-              }
-            },
-          },
-        }),
+      dispatchUiAction(
+        this,
+        action,
+        {
+          gymId: this.#state.gymId,
+          stationId,
+          exerciseVariantIds: [...this.#compatibilitySelectionDraft],
+        },
+        (result) => {
+          this.#isCompatibilitySaving = false
+          if (result.ok) {
+            this.#dismissCompatibilityPicker()
+          } else {
+            this.#compatibilitySubmitError =
+              result.errorMessage ??
+              'Unable to save compatible Exercise Variants right now.'
+            this.#render()
+            this.#modalFocus.focusInitial('[data-field="compatibility-search"]')
+          }
+        },
       )
       return
     }
@@ -443,26 +389,19 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
       this.#renameWarningOpen = false
       this.#submitError = null
       this.#render()
-      this.dispatchEvent(
-        new CustomEvent<SaveDetail>('pb-ui-action', {
-          bubbles: true,
-          composed: true,
-          detail: {
-            action,
-            payload: {
-              gymId: this.#state.gymId,
-              stationId: this.#state.station?.id ?? null,
-              request,
-            },
-            respond: (result) => {
-              this.#isSaving = false
-              this.#submitError = result.ok
-                ? null
-                : (result.errorMessage ?? null)
-              this.#render()
-            },
-          },
-        }),
+      dispatchUiAction(
+        this,
+        action,
+        {
+          gymId: this.#state.gymId,
+          stationId: this.#state.station?.id ?? null,
+          request,
+        },
+        (result) => {
+          this.#isSaving = false
+          this.#submitError = result.ok ? null : (result.errorMessage ?? null)
+          this.#render()
+        },
       )
       return
     }
@@ -474,22 +413,15 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
       this.#isDeleting = true
       this.#submitError = null
       this.#render()
-      this.dispatchEvent(
-        new CustomEvent<DeleteDetail>('pb-ui-action', {
-          bubbles: true,
-          composed: true,
-          detail: {
-            action,
-            payload: { gymId: this.#state.gymId, stationId: station.id },
-            respond: (result) => {
-              this.#isDeleting = false
-              this.#submitError = result.ok
-                ? null
-                : (result.errorMessage ?? null)
-              this.#render()
-            },
-          },
-        }),
+      dispatchUiAction(
+        this,
+        action,
+        { gymId: this.#state.gymId, stationId: station.id },
+        (result) => {
+          this.#isDeleting = false
+          this.#submitError = result.ok ? null : (result.errorMessage ?? null)
+          this.#render()
+        },
       )
     }
   }

@@ -2,6 +2,8 @@ import type { BlockedStartModalState } from './workout-contract'
 import type { StartScreenState } from './workout-types'
 import './pb-side-menu'
 import { canStartWorkout } from './workout-state'
+import { escapeHtml } from './escape-html'
+import { dispatchUiAction, findClickedAction } from './ui-action-events'
 
 export const pbStartScreenTag = 'pb-start-screen'
 
@@ -20,14 +22,6 @@ type UiAction =
   | 'logout'
 
 type InputAction = 'select-training-plan' | 'select-gym' | 'select-workout-mode'
-
-const escapeHtml = (value: string): string =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
 
 const renderOptions = (
   items: Array<{ id: string; name: string }>,
@@ -177,16 +171,6 @@ class PbStartScreenElement extends HTMLElement {
     this.#render()
   }
 
-  #emitUiAction(action: UiAction): void {
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: { action },
-      }),
-    )
-  }
-
   #emitInputAction(action: InputAction, value: string): void {
     this.dispatchEvent(
       new CustomEvent('pb-ui-input', {
@@ -198,22 +182,13 @@ class PbStartScreenElement extends HTMLElement {
   }
 
   readonly #onClick = (event: Event): void => {
-    const target = event.target
-    if (!(target instanceof Element)) {
+    const clicked = findClickedAction<UiAction>(this, event)
+    if (!clicked) {
       return
     }
+    const { action } = clicked
 
-    const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!(actionElement && this.contains(actionElement))) {
-      return
-    }
-
-    const action = actionElement.dataset.uiAction as UiAction | undefined
-    if (!action) {
-      return
-    }
-
-    this.#emitUiAction(action)
+    dispatchUiAction(this, action)
   }
 
   readonly #onChange = (event: Event): void => {

@@ -1,4 +1,5 @@
 import type { AboutMetadata } from './workout-contract'
+import { dispatchUiAction, findClickedAction } from './ui-action-events'
 import './pb-side-menu'
 
 export const pbAboutScreenTag = 'pb-about-screen'
@@ -43,33 +44,14 @@ class PbAboutScreenElement extends HTMLElement {
     return this.#state
   }
 
-  #emitUiAction(action: UiAction): void {
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: { action },
-      }),
-    )
-  }
-
   readonly #onClick = (event: Event): void => {
-    const target = event.target
-    if (!(target instanceof Element)) {
+    const clicked = findClickedAction<UiAction>(this, event)
+    if (!clicked) {
       return
     }
+    const { action } = clicked
 
-    const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!(actionElement && this.contains(actionElement))) {
-      return
-    }
-
-    const action = actionElement.dataset.uiAction as UiAction | undefined
-    if (!action) {
-      return
-    }
-
-    this.#emitUiAction(action)
+    dispatchUiAction(this, action)
   }
 
   #render(): void {

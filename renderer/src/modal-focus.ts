@@ -1,6 +1,23 @@
 const focusableSelector =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
+export const trapTabFocus = (
+  event: KeyboardEvent,
+  controls: HTMLElement[],
+): void => {
+  const activeIndex = controls.indexOf(document.activeElement as HTMLElement)
+  if (
+    activeIndex === -1 ||
+    (!event.shiftKey && activeIndex === controls.length - 1)
+  ) {
+    event.preventDefault()
+    controls[0]?.focus()
+  } else if (event.shiftKey && activeIndex === 0) {
+    event.preventDefault()
+    controls.at(-1)?.focus()
+  }
+}
+
 export class ModalFocus {
   readonly #root: HTMLElement
   #returnFocusSelector: string | null = null
@@ -47,17 +64,7 @@ export class ModalFocus {
     if (controls.length === 0) {
       return true
     }
-    const activeIndex = controls.indexOf(document.activeElement as HTMLElement)
-    if (
-      activeIndex === -1 ||
-      (!event.shiftKey && activeIndex === controls.length - 1)
-    ) {
-      event.preventDefault()
-      controls[0]?.focus()
-    } else if (event.shiftKey && activeIndex === 0) {
-      event.preventDefault()
-      controls.at(-1)?.focus()
-    }
+    trapTabFocus(event, controls)
     return true
   }
 

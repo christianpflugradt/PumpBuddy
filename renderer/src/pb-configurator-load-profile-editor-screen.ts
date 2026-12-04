@@ -5,6 +5,9 @@ import type {
   LoadProfileUpdateRequest,
 } from './workout-contract'
 import { TextInputBinding } from './text-input-binding'
+import { dispatchUiAction, findClickedActionElement } from './ui-action-events'
+import { escapeHtml } from './escape-html'
+import { pluralize } from './format-text'
 import './pb-configurator-header'
 import './pb-confirm-dialog'
 
@@ -54,27 +57,10 @@ type DeleteDetail = {
   respond: (result: SaveResult) => void
 }
 
-const escapeHtml = (value: string): string =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
-
 const formatValues = (values: number[], weightUnit: WeightUnit): string =>
   values.length === 0
     ? 'No values'
     : values.map((value) => `${value} ${weightUnit}`).join(' · ')
-
-const pluralize = (
-  count: number,
-  singular: string,
-  plural = `${singular}s`,
-): string =>
-  `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.max(0, Math.floor(count)))} ${
-    Math.floor(count) === 1 ? singular : plural
-  }`
 
 const formatLoadRange = (loads: number[], weightUnit: WeightUnit): string => {
   const sortedLoads = [...loads].sort((left, right) => left - right)
@@ -212,16 +198,6 @@ class PbConfiguratorLoadProfileEditorScreenElement extends HTMLElement {
     return this.#state
   }
 
-  #emitUiAction(action: UiAction): void {
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: { action },
-      }),
-    )
-  }
-
   #getNameError(): string | null {
     const trimmedName = this.#nameDraft.trim()
     if (trimmedName.length === 0) {
@@ -318,19 +294,10 @@ class PbConfiguratorLoadProfileEditorScreenElement extends HTMLElement {
   }
 
   #emitDraftState(): void {
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: {
-          action: 'configurator-draft-state-changed',
-          payload: {
-            source: 'configurator-load-profile-detail',
-            isDirty: this.#hasDraftChanges(),
-          },
-        },
-      }),
-    )
+    dispatchUiAction(this, 'configurator-draft-state-changed', {
+      source: 'configurator-load-profile-detail',
+      isDirty: this.#hasDraftChanges(),
+    })
   }
 
   #shouldShowFieldError(field: 'name' | 'definition'): boolean {
@@ -379,13 +346,8 @@ class PbConfiguratorLoadProfileEditorScreenElement extends HTMLElement {
   }
 
   readonly #onClick = (event: Event): void => {
-    const target = event.target
-    if (!(target instanceof Element)) {
-      return
-    }
-
-    const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!(actionElement && this.contains(actionElement))) {
+    const actionElement = findClickedActionElement(this, event)
+    if (!actionElement) {
       return
     }
 
@@ -473,11 +435,11 @@ class PbConfiguratorLoadProfileEditorScreenElement extends HTMLElement {
     }
 
     if (action === 'navigate-back-from-configurator-load-profile-detail') {
-      this.#emitUiAction(action)
+      dispatchUiAction(this, action)
       return
     }
 
-    this.#emitUiAction(action as UiAction)
+    dispatchUiAction(this, action as UiAction)
   }
 
   readonly #onTextInput = (field: string, value: string): void => {

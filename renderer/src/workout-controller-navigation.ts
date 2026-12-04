@@ -1,49 +1,50 @@
+import type { ScreenDataLoaders } from './workout-controller-screen-data'
 import type { AppState } from './workout-types'
 
 type GetState = () => AppState
 type SetState = (next: AppState) => void
 
-type Dependencies = {
+type Dependencies = ScreenDataLoaders & {
   getState: GetState
   setState: SetState
   render: () => void
-  loadAboutScreenMetadata: () => Promise<void>
-  loadConfiguratorOverviewScreenData: () => Promise<void>
-  loadConfiguratorLoadProfilesScreenData: () => Promise<void>
-  loadConfiguratorGymsScreenData: () => Promise<void>
-  loadConfiguratorExercisesScreenData: () => Promise<void>
-  loadConfiguratorTrainingPlansScreenData: () => Promise<void>
-  loadConfiguratorExerciseDetailScreenData: (
-    exerciseId: string,
-  ) => Promise<void>
-  loadConfiguratorGymDetailScreenData: (gymId: string) => Promise<void>
-  loadConfiguratorStationCompatibilityScreenData: (
-    gymId: string,
-    stationId: string,
-  ) => Promise<void>
-  loadConfiguratorExerciseVariantCompatibilityScreenData: (
-    exerciseId: string,
-    variantId: string,
-  ) => Promise<void>
-  loadConfiguratorLoadProfileDetailScreenData: (
-    loadProfileId: string,
-  ) => Promise<void>
-  loadHistoryScreenData: () => Promise<void>
-  loadProgressScreenData: () => Promise<void>
-  loadExercisesScreenData: () => Promise<void>
-  loadGymsScreenData: () => Promise<void>
-  loadGymDetailScreenData: (gymId: string) => Promise<void>
-  loadStationDetailScreenData: (
-    gymId: string,
-    stationId: string,
-  ) => Promise<void>
-  loadWorkoutDetailScreenData: (workoutId: string) => Promise<void>
-  loadTrainingPlansScreenData: () => Promise<void>
-  loadTrainingPlanDetailScreenData: (
-    trainingPlanId: string,
-    selectedGymId?: string | null,
-    selectedVersionNumber?: number | null,
-  ) => Promise<void>
+}
+
+type TrainingPlanExerciseReturnSource = {
+  returnScreen?: string
+  returnTrainingPlanId?: string
+  returnTrainingPlanExerciseId?: string
+  returnSelectedGymId?: string | null
+  returnSelectedVersionNumber?: number | null
+}
+
+const resolveTrainingPlanExerciseReturn = (
+  source: TrainingPlanExerciseReturnSource,
+):
+  | Extract<AppState['viewState'], { screen: 'training-plan-exercise-detail' }>
+  | null
+  | 'invalid' => {
+  if (
+    source.returnScreen !== 'training-plan-exercise-detail' ||
+    typeof source.returnTrainingPlanId !== 'string' ||
+    typeof source.returnTrainingPlanExerciseId !== 'string'
+  ) {
+    return null
+  }
+
+  const trainingPlanId = source.returnTrainingPlanId.trim()
+  const trainingPlanExerciseId = source.returnTrainingPlanExerciseId.trim()
+  if (trainingPlanId.length === 0 || trainingPlanExerciseId.length === 0) {
+    return 'invalid'
+  }
+
+  return {
+    screen: 'training-plan-exercise-detail',
+    trainingPlanId,
+    trainingPlanExerciseId,
+    selectedGymId: source.returnSelectedGymId ?? null,
+    selectedVersionNumber: source.returnSelectedVersionNumber ?? null,
+  }
 }
 
 const isProgressReturnFlow = (state: AppState): boolean => {
@@ -1492,30 +1493,16 @@ export const handleScreenNavigationAction = (
       if (state.viewState.screen !== 'exercise-variant-detail') {
         return true
       }
-      if (
-        state.viewState.returnScreen === 'training-plan-exercise-detail' &&
-        typeof state.viewState.returnTrainingPlanId === 'string' &&
-        typeof state.viewState.returnTrainingPlanExerciseId === 'string'
-      ) {
-        const trainingPlanId = state.viewState.returnTrainingPlanId.trim()
-        const trainingPlanExerciseId =
-          state.viewState.returnTrainingPlanExerciseId.trim()
-        if (
-          trainingPlanId.length === 0 ||
-          trainingPlanExerciseId.length === 0
-        ) {
-          return true
-        }
+      const trainingPlanExerciseReturn = resolveTrainingPlanExerciseReturn(
+        state.viewState,
+      )
+      if (trainingPlanExerciseReturn === 'invalid') {
+        return true
+      }
+      if (trainingPlanExerciseReturn) {
         setState({
           ...state,
-          viewState: {
-            screen: 'training-plan-exercise-detail',
-            trainingPlanId,
-            trainingPlanExerciseId,
-            selectedGymId: state.viewState.returnSelectedGymId ?? null,
-            selectedVersionNumber:
-              state.viewState.returnSelectedVersionNumber ?? null,
-          },
+          viewState: trainingPlanExerciseReturn,
         })
         render()
         return true
@@ -1590,35 +1577,20 @@ export const handleScreenNavigationAction = (
         return true
       }
 
-      if (
-        state.viewState.returnScreen === 'training-plan-exercise-detail' &&
-        typeof state.viewState.returnTrainingPlanId === 'string' &&
-        typeof state.viewState.returnTrainingPlanExerciseId === 'string'
-      ) {
-        const trainingPlanId = state.viewState.returnTrainingPlanId.trim()
-        const trainingPlanExerciseId =
-          state.viewState.returnTrainingPlanExerciseId.trim()
-        if (
-          trainingPlanId.length === 0 ||
-          trainingPlanExerciseId.length === 0
-        ) {
-          return true
-        }
-
+      const trainingPlanExerciseReturn = resolveTrainingPlanExerciseReturn(
+        state.viewState,
+      )
+      if (trainingPlanExerciseReturn === 'invalid') {
+        return true
+      }
+      if (trainingPlanExerciseReturn) {
         setState({
           ...state,
           stationDetailScreen: {
             ...state.stationDetailScreen,
             loadProfilePopupOpen: false,
           },
-          viewState: {
-            screen: 'training-plan-exercise-detail',
-            trainingPlanId,
-            trainingPlanExerciseId,
-            selectedGymId: state.viewState.returnSelectedGymId ?? null,
-            selectedVersionNumber:
-              state.viewState.returnSelectedVersionNumber ?? null,
-          },
+          viewState: trainingPlanExerciseReturn,
         })
         render()
         return true

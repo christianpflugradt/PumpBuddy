@@ -1,12 +1,5 @@
+import { escapeHtml } from './escape-html'
 const pbConfiguratorHeaderTag = 'pb-configurator-header'
-
-const escapeHtml = (value: string): string =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
 
 class PbConfiguratorHeaderElement extends HTMLElement {
   static get observedAttributes(): string[] {

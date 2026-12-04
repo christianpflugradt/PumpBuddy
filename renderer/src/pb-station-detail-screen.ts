@@ -4,6 +4,9 @@ import type {
   GymStationExerciseGroup,
   GymStationExerciseVariantSummary,
 } from './workout-contract'
+import { dispatchUiAction, findClickedAction } from './ui-action-events'
+import { escapeAttribute, escapeHtml } from './escape-html'
+import { pluralize } from './format-text'
 
 export const pbStationDetailScreenTag = 'pb-station-detail-screen'
 
@@ -23,26 +26,6 @@ type UiAction =
   | 'open-station-load-profile'
   | 'dismiss-station-load-profile'
   | 'open-station-variant-detail'
-
-const escapeHtml = (value: string): string =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
-
-const escapeAttribute = (value: string): string =>
-  escapeHtml(value).replaceAll('`', '&#96;')
-
-const pluralize = (
-  count: number,
-  singular: string,
-  plural = `${singular}s`,
-): string =>
-  `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.max(0, Math.floor(count)))} ${
-    Math.floor(count) === 1 ? singular : plural
-  }`
 
 const formatRepetitionKind = (
   variant: GymStationExerciseVariantSummary,
@@ -149,42 +132,23 @@ class PbStationDetailScreenElement extends HTMLElement {
     return this.#state
   }
 
-  #emitUiAction(action: UiAction, payload?: Record<string, unknown>): void {
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: payload ? { action, payload } : { action },
-      }),
-    )
-  }
-
   readonly #onClick = (event: Event): void => {
-    const target = event.target
-    if (!(target instanceof Element)) {
+    const clicked = findClickedAction<UiAction>(this, event)
+    if (!clicked) {
       return
     }
-
-    const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!(actionElement && this.contains(actionElement))) {
-      return
-    }
-
-    const action = actionElement.dataset.uiAction as UiAction | undefined
-    if (!action) {
-      return
-    }
+    const { actionElement, action } = clicked
 
     if (action === 'open-station-variant-detail') {
       const variantId = actionElement.dataset.variantId?.trim() ?? ''
       if (variantId.length === 0) {
         return
       }
-      this.#emitUiAction(action, { variantId })
+      dispatchUiAction(this, action, { variantId })
       return
     }
 
-    this.#emitUiAction(action)
+    dispatchUiAction(this, action)
   }
 
   #renderStatus(): string {

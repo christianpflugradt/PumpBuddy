@@ -4,6 +4,8 @@ import type {
   WorkoutExercisesPerformanceTone,
 } from './workout-contract'
 import { deriveExercisePerformance } from './exercise-performance-derivation'
+import { escapeHtml } from './escape-html'
+import { dispatchUiAction } from './ui-action-events'
 import './pb-side-menu'
 
 export const pbExercisesScreenTag = 'pb-exercises-screen'
@@ -30,14 +32,6 @@ type UiAction =
   | 'open-exercise-variant-detail'
   | 'exercises-restore-complete'
   | 'logout'
-
-const escapeHtml = (value: string): string =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
 
 const toneLabel: Record<WorkoutExercisesPerformanceTone, string> = {
   GREEN: 'Improving',
@@ -237,16 +231,6 @@ class PbExercisesScreenElement extends HTMLElement {
     return this.#state
   }
 
-  #emitUiAction(action: UiAction, payload?: Record<string, unknown>): void {
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: payload ? { action, payload } : { action },
-      }),
-    )
-  }
-
   #restoreScrollPosition(): void {
     const scrollY = this.#state.restoreScrollY
     if (
@@ -259,7 +243,7 @@ class PbExercisesScreenElement extends HTMLElement {
 
     window.requestAnimationFrame(() => {
       window.scrollTo({ top: Math.max(0, scrollY), left: 0, behavior: 'auto' })
-      this.#emitUiAction('exercises-restore-complete', { scrollY })
+      dispatchUiAction(this, 'exercises-restore-complete', { scrollY })
     })
   }
 
@@ -305,7 +289,7 @@ class PbExercisesScreenElement extends HTMLElement {
       }
       this.#refreshFilterResults()
       filterInput?.focus()
-      this.#emitUiAction(action)
+      dispatchUiAction(this, action)
       return
     }
 
@@ -315,11 +299,11 @@ class PbExercisesScreenElement extends HTMLElement {
         return
       }
 
-      this.#emitUiAction(action, { variantId, scrollY: window.scrollY })
+      dispatchUiAction(this, action, { variantId, scrollY: window.scrollY })
       return
     }
 
-    this.#emitUiAction(action)
+    dispatchUiAction(this, action)
   }
 
   readonly #onInput = (event: Event): void => {

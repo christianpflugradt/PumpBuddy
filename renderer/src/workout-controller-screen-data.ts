@@ -30,9 +30,7 @@ type Dependencies = {
   fetchJson: FetchJson
 }
 
-export const createScreenDataController = (
-  deps: Dependencies,
-): {
+export type ScreenDataLoaders = {
   loadAboutScreenMetadata: () => Promise<void>
   loadConfiguratorOverviewScreenData: () => Promise<void>
   loadConfiguratorLoadProfilesScreenData: () => Promise<void>
@@ -70,7 +68,11 @@ export const createScreenDataController = (
     selectedGymId?: string | null,
     selectedVersionNumber?: number | null,
   ) => Promise<void>
-} => {
+}
+
+export const createScreenDataController = (
+  deps: Dependencies,
+): ScreenDataLoaders => {
   const { getState, setState, render, fetchJson } = deps
   let workoutDetailLoadToken = 0
   let configuratorOverviewToken = 0

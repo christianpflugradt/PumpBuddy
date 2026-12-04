@@ -2,6 +2,8 @@ import type { WorkoutProgressStatus } from './workout-contract'
 import type { WorkoutPlan } from './workout-types'
 import { countCompletedExerciseLogicalSets } from './logical-set-count'
 import { sumWorkoutPlanVolumeKg } from './workout-volume'
+import { escapeHtml } from './escape-html'
+import { dispatchUiAction, findClickedAction } from './ui-action-events'
 
 export const pbCompletionScreenTag = 'pb-completion-screen'
 
@@ -19,14 +21,6 @@ export type CompletionScreenState = {
 type UiAction = 'return-to-start'
 type CompletionProgressCategory = 'higher' | 'stable' | 'lower' | 'unavailable'
 type CompletionStatKey = 'exercises' | 'sets' | 'reps' | 'kg-moved'
-
-const escapeHtml = (value: string): string =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
 
 const renderCompletionHeader = (): string => `
   <header class="app-header">
@@ -271,33 +265,14 @@ class PbCompletionScreenElement extends HTMLElement {
     return this.#state
   }
 
-  #emitUiAction(action: UiAction): void {
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: { action },
-      }),
-    )
-  }
-
   readonly #onClick = (event: Event): void => {
-    const target = event.target
-    if (!(target instanceof Element)) {
+    const clicked = findClickedAction<UiAction>(this, event)
+    if (!clicked) {
       return
     }
+    const { action } = clicked
 
-    const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!(actionElement && this.contains(actionElement))) {
-      return
-    }
-
-    const action = actionElement.dataset.uiAction as UiAction | undefined
-    if (!action) {
-      return
-    }
-
-    this.#emitUiAction(action)
+    dispatchUiAction(this, action)
   }
 
   #render(): void {

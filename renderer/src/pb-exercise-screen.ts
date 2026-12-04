@@ -10,6 +10,7 @@ import {
   canReopenFallbackOptionSelection,
   hasPendingUnilateralRightSide,
 } from './workout-state'
+import { dispatchUiAction, findClickedActionElement } from './ui-action-events'
 
 export const pbExerciseScreenTag = 'pb-exercise-screen'
 
@@ -708,16 +709,6 @@ class PbExerciseScreenElement extends HTMLElement {
     return this.#state
   }
 
-  #emitUiAction(action: UiAction): void {
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: { action },
-      }),
-    )
-  }
-
   #emitInputAction(action: InputAction, value: string): void {
     this.dispatchEvent(
       new CustomEvent('pb-ui-input', {
@@ -729,13 +720,8 @@ class PbExerciseScreenElement extends HTMLElement {
   }
 
   readonly #onClick = (event: Event): void => {
-    const target = event.target
-    if (!(target instanceof Element)) {
-      return
-    }
-
-    const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!(actionElement && this.contains(actionElement))) {
+    const actionElement = findClickedActionElement(this, event)
+    if (!actionElement) {
       return
     }
 
@@ -941,7 +927,7 @@ class PbExerciseScreenElement extends HTMLElement {
 
     const action = rawAction as UiAction
 
-    this.#emitUiAction(action)
+    dispatchUiAction(this, action)
   }
 
   readonly #onScroll = (event: Event): void => {

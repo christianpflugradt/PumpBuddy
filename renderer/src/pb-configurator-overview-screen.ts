@@ -2,6 +2,7 @@ import {
   configuratorNavigationEntries,
   type ConfiguratorNavigationAction,
 } from './pb-side-menu'
+import { dispatchUiAction } from './ui-action-events'
 import './pb-configurator-header'
 
 export const pbConfiguratorOverviewScreenTag = 'pb-configurator-overview-screen'
@@ -106,13 +107,7 @@ class PbConfiguratorOverviewScreenElement extends HTMLElement {
     if (!action) {
       return
     }
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: { action },
-      }),
-    )
+    dispatchUiAction(this, action)
   }
 
   #render(): void {

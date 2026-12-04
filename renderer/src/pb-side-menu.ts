@@ -1,3 +1,4 @@
+import { findClickedActionElement, dispatchUiAction } from './ui-action-events'
 const pbSideMenuTag = 'pb-side-menu'
 
 type SideMenuMode = 'workout' | 'configurator'
@@ -295,13 +296,8 @@ class PbSideMenuElement extends HTMLElement {
   }
 
   readonly #onClick = (event: Event): void => {
-    const target = event.target
-    if (!(target instanceof Element)) {
-      return
-    }
-
-    const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!(actionElement && this.contains(actionElement))) {
+    const actionElement = findClickedActionElement(this, event)
+    if (!actionElement) {
       return
     }
 
@@ -322,13 +318,7 @@ class PbSideMenuElement extends HTMLElement {
       return
     }
 
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: { action },
-      }),
-    )
+    dispatchUiAction(this, action)
   }
 
   readonly #onKeyDown = (event: KeyboardEvent): void => {

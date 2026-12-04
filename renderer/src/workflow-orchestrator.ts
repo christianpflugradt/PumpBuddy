@@ -4,6 +4,7 @@ import {
   loadTrainingPlanOptions,
 } from './workout-api'
 import type { FetchJson, ActiveWorkoutApi } from './workout-api'
+import type { ActiveWorkoutResponse } from './workout-contract'
 import type { AppState, WorkoutMode, WorkoutPlan } from './workout-types'
 import {
   canReopenPreviousExercise,
@@ -24,6 +25,9 @@ import {
   selectDefaultGymId,
   selectDefaultTrainingPlanId,
 } from './workout-contract-state'
+
+const SYNC_PENDING_MESSAGE =
+  'Connection issue. Your workout progress is still saved in this session on this device and has not synced yet. Keep this page open and retry when your network returns.'
 
 type GetState = () => AppState
 type SetState = (next: AppState) => void
@@ -448,8 +452,7 @@ export const createWorkflowOrchestrator = (dependencies: {
         ...current,
         workoutSave: {
           isSaving: false,
-          errorMessage:
-            'Connection issue. Your workout progress is still saved in this session on this device and has not synced yet. Keep this page open and retry when your network returns.',
+          errorMessage: SYNC_PENDING_MESSAGE,
         },
       })
     }
@@ -580,8 +583,7 @@ export const createWorkflowOrchestrator = (dependencies: {
         ...current,
         workoutSave: {
           isSaving: false,
-          errorMessage:
-            'Connection issue. Your workout progress is still saved in this session on this device and has not synced yet. Keep this page open and retry when your network returns.',
+          errorMessage: SYNC_PENDING_MESSAGE,
         },
       })
     }
@@ -669,13 +671,7 @@ export const createWorkflowOrchestrator = (dependencies: {
       setState({
         ...getState(),
         workoutPlan: persistedPlan,
-        activeWorkout: {
-          id: response.workout.id,
-          startedAt: response.workout.started_at,
-          persistedExerciseCount: countPersistedExercises(response),
-          lastSetCompletedAt:
-            getState().activeWorkout.lastSetCompletedAt ?? null,
-        },
+        activeWorkout: activeWorkoutFromResponse(response),
         workoutSave: {
           isSaving: false,
           errorMessage: null,
@@ -688,13 +684,74 @@ export const createWorkflowOrchestrator = (dependencies: {
         workoutPlan: state.workoutPlan,
         workoutSave: {
           isSaving: false,
-          errorMessage:
-            'Connection issue. Your workout progress is still saved in this session on this device and has not synced yet. Keep this page open and retry when your network returns.',
+          errorMessage: SYNC_PENDING_MESSAGE,
         },
       })
     }
 
     render()
+  }
+
+  const activeWorkoutFromResponse = (
+    response: ActiveWorkoutResponse,
+  ): AppState['activeWorkout'] => ({
+    id: response.workout.id,
+    startedAt: response.workout.started_at,
+    persistedExerciseCount: countPersistedExercises(response),
+    lastSetCompletedAt: getState().activeWorkout.lastSetCompletedAt ?? null,
+  })
+
+  const persistCursorTransition = async (
+    state: AppState,
+    workoutPlan: WorkoutPlan,
+    activeWorkoutId: string,
+    send: (activeWorkoutId: string) => Promise<ActiveWorkoutResponse>,
+  ): Promise<boolean> => {
+    setState({
+      ...state,
+      workoutSave: {
+        isSaving: true,
+        errorMessage: null,
+      },
+    })
+    render()
+
+    try {
+      const response = await send(activeWorkoutId)
+
+      const nextPlan = applyActiveWorkoutResponse(workoutPlan, response)
+      nextPlan.exercises.forEach((exercise, index) => {
+        exercise.isReadOnly =
+          index < response.workout.current_exercise_position - 1
+      })
+
+      setState({
+        ...getState(),
+        workoutPlan: nextPlan,
+        viewState: {
+          screen: 'exercise',
+          exerciseIndex: response.workout.current_exercise_position - 1,
+        },
+        activeWorkout: activeWorkoutFromResponse(response),
+        workoutSave: {
+          isSaving: false,
+          errorMessage: null,
+        },
+      })
+      render()
+      return true
+    } catch {
+      const current = getState()
+      setState({
+        ...current,
+        workoutSave: {
+          isSaving: false,
+          errorMessage: SYNC_PENDING_MESSAGE,
+        },
+      })
+      render()
+      return false
+    }
   }
 
   const persistNextExerciseTransition = async (): Promise<boolean> => {
@@ -726,63 +783,15 @@ export const createWorkflowOrchestrator = (dependencies: {
       return false
     }
 
-    setState({
-      ...state,
-      workoutSave: {
-        isSaving: true,
-        errorMessage: null,
-      },
-    })
-    render()
-
-    try {
-      const response = await activeWorkoutApi.updateActiveWorkout(
-        state.activeWorkout.id,
-        {
+    return persistCursorTransition(
+      state,
+      state.workoutPlan,
+      state.activeWorkout.id,
+      (activeWorkoutId) =>
+        activeWorkoutApi.updateActiveWorkout(activeWorkoutId, {
           current_exercise_position: nextCursorPosition,
-        },
-      )
-
-      const nextPlan = applyActiveWorkoutResponse(state.workoutPlan, response)
-      nextPlan.exercises.forEach((exercise, index) => {
-        exercise.isReadOnly =
-          index < response.workout.current_exercise_position - 1
-      })
-
-      setState({
-        ...getState(),
-        workoutPlan: nextPlan,
-        viewState: {
-          screen: 'exercise',
-          exerciseIndex: response.workout.current_exercise_position - 1,
-        },
-        activeWorkout: {
-          id: response.workout.id,
-          startedAt: response.workout.started_at,
-          persistedExerciseCount: countPersistedExercises(response),
-          lastSetCompletedAt:
-            getState().activeWorkout.lastSetCompletedAt ?? null,
-        },
-        workoutSave: {
-          isSaving: false,
-          errorMessage: null,
-        },
-      })
-      render()
-      return true
-    } catch {
-      const current = getState()
-      setState({
-        ...current,
-        workoutSave: {
-          isSaving: false,
-          errorMessage:
-            'Connection issue. Your workout progress is still saved in this session on this device and has not synced yet. Keep this page open and retry when your network returns.',
-        },
-      })
-      render()
-      return false
-    }
+        }),
+    )
   }
 
   const persistPreviousExerciseTransition = async (): Promise<boolean> => {
@@ -807,63 +816,15 @@ export const createWorkflowOrchestrator = (dependencies: {
 
     const previousCursorPosition = exerciseIndex
 
-    setState({
-      ...state,
-      workoutSave: {
-        isSaving: true,
-        errorMessage: null,
-      },
-    })
-    render()
-
-    try {
-      const response = await activeWorkoutApi.reopenActiveWorkoutExercise(
-        state.activeWorkout.id,
-        {
+    return persistCursorTransition(
+      state,
+      state.workoutPlan,
+      state.activeWorkout.id,
+      (activeWorkoutId) =>
+        activeWorkoutApi.reopenActiveWorkoutExercise(activeWorkoutId, {
           current_exercise_position: previousCursorPosition,
-        },
-      )
-
-      const nextPlan = applyActiveWorkoutResponse(state.workoutPlan, response)
-      nextPlan.exercises.forEach((exercise, index) => {
-        exercise.isReadOnly =
-          index < response.workout.current_exercise_position - 1
-      })
-
-      setState({
-        ...getState(),
-        workoutPlan: nextPlan,
-        viewState: {
-          screen: 'exercise',
-          exerciseIndex: response.workout.current_exercise_position - 1,
-        },
-        activeWorkout: {
-          id: response.workout.id,
-          startedAt: response.workout.started_at,
-          persistedExerciseCount: countPersistedExercises(response),
-          lastSetCompletedAt:
-            getState().activeWorkout.lastSetCompletedAt ?? null,
-        },
-        workoutSave: {
-          isSaving: false,
-          errorMessage: null,
-        },
-      })
-      render()
-      return true
-    } catch {
-      const current = getState()
-      setState({
-        ...current,
-        workoutSave: {
-          isSaving: false,
-          errorMessage:
-            'Connection issue. Your workout progress is still saved in this session on this device and has not synced yet. Keep this page open and retry when your network returns.',
-        },
-      })
-      render()
-      return false
-    }
+        }),
+    )
   }
 
   const persistDeleteLatestSet = async (): Promise<void> => {
@@ -918,13 +879,7 @@ export const createWorkflowOrchestrator = (dependencies: {
           screen: 'exercise',
           exerciseIndex,
         },
-        activeWorkout: {
-          id: response.workout.id,
-          startedAt: response.workout.started_at,
-          persistedExerciseCount: countPersistedExercises(response),
-          lastSetCompletedAt:
-            getState().activeWorkout.lastSetCompletedAt ?? null,
-        },
+        activeWorkout: activeWorkoutFromResponse(response),
         workoutSave: {
           isSaving: false,
           errorMessage: null,
@@ -936,8 +891,7 @@ export const createWorkflowOrchestrator = (dependencies: {
         ...current,
         workoutSave: {
           isSaving: false,
-          errorMessage:
-            'Connection issue. Your workout progress is still saved in this session on this device and has not synced yet. Keep this page open and retry when your network returns.',
+          errorMessage: SYNC_PENDING_MESSAGE,
         },
       })
     }
@@ -1005,13 +959,7 @@ export const createWorkflowOrchestrator = (dependencies: {
       setState({
         ...getState(),
         workoutPlan: persistedPlan,
-        activeWorkout: {
-          id: response.workout.id,
-          startedAt: response.workout.started_at,
-          persistedExerciseCount: countPersistedExercises(response),
-          lastSetCompletedAt:
-            getState().activeWorkout.lastSetCompletedAt ?? null,
-        },
+        activeWorkout: activeWorkoutFromResponse(response),
         workoutSave: {
           isSaving: false,
           errorMessage: null,
@@ -1026,8 +974,7 @@ export const createWorkflowOrchestrator = (dependencies: {
         workoutPlan: state.workoutPlan,
         workoutSave: {
           isSaving: false,
-          errorMessage:
-            'Connection issue. Your workout progress is still saved in this session on this device and has not synced yet. Keep this page open and retry when your network returns.',
+          errorMessage: SYNC_PENDING_MESSAGE,
         },
       })
       render()

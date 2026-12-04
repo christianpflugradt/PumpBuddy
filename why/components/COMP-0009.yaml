@@ -11,6 +11,8 @@ must_not:
 - Do not save invalid input silently.
 - Do not bypass the exit guard.
 files:
+- renderer/src/escape-html.ts
+- renderer/src/format-text.ts
 - renderer/src/modal-focus.ts
 - renderer/src/pb-configurator-exercise-editor-screen.ts
 - renderer/src/pb-configurator-exercise-variant-editor-screen.ts
@@ -27,6 +29,7 @@ files:
 - renderer/src/pb-configurator-training-plan-editor-screen.ts
 - renderer/src/pb-configurator-training-plans-screen.ts
 - renderer/src/text-input-binding.ts
+- renderer/src/ui-action-events.ts
 depends_on:
 - COMP-0006
 - COMP-0010

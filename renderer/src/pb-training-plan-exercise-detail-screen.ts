@@ -5,6 +5,9 @@ import type {
   TrainingPlanVariantAvailability,
 } from './workout-contract'
 import { formatLoadWithUnitDisplay } from './workout-load-display'
+import { dispatchUiAction, findClickedAction } from './ui-action-events'
+import { escapeAttribute, escapeHtml } from './escape-html'
+import { formatWholeNumber, pluralize } from './format-text'
 
 export const pbTrainingPlanExerciseDetailScreenTag =
   'pb-training-plan-exercise-detail-screen'
@@ -25,29 +28,6 @@ type UiAction =
   | 'navigate-back-from-training-plan-exercise-detail'
   | 'open-training-plan-exercise-variant-detail'
   | 'open-training-plan-exercise-station-detail'
-
-const escapeHtml = (value: string): string =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
-
-const escapeAttribute = (value: string): string =>
-  escapeHtml(value).replaceAll('`', '&#96;')
-
-const formatWholeNumber = (value: number): string =>
-  new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(
-    Math.max(0, Math.floor(value)),
-  )
-
-const pluralize = (
-  count: number,
-  singular: string,
-  plural = `${singular}s`,
-): string =>
-  `${formatWholeNumber(count)} ${Math.floor(count) === 1 ? singular : plural}`
 
 const formatOrdinal = (value: number): string => {
   const position = Math.max(1, Math.floor(value))
@@ -200,38 +180,19 @@ class PbTrainingPlanExerciseDetailScreenElement extends HTMLElement {
     return this.#state
   }
 
-  #emitUiAction(action: UiAction, payload?: Record<string, unknown>): void {
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: payload ? { action, payload } : { action },
-      }),
-    )
-  }
-
   readonly #onClick = (event: Event): void => {
-    const target = event.target
-    if (!(target instanceof Element)) {
+    const clicked = findClickedAction<UiAction>(this, event)
+    if (!clicked) {
       return
     }
-
-    const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!(actionElement && this.contains(actionElement))) {
-      return
-    }
-
-    const action = actionElement.dataset.uiAction as UiAction | undefined
-    if (!action) {
-      return
-    }
+    const { actionElement, action } = clicked
 
     if (action === 'open-training-plan-exercise-variant-detail') {
       const variantId = actionElement.dataset.variantId?.trim() ?? ''
       if (variantId.length === 0) {
         return
       }
-      this.#emitUiAction(action, { variantId })
+      dispatchUiAction(this, action, { variantId })
       return
     }
 
@@ -240,11 +201,11 @@ class PbTrainingPlanExerciseDetailScreenElement extends HTMLElement {
       if (stationId.length === 0) {
         return
       }
-      this.#emitUiAction(action, { stationId })
+      dispatchUiAction(this, action, { stationId })
       return
     }
 
-    this.#emitUiAction(action)
+    dispatchUiAction(this, action)
   }
 
   #renderStatus(): string {

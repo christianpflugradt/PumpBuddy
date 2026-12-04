@@ -1,0 +1,8 @@
+# The reps-progression coverage query repeats the join and filter block of the history query in active_workouts.rs; each SQL query stays one self-contained literal.
+backend/src/persistence/progression.rs
+# The gym editor deliberately mirrors the exercise editor's draft, rename-warning and save flow; a shared base would couple both custom elements' state handling.
+renderer/src/pb-configurator-gym-editor-screen.ts
+# The load-profile list screen shares the custom-element lifecycle and search skeleton with the exercises list screen, which cannot be extracted without a base class.
+renderer/src/pb-configurator-load-profiles-screen.ts
+# The training-plan create screen shares the custom-element lifecycle, text-input and modal-focus skeleton with the station editor, which cannot be extracted without a base class.
+renderer/src/pb-configurator-training-plans-screen.ts

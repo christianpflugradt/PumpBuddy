@@ -9,6 +9,9 @@ import type {
   GymDetailActiveSheet,
   GymStationChooserState,
 } from './workout-types'
+import { dispatchUiAction, findClickedAction } from './ui-action-events'
+import { escapeAttribute, escapeHtml } from './escape-html'
+import { pluralize } from './format-text'
 
 export const pbGymDetailScreenTag = 'pb-gym-detail-screen'
 
@@ -28,26 +31,6 @@ type UiAction =
   | 'open-gym-variant'
   | 'choose-gym-variant-station'
   | 'dismiss-gym-station-chooser'
-
-const escapeHtml = (value: string): string =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
-
-const escapeAttribute = (value: string): string =>
-  escapeHtml(value).replaceAll('`', '&#96;')
-
-const pluralize = (
-  count: number,
-  singular: string,
-  plural = `${singular}s`,
-): string =>
-  `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.max(0, Math.floor(count)))} ${
-    Math.floor(count) === 1 ? singular : plural
-  }`
 
 const renderVariantLinkIcon = (): string => `
   <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -154,16 +137,6 @@ class PbGymDetailScreenElement extends HTMLElement {
     return this.#state
   }
 
-  #emitUiAction(action: UiAction, payload?: Record<string, unknown>): void {
-    this.dispatchEvent(
-      new CustomEvent('pb-ui-action', {
-        bubbles: true,
-        composed: true,
-        detail: payload ? { action, payload } : { action },
-      }),
-    )
-  }
-
   #syncOutsideClickListener(): void {
     if (this.#state.stationChooser && this.isConnected) {
       window.addEventListener('pointerdown', this.#onGlobalPointerDown, true)
@@ -190,31 +163,22 @@ class PbGymDetailScreenElement extends HTMLElement {
       return
     }
 
-    this.#emitUiAction('dismiss-gym-station-chooser')
+    dispatchUiAction(this, 'dismiss-gym-station-chooser')
   }
 
   readonly #onClick = (event: Event): void => {
-    const target = event.target
-    if (!(target instanceof Element)) {
+    const clicked = findClickedAction<UiAction>(this, event)
+    if (!clicked) {
       return
     }
-
-    const actionElement = target.closest<HTMLElement>('[data-ui-action]')
-    if (!(actionElement && this.contains(actionElement))) {
-      return
-    }
-
-    const action = actionElement.dataset.uiAction as UiAction | undefined
-    if (!action) {
-      return
-    }
+    const { actionElement, action } = clicked
 
     if (action === 'switch-gym-detail-sheet') {
       const sheet = actionElement.dataset.sheet
       if (sheet !== 'stations' && sheet !== 'exercises') {
         return
       }
-      this.#emitUiAction(action, { sheet })
+      dispatchUiAction(this, action, { sheet })
       return
     }
 
@@ -226,7 +190,7 @@ class PbGymDetailScreenElement extends HTMLElement {
       if (stationId.length === 0) {
         return
       }
-      this.#emitUiAction(action, { stationId })
+      dispatchUiAction(this, action, { stationId })
       return
     }
 
@@ -235,11 +199,11 @@ class PbGymDetailScreenElement extends HTMLElement {
       if (variantId.length === 0) {
         return
       }
-      this.#emitUiAction(action, { variantId })
+      dispatchUiAction(this, action, { variantId })
       return
     }
 
-    this.#emitUiAction(action)
+    dispatchUiAction(this, action)
   }
 
   readonly #onKeyDown = (event: KeyboardEvent): void => {
@@ -248,7 +212,7 @@ class PbGymDetailScreenElement extends HTMLElement {
     }
 
     event.preventDefault()
-    this.#emitUiAction('dismiss-gym-station-chooser')
+    dispatchUiAction(this, 'dismiss-gym-station-chooser')
   }
 
   #renderStatus(): string {

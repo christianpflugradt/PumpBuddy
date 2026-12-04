@@ -53,6 +53,30 @@ const dispatchSessionInvalidated = (): void => {
   window.dispatchEvent(new CustomEvent('pb-unauthorized'))
 }
 
+type SaveRejection = { ok: false; errorMessage: string }
+
+const resolveSaveableSession = (
+  state: AppState,
+  respond: ((result: SaveRejection) => void) | undefined,
+  unavailableMessage: string,
+): {
+  sessionUser: NonNullable<AppState['sessionUser']>
+  displayName: string
+} | null => {
+  if (!state.sessionUser) {
+    respond?.({ ok: false, errorMessage: 'You are not signed in.' })
+    return null
+  }
+
+  const displayName = state.sessionUser.displayName.trim()
+  if (displayName.length === 0) {
+    respond?.({ ok: false, errorMessage: unavailableMessage })
+    return null
+  }
+
+  return { sessionUser: state.sessionUser, displayName }
+}
+
 export const handleSettingsAction = (
   event: Event,
   action: string,
@@ -168,23 +192,18 @@ export const handleSettingsAction = (
       event.preventDefault()
 
       const state = getState()
-      if (!state.sessionUser) {
-        saveEvent.detail?.respond?.({
-          ok: false,
-          errorMessage: 'You are not signed in.',
-        })
+      const saveableSession = resolveSaveableSession(
+        state,
+        saveEvent.detail?.respond,
+        'Unable to save favorite gym right now.',
+      )
+      if (!saveableSession) {
         return true
       }
-      const currentSessionUser = state.sessionUser
-      const currentDisplayName = currentSessionUser.displayName.trim()
-
-      if (currentDisplayName.length === 0) {
-        saveEvent.detail?.respond?.({
-          ok: false,
-          errorMessage: 'Unable to save favorite gym right now.',
-        })
-        return true
-      }
+      const {
+        sessionUser: currentSessionUser,
+        displayName: currentDisplayName,
+      } = saveableSession
 
       if (
         nextFavoriteGymId &&
@@ -302,23 +321,18 @@ export const handleSettingsAction = (
       event.preventDefault()
 
       const state = getState()
-      if (!state.sessionUser) {
-        saveEvent.detail?.respond?.({
-          ok: false,
-          errorMessage: 'You are not signed in.',
-        })
+      const saveableSession = resolveSaveableSession(
+        state,
+        saveEvent.detail?.respond,
+        'Unable to save max load right now.',
+      )
+      if (!saveableSession) {
         return true
       }
-      const currentSessionUser = state.sessionUser
-      const currentDisplayName = currentSessionUser.displayName.trim()
-
-      if (currentDisplayName.length === 0) {
-        saveEvent.detail?.respond?.({
-          ok: false,
-          errorMessage: 'Unable to save max load right now.',
-        })
-        return true
-      }
+      const {
+        sessionUser: currentSessionUser,
+        displayName: currentDisplayName,
+      } = saveableSession
 
       if (
         !Number.isFinite(nextMaxLoadKg) ||
