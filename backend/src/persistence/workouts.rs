@@ -732,7 +732,7 @@ pub(super) async fn insert_workout_progress(
     user_id: &str,
 ) -> Result<(), PersistenceError> {
     let repetition_kind_by_variant_id =
-        selected_variant_repetition_kinds(&mut **tx, &new_workout.exercises).await?;
+        selected_variant_repetition_kinds(tx, &new_workout.exercises).await?;
 
     let write_completion_scores = new_workout.completed_at.is_some();
 
@@ -758,7 +758,7 @@ pub(super) async fn insert_workout_progress(
             && !exercise.sets.is_empty();
 
         let workout_exercise_id = insert_workout_exercise(
-            &mut **tx,
+            tx,
             workout_id,
             user_id,
             exercise,

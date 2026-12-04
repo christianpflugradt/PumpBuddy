@@ -754,7 +754,7 @@ export const createWorkflowOrchestrator = (dependencies: {
     }
   }
 
-  const persistNextExerciseTransition = async (): Promise<boolean> => {
+  const persistNextExerciseTransition = (): Promise<boolean> => {
     const state = getState()
     if (
       state.viewState.screen !== 'exercise' ||
@@ -794,7 +794,7 @@ export const createWorkflowOrchestrator = (dependencies: {
     )
   }
 
-  const persistPreviousExerciseTransition = async (): Promise<boolean> => {
+  const persistPreviousExerciseTransition = (): Promise<boolean> => {
     const state = getState()
     if (
       state.viewState.screen !== 'exercise' ||
