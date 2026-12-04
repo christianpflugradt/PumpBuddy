@@ -1,7 +1,5 @@
-use super::{
-    begin_transaction, entity_from_caller, error_kind, operation_from_caller, sanitize_value,
-    sql_state,
-};
+use super::{begin_transaction, entity_from_caller, error_kind, operation_from_caller, sql_state};
+use crate::log_line::sanitize_value;
 use crate::persistence::PersistenceError;
 use sqlx::PgPool;
 

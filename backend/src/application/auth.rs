@@ -1,6 +1,6 @@
 use crate::persistence::{
-    ActiveUserSecret, AuthRepository, LoginAttemptState, PersistenceError,
-    SideMenuMiddleClickCounts, SideMenuMiddleScreen,
+    ActiveUserSecret, AuthRepository, AuthenticatedSession as PersistedSession, LoginAttemptState,
+    PersistenceError, SideMenuMiddleClickCounts, SideMenuMiddleScreen,
 };
 use argon2::{
     Argon2, PasswordVerifier,
@@ -45,6 +45,20 @@ pub struct AuthenticatedSession {
     pub favorite_gym_id: Option<String>,
     pub max_load_kg: f64,
     pub side_menu_middle_click_counts: SideMenuMiddleClickCounts,
+}
+
+impl From<PersistedSession> for AuthenticatedSession {
+    fn from(session: PersistedSession) -> Self {
+        Self {
+            user_id: session.user_id,
+            display_name: session.display_name,
+            login: session.login,
+            registration_date: session.registration_date,
+            favorite_gym_id: session.favorite_gym_id,
+            max_load_kg: session.max_load_kg,
+            side_menu_middle_click_counts: session.side_menu_middle_click_counts,
+        }
+    }
 }
 
 pub async fn login_with_credentials(
@@ -191,15 +205,7 @@ pub(crate) async fn resolve_session(
         .await
         .map_err(AuthError::Persistence)?;
 
-    Ok(session.map(|session| AuthenticatedSession {
-        user_id: session.user_id,
-        display_name: session.display_name,
-        login: session.login,
-        registration_date: session.registration_date,
-        favorite_gym_id: session.favorite_gym_id,
-        max_load_kg: session.max_load_kg,
-        side_menu_middle_click_counts: session.side_menu_middle_click_counts,
-    }))
+    Ok(session.map(AuthenticatedSession::from))
 }
 
 pub(crate) async fn logout_session(
@@ -281,15 +287,7 @@ pub(crate) async fn update_session_display_name(
         .await
         .map_err(AuthError::Persistence)?;
 
-    Ok(session.map(|session| AuthenticatedSession {
-        user_id: session.user_id,
-        display_name: session.display_name,
-        login: session.login,
-        registration_date: session.registration_date,
-        favorite_gym_id: session.favorite_gym_id,
-        max_load_kg: session.max_load_kg,
-        side_menu_middle_click_counts: session.side_menu_middle_click_counts,
-    }))
+    Ok(session.map(AuthenticatedSession::from))
 }
 
 pub(crate) async fn increment_side_menu_middle_click_count(

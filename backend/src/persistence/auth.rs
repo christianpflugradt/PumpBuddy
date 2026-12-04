@@ -1,6 +1,6 @@
 use super::{DomainRepository, PersistenceError, logging};
 use serde_json::Value;
-use sqlx::Row;
+use sqlx::{Row, postgres::PgRow};
 
 const FAVORITE_GYM_PREFERENCE_KEY: &str = "favorite_gym_id";
 const MAX_LOAD_KG_PREFERENCE_KEY: &str = "max_load_kg";
@@ -402,7 +402,11 @@ pub(super) async fn touch_session(
     .fetch_optional(&repository.pool)
     .await?;
 
-    Ok(row.map(|row| AuthenticatedSession {
+    Ok(row.map(|row| authenticated_session_from_row(&row)))
+}
+
+fn authenticated_session_from_row(row: &PgRow) -> AuthenticatedSession {
+    AuthenticatedSession {
         user_id: row.get("user_id"),
         display_name: row.get("display_name"),
         login: row.get("login"),
@@ -412,7 +416,7 @@ pub(super) async fn touch_session(
         side_menu_middle_click_counts: parse_side_menu_middle_click_counts(
             row.get("side_menu_middle_click_counts"),
         ),
-    }))
+    }
 }
 
 pub(super) async fn revoke_session(
@@ -479,17 +483,7 @@ pub(super) async fn update_session_display_name(
     .fetch_optional(&repository.pool)
     .await?;
 
-    Ok(row.map(|row| AuthenticatedSession {
-        user_id: row.get("user_id"),
-        display_name: row.get("display_name"),
-        login: row.get("login"),
-        registration_date: row.get("registration_date"),
-        favorite_gym_id: row.get("favorite_gym_id"),
-        max_load_kg: parse_max_load_kg_preference(row.get("max_load_kg")),
-        side_menu_middle_click_counts: parse_side_menu_middle_click_counts(
-            row.get("side_menu_middle_click_counts"),
-        ),
-    }))
+    Ok(row.map(|row| authenticated_session_from_row(&row)))
 }
 
 pub(super) async fn fetch_favorite_gym_preference(

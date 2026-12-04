@@ -1096,28 +1096,9 @@ pub(super) async fn fetch_training_plan_exercise_count_for_user(
     training_plan_id: &str,
     user_id: &str,
 ) -> Result<i64, PersistenceError> {
-    let row = sqlx::query(
-        "WITH latest_plan_version AS (
-            SELECT tpv.id
-            FROM training_plan_versions tpv
-            JOIN training_plans tp ON tp.id = tpv.training_plan_id
-            WHERE tpv.training_plan_id = $1::uuid
-              AND tp.user_id = $2::uuid
-              AND tpv.user_id = $2::uuid
-            ORDER BY tpv.version_number DESC, tpv.created_at DESC, tpv.id DESC
-            LIMIT 1
-         )
-         SELECT COUNT(*)::bigint AS exercise_count
-         FROM training_plan_exercises tpe
-         JOIN latest_plan_version lpv ON lpv.id = tpe.training_plan_version_id
-         WHERE tpe.user_id = $2::uuid",
-    )
-    .bind(training_plan_id)
-    .bind(user_id)
-    .fetch_one(&repository.pool)
-    .await?;
-
-    Ok(row.get("exercise_count"))
+    let exercise_ids =
+        fetch_training_plan_exercise_ids_for_user(repository, training_plan_id, user_id).await?;
+    Ok(i64::try_from(exercise_ids.len()).unwrap_or(i64::MAX))
 }
 
 pub(super) async fn fetch_training_plan_exercise_count_for_active_workout_for_user(
@@ -1126,29 +1107,12 @@ pub(super) async fn fetch_training_plan_exercise_count_for_active_workout_for_us
     active_workout_id: &str,
     user_id: &str,
 ) -> Result<i64, PersistenceError> {
-    let row = sqlx::query(
-        "WITH active_workout_plan_version AS (
-            SELECT w.training_plan_version_id AS id
-            FROM workouts w
-            JOIN training_plan_versions tpv
-              ON tpv.id = w.training_plan_version_id
-             AND tpv.user_id = $3::uuid
-            WHERE tpv.training_plan_id = $1::uuid
-              AND w.id = $2::uuid
-              AND w.user_id = $3::uuid
-              AND w.completed_at IS NULL
-            LIMIT 1
-         )
-         SELECT COUNT(*)::bigint AS exercise_count
-         FROM training_plan_exercises tpe
-         JOIN active_workout_plan_version awpv ON awpv.id = tpe.training_plan_version_id
-         WHERE tpe.user_id = $3::uuid",
+    let exercise_ids = fetch_training_plan_exercise_ids_for_active_workout_for_user(
+        repository,
+        training_plan_id,
+        active_workout_id,
+        user_id,
     )
-    .bind(training_plan_id)
-    .bind(active_workout_id)
-    .bind(user_id)
-    .fetch_one(&repository.pool)
     .await?;
-
-    Ok(row.get("exercise_count"))
+    Ok(i64::try_from(exercise_ids.len()).unwrap_or(i64::MAX))
 }

@@ -20,6 +20,7 @@ files:
 - backend/src/persistence/exercises.rs
 - backend/src/persistence/gyms.rs
 - backend/src/persistence/load_profiles.rs
+- backend/src/log_line.rs
 - backend/src/persistence/logging.rs
 - backend/src/persistence/mod.rs
 - backend/src/persistence/progression.rs

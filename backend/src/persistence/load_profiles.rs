@@ -102,7 +102,7 @@ pub(super) async fn fetch_load_profile_detail_for_user(
     user_id: &str,
 ) -> Result<Option<LoadProfileDetail>, PersistenceError> {
     let Some(stored) =
-        fetch_stored_load_profile_for_user(repository, load_profile_id, user_id).await?
+        fetch_stored_load_profile_for_user(&repository.pool, load_profile_id, user_id).await?
     else {
         return Ok(None);
     };
@@ -152,7 +152,7 @@ pub(super) async fn create_load_profile_for_user(
         Err(error) => return Err(map_load_profile_write_sqlx_error(error)?),
     }
 
-    fetch_stored_load_profile_for_user(repository, &id, user_id)
+    fetch_stored_load_profile_for_user(&repository.pool, &id, user_id)
         .await?
         .ok_or_else(|| PersistenceError::NotFound("Load profile not found".to_owned()))
         .map(summary_from_stored)
@@ -168,7 +168,7 @@ pub(super) async fn update_load_profile_for_user(
         logging::begin_transaction(&repository.pool, "update_load_profile", "load_profile").await?;
 
     let Some(current) =
-        fetch_stored_load_profile_for_user_tx(&mut tx, load_profile_id, user_id).await?
+        fetch_stored_load_profile_for_user(&mut *tx, load_profile_id, user_id).await?
     else {
         logging::rollback_transaction(tx, "update_load_profile", "load_profile").await;
         return Err(PersistenceError::NotFound(
@@ -223,7 +223,7 @@ pub(super) async fn update_load_profile_for_user(
         }
     }
 
-    let updated = fetch_stored_load_profile_for_user_tx(&mut tx, load_profile_id, user_id)
+    let updated = fetch_stored_load_profile_for_user(&mut *tx, load_profile_id, user_id)
         .await?
         .ok_or_else(|| PersistenceError::NotFound("Load profile not found".to_owned()))?;
 
@@ -240,7 +240,7 @@ pub(super) async fn delete_load_profile_for_user(
         logging::begin_transaction(&repository.pool, "delete_load_profile", "load_profile").await?;
 
     let Some(current) =
-        fetch_stored_load_profile_for_user_tx(&mut tx, load_profile_id, user_id).await?
+        fetch_stored_load_profile_for_user(&mut *tx, load_profile_id, user_id).await?
     else {
         logging::rollback_transaction(tx, "delete_load_profile", "load_profile").await;
         return Err(PersistenceError::NotFound(
@@ -529,7 +529,7 @@ fn summary_from_stored(load_profile: StoredLoadProfile) -> LoadProfileSummary {
 }
 
 async fn fetch_stored_load_profile_for_user(
-    repository: &DomainRepository,
+    executor: impl sqlx::PgExecutor<'_>,
     load_profile_id: &str,
     user_id: &str,
 ) -> Result<Option<StoredLoadProfile>, PersistenceError> {
@@ -552,37 +552,7 @@ async fn fetch_stored_load_profile_for_user(
     )
     .bind(load_profile_id)
     .bind(user_id)
-    .fetch_optional(&repository.pool)
-    .await?;
-
-    row.as_ref().map(stored_load_profile_from_row).transpose()
-}
-
-async fn fetch_stored_load_profile_for_user_tx(
-    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
-    load_profile_id: &str,
-    user_id: &str,
-) -> Result<Option<StoredLoadProfile>, PersistenceError> {
-    let row = sqlx::query(
-        "SELECT
-            lp.id::text AS id,
-            lp.name,
-            lp.status,
-            lp.definition->>'kind' AS definition_kind,
-            lp.weight_unit,
-            lp.definition,
-            COUNT(es.id)::bigint AS station_count
-         FROM load_profiles lp
-         LEFT JOIN equipment_stations es
-           ON es.load_profile_id = lp.id
-          AND es.user_id = lp.user_id
-         WHERE lp.id = $1::uuid
-           AND lp.user_id = $2::uuid
-         GROUP BY lp.id, lp.name, lp.status, lp.definition, lp.weight_unit",
-    )
-    .bind(load_profile_id)
-    .bind(user_id)
-    .fetch_optional(&mut **tx)
+    .fetch_optional(executor)
     .await?;
 
     row.as_ref().map(stored_load_profile_from_row).transpose()

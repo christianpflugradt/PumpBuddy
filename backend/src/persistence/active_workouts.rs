@@ -7,10 +7,9 @@ use crate::domain::{
     CompletedActiveWorkoutSet, NewWorkout, NewWorkoutExercise, NewWorkoutSet,
     normalize_repetition_kind,
 };
-use crate::workout_metrics;
 use sqlx::Row;
 use std::collections::HashMap;
-use uuid::Uuid;
+use workouts::{ExerciseWriteValues, insert_workout_exercise, selected_variant_repetition_kinds};
 
 const ACTIVE_WORKOUT_CONFLICT_MESSAGE: &str = "An active workout already exists";
 const ACTIVE_WORKOUT_UNIQUE_INDEX: &str = "workouts_single_active_per_user_unique";
@@ -641,32 +640,11 @@ async fn merge_active_workout_progress(
             exercise.training_plan_exercise_id.clone(),
             exercise.position,
         );
-        let selected_variant_uuid: Option<Uuid> = exercise
-            .selected_variant_id
-            .as_deref()
-            .and_then(|s| s.parse().ok());
-        let selected_station_uuid: Option<Uuid> = exercise
-            .selected_station_id
-            .as_deref()
-            .and_then(|s| s.parse().ok());
-        let selected_plan_option_uuid: Option<Uuid> = exercise
-            .selected_training_plan_exercise_variant_id
-            .as_deref()
-            .and_then(|s| s.parse().ok());
-        let selected_repetition_kind = selected_variant_uuid
-            .as_ref()
-            .and_then(|variant_id| repetition_kind_by_variant_id.get(variant_id))
-            .map_or(crate::domain::REPETITION_KIND_REPS, |kind| {
-                normalize_repetition_kind(Some(kind.as_str()))
-            });
-        let completion_transition_marks_exercise_completed = exercise.completed_at.is_some()
-            || (exercise.skipped_at.is_none() && !exercise.sets.is_empty());
-        let performance_score =
-            if write_completion_scores && completion_transition_marks_exercise_completed {
-                workout_metrics::compute_performance_score(&exercise.sets, selected_repetition_kind)
-            } else {
-                None
-            };
+        let values = ExerciseWriteValues::resolve(
+            exercise,
+            &repetition_kind_by_variant_id,
+            write_completion_scores,
+        );
         let should_complete_on_transition = exercise.completed_at.is_none()
             && should_complete_exercise_on_transition(
                 normalized_current_exercise_position,
@@ -705,10 +683,10 @@ async fn merge_active_workout_progress(
             .bind(&existing_workout_exercise_id)
             .bind(&exercise.training_plan_exercise_id)
             .bind(exercise.position)
-            .bind(selected_variant_uuid)
-            .bind(selected_station_uuid)
-            .bind(selected_plan_option_uuid)
-            .bind(performance_score)
+            .bind(values.selected_variant)
+            .bind(values.selected_station)
+            .bind(values.selected_plan_option)
+            .bind(values.performance_score)
             .bind(exercise.skipped_at.as_deref())
             .bind(exercise.completed_at.as_deref())
             .bind(should_complete_on_transition)
@@ -720,47 +698,15 @@ async fn merge_active_workout_progress(
 
             existing_workout_exercise_id
         } else {
-            sqlx::query(
-                "INSERT INTO workout_exercises (
-                    workout_id,
-                    training_plan_exercise_id,
-                    position,
-                    selected_variant_id,
-                    selected_station_id,
-                    selected_training_plan_exercise_variant_id,
-                    performance_score,
-                    skipped_at,
-                    completed_at,
-                    user_id
-                 )
-                 VALUES (
-                    $1::uuid,
-                    $2::uuid,
-                    $3,
-                    $4::uuid,
-                    $5::uuid,
-                    $6::uuid,
-                    $7,
-                    $8::timestamptz,
-                    COALESCE($9::timestamptz, CASE WHEN $10 THEN NOW() ELSE NULL END),
-                    $11::uuid
-                 )
-                 RETURNING id::text AS id",
+            insert_workout_exercise(
+                &mut tx,
+                workout_id,
+                user_id,
+                exercise,
+                &values,
+                should_complete_on_transition,
             )
-            .bind(workout_id)
-            .bind(&exercise.training_plan_exercise_id)
-            .bind(exercise.position)
-            .bind(selected_variant_uuid)
-            .bind(selected_station_uuid)
-            .bind(selected_plan_option_uuid)
-            .bind(performance_score)
-            .bind(exercise.skipped_at.as_deref())
-            .bind(exercise.completed_at.as_deref())
-            .bind(should_complete_on_transition)
-            .bind(user_id)
-            .fetch_one(&mut *tx)
             .await?
-            .get::<String, _>("id")
         };
 
         merge_workout_sets(&mut tx, &workout_exercise_id, user_id, &exercise.sets).await?;
@@ -768,39 +714,6 @@ async fn merge_active_workout_progress(
 
     logging::commit_transaction(tx, "merge_active_workout_progress", "active_workout").await?;
     Ok(())
-}
-
-async fn selected_variant_repetition_kinds(
-    connection: &mut sqlx::PgConnection,
-    exercises: &[NewWorkoutExercise],
-) -> Result<HashMap<Uuid, String>, PersistenceError> {
-    let selected_variant_ids: Vec<Uuid> = exercises
-        .iter()
-        .filter_map(|exercise| {
-            exercise
-                .selected_variant_id
-                .as_deref()
-                .and_then(|id| id.parse().ok())
-        })
-        .collect();
-
-    if selected_variant_ids.is_empty() {
-        return Ok(HashMap::new());
-    }
-
-    let rows = sqlx::query(
-        "SELECT id, repetition_kind
-         FROM exercise_variants
-         WHERE id = ANY($1::uuid[])",
-    )
-    .bind(&selected_variant_ids)
-    .fetch_all(connection)
-    .await?;
-
-    Ok(rows
-        .into_iter()
-        .map(|row| (row.get("id"), row.get("repetition_kind")))
-        .collect())
 }
 
 async fn merge_workout_sets(

@@ -1,6 +1,7 @@
 pub mod api;
 pub mod application;
 pub mod domain;
+mod log_line;
 pub mod models;
 pub mod performance;
 pub mod persistence;

@@ -1,4 +1,4 @@
-use super::sanitize_value;
+use crate::log_line::sanitize_value;
 
 // @verifies REQ-0173
 #[test]

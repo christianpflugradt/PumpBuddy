@@ -1991,37 +1991,7 @@ async fn fetch_configured_gym_variant_context(
     new_workout: &NewWorkout,
     user_id: &str,
 ) -> Result<Option<ConfiguredGymVariantContext>, WorkoutValidationError> {
-    let Some(gym_id) = derived_configured_gym_id(new_workout.gym_id.as_deref()) else {
-        return Ok(None);
-    };
-
-    if new_workout.exercises.is_empty() {
-        return Ok(Some(ConfiguredGymVariantContext {
-            gym_id: gym_id.to_owned(),
-            options_by_exercise_and_option: HashMap::new(),
-        }));
-    }
-
-    let variant_summaries = repository
-        .fetch_training_plan_exercise_variant_summaries_for_user(
-            &new_workout.training_plan_id,
-            gym_id,
-            user_id,
-        )
-        .await
-        .map_err(WorkoutValidationError::Persistence)?;
-
-    if variant_summaries.is_empty() {
-        return Err(WorkoutValidationError::Validation(
-            "No selectable exercise options exist for the selected training plan and gym"
-                .to_owned(),
-        ));
-    }
-
-    Ok(Some(configured_gym_variant_context(
-        gym_id,
-        variant_summaries,
-    )))
+    fetch_gym_variant_context(repository, new_workout, user_id, None).await
 }
 
 async fn fetch_configured_gym_variant_context_for_active_workout(
@@ -2030,27 +2000,60 @@ async fn fetch_configured_gym_variant_context_for_active_workout(
     new_workout: &NewWorkout,
     user_id: &str,
 ) -> Result<Option<ConfiguredGymVariantContext>, WorkoutValidationError> {
+    fetch_gym_variant_context(repository, new_workout, user_id, Some(&active_workout.id)).await
+}
+
+async fn fetch_gym_variant_context(
+    repository: &(impl TrainingPlanRepository + ?Sized),
+    new_workout: &NewWorkout,
+    user_id: &str,
+    active_workout_id: Option<&str>,
+) -> Result<Option<ConfiguredGymVariantContext>, WorkoutValidationError> {
     let Some(gym_id) = derived_configured_gym_id(new_workout.gym_id.as_deref()) else {
         return Ok(None);
     };
 
     if new_workout.exercises.is_empty() {
-        return Ok(Some(ConfiguredGymVariantContext {
-            gym_id: gym_id.to_owned(),
-            options_by_exercise_and_option: HashMap::new(),
-        }));
+        return Ok(Some(empty_gym_variant_context(gym_id)));
     }
 
-    let variant_summaries = repository
-        .fetch_training_plan_exercise_variant_summaries_for_active_workout_for_user(
-            &new_workout.training_plan_id,
-            &active_workout.id,
-            gym_id,
-            user_id,
-        )
-        .await
-        .map_err(WorkoutValidationError::Persistence)?;
+    let variant_summaries = match active_workout_id {
+        Some(active_workout_id) => {
+            repository
+                .fetch_training_plan_exercise_variant_summaries_for_active_workout_for_user(
+                    &new_workout.training_plan_id,
+                    active_workout_id,
+                    gym_id,
+                    user_id,
+                )
+                .await
+        }
+        None => {
+            repository
+                .fetch_training_plan_exercise_variant_summaries_for_user(
+                    &new_workout.training_plan_id,
+                    gym_id,
+                    user_id,
+                )
+                .await
+        }
+    }
+    .map_err(WorkoutValidationError::Persistence)?;
 
+    non_empty_gym_variant_context(gym_id, variant_summaries).map(Some)
+}
+
+fn empty_gym_variant_context(gym_id: &str) -> ConfiguredGymVariantContext {
+    ConfiguredGymVariantContext {
+        gym_id: gym_id.to_owned(),
+        options_by_exercise_and_option: HashMap::new(),
+    }
+}
+
+fn non_empty_gym_variant_context(
+    gym_id: &str,
+    variant_summaries: Vec<ConfiguredGymTrainingPlanExerciseVariantOption>,
+) -> Result<ConfiguredGymVariantContext, WorkoutValidationError> {
     if variant_summaries.is_empty() {
         return Err(WorkoutValidationError::Validation(
             "No selectable exercise options exist for the selected training plan and gym"
@@ -2058,10 +2061,7 @@ async fn fetch_configured_gym_variant_context_for_active_workout(
         ));
     }
 
-    Ok(Some(configured_gym_variant_context(
-        gym_id,
-        variant_summaries,
-    )))
+    Ok(configured_gym_variant_context(gym_id, variant_summaries))
 }
 
 fn configured_gym_variant_context(

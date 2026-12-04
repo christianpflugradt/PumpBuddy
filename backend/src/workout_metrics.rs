@@ -352,128 +352,55 @@ fn derive_strength_progression_by_variant(
         );
         let has_any_load = sessions.iter().any(|session| session.max_load_kg.is_some());
 
-        let mut metric_modes = Vec::new();
-        if repetition_kind == REPETITION_KIND_REPS {
-            if has_any_load {
+        let metric_mode =
+            |id: &str,
+             label: &str,
+             family: &str,
+             value_of: &dyn Fn(&SessionAggregate) -> Option<f64>| {
                 let points: Vec<WorkoutExercisesStrengthPoint> = sessions
                     .iter()
                     .filter_map(|session| {
-                        session
-                            .max_load_kg
-                            .map(|value| WorkoutExercisesStrengthPoint {
-                                occurred_at: session.occurred_at.clone(),
-                                value,
-                                station_id: session.station_id.clone(),
-                                station_label: Some(session.station_label.clone()),
-                                is_primary_station: Some(session.station_id == primary_station_id),
-                            })
-                    })
-                    .collect();
-                if !points.is_empty() {
-                    metric_modes.push(WorkoutExercisesStrengthMetricMode {
-                        id: "weight".to_owned(),
-                        label: "Weight".to_owned(),
-                        family: "kg".to_owned(),
-                        station_modes: vec!["primary".to_owned(), "all".to_owned()],
-                        points,
-                    });
-                }
-
-                let points_1rm: Vec<WorkoutExercisesStrengthPoint> = sessions
-                    .iter()
-                    .filter_map(|session| {
-                        session
-                            .max_estimated_1rm
-                            .map(|value| WorkoutExercisesStrengthPoint {
-                                occurred_at: session.occurred_at.clone(),
-                                value,
-                                station_id: session.station_id.clone(),
-                                station_label: Some(session.station_label.clone()),
-                                is_primary_station: Some(session.station_id == primary_station_id),
-                            })
-                    })
-                    .collect();
-                if !points_1rm.is_empty() {
-                    metric_modes.push(WorkoutExercisesStrengthMetricMode {
-                        id: "estimated-1rm".to_owned(),
-                        label: "1RM".to_owned(),
-                        family: "kg".to_owned(),
-                        station_modes: vec!["primary".to_owned(), "all".to_owned()],
-                        points: points_1rm,
-                    });
-                }
-            } else {
-                let points: Vec<WorkoutExercisesStrengthPoint> = sessions
-                    .iter()
-                    .filter_map(|session| {
-                        session.max_reps.map(|value| WorkoutExercisesStrengthPoint {
-                            occurred_at: session.occurred_at.clone(),
-                            value: f64::from(value),
-                            station_id: session.station_id.clone(),
-                            station_label: Some(session.station_label.clone()),
-                            is_primary_station: Some(session.station_id == primary_station_id),
-                        })
-                    })
-                    .collect();
-                if !points.is_empty() {
-                    metric_modes.push(WorkoutExercisesStrengthMetricMode {
-                        id: "reps".to_owned(),
-                        label: "Reps".to_owned(),
-                        family: "reps".to_owned(),
-                        station_modes: vec!["primary".to_owned(), "all".to_owned()],
-                        points,
-                    });
-                }
-            }
-        } else if has_any_load {
-            let points: Vec<WorkoutExercisesStrengthPoint> = sessions
-                .iter()
-                .filter_map(|session| {
-                    session
-                        .max_load_kg
-                        .map(|value| WorkoutExercisesStrengthPoint {
+                        value_of(session).map(|value| WorkoutExercisesStrengthPoint {
                             occurred_at: session.occurred_at.clone(),
                             value,
                             station_id: session.station_id.clone(),
                             station_label: Some(session.station_label.clone()),
                             is_primary_station: Some(session.station_id == primary_station_id),
                         })
-                })
-                .collect();
-            if !points.is_empty() {
-                metric_modes.push(WorkoutExercisesStrengthMetricMode {
-                    id: "weight".to_owned(),
-                    label: "Weight".to_owned(),
-                    family: "kg".to_owned(),
+                    })
+                    .collect();
+                (!points.is_empty()).then(|| WorkoutExercisesStrengthMetricMode {
+                    id: id.to_owned(),
+                    label: label.to_owned(),
+                    family: family.to_owned(),
                     station_modes: vec!["primary".to_owned(), "all".to_owned()],
                     points,
-                });
+                })
+            };
+        let weight = || metric_mode("weight", "Weight", "kg", &|session| session.max_load_kg);
+
+        let candidate_modes = if repetition_kind == REPETITION_KIND_REPS {
+            if has_any_load {
+                vec![
+                    weight(),
+                    metric_mode("estimated-1rm", "1RM", "kg", &|session| {
+                        session.max_estimated_1rm
+                    }),
+                ]
+            } else {
+                vec![metric_mode("reps", "Reps", "reps", &|session| {
+                    session.max_reps.map(f64::from)
+                })]
             }
+        } else if has_any_load {
+            vec![weight()]
         } else {
-            let points: Vec<WorkoutExercisesStrengthPoint> = sessions
-                .iter()
-                .filter_map(|session| {
-                    session
-                        .max_seconds
-                        .map(|value| WorkoutExercisesStrengthPoint {
-                            occurred_at: session.occurred_at.clone(),
-                            value: f64::from(value),
-                            station_id: session.station_id.clone(),
-                            station_label: Some(session.station_label.clone()),
-                            is_primary_station: Some(session.station_id == primary_station_id),
-                        })
-                })
-                .collect();
-            if !points.is_empty() {
-                metric_modes.push(WorkoutExercisesStrengthMetricMode {
-                    id: "time".to_owned(),
-                    label: "Time".to_owned(),
-                    family: "time".to_owned(),
-                    station_modes: vec!["primary".to_owned(), "all".to_owned()],
-                    points,
-                });
-            }
-        }
+            vec![metric_mode("time", "Time", "time", &|session| {
+                session.max_seconds.map(f64::from)
+            })]
+        };
+        let metric_modes: Vec<WorkoutExercisesStrengthMetricMode> =
+            candidate_modes.into_iter().flatten().collect();
 
         if !metric_modes.is_empty() {
             result.insert(

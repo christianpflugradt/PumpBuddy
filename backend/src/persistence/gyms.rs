@@ -511,25 +511,7 @@ async fn fetch_configurator_station_compatibility_variants(
     enabled_only: bool,
 ) -> Result<Vec<ConfiguratorStationCompatibilityVariant>, PersistenceError> {
     let rows = if enabled_only {
-        sqlx::query(
-            "SELECT e.id::text AS exercise_id, e.name AS exercise_name,
-                    ev.id::text AS variant_id, ev.name AS variant_name,
-                    ev.repetition_kind, ev.load_input_mode, ev.set_tracking_mode
-             FROM exercise_variant_equipment_compatibilities evec
-             JOIN exercise_variants ev ON ev.id = evec.exercise_variant_id
-                AND ev.user_id = $3::uuid AND ev.requires_station = TRUE
-             JOIN exercises e ON e.id = ev.exercise_id AND e.user_id = $3::uuid
-             JOIN equipment_stations es ON es.id = evec.equipment_station_id
-                AND es.user_id = $3::uuid AND es.gym_id = $1::uuid
-             WHERE evec.equipment_station_id = $2::uuid
-                AND evec.user_id = $3::uuid AND evec.is_enabled = TRUE
-             ORDER BY lower(e.name), e.name, e.id, lower(ev.name), ev.name, ev.id",
-        )
-        .bind(gym_id)
-        .bind(station_id)
-        .bind(user_id)
-        .fetch_all(pool)
-        .await?
+        fetch_gym_station_exercise_variant_rows(pool, gym_id, station_id, user_id).await?
     } else {
         sqlx::query(
             "SELECT e.id::text AS exercise_id, e.name AS exercise_name,
@@ -731,32 +713,7 @@ pub(super) async fn fetch_gym_detail_for_user(
     gym_id: &str,
     user_id: &str,
 ) -> Result<Option<GymDetail>, PersistenceError> {
-    let maybe_gym = sqlx::query(
-        "SELECT
-            g.id::text AS id,
-            g.name,
-            g.status,
-            COUNT(es.id)::bigint AS station_count,
-            completion.last_visited_at
-         FROM gyms g
-         LEFT JOIN equipment_stations es
-           ON es.gym_id = g.id
-          AND es.user_id = $2::uuid
-         LEFT JOIN LATERAL (
-            SELECT MAX(w.completed_at)::text AS last_visited_at
-            FROM workouts w
-            WHERE w.gym_id = g.id
-              AND w.user_id = $2::uuid
-              AND w.completed_at IS NOT NULL
-         ) completion ON TRUE
-         WHERE g.id = $1::uuid
-           AND g.user_id = $2::uuid
-         GROUP BY g.id, g.name, g.status, completion.last_visited_at",
-    )
-    .bind(gym_id)
-    .bind(user_id)
-    .fetch_optional(&repository.pool)
-    .await?;
+    let maybe_gym = fetch_gym_summary_for_user(repository, gym_id, user_id).await?;
 
     let Some(gym) = maybe_gym else {
         return Ok(None);
@@ -766,11 +723,11 @@ pub(super) async fn fetch_gym_detail_for_user(
     let exercise_rows = fetch_gym_exercise_variant_rows(repository, gym_id, user_id).await?;
 
     Ok(Some(GymDetail {
-        id: gym.get("id"),
-        name: gym.get("name"),
-        status: gym.get("status"),
-        station_count: gym.get("station_count"),
-        last_visited_at: gym.get("last_visited_at"),
+        id: gym.id,
+        name: gym.name,
+        status: gym.status,
+        station_count: gym.station_count,
+        last_visited_at: gym.last_visited_at,
         stations,
         exercise_groups: group_gym_exercise_rows(exercise_rows)?,
     }))
@@ -885,7 +842,8 @@ pub(super) async fn fetch_gym_station_detail_for_user(
         max_load_kg,
     )?;
     let variant_rows =
-        fetch_gym_station_exercise_variant_rows(repository, gym_id, station_id, user_id).await?;
+        fetch_gym_station_exercise_variant_rows(&repository.pool, gym_id, station_id, user_id)
+            .await?;
 
     Ok(Some(GymStationDetail {
         gym_id: station.get("gym_id"),
@@ -999,7 +957,7 @@ async fn fetch_gym_exercise_variant_rows(
 }
 
 async fn fetch_gym_station_exercise_variant_rows(
-    repository: &DomainRepository,
+    pool: &sqlx::PgPool,
     gym_id: &str,
     station_id: &str,
     user_id: &str,
@@ -1039,7 +997,7 @@ async fn fetch_gym_station_exercise_variant_rows(
     .bind(gym_id)
     .bind(station_id)
     .bind(user_id)
-    .fetch_all(&repository.pool)
+    .fetch_all(pool)
     .await?;
 
     Ok(rows)
