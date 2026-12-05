@@ -1,7 +1,9 @@
 id: REQ-1087
 name: No role model before roles exist
-description: The application must not add role-based authorization until distinct roles exist, and every authenticated user
-  has the same workout and self-service access.
+description: The schema must not carry a role or permission column and the API must distinguish only authenticated from unauthenticated
+  requests, so that every authenticated user has the same workout and self-service access and the admin login name created by
+  the bootstrap service carries no extra privilege.
 rationale: A speculative permission model adds complexity without a use.
 area: security
-test_exemption: A scoping rule with no executable behavior; it forbids a feature.
+test_exemption: A scoping rule that forbids a feature, verified by review of the users table in runtime/database/00-schema.sql and of why/contracts/http/openapi.yaml,
+  which hold no role.

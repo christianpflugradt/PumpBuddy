@@ -559,7 +559,7 @@ async fn auth_login_does_not_throttle_valid_principal_after_unknown_login_spray(
 }
 
 // @verifies REQ-0314
-// @verifies REQ-0314
+// @verifies REQ-1088
 #[tokio::test]
 async fn auth_login_ignores_public_forwarding_headers_without_ip_attempt_rows() {
     let _guard = test_lock().lock().await;
@@ -631,6 +631,7 @@ async fn auth_login_ignores_public_forwarding_headers_without_ip_attempt_rows() 
 }
 
 // @verifies REQ-0107, REQ-0110, REQ-0112
+// @verifies REQ-1086
 // @verifies REQ-0319, REQ-0403, REQ-0322
 #[tokio::test]
 async fn auth_logout_revokes_active_session_and_prevents_reuse() {

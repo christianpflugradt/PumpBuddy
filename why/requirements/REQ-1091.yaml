@@ -6,4 +6,5 @@ rationale: A fresh database must be usable without manual steps.
 area: delivery
 decisions:
 - DEC-1008
-test_exemption: Verified by the persistence integration tests, which load the schema into a real PostgreSQL container.
+test_exemption: Verified by review of the docker-entrypoint-initdb.d mounts in runtime/compose/compose.dev.yaml, which mounts both files, and
+  compose.prod.yaml, which mounts only 00-schema.sql. The persistence integration tests apply the same 00-schema.sql to a real PostgreSQL container.

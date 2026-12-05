@@ -19,7 +19,7 @@ backend and PostgreSQL share the internal compose network and publish no port.
 - `renderer` serves the web client and proxies API calls to the backend.
 - `backend` serves the HTTP API described by the HTTP contract.
 - `postgres` stores all persistent data; the schema file runs on first start.
-- `init-access-key` runs once in production, creates the first administrator and
+- `init-access-key` runs once in production, creates the first user and
   access key when the users table is empty and writes the key with owner-only
   permissions to the bootstrap handoff volume.
 

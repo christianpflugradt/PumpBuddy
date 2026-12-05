@@ -762,6 +762,7 @@ mod without_database {
     }
 
     // @verifies REQ-0309, REQ-0310
+    // @verifies REQ-1086
     #[test]
     fn session_tokens_are_random_32_byte_values_stored_as_digests() {
         let (first_token, first_hash) = generate_session_token_pair();

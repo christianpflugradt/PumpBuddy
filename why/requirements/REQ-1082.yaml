@@ -1,9 +1,10 @@
 id: REQ-1082
 name: Bootstrap creates the first access key once
-description: The init-access-key service must create the initial administrator and its access key only when the users table
-  is empty, and it must run on the internal compose network.
+description: The init-access-key service must create the initial user with the login name admin and its access key only when
+  the users table is empty, and it must run on the internal compose network.
 rationale: A repeated bootstrap must never replace existing users or secrets.
 area: security
 decisions:
 - DEC-1007
-test_exemption: Verified by review of the init-access-key service in runtime/compose/compose.prod.yaml.
+test_exemption: Verified by review of the init-access-key service in runtime/compose/compose.prod.yaml, which counts the rows of users
+  and exits before creating anything unless the count is 0, and which joins only the pumpbuddy-internal network.

@@ -4,4 +4,5 @@ description: Runtime configuration must come from the environment and stay separ
   must be discoverable.
 rationale: Environment specific values must not be hardcoded.
 area: engineering
-test_exemption: Verified by the startup tests that cover the backend configuration.
+test_exemption: Verified by backend/tests/api_startup.rs, which drives BACKEND_HOST, BACKEND_PORT and DATABASE_URL through the environment, and by review of print_help
+  in backend/src/api/mod.rs, which lists the variables.

@@ -1,6 +1,7 @@
 id: REQ-1086
 name: Tokens are stored in the database
-description: Session tokens must be stored in the database and never hardcoded in the repository.
+description: Session state must live server-side in the sessions table, keyed by the SHA-256 digest of the session token and
+  carrying the user, the expiry times and the revocation, so that a session can be revoked and mapped to its user, while the raw
+  token exists only in the cookie of the client and nowhere in the repository.
 rationale: Revocation and user mapping depend on server-side storage.
 area: security
-test_exemption: Verified by the persistence tests that cover token hashing and revocation.

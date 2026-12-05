@@ -6,4 +6,3 @@ rationale: The application cannot see a trustworthy client address.
 area: security
 decisions:
 - DEC-0104
-test_exemption: Verified by the tests that prove the application throttles logins without client addresses.

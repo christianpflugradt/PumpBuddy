@@ -1,6 +1,6 @@
 id: DEC-1006
 name: No HTTP maintenance path
-context: Maintenance tasks such as key rotation need privileges beyond a normal user.
-decision: Run privileged maintenance as a local command inside the backend container and expose no maintenance endpoint over
-  HTTP.
-rationale: A path that does not exist cannot be attacked, and local execution needs host access anyway.
+context: Operations beyond a normal user's reach, such as creating the first access key, need privileges that an HTTP endpoint would have to grant to somebody.
+decision: Expose no maintenance or administration endpoint over HTTP. Create the first key in the one-shot init-access-key compose service and let every user rotate
+  their own access key through the authenticated password change.
+rationale: A path that does not exist cannot be attacked, and the compose service needs host access anyway.

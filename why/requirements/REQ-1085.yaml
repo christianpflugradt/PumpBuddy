@@ -1,6 +1,8 @@
 id: REQ-1085
 name: Secrets are not committed
-description: Secrets and long-lived tokens must not be committed, and runtime secrets must be injected through the environment.
+description: Secrets and long-lived tokens must not be committed, and production runtime secrets must be injected through
+  the environment.
 rationale: A repository leak must not leak credentials.
 area: security
-test_exemption: Verified by the repository secret scan in the Please Behave governance checks.
+test_exemption: Verified by the secret-scan (Gitleaks) and sensitive-files checks of the imported security ruleset in .please/config.toml,
+  and by review of runtime/compose/compose.prod.yaml, which takes POSTGRES_PASSWORD from the environment and fails when it is unset.

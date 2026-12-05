@@ -1,8 +1,10 @@
 id: REQ-1090
 name: Compose files separate dev and production
-description: The repository must provide separate compose topologies for development and production under runtime/compose.
+description: The repository must provide separate compose topologies for development, which builds the images from local source
+  and seeds data, and for production, which runs the published images, under runtime/compose.
 rationale: Development conveniences must not leak into production.
 area: delivery
 decisions:
 - DEC-1008
-test_exemption: Verified by the presence of compose.dev.yaml and compose.prod.yaml.
+test_exemption: Verified by review of runtime/compose/compose.dev.yaml, which builds from source and mounts 10-seed-dev.sql, and compose.prod.yaml, which
+  uses the published GHCR images.

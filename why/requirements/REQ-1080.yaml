@@ -1,9 +1,11 @@
 id: REQ-1080
 name: No public maintenance endpoint
-description: The backend must not expose an HTTP endpoint for privileged maintenance, which runs only as a local command inside
-  the backend container.
+description: The backend must not expose an HTTP endpoint for privileged maintenance or administration, so that every endpoint
+  serves only the authenticated user's own data and the first access key is created outside the HTTP API by the init-access-key
+  service.
 rationale: A public maintenance path would widen the attack surface for little gain.
 area: security
 decisions:
 - DEC-1006
-test_exemption: Verified by the API contract, which lists no maintenance endpoint, and by make check-api-contract.
+test_exemption: Verified by review of why/contracts/http/openapi.yaml, whose only paths are /auth/* and user-scoped /api/* resources,
+  and of backend/src/main.rs, which accepts no command besides --help.

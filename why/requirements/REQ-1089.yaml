@@ -1,8 +1,10 @@
 id: REQ-1089
 name: Images are built reproducibly
-description: The backend container build must retain the compiler version and image digest so that builds are reproducible.
+description: The Dockerfiles must pin the compiler version and every base image by digest, and the compose files must pin the
+  PostgreSQL image by digest, so that builds are reproducible.
 rationale: Floating bases change behavior without a commit.
 area: delivery
 decisions:
 - DEC-1008
-test_exemption: Verified by review of the Dockerfiles, which pin the compiler version and digest.
+test_exemption: Verified by review of backend/Dockerfile (RUST_TOOLCHAIN and the rust and debian digests), renderer/Dockerfile (the node and caddy digests)
+  and the postgres digests in runtime/compose/compose.dev.yaml and compose.prod.yaml.

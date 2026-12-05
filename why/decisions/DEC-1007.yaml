@@ -1,6 +1,6 @@
 id: DEC-1007
 name: One-shot bootstrap of the first key
 context: A fresh production system has no user who could sign in and create the first access key.
-decision: Let a one-shot compose service create the first administrator and key when the users table is empty and hand the
+decision: Let a one-shot compose service create the first user, with the login name admin, and its key when the users table is empty and hand the
   key over through a private volume.
 rationale: It avoids a public setup endpoint and a hardcoded default credential, at the price of a documented database exception.

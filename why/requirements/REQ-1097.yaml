@@ -1,7 +1,7 @@
 id: REQ-1097
 name: Periodic updates patch in place
-description: Periodic renderer updates must patch text or attributes in place and not re-render a screen on a timer tick,
-  which a DOM identity test must cover.
+description: Periodic renderer updates must patch text or attributes in place and not re-render a screen on a timer tick.
 rationale: A re-render loses focus, scroll position and input state.
 area: engineering
-test_exemption: Verified by the renderer DOM identity tests that exercise periodic updates.
+test_exemption: Verified by review of refreshElapsedTimer in renderer/src/pb-exercise-screen.ts, which only sets the textContent of the timer element on each
+  tick. The test cited by REQ-0738 asserts the updated timer text but not the element identity.

@@ -5,4 +5,5 @@ rationale: A test that needs manual steps is not run.
 area: engineering
 decisions:
 - DEC-1010
-test_exemption: Verified by make check, which runs every test lane from a clean checkout.
+test_exemption: Verified by make check, which runs every test lane offline after the documented make prepare, and by tools/run-quality.sh, which removes the
+  Testcontainers PostgreSQL containers after each backend run.
