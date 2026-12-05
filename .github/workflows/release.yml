@@ -20,7 +20,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     permissions:
       contents: write
-    uses: christianpflugradt/repository-catalog/.github/workflows/release-plan.yml@6eda42f9b87da627b5fcfbf92a6c1f97e9134434 # updates/workflows/release
+    uses: christianpflugradt/repository-catalog/.github/workflows/release-plan.yml@720cb93249f2d9fb89cfb95714f1c2fdd1a71cdf # updates/workflows/release
     with:
       force: ${{ inputs.force }}
 
@@ -31,7 +31,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: christianpflugradt/repository-catalog/.github/workflows/release-readiness.yml@6eda42f9b87da627b5fcfbf92a6c1f97e9134434 # updates/workflows/release
+    uses: christianpflugradt/repository-catalog/.github/workflows/release-readiness.yml@720cb93249f2d9fb89cfb95714f1c2fdd1a71cdf # updates/workflows/release
     with:
       source-sha: ${{ needs.plan.outputs.source_sha }}
       required-jobs: check / Check
@@ -70,11 +70,11 @@ jobs:
       - name: Set up Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Verify the candidate at the release point
-        uses: christianpflugradt/repository-catalog/actions/release/governance@214277f7e512384a4ead0a54598c3c9022cf84de # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/governance@8d680ffc1fb8322e04d5acb80dd3f4afe1628e62 # updates/actions/release
         with:
           target: ${{ matrix.target }}
       - name: Check the image candidates of the platform
-        uses: christianpflugradt/repository-catalog/actions/release/check-image@214277f7e512384a4ead0a54598c3c9022cf84de # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/check-image@8d680ffc1fb8322e04d5acb80dd3f4afe1628e62 # updates/actions/release
         with:
           target: ${{ matrix.target }}
           version: ${{ needs.plan.outputs.version }}
@@ -82,7 +82,7 @@ jobs:
             pumpbuddy-backend
             pumpbuddy-renderer
       - name: Record release candidate evidence
-        uses: christianpflugradt/repository-catalog/actions/release/evidence@214277f7e512384a4ead0a54598c3c9022cf84de # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/evidence@8d680ffc1fb8322e04d5acb80dd3f4afe1628e62 # updates/actions/release
         with:
           operation: record
           version: ${{ needs.plan.outputs.version }}
@@ -117,12 +117,12 @@ jobs:
           experimental: true
           version: 2026.11.12
       - name: Verify complete release candidate evidence
-        uses: christianpflugradt/repository-catalog/actions/release/evidence@214277f7e512384a4ead0a54598c3c9022cf84de # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/evidence@8d680ffc1fb8322e04d5acb80dd3f4afe1628e62 # updates/actions/release
         with:
           operation: verify
           version: ${{ needs.plan.outputs.version }}
       - name: Publish the verified images, version tag and release notes
-        uses: christianpflugradt/repository-catalog/actions/release/publish-image@214277f7e512384a4ead0a54598c3c9022cf84de # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/publish-image@8d680ffc1fb8322e04d5acb80dd3f4afe1628e62 # updates/actions/release
         with:
           version: ${{ needs.plan.outputs.version }}
           source-sha: ${{ needs.plan.outputs.source_sha }}
