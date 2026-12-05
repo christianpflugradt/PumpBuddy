@@ -746,7 +746,8 @@ const setSecsViaPicker = async ({ page, minutes, seconds }) => {
   throw new Error(`Unable to set SECS picker value to ${expected}.`)
 }
 
-test('UI smoke happy path > login, select plan/gym, complete workout and view summary', async ({
+// @verifies REQ-0613, REQ-0622, REQ-0703, REQ-0707, REQ-0720, REQ-0723, REQ-0728, REQ-0729, REQ-0730, REQ-0753, REQ-0757
+test('UI smoke happy path > sign in, select plan/gym, complete workout and view summary', async ({
   page,
 }) => {
   test.setTimeout(
@@ -1157,6 +1158,7 @@ test('UI smoke happy path > login, select plan/gym, complete workout and view su
   await expect(page.getByLabel('Workout completion metrics')).toHaveCount(0)
 })
 
+// @verifies REQ-0736, REQ-0983
 test('UI smoke guidance edits stay local until save and appear as advisory workout guidance', async ({
   page,
 }) => {
@@ -1473,6 +1475,7 @@ test('UI smoke guidance edits stay local until save and appear as advisory worko
   await expect(page.locator('.set-row-field-guidance')).toHaveText('try 6-10')
 })
 
+// @verifies REQ-0906, REQ-0911
 test('UI smoke configurator exercises > navigation, search, lifecycle, loading, and error states', async ({
   page,
 }) => {
@@ -1607,6 +1610,7 @@ test('UI smoke configurator exercises > navigation, search, lifecycle, loading, 
   await expect(screen).toContainText('Unable to load exercises right now.')
 })
 
+// @verifies REQ-0949, REQ-0950, REQ-0958
 test('UI smoke configurator Variant compatibility opens its Station and saves staged selections', async ({
   page,
 }) => {
