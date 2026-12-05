@@ -1479,7 +1479,7 @@ test('UI smoke guidance edits stay local until save and appear as advisory worko
 test('UI smoke configurator exercises > navigation, search, lifecycle, loading, and error states', async ({
   page,
 }) => {
-  // TODO: Add exercise create/detail lifecycle coverage when those editor flows have stable UI smoke fixtures.
+  // TODO(#443): Add exercise create/detail lifecycle coverage when those editor flows have stable UI smoke fixtures.
   let isLoggedIn = false
   let holdNextExerciseResponse = false
   let failNextExerciseResponse = false
@@ -1614,7 +1614,7 @@ test('UI smoke configurator exercises > navigation, search, lifecycle, loading, 
 test('UI smoke configurator Variant compatibility opens its Station and saves staged selections', async ({
   page,
 }) => {
-  // TODO: Add a second compatible station fixture to cover multi-station selection and removal.
+  // TODO(#444): Add a second compatible station fixture to cover multi-station selection and removal.
   let isLoggedIn = false
   let enabledVariantIds = ['variant-press']
   const stationCompatibility = () => ({
