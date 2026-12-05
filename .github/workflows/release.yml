@@ -20,7 +20,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     permissions:
       contents: write
-    uses: christianpflugradt/repository-catalog/.github/workflows/release-plan.yml@c1d580a97c459ed9ba3860c407923aab13bd61c3 # updates/workflows/release
+    uses: christianpflugradt/repository-catalog/.github/workflows/release-plan.yml@6eda42f9b87da627b5fcfbf92a6c1f97e9134434 # updates/workflows/release
     with:
       force: ${{ inputs.force }}
 
@@ -31,7 +31,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: christianpflugradt/repository-catalog/.github/workflows/release-readiness.yml@c1d580a97c459ed9ba3860c407923aab13bd61c3 # updates/workflows/release
+    uses: christianpflugradt/repository-catalog/.github/workflows/release-readiness.yml@6eda42f9b87da627b5fcfbf92a6c1f97e9134434 # updates/workflows/release
     with:
       source-sha: ${{ needs.plan.outputs.source_sha }}
       required-jobs: check / Check
@@ -64,7 +64,7 @@ jobs:
         with:
           install_args: node python github:please-behave/cli
           experimental: true
-          version: 2026.11.11
+          version: 2026.11.12
       - name: Prepare candidate inputs
         run: mise run setup:candidate
       - name: Set up Buildx
@@ -115,7 +115,7 @@ jobs:
         with:
           install_args: python node
           experimental: true
-          version: 2026.11.11
+          version: 2026.11.12
       - name: Verify complete release candidate evidence
         uses: christianpflugradt/repository-catalog/actions/release/evidence@214277f7e512384a4ead0a54598c3c9022cf84de # updates/actions/release
         with:
