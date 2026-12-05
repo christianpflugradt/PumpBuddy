@@ -280,15 +280,16 @@ fn sample_workout() -> NewWorkout {
 }
 
 fn workout_with_multi_option_exercise() -> NewWorkout {
+    let exercise_position = 5;
     NewWorkout {
         training_plan_id: "30000000-0000-0000-0000-000000000001".to_owned(),
         gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
         started_at: Some("2026-02-10T09:00:00Z".to_owned()),
         completed_at: None,
-        current_exercise_position: Some(1),
+        current_exercise_position: Some(exercise_position),
         exercises: vec![NewWorkoutExercise {
             training_plan_exercise_id: "32000000-0000-0000-0000-000000000006".to_owned(),
-            position: 1,
+            position: exercise_position,
             selected_variant_id: Some("20000000-0000-0000-0000-000000000005".to_owned()),
             selected_station_id: Some("50000000-0000-0000-0000-000000000009".to_owned()),
             selected_training_plan_exercise_variant_id: Some(
@@ -1299,8 +1300,7 @@ async fn select_active_workout_exercise_option_accepts_current_exercise_station_
     let pool = require_pool().await;
 
     let repository = new_repository(pool);
-    let mut initial_workout = workout_with_multi_option_exercise();
-    initial_workout.current_exercise_position = Some(5);
+    let initial_workout = workout_with_multi_option_exercise();
     repository
         .create_active_workout_for_user(&initial_workout, DEV_USER_ID)
         .await
@@ -1322,11 +1322,17 @@ async fn select_active_workout_exercise_option_accepts_current_exercise_station_
     .await
     .expect("current exercise station option should be selectable");
 
-    let updated_exercise = updated
+    let mut current_exercises = updated
         .exercises
         .iter()
-        .find(|exercise| exercise.position == 5)
+        .filter(|exercise| exercise.position == 5);
+    let updated_exercise = current_exercises
+        .next()
         .expect("position 5 exercise should hydrate");
+    assert!(
+        current_exercises.next().is_none(),
+        "station selection should update the existing exercise without duplicating it"
+    );
 
     assert_eq!(
         updated_exercise
@@ -2047,8 +2053,7 @@ async fn configured_start_preselects_the_first_allowed_option_of_every_exercise(
 async fn option_selection_rejects_foreign_options_and_mismatched_stations() {
     let _guard = test_db_lock().lock().await;
     let repository = new_repository(require_pool().await);
-    let mut initial_workout = workout_with_multi_option_exercise();
-    initial_workout.current_exercise_position = Some(5);
+    let initial_workout = workout_with_multi_option_exercise();
     repository
         .create_active_workout_for_user(&initial_workout, DEV_USER_ID)
         .await
