@@ -1,5 +1,8 @@
 id: REQ-0478
-name: Repetition progression history
-description: History samples must come from earlier workouts of the same variant, station, side and set index, newest first.
-rationale: Weighted progression needs recent samples.
+name: Last-session progression sample
+description: The query must return the repetitions, optional load and workout completion time from the latest completed workout
+  of the same user, exercise, variant, station, side and set index, as of the active workout's start.
+rationale: The last recorded set provides the baseline and its workout completion time determines the gap.
 area: progression
+decisions:
+- DEC-0010

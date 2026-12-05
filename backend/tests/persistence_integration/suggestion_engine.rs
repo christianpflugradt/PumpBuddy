@@ -241,7 +241,7 @@ async fn suggestions_rule_1_exact_index_match_takes_precedence_over_last_current
     let first_exercise = &created.exercises[0];
     assert_eq!(first_exercise.completed_sets.len(), 1);
     assert_eq!(first_exercise.suggested_set.load_value, 45.0);
-    assert_eq!(first_exercise.suggested_set.repetition_value, Some(7));
+    assert_eq!(first_exercise.suggested_set.repetition_value, Some(8));
 }
 
 // @verifies REQ-0267
@@ -415,7 +415,7 @@ async fn unilateral_right_side_prefers_exact_right_history_over_current_left_fal
     assert_eq!(first_exercise.suggested_set.set_index, 1);
     assert_eq!(first_exercise.suggested_set.set_side, "RIGHT");
     assert_eq!(first_exercise.suggested_set.load_value, 35.0);
-    assert_eq!(first_exercise.suggested_set.repetition_value, Some(7));
+    assert_eq!(first_exercise.suggested_set.repetition_value, Some(8));
 }
 
 // @verifies REQ-0268
@@ -1691,7 +1691,7 @@ async fn suggestions_history_scope_ignores_other_users_candidates() {
     let first_exercise = &created.exercises[0];
     assert_eq!(first_exercise.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
     assert_eq!(first_exercise.suggested_set.load_value, 30.0);
-    assert_eq!(first_exercise.suggested_set.repetition_value, Some(8));
+    assert_eq!(first_exercise.suggested_set.repetition_value, Some(9));
 }
 
 // @verifies REQ-0276
@@ -1790,7 +1790,7 @@ async fn suggestions_history_scope_prefers_newest_matching_candidate() {
     let first_exercise = &created.exercises[0];
     assert_eq!(first_exercise.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
     assert_eq!(first_exercise.suggested_set.load_value, 35.0);
-    assert_eq!(first_exercise.suggested_set.repetition_value, Some(6));
+    assert_eq!(first_exercise.suggested_set.repetition_value, Some(7));
 }
 
 // @verifies REQ-0280
@@ -1888,106 +1888,5 @@ async fn active_workout_suggestions_clamp_to_configured_max_while_preserving_sav
     assert_eq!(first_exercise.completed_sets.len(), 1);
     assert_eq!(first_exercise.completed_sets[0].load_value, Some(230.0));
     assert_eq!(first_exercise.suggested_set.load_value, 200.0);
-    assert_eq!(first_exercise.suggested_set.repetition_value, Some(8));
-}
-
-// @verifies REQ-0281
-#[tokio::test]
-async fn reps_gate_falls_back_when_variant_station_history_coverage_is_below_threshold() {
-    let _guard = test_lock().lock().await;
-    let db = TestDatabase::require().await;
-    let repository = DomainRepository::new(db.pool.clone());
-
-    for index in 0..3 {
-        repository
-            .create_workout(&NewWorkout {
-                training_plan_id: "30000000-0000-0000-0000-000000000002".to_owned(),
-                gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-                started_at: Some(format!("2026-03-1{index}T08:00:00Z")),
-                completed_at: Some(format!("2026-03-1{index}T08:20:00Z")),
-                current_exercise_position: None,
-                exercises: vec![NewWorkoutExercise {
-                    training_plan_exercise_id: "32000000-0000-0000-0000-000000000007".to_owned(),
-                    position: 1,
-                    selected_variant_id: Some("20000000-0000-0000-0000-00000000000e".to_owned()),
-                    selected_station_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-                    selected_training_plan_exercise_variant_id: Some(
-                        "33000000-0000-0000-0000-000000000008".to_owned(),
-                    ),
-                    load_input_mode: None,
-                    set_tracking_mode: None,
-                    skipped_at: None,
-                    completed_at: None,
-                    sets: vec![NewWorkoutSet {
-                        set_index: 1,
-                        set_side: "BILATERAL".to_owned(),
-                        repetition_kind: None,
-                        repetition_value: Some(6 + index),
-                        load_display_value: Some(35.0 + (f64::from(index) * 2.5)),
-                        load_display_unit: "kg".to_owned(),
-                        load_canonical_kg: Some(35.0 + (f64::from(index) * 2.5)),
-                        completed_at: Some(format!("2026-03-1{index}T08:10:00Z")),
-                    }],
-                }],
-            })
-            .await
-            .expect("historical covered workout should create");
-    }
-
-    for index in 3..5 {
-        repository
-            .create_workout(&NewWorkout {
-                training_plan_id: "30000000-0000-0000-0000-000000000002".to_owned(),
-                gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-                started_at: Some(format!("2026-03-1{index}T08:00:00Z")),
-                completed_at: Some(format!("2026-03-1{index}T08:20:00Z")),
-                current_exercise_position: None,
-                exercises: vec![NewWorkoutExercise {
-                    training_plan_exercise_id: "32000000-0000-0000-0000-000000000007".to_owned(),
-                    position: 1,
-                    selected_variant_id: Some("20000000-0000-0000-0000-00000000000e".to_owned()),
-                    selected_station_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-                    selected_training_plan_exercise_variant_id: Some(
-                        "33000000-0000-0000-0000-000000000008".to_owned(),
-                    ),
-                    load_input_mode: None,
-                    set_tracking_mode: None,
-                    skipped_at: None,
-                    completed_at: None,
-                    sets: vec![],
-                }],
-            })
-            .await
-            .expect("historical uncovered workout should create");
-    }
-
-    let created = repository
-        .create_active_workout(&NewWorkout {
-            training_plan_id: "30000000-0000-0000-0000-000000000002".to_owned(),
-            gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-            started_at: Some("2026-03-20T09:00:00Z".to_owned()),
-            completed_at: None,
-            current_exercise_position: Some(1),
-            exercises: vec![NewWorkoutExercise {
-                training_plan_exercise_id: "32000000-0000-0000-0000-000000000007".to_owned(),
-                position: 1,
-                selected_variant_id: Some("20000000-0000-0000-0000-00000000000e".to_owned()),
-                selected_station_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-                selected_training_plan_exercise_variant_id: Some(
-                    "33000000-0000-0000-0000-000000000008".to_owned(),
-                ),
-                load_input_mode: None,
-                set_tracking_mode: None,
-                skipped_at: None,
-                completed_at: None,
-                sets: vec![],
-            }],
-        })
-        .await
-        .expect("active workout create should succeed");
-
-    let first_exercise = &created.exercises[0];
-    assert_eq!(first_exercise.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
-    assert_eq!(first_exercise.suggested_set.load_value, 40.0);
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(8));
 }

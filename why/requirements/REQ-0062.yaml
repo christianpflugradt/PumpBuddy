@@ -1,0 +1,8 @@
+id: REQ-0062
+name: One more repetition below the upper bound
+description: For a recent matching set below the upper bound in a variable repetition range, the suggestion must keep the load
+  and add one repetition up to the upper bound.
+rationale: Progress at the same load can happen one repetition at a time.
+area: progression
+decisions:
+- DEC-0010

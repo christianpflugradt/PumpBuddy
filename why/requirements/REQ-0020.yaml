@@ -1,7 +1,8 @@
 id: REQ-0020
 name: Snapping to the nearest profile load
-description: A suggested load must snap to the nearest profile load, and to the lower one when both are equally near.
-rationale: A suggestion that is slightly off must still be realizable, and the lower load is the conservative choice.
+description: Nearest-load snapping must choose the profile load with the smallest absolute difference and choose the lower load
+  when the distances are equal within floating-point tolerance.
+rationale: A suggestion that is slightly off must still be realizable, and the lower load resolves a tie.
 area: progression
 decisions:
 - DEC-0005

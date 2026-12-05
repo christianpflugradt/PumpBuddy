@@ -1,0 +1,8 @@
+id: REQ-0066
+name: Progression preserves the last recorded load as a minimum
+description: With a recorded load, the last-session suggestion must stay at or above that load whenever the station profile and
+  maximum-load preference allow it.
+rationale: Older sessions or rounding between profile values must not lower a progression suggestion.
+area: progression
+decisions:
+- DEC-0010

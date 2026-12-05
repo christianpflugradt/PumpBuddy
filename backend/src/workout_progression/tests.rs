@@ -1,34 +1,6 @@
 use std::collections::HashMap;
 
-use super::{
-    ProgressionEntryPoint, compute_workout_progress, enough_data_for_load_progression,
-    enough_data_for_progression, has_required_coverage,
-};
-
-// @verifies REQ-0013
-#[test]
-fn enough_data_for_progression_is_true_for_reps_entry_point() {
-    assert!(enough_data_for_progression(ProgressionEntryPoint::Reps));
-}
-
-// @verifies REQ-0014
-#[test]
-fn enough_data_for_progression_is_false_for_load_entry_point() {
-    assert!(!enough_data_for_progression(ProgressionEntryPoint::Load));
-}
-
-// @verifies REQ-0011
-#[test]
-fn coverage_gate_requires_at_least_eighty_percent_for_each_set_index() {
-    let mut coverage = HashMap::new();
-    coverage.insert(1, 8);
-    coverage.insert(2, 7);
-
-    assert!(!has_required_coverage(10, 2, &coverage));
-
-    coverage.insert(2, 8);
-    assert!(has_required_coverage(10, 2, &coverage));
-}
+use super::{compute_workout_progress, enough_data_for_load_progression};
 
 // @verifies REQ-0014
 #[test]
@@ -177,14 +149,4 @@ fn workout_progress_is_absent_without_exercises() {
     let baselines = HashMap::from([("a".to_owned(), 100)]);
 
     assert_eq!(compute_workout_progress(&HashMap::new(), &baselines), None);
-}
-
-// @verifies REQ-0012
-#[test]
-fn coverage_gate_is_never_met_without_matched_workouts_or_set_positions() {
-    let coverage = HashMap::from([(1, 10), (2, 10)]);
-
-    assert!(!has_required_coverage(0, 2, &coverage));
-    assert!(!has_required_coverage(-1, 2, &coverage));
-    assert!(!has_required_coverage(10, 0, &coverage));
 }

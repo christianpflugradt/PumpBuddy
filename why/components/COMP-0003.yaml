@@ -23,7 +23,6 @@ files:
 - backend/src/log_line.rs
 - backend/src/persistence/logging.rs
 - backend/src/persistence/mod.rs
-- backend/src/persistence/progression.rs
 - backend/src/persistence/suggestions.rs
 - backend/src/persistence/training_plans.rs
 - backend/src/persistence/workouts.rs
@@ -68,7 +67,6 @@ requirements:
 - REQ-0471
 - REQ-0472
 - REQ-0475
-- REQ-0477
 - REQ-0478
 - REQ-0480
 - REQ-0481

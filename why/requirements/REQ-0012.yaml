@@ -5,3 +5,4 @@ rationale: Missing history cannot support a suggestion.
 area: progression
 decisions:
 - DEC-0007
+obsolete: true

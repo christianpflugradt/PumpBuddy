@@ -5,3 +5,4 @@ rationale: The suggestion must respect the range planned for the exercise.
 area: progression
 decisions:
 - DEC-0006
+obsolete: true

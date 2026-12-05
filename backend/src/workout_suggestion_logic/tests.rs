@@ -1,10 +1,10 @@
 use super::{
     FORMULA_BASELINE_LOAD_KG, FREE_MODE_DEFAULT_LOAD_KG, HistoricalProgressionSample,
-    LoadStepDirection, SuggestedSetInput, build_suggested_set,
-    build_weighted_progression_suggestion, clamp_profile_loads_to_max, default_suggested_set,
-    derive_last_current, derive_next_set_plan, map_suggestion_to_station_profile,
-    profile_start_suggested_set, should_use_historical_suggestion_rules, snap_to_profile_load,
-    step_profile_load, suggest_profile_start_load, weighted_progression_rep_bounds,
+    LoadStepDirection, SuggestedSetInput, build_suggested_set, clamp_profile_loads_to_max,
+    default_suggested_set, derive_last_current, derive_next_set_plan,
+    map_suggestion_to_station_profile, profile_start_suggested_set, progression_rep_bounds,
+    should_use_historical_suggestion_rules, snap_to_profile_load, step_profile_load,
+    suggest_profile_start_load,
 };
 use crate::domain::{ActiveWorkoutSet, CompletedActiveWorkoutSet};
 
@@ -50,6 +50,29 @@ fn step_profile_load_clamps_at_profile_boundaries() {
     );
     assert_eq!(
         step_profile_load(&loads, 99.0, LoadStepDirection::Increase),
+        Some(20.0)
+    );
+}
+
+// @verifies REQ-0019
+#[test]
+fn step_profile_load_honors_both_directions_at_exact_bounds() {
+    let loads = [10.0, 15.0, 20.0];
+
+    assert_eq!(
+        step_profile_load(&loads, 10.0, LoadStepDirection::Decrease),
+        Some(10.0)
+    );
+    assert_eq!(
+        step_profile_load(&loads, 10.0, LoadStepDirection::Increase),
+        Some(15.0)
+    );
+    assert_eq!(
+        step_profile_load(&loads, 20.0, LoadStepDirection::Decrease),
+        Some(15.0)
+    );
+    assert_eq!(
+        step_profile_load(&loads, 20.0, LoadStepDirection::Increase),
         Some(20.0)
     );
 }
@@ -202,53 +225,6 @@ fn derive_next_set_plan_preserves_unilateral_side_sequence() {
     assert_eq!(plan.set_side, "RIGHT");
 }
 
-// @verifies REQ-0033
-#[test]
-fn weighted_progression_promotes_load_when_reps_reach_upper_bound() {
-    let history = vec![
-        HistoricalProgressionSample {
-            reps: 12,
-            load_value: Some(20.0),
-        },
-        HistoricalProgressionSample {
-            reps: 12,
-            load_value: Some(20.0),
-        },
-        HistoricalProgressionSample {
-            reps: 12,
-            load_value: Some(20.0),
-        },
-        HistoricalProgressionSample {
-            reps: 12,
-            load_value: Some(20.0),
-        },
-        HistoricalProgressionSample {
-            reps: 12,
-            load_value: Some(20.0),
-        },
-    ];
-    let fallback = ActiveWorkoutSet {
-        set_index: 1,
-        set_side: "BILATERAL".to_owned(),
-        load_value: 20.0,
-        repetition_value: Some(10),
-    };
-    let profile_loads = [10.0, 20.0, 25.0];
-
-    let suggested = build_weighted_progression_suggestion(
-        &history,
-        8,
-        12,
-        &fallback,
-        Some("TOTAL"),
-        &profile_loads,
-    )
-    .expect("weighted history should produce suggestion");
-
-    assert_eq!(suggested.load_value, 25.0);
-    assert_eq!(suggested.repetition_value, Some(10));
-}
-
 // @verifies REQ-0035
 #[test]
 fn build_suggested_set_preserves_timed_sets_without_repetition_value() {
@@ -266,10 +242,10 @@ fn build_suggested_set_preserves_timed_sets_without_repetition_value() {
         no_load_option_selection: false,
         no_load_prior_repetition_value: None,
         enough_data_for_load_progression: false,
-        enough_data_for_reps_progression: false,
         rep_min: None,
         rep_max: None,
-        weighted_progression_history: &[],
+        previous_session: None,
+        started_at_unix_micros: 0,
         set_index: 1,
         set_side: "BILATERAL",
     });
@@ -294,10 +270,10 @@ fn build_suggested_set_preserves_stationless_timed_current_fallback_without_prio
         no_load_option_selection: true,
         no_load_prior_repetition_value: None,
         enough_data_for_load_progression: false,
-        enough_data_for_reps_progression: false,
         rep_min: None,
         rep_max: None,
-        weighted_progression_history: &[],
+        previous_session: None,
+        started_at_unix_micros: 0,
         set_index: 2,
         set_side: "BILATERAL",
     });
@@ -334,15 +310,6 @@ fn completed(
     }
 }
 
-fn history(reps: &[i32], load_value: f64) -> Vec<HistoricalProgressionSample> {
-    reps.iter()
-        .map(|reps| HistoricalProgressionSample {
-            reps: *reps,
-            load_value: Some(load_value),
-        })
-        .collect()
-}
-
 fn suggestion_input<'a>(
     repetition_kind: &'a str,
     selected_station_id: Option<&'a str>,
@@ -357,10 +324,10 @@ fn suggestion_input<'a>(
         no_load_option_selection: false,
         no_load_prior_repetition_value: None,
         enough_data_for_load_progression: false,
-        enough_data_for_reps_progression: false,
         rep_min: None,
         rep_max: None,
-        weighted_progression_history: &[],
+        previous_session: None,
+        started_at_unix_micros: 0,
         set_index: 1,
         set_side: "BILATERAL",
     }
@@ -413,99 +380,130 @@ fn build_suggested_set_starts_from_the_profile_without_history() {
     assert_eq!(without_profile.load_value, FREE_MODE_DEFAULT_LOAD_KG);
 }
 
-// @verifies REQ-0030
-#[test]
-fn weighted_progression_requires_five_sessions() {
-    let fallback = set(1, "BILATERAL", 20.0, Some(10));
+fn last_session_suggestion(
+    load: f64,
+    reps: i32,
+    days_ago: i64,
+    bounds: (i32, i32),
+) -> ActiveWorkoutSet {
+    let mut input = suggestion_input("REPS", Some("station"), &[10.0, 15.0, 20.0]);
+    input.rep_min = Some(bounds.0);
+    input.rep_max = Some(bounds.1);
+    input.previous_session = Some(HistoricalProgressionSample {
+        reps,
+        load_value: Some(load),
+        completed_at_unix_micros: 0,
+    });
+    input.started_at_unix_micros =
+        i64::try_from(time::Duration::days(days_ago).whole_microseconds()).unwrap();
+    build_suggested_set(input)
+}
 
+// @verifies REQ-0061
+#[test]
+fn upper_bound_at_lowest_load_promotes_and_resets_reps() {
     assert_eq!(
-        build_weighted_progression_suggestion(
-            &history(&[10, 10, 10, 10], 20.0),
-            8,
-            12,
-            &fallback,
-            Some("TOTAL"),
-            &[],
-        ),
-        None
+        last_session_suggestion(10.0, 12, 3, (8, 12)),
+        set(1, "BILATERAL", 15.0, Some(8))
     );
 }
 
-// @verifies REQ-0031
+// @verifies REQ-0062
 #[test]
-fn weighted_progression_weights_recent_sessions_more_than_older_ones() {
-    let fallback = set(1, "BILATERAL", 20.0, Some(10));
-    let suggest = |reps: &[i32]| {
-        build_weighted_progression_suggestion(&history(reps, 20.0), 1, 30, &fallback, None, &[])
-            .and_then(|suggested| suggested.repetition_value)
-    };
-
-    assert_eq!(suggest(&[20, 20, 20, 4, 4]), Some(17));
-    assert_eq!(suggest(&[20, 20, 20, 4, 4, 4, 4, 4]), Some(16));
-}
-
-// @verifies REQ-0032
-#[test]
-fn weighted_progression_limits_repetitions_to_the_configured_range() {
-    let fallback = set(1, "BILATERAL", 20.0, Some(10));
-    let suggest = |reps: i32| {
-        build_weighted_progression_suggestion(
-            &history(&[reps; 5], 20.0),
-            8,
-            12,
-            &fallback,
-            None,
-            &[],
-        )
-        .and_then(|suggested| suggested.repetition_value)
-    };
-
-    assert_eq!(suggest(50), Some(12));
-    assert_eq!(suggest(2), Some(8));
-}
-
-// @verifies REQ-0033
-#[test]
-fn weighted_progression_keeps_the_highest_load_when_no_higher_profile_load_exists() {
-    let fallback = set(1, "BILATERAL", 25.0, Some(10));
-
-    let suggested = build_weighted_progression_suggestion(
-        &history(&[12; 5], 25.0),
-        8,
-        12,
-        &fallback,
-        Some("TOTAL"),
-        &[10.0, 20.0, 25.0],
-    )
-    .expect("weighted history should produce suggestion");
-
-    assert_eq!(suggested.load_value, 25.0);
-    assert_eq!(suggested.repetition_value, Some(12));
-}
-
-// @verifies REQ-0034
-#[test]
-fn weighted_progression_applies_only_to_repetition_exercises_with_valid_range() {
+fn below_upper_bound_adds_one_rep_with_the_same_load() {
     assert_eq!(
-        weighted_progression_rep_bounds("REPS", true, Some(8), Some(12)),
+        last_session_suggestion(15.0, 10, 7, (8, 12)),
+        set(1, "BILATERAL", 15.0, Some(11))
+    );
+    assert_eq!(
+        last_session_suggestion(15.0, 5, 7, (8, 12)),
+        set(1, "BILATERAL", 15.0, Some(6))
+    );
+}
+
+// @verifies REQ-0063
+#[test]
+fn highest_profile_load_keeps_the_load_and_caps_reps() {
+    assert_eq!(
+        last_session_suggestion(20.0, 12, 3, (8, 12)),
+        set(1, "BILATERAL", 20.0, Some(12))
+    );
+    assert_eq!(
+        last_session_suggestion(20.0, 14, 3, (8, 12)),
+        set(1, "BILATERAL", 20.0, Some(12))
+    );
+}
+
+// @verifies REQ-0064
+#[test]
+fn long_gap_preserves_the_last_load_and_reps() {
+    assert_eq!(
+        last_session_suggestion(15.0, 12, 45, (8, 12)),
+        set(1, "BILATERAL", 15.0, Some(12))
+    );
+    assert_eq!(
+        last_session_suggestion(15.0, 7, 45, (8, 12)),
+        set(1, "BILATERAL", 15.0, Some(7))
+    );
+}
+
+// @verifies REQ-0065
+#[test]
+fn fixed_rep_target_can_progress_by_load() {
+    assert_eq!(
+        last_session_suggestion(10.0, 5, 3, (5, 5)),
+        set(1, "BILATERAL", 15.0, Some(5))
+    );
+    assert_eq!(
+        last_session_suggestion(10.0, 4, 3, (5, 5)),
+        set(1, "BILATERAL", 10.0, Some(4))
+    );
+}
+
+// @verifies REQ-0066
+// @verifies REQ-0028
+#[test]
+fn progression_uses_a_profile_load_at_or_above_the_last_load_when_available() {
+    assert_eq!(
+        last_session_suggestion(11.0, 10, 3, (8, 12)),
+        set(1, "BILATERAL", 15.0, Some(11))
+    );
+    assert_eq!(
+        last_session_suggestion(21.0, 10, 3, (8, 12)),
+        set(1, "BILATERAL", 20.0, Some(11))
+    );
+}
+
+// @verifies REQ-0279
+// @verifies REQ-0066
+#[test]
+fn last_session_progression_stays_within_the_clamped_profile() {
+    let loads = clamp_profile_loads_to_max(&[10.0, 15.0, 20.0], 15.0);
+    let mut input = suggestion_input("REPS", Some("station"), &loads);
+    input.rep_min = Some(8);
+    input.rep_max = Some(12);
+    input.previous_session = Some(HistoricalProgressionSample {
+        reps: 12,
+        load_value: Some(20.0),
+        completed_at_unix_micros: 0,
+    });
+
+    assert_eq!(
+        build_suggested_set(input),
+        set(1, "BILATERAL", 15.0, Some(12))
+    );
+}
+
+// @verifies REQ-0282
+#[test]
+fn last_session_progression_applies_only_to_repetition_exercises_with_valid_bounds() {
+    assert_eq!(
+        progression_rep_bounds("REPS", Some(8), Some(12)),
         Some((8, 12))
     );
-    assert_eq!(
-        weighted_progression_rep_bounds("SECS", true, Some(8), Some(12)),
-        None
-    );
-    assert_eq!(
-        weighted_progression_rep_bounds("REPS", false, Some(8), Some(12)),
-        None
-    );
-    assert_eq!(
-        weighted_progression_rep_bounds("REPS", true, Some(12), Some(12)),
-        None
-    );
-    assert_eq!(
-        weighted_progression_rep_bounds("REPS", true, None, Some(12)),
-        None
-    );
+    assert_eq!(progression_rep_bounds("SECS", Some(8), Some(12)), None);
+    assert_eq!(progression_rep_bounds("REPS", Some(12), Some(8)), None);
+    assert_eq!(progression_rep_bounds("REPS", None, Some(12)), None);
 }
 
 // @verifies REQ-0037

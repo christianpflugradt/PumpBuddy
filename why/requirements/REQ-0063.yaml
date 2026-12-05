@@ -1,0 +1,8 @@
+id: REQ-0063
+name: Repetitions at the highest profile load
+description: For a recent matching set at or above the upper repetition bound with no higher profile load available, the
+  suggestion must keep the load and use the upper repetition bound.
+rationale: The suggestion must be achievable on the station.
+area: progression
+decisions:
+- DEC-0010

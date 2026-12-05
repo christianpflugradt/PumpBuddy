@@ -10,9 +10,9 @@ use crate::{
     persistence::{
         ActiveWorkoutExerciseReadModel, ActiveWorkoutReadModel, DomainRepository,
         HistoricalSuggestionCandidate, HistoricalSuggestionQuery, HistoricalSuggestionQueryScope,
-        NoLoadPriorRepetitionQuery, PersistenceError, RepsProgressionCoverageQuery,
-        RepsProgressionHistoryQuery, StationLoadRepository, TrainingPlanRepository,
-        WorkoutDetailReadModel, WorkoutRepository, WorkoutSummaryReadModel,
+        NoLoadPriorRepetitionQuery, PersistenceError, RepsProgressionHistoryQuery,
+        StationLoadRepository, TrainingPlanRepository, WorkoutDetailReadModel, WorkoutRepository,
+        WorkoutSummaryReadModel,
     },
     workout_metrics, workout_progression,
     workout_suggestion_logic::{
@@ -734,26 +734,6 @@ async fn assemble_active_workout_exercise(
         &exercise.repetition_kind,
     );
 
-    let coverage = repository
-        .fetch_reps_progression_coverage_for_user(RepsProgressionCoverageQuery {
-            user_id: user_id.to_owned(),
-            current_workout_id: workout.id.clone(),
-            exercise_id: exercise.exercise_id.clone(),
-            selected_variant_id: exercise.selected_variant_id.clone(),
-            selected_station_id: exercise.selected_station_id.clone(),
-            requested_set_side: suggested_side.clone(),
-            max_set_index: idx,
-            repetition_kind: exercise.repetition_kind.clone(),
-        })
-        .await
-        .map_err(WorkoutValidationError::Persistence)?;
-    let enough_data_for_reps_progression = workout_progression::enough_data_for_progression(
-        workout_progression::ProgressionEntryPoint::Reps,
-    ) && workout_progression::has_required_coverage(
-        coverage.matched_workout_count,
-        idx,
-        &coverage.coverage_by_set_index,
-    );
     let enough_data_for_load_progression = workout_progression::enough_data_for_load_progression();
 
     let from_rules = if workout_suggestion_logic::should_use_historical_suggestion_rules(
@@ -807,9 +787,8 @@ async fn assemble_active_workout_exercise(
     } else {
         None
     };
-    let weighted_progression_history = if workout_suggestion_logic::weighted_progression_rep_bounds(
+    let previous_session = if workout_suggestion_logic::progression_rep_bounds(
         &exercise.repetition_kind,
-        enough_data_for_reps_progression,
         exercise.effective_guidance.rep_min,
         exercise.effective_guidance.rep_max,
     )
@@ -827,14 +806,13 @@ async fn assemble_active_workout_exercise(
             })
             .await
             .map_err(WorkoutValidationError::Persistence)?
-            .into_iter()
             .map(|sample| HistoricalProgressionSample {
                 reps: sample.reps,
                 load_value: sample.load_value,
+                completed_at_unix_micros: sample.completed_at_unix_micros,
             })
-            .collect::<Vec<_>>()
     } else {
-        Vec::new()
+        None
     };
     let suggested_set = workout_suggestion_logic::build_suggested_set(SuggestedSetInput {
         repetition_kind: &exercise.repetition_kind,
@@ -845,10 +823,10 @@ async fn assemble_active_workout_exercise(
         no_load_option_selection: has_no_load_option_selection,
         no_load_prior_repetition_value,
         enough_data_for_load_progression,
-        enough_data_for_reps_progression,
         rep_min: exercise.effective_guidance.rep_min,
         rep_max: exercise.effective_guidance.rep_max,
-        weighted_progression_history: &weighted_progression_history,
+        previous_session,
+        started_at_unix_micros: workout.started_at_unix_micros,
         set_index: idx,
         set_side: &suggested_side,
     });

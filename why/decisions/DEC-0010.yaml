@@ -1,0 +1,8 @@
+id: DEC-0010
+name: Last-session progression with gap detection
+context: Weighted history could postpone progression for several sessions and did not account for a long break.
+decision: Use the latest completed workout with a matching set to suggest a small progression. Hold the last result when
+  more than 28 days separate that workout's completion from the start of the active workout.
+rationale: One matching set provides an understandable target based on what the user last performed.
+supersedes:
+- DEC-0006

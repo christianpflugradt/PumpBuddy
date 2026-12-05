@@ -4,3 +4,4 @@ description: Coverage must count distinct earlier workouts per set index for the
   repetition-counted variants.
 rationale: The gate needs data per set.
 area: progression
+obsolete: true

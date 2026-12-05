@@ -17,7 +17,6 @@ mod exercises;
 mod gyms;
 mod load_profiles;
 mod logging;
-mod progression;
 mod suggestions;
 #[cfg(test)]
 mod tests;
@@ -118,6 +117,7 @@ pub(crate) struct ActiveWorkoutReadModel {
     pub(crate) gym_id: Option<String>,
     pub(crate) gym_name: Option<String>,
     pub(crate) started_at: String,
+    pub(crate) started_at_unix_micros: i64,
     pub(crate) updated_at: String,
     pub(crate) current_exercise_position: i32,
     pub(crate) total_exercise_count: i32,
@@ -176,24 +176,6 @@ pub(crate) struct HistoricalSuggestionCandidate {
     pub(crate) repetition_value: Option<i32>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct RepsProgressionCoverageQuery {
-    pub(crate) user_id: String,
-    pub(crate) current_workout_id: String,
-    pub(crate) exercise_id: String,
-    pub(crate) selected_variant_id: Option<String>,
-    pub(crate) selected_station_id: Option<String>,
-    pub(crate) requested_set_side: String,
-    pub(crate) max_set_index: i32,
-    pub(crate) repetition_kind: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct RepsProgressionCoverage {
-    pub(crate) matched_workout_count: i64,
-    pub(crate) coverage_by_set_index: HashMap<i32, i64>,
-}
-
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct RepsProgressionHistoryQuery {
     pub(crate) user_id: String,
@@ -209,6 +191,7 @@ pub(crate) struct RepsProgressionHistoryQuery {
 pub(crate) struct RepsProgressionHistorySample {
     pub(crate) reps: i32,
     pub(crate) load_value: Option<f64>,
+    pub(crate) completed_at_unix_micros: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -741,15 +724,10 @@ pub(crate) trait WorkoutRepository {
         query: HistoricalSuggestionQuery,
     ) -> Result<Option<HistoricalSuggestionCandidate>, PersistenceError>;
 
-    async fn fetch_reps_progression_coverage_for_user(
-        &self,
-        query: RepsProgressionCoverageQuery,
-    ) -> Result<RepsProgressionCoverage, PersistenceError>;
-
     async fn fetch_reps_progression_history_for_user(
         &self,
         query: RepsProgressionHistoryQuery,
-    ) -> Result<Vec<RepsProgressionHistorySample>, PersistenceError>;
+    ) -> Result<Option<RepsProgressionHistorySample>, PersistenceError>;
 
     async fn fetch_latest_no_load_prior_repetition_value_for_user(
         &self,
@@ -1469,17 +1447,10 @@ impl WorkoutRepository for DomainRepository {
         DomainRepository::fetch_latest_historical_suggestion_for_user(self, query).await
     }
 
-    async fn fetch_reps_progression_coverage_for_user(
-        &self,
-        query: RepsProgressionCoverageQuery,
-    ) -> Result<RepsProgressionCoverage, PersistenceError> {
-        DomainRepository::fetch_reps_progression_coverage_for_user(self, query).await
-    }
-
     async fn fetch_reps_progression_history_for_user(
         &self,
         query: RepsProgressionHistoryQuery,
-    ) -> Result<Vec<RepsProgressionHistorySample>, PersistenceError> {
+    ) -> Result<Option<RepsProgressionHistorySample>, PersistenceError> {
         DomainRepository::fetch_reps_progression_history_for_user(self, query).await
     }
 
@@ -2048,17 +2019,10 @@ impl DomainRepository {
         suggestions::fetch_latest_historical_suggestion(self, query).await
     }
 
-    pub(crate) async fn fetch_reps_progression_coverage_for_user(
-        &self,
-        query: RepsProgressionCoverageQuery,
-    ) -> Result<RepsProgressionCoverage, PersistenceError> {
-        progression::fetch_reps_progression_coverage(self, query).await
-    }
-
     pub(crate) async fn fetch_reps_progression_history_for_user(
         &self,
         query: RepsProgressionHistoryQuery,
-    ) -> Result<Vec<RepsProgressionHistorySample>, PersistenceError> {
+    ) -> Result<Option<RepsProgressionHistorySample>, PersistenceError> {
         active_workouts::fetch_reps_progression_history(self, query).await
     }
 

@@ -1,0 +1,8 @@
+id: REQ-0061
+name: Load promotion at the upper repetition bound
+description: For a recent matching set at or above the upper repetition bound, if a higher profile load is available, the
+  suggestion must use the next higher load and the lower repetition bound.
+rationale: A small load increase pairs with a reachable repetition target.
+area: progression
+decisions:
+- DEC-0010

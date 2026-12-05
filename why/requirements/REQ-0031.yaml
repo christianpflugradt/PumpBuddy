@@ -6,3 +6,4 @@ rationale: Recent sessions count more, and a longer history adds a longer view.
 area: progression
 decisions:
 - DEC-0006
+obsolete: true

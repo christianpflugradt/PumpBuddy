@@ -599,6 +599,12 @@ domain_rule_implementations:
       - composite_foreign_keys_enforce_parent_child_user_ownership_consistency
       - workout_exercises_and_sets_store_user_id_for_cascade_and_integrity
 
+  - rule: last_session_progression_uses_the_latest_completed_workout
+    implemented_by:
+      - progression_history_matches_user_exercise_variant_station_side_and_set_index
+      - progression_history_orders_by_workout_completion_and_returns_one_matching_set
+      - progression_history_projects_workouts_completed_at_alongside_repetitions_and_canonical_load
+
   - rule: training_plan_listing_is_user_scoped
     implemented_by:
       - training_plan_summaries_query_filters_training_plans_by_user_id

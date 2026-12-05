@@ -1,7 +1,7 @@
 id: REQ-0014
 name: Load progression readiness
-description: Historical data must never count as sufficient for load progression.
-rationale: No load progression rules are agreed yet.
+description: Historical data must never count as sufficient for the separate load-based progression entry point.
+rationale: Load increases are driven by the repetition result.
 area: progression
 decisions:
 - DEC-0007

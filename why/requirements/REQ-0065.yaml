@@ -1,0 +1,7 @@
+id: REQ-0065
+name: Progression with equal repetition bounds
+description: Equal repetition bounds must support load progression at the fixed target and keep the last repetition count below it.
+rationale: A plan with a fixed repetition target progresses through load.
+area: progression
+decisions:
+- DEC-0010

@@ -1,0 +1,8 @@
+id: REQ-0064
+name: Repeat the last set after a long gap
+description: When more than 28 days elapsed from the last matching workout's completion to the active workout's start, the
+  suggestion must repeat the last load and repetition count, subject to station profile and maximum-load limits.
+rationale: After a long break the last completed set is a starting point.
+area: progression
+decisions:
+- DEC-0010

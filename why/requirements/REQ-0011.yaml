@@ -6,3 +6,4 @@ rationale: A suggestion should rest on history that resembles the set being plan
 area: progression
 decisions:
 - DEC-0007
+obsolete: true

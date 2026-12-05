@@ -17,25 +17,29 @@ const ACTIVE_WORKOUT_UNIQUE_INDEX: &str = "workouts_single_active_per_user_uniqu
 pub(super) async fn fetch_reps_progression_history(
     repository: &DomainRepository,
     query: RepsProgressionHistoryQuery,
-) -> Result<Vec<RepsProgressionHistorySample>, PersistenceError> {
+) -> Result<Option<RepsProgressionHistorySample>, PersistenceError> {
     let Some(selected_variant_id) = query.selected_variant_id.as_deref() else {
-        return Ok(Vec::new());
+        return Ok(None);
     };
 
     if query.set_index <= 0 {
-        return Ok(Vec::new());
+        return Ok(None);
     }
 
-    let rows = sqlx::query(
+    let row = sqlx::query(
         "SELECT
             ws.repetition_value,
-            ws.load_canonical_kg::double precision AS load_value
+            ws.load_canonical_kg::double precision AS load_value,
+            (EXTRACT(EPOCH FROM w.completed_at) * 1000000)::bigint AS completed_at_unix_micros
          FROM workouts w
+         JOIN workouts current_workout ON current_workout.id = $1::uuid
+             AND current_workout.user_id = $2::uuid
          JOIN workout_exercises we ON we.workout_id = w.id
          JOIN workout_sets ws ON ws.workout_exercise_id = we.id
          JOIN training_plan_exercises tpe ON tpe.id = we.training_plan_exercise_id
          LEFT JOIN exercise_variants ev ON ev.id = we.selected_variant_id
          WHERE w.id <> $1::uuid
+           AND w.completed_at <= current_workout.started_at
            AND w.user_id = $2::uuid
            AND we.user_id = $2::uuid
            AND ws.user_id = $2::uuid
@@ -50,7 +54,8 @@ pub(super) async fn fetch_reps_progression_history(
            AND ws.set_index = $7
            AND ws.repetition_value IS NOT NULL
            AND COALESCE(ev.repetition_kind, 'REPS') = 'REPS'
-         ORDER BY ws.completed_at DESC, w.updated_at DESC, w.id DESC, we.id DESC, ws.id DESC",
+         ORDER BY w.completed_at DESC, ws.completed_at DESC, w.updated_at DESC, w.id DESC, we.id DESC, ws.id DESC
+         LIMIT 1",
     )
     .bind(query.current_workout_id)
     .bind(query.user_id)
@@ -59,16 +64,14 @@ pub(super) async fn fetch_reps_progression_history(
     .bind(query.selected_station_id)
     .bind(query.requested_set_side)
     .bind(query.set_index)
-    .fetch_all(&repository.pool)
+    .fetch_optional(&repository.pool)
     .await?;
 
-    Ok(rows
-        .into_iter()
-        .map(|row| RepsProgressionHistorySample {
-            reps: row.get("repetition_value"),
-            load_value: row.get("load_value"),
-        })
-        .collect())
+    Ok(row.map(|row| RepsProgressionHistorySample {
+        reps: row.get("repetition_value"),
+        load_value: row.get("load_value"),
+        completed_at_unix_micros: row.get("completed_at_unix_micros"),
+    }))
 }
 
 pub(super) async fn fetch_latest_no_load_prior_set_repetition_value(
@@ -292,6 +295,7 @@ pub(super) async fn fetch_active_workout(
             w.gym_id::text AS gym_id,
             g.name AS gym_name,
             w.started_at::text AS started_at,
+            (EXTRACT(EPOCH FROM w.started_at) * 1000000)::bigint AS started_at_unix_micros,
             w.updated_at::text AS updated_at,
             w.current_exercise_position,
             (
@@ -324,6 +328,7 @@ pub(super) async fn fetch_active_workout(
         gym_id: workout_row.get("gym_id"),
         gym_name: workout_row.get("gym_name"),
         started_at: workout_row.get("started_at"),
+        started_at_unix_micros: workout_row.get("started_at_unix_micros"),
         updated_at: workout_row.get("updated_at"),
         current_exercise_position: workout_row
             .get::<Option<i32>, _>("current_exercise_position")

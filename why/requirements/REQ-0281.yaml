@@ -1,9 +1,8 @@
 id: REQ-0281
 name: Repetition progression is decided per exercise
-description: Whether repetition progression applies must be decided for each exercise from the coverage of its own history,
-  and an exercise with insufficient coverage must fall back to the historical suggestion without blocking other exercises.
-rationale: One poorly covered exercise must not change the suggestions of the others.
+description: Each exercise must use its own latest matching set for progression and fall back to the legacy suggestion when it
+  has no matching set.
+rationale: Missing history for one exercise must not change the suggestions for the others.
 area: progression
 decisions:
-- DEC-0006
-- DEC-0007
+- DEC-0010

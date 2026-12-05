@@ -5,3 +5,4 @@ rationale: A trend needs enough data points.
 area: progression
 decisions:
 - DEC-0006
+obsolete: true
