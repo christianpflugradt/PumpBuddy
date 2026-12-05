@@ -1,0 +1,12 @@
+id: REQ-1106
+name: Free workouts have no performance comparison
+description: An exercise of a workout without a gym has no selected variant, so it must contribute no performance history
+  and no baseline, and the workout progress of a free workout must be absent.
+rationale: A comparison needs the same variant and station, and a free workout names neither, so no like-for-like reference
+  exists.
+area: progression
+decisions:
+- DEC-0004
+test_exemption: Follows from the history query, which requires a selected variant, and from the baseline query, which matches
+  variants by equality and never matches a missing one (backend/src/persistence/workouts.rs); no test covers the free-workout
+  case yet.
