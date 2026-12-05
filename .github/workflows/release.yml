@@ -49,6 +49,9 @@ jobs:
             runner: ubuntu-26.04-arm
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
+    permissions:
+      contents: read
+      id-token: write
     env:
       RELEASE_TAG: v${{ needs.plan.outputs.version }}
       RELEASE_TARGET: ${{ matrix.target }}
@@ -72,7 +75,8 @@ jobs:
       - name: Verify the candidate at the release point
         uses: christianpflugradt/repository-catalog/actions/release/governance@8d680ffc1fb8322e04d5acb80dd3f4afe1628e62 # updates/actions/release
         with:
-          target: ${{ matrix.target }}
+          context: ${{ matrix.target }}
+          gateway-url: ${{ secrets.GATEWAY_URL }}
       - name: Check the image candidates of the platform
         uses: christianpflugradt/repository-catalog/actions/release/check-image@8d680ffc1fb8322e04d5acb80dd3f4afe1628e62 # updates/actions/release
         with:
