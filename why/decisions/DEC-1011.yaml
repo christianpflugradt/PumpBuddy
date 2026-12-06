@@ -1,0 +1,5 @@
+id: DEC-1011
+name: Backend is authoritative for set counts and the recent window
+context: The renderer derives set counts and the 30-day window itself while the backend stores the data, so one workout showed different numbers on different screens.
+decision: The backend rules prevail wherever both sides derive the same quantity. A logical set of a unilateral exercise counts only with both sides done, and the recent window is the last 30 times 24 hours counted from the current instant, inclusive of its start. Days ago is the elapsed time in whole 24-hour days, rounded down. The renderer follows these rules. Calendar-day presentation such as the heat map cells stays a display concern. DEC-1004 keeps the renderer derivations shared among themselves.
+rationale: The backend stores the data and enforces the rules, and instants do not depend on the time zone of the viewer.

@@ -3340,6 +3340,52 @@ async fn get_workout_exercises_performance_counts_in_window_scores_after_out_of_
     assert_eq!(score_trend_entries.len(), 3);
 }
 
+// @verifies REQ-1107
+#[tokio::test]
+async fn get_workout_progress_includes_workouts_up_to_thirty_times_24_hours_old() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+
+    let pool = db.pool.clone();
+    clear_user_workout_history(&pool, DEV_USER_ID).await;
+
+    sqlx::query(
+        "INSERT INTO workouts (id, training_plan_version_id, gym_id, user_id, started_at, completed_at) VALUES
+         ($1::uuid, $3::uuid, $4::uuid, $5::uuid, NOW() - INTERVAL '30 days' + INTERVAL '1 minute' - INTERVAL '45 minutes', NOW() - INTERVAL '30 days' + INTERVAL '1 minute'),
+         ($2::uuid, $3::uuid, $4::uuid, $5::uuid, NOW() - INTERVAL '30 days' - INTERVAL '1 minute' - INTERVAL '45 minutes', NOW() - INTERVAL '30 days' - INTERVAL '1 minute')",
+    )
+    .bind("41000000-0000-0000-0000-000000009941")
+    .bind("41000000-0000-0000-0000-000000009942")
+    .bind("31000000-0000-0000-0000-000000000001")
+    .bind("50000000-0000-0000-0000-000000000001")
+    .bind(DEV_USER_ID)
+    .execute(&pool)
+    .await
+    .expect("workout inserts should succeed");
+
+    let app = app_router(AppState {
+        repository: DomainRepository::new(pool.clone()),
+    });
+    let cookie = make_auth_cookie(&pool).await;
+    let (status, body) = json_response(
+        app,
+        Request::builder()
+            .method("GET")
+            .uri("/api/workouts/progress")
+            .header("cookie", cookie)
+            .body(Body::empty())
+            .expect("request should build"),
+    )
+    .await;
+
+    assert_eq!(status, StatusCode::OK);
+    let rows = body["workouts"]
+        .as_array()
+        .expect("progress response should include workouts array");
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0]["id"], json!("41000000-0000-0000-0000-000000009941"));
+}
+
 #[tokio::test]
 async fn get_workout_detail_returns_contract_shape_with_ordered_exercises_and_sets() {
     let _guard = test_lock().lock().await;
@@ -3462,7 +3508,7 @@ async fn get_workout_detail_returns_contract_shape_with_ordered_exercises_and_se
     assert_eq!(body["id"], json!("41000000-0000-0000-0000-000000009920"));
     assert_eq!(body["hero"]["duration_minutes"], json!(30));
     assert_eq!(body["completion_stats"]["exercise_count"], json!(2));
-    assert_eq!(body["completion_stats"]["completed_set_count"], json!(3));
+    assert_eq!(body["completion_stats"]["completed_set_count"], json!(2));
     assert_eq!(
         body["completion_stats"]["workout_progress_status"],
         json!("NOT_ENOUGH_DATA")

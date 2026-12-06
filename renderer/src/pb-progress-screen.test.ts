@@ -249,7 +249,7 @@ describe('pb-progress-screen', () => {
   })
 
   // @verifies REQ-0827
-  it('uses local calendar days for heatmap buckets and recent activity near midnight', () => {
+  it('uses local calendar days for heatmap buckets near midnight', () => {
     process.env.TZ = 'Asia/Dubai'
     vi.setSystemTime(new Date(2026, 2, 2, 2, 0, 0))
 
@@ -273,11 +273,6 @@ describe('pb-progress-screen', () => {
       errorMessage: null,
       selectedWorkoutId: null,
     }
-
-    const activityValues = Array.from(
-      el.querySelectorAll('.progress-activity-value'),
-    ).map((node) => node.textContent?.trim())
-    expect(activityValues[0]).toBe('1 day ago')
 
     const heatmapCells = Array.from(
       el.querySelectorAll('.progress-heatmap > *'),
@@ -956,6 +951,25 @@ describe('pb-progress-screen', () => {
       '0 workouts',
       '0 workouts',
     ])
+  })
+
+  // @verifies REQ-0829, REQ-1110, REQ-1111
+  it('counts a workout exactly 30 times 24 hours old and rounds days ago down', () => {
+    const nowMs = new Date(2026, 3, 19, 12, 0, 0).getTime()
+    const at = (ms: number, id: string): WorkoutProgressEntry => ({
+      ...progressEntry(id, 0, 1.0, { tone: 'YELLOW' }),
+      completed_at: new Date(nowMs - ms).toISOString(),
+    })
+    const hours = 60 * 60 * 1000
+    const el = renderProgress([
+      at(30 * 24 * hours, 'edge'),
+      at(30 * 24 * hours + 1000, 'outside'),
+      at(47 * hours, 'recent'),
+    ])
+    const values = Array.from(
+      el.querySelectorAll('.progress-activity-value'),
+    ).map((node) => node.textContent?.trim() ?? '')
+    expect(values).toEqual(['1 day ago', '1 workouts', '2 workouts'])
   })
 
   // @verifies REQ-0831, REQ-0898

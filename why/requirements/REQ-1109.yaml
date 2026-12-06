@@ -1,0 +1,7 @@
+id: REQ-1109
+name: Backend counts complete unilateral pairs
+description: The completed set count of a workout summary must count one set per set row for exercises that are not unilateral and one set per set index that has both a left and a right row for unilateral exercises.
+rationale: A unilateral set is only done after both sides, so the backend and the renderer count the same sets.
+area: insights
+decisions:
+- DEC-1011

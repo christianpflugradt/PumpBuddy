@@ -1,6 +1,6 @@
 id: REQ-0829
 name: Recent activity summary
 description: The Recent Activity card must show the time since the last workout in the window as "Today", "1 day ago" or
-  "n days ago" ("No workouts" when none), and the workout counts for the last 7 and 30 local days.
+  "n days ago" ("No workouts" when none), and the workout counts for the last 7 local days and the last 30 days of REQ-1110.
 rationale: A quick summary of how recently and how often the user trained.
 area: insights

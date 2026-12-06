@@ -14,6 +14,7 @@ must_not:
 files:
 - renderer/src/logical-set-count.ts
 - renderer/src/openapi-contract.ts
+- renderer/src/recent-window.ts
 - renderer/src/side-menu-preferences.ts
 - renderer/src/workout-api.ts
 - renderer/src/workout-contract.ts
@@ -96,3 +97,5 @@ requirements:
 - REQ-1075
 - REQ-1076
 - REQ-1077
+- REQ-1110
+- REQ-1111

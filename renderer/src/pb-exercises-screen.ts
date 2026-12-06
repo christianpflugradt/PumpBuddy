@@ -5,6 +5,7 @@ import type {
 } from './workout-contract'
 import { deriveExercisePerformance } from './exercise-performance-derivation'
 import { escapeHtml } from './escape-html'
+import { wholeDaysAgo } from './recent-window'
 import { dispatchUiAction } from './ui-action-events'
 import './pb-side-menu'
 
@@ -43,11 +44,6 @@ const toneLabel: Record<WorkoutExercisesPerformanceTone, string> = {
 const toneClass = (tone: WorkoutExercisesPerformanceTone): string =>
   tone.toLowerCase()
 
-const DAY_MS = 24 * 60 * 60 * 1000
-
-const toLocalDayTimestamp = (value: Date): number =>
-  Date.UTC(value.getFullYear(), value.getMonth(), value.getDate())
-
 const formatDaysAgo = (completedAt: string, fallbackDays: number): string => {
   const parsed = new Date(completedAt)
   if (Number.isNaN(parsed.getTime())) {
@@ -67,12 +63,7 @@ const formatDaysAgo = (completedAt: string, fallbackDays: number): string => {
     return `${normalizedFallbackDays} days ago`
   }
 
-  const wholeDays = Math.max(
-    0,
-    Math.round(
-      (toLocalDayTimestamp(new Date()) - toLocalDayTimestamp(parsed)) / DAY_MS,
-    ),
-  )
+  const wholeDays = wholeDaysAgo(parsed, new Date())
   if (wholeDays === 0) {
     return 'Today'
   }

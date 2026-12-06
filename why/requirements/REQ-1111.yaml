@@ -1,0 +1,7 @@
+id: REQ-1111
+name: Renderer days ago rounds down
+description: The renderer must show the days since a workout as its elapsed time in whole 24-hour days, rounded down, and never below zero.
+rationale: The renderer shows the same number as the backend rule of REQ-1108.
+area: insights
+decisions:
+- DEC-1011

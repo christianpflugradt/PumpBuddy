@@ -1,0 +1,7 @@
+id: REQ-1107
+name: Recent window is 30 times 24 hours
+description: The backend recent window must contain the completed workouts whose completion lies at most 30 times 24 hours before the current instant, including one exactly at that limit.
+rationale: One instant-based window gives the same workouts on every screen, regardless of time zone.
+area: insights
+decisions:
+- DEC-1011

@@ -358,13 +358,33 @@ pub(super) async fn fetch_workout_summary(
             w.started_at::text AS started_at,
             w.completed_at::text AS completed_at,
             COUNT(DISTINCT we.id)::bigint AS exercise_count,
-            COUNT(ws.id)::bigint AS completed_set_count
+            (
+                SELECT COUNT(*)
+                FROM (
+                    SELECT 1
+                    FROM workout_exercises we_sets
+                    JOIN workout_sets ws_sets ON ws_sets.workout_exercise_id = we_sets.id
+                    LEFT JOIN exercise_variants ev_sets ON ev_sets.id = we_sets.selected_variant_id
+                    WHERE we_sets.workout_id = w.id
+                    GROUP BY
+                        we_sets.id,
+                        CASE
+                            WHEN ev_sets.set_tracking_mode = 'UNILATERAL' THEN ws_sets.set_index::text
+                            ELSE ws_sets.id::text
+                        END,
+                        ev_sets.set_tracking_mode
+                    HAVING ev_sets.set_tracking_mode IS DISTINCT FROM 'UNILATERAL'
+                        OR (
+                            COUNT(*) FILTER (WHERE ws_sets.set_side = 'LEFT') > 0
+                            AND COUNT(*) FILTER (WHERE ws_sets.set_side = 'RIGHT') > 0
+                        )
+                ) logical_sets
+            )::bigint AS completed_set_count
          FROM workouts w
          JOIN training_plan_versions tpv ON tpv.id = w.training_plan_version_id
          JOIN training_plans tp ON tp.id = tpv.training_plan_id
          LEFT JOIN gyms g ON g.id = w.gym_id
          LEFT JOIN workout_exercises we ON we.workout_id = w.id
-         LEFT JOIN workout_sets ws ON ws.workout_exercise_id = we.id
          WHERE w.id = $1::uuid
            AND w.user_id = $2::uuid
          GROUP BY w.id, tp.id, tp.name, g.name",

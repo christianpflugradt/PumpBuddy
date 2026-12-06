@@ -1,0 +1,5 @@
+id: DEC-1012
+name: Volume and performance score are distinct measures
+context: The renderer shows how much weight was moved and the backend stores a number for comparing sessions, and both are easily mistaken for one value.
+decision: Volume is a renderer measure in kilograms, load times repetitions with a timed set as one repetition and the two sides of a unilateral set averaged. The performance score is the backend measure that sessions are compared by, load times repetition value with a timed set counting its seconds and both sides of a unilateral set summed. They are never converted into each other, and requirements and screens name them as volume and performance score.
+rationale: For 20 kg over 45 seconds the volume is 20 and the performance score is 900, so each serves its purpose only under its own name.

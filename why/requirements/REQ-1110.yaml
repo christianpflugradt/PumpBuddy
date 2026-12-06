@@ -1,0 +1,7 @@
+id: REQ-1110
+name: Renderer recent window matches the backend
+description: The renderer must count a workout in the recent 30-day window when it was completed at most 30 times 24 hours before now, including one exactly at that limit.
+rationale: The renderer shows the same workouts as the backend window of REQ-1107.
+area: insights
+decisions:
+- DEC-1011

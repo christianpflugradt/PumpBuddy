@@ -1,0 +1,8 @@
+id: REQ-1108
+name: Days ago rounds down
+description: The backend days ago of a workout must be its elapsed time in whole 24-hour days, rounded down.
+rationale: The same elapsed time gives the same number on every screen.
+area: insights
+decisions:
+- DEC-1011
+test_exemption: Computed in the performance sample query with FLOOR over the elapsed seconds; the renderer rule of REQ-1111 is tested against the same definition.

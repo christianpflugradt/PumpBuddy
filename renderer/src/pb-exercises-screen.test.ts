@@ -103,8 +103,8 @@ describe('pb-exercises-screen', () => {
     expect(el.textContent ?? '').not.toContain('1.07')
   })
 
-  // @verifies REQ-0840
-  it('uses local calendar days for last performed labels near midnight', () => {
+  // @verifies REQ-0840, REQ-1111
+  it('rounds last performed days down from the elapsed time near midnight', () => {
     process.env.TZ = 'Asia/Dubai'
     vi.setSystemTime(new Date(2026, 2, 2, 2, 0, 0))
 
@@ -119,8 +119,8 @@ describe('pb-exercises-screen', () => {
     state.groups = [state.groups[0]!]
     el.state = state
 
-    expect(el.textContent ?? '').toContain('1 day ago')
-    expect(el.textContent ?? '').not.toContain('Today')
+    expect(el.textContent ?? '').toContain('Today')
+    expect(el.textContent ?? '').not.toContain('1 day ago')
   })
 
   // @verifies REQ-0841
@@ -349,7 +349,7 @@ describe('pb-exercises-screen', () => {
     ).toEqual(['1', '1'])
   })
 
-  // @verifies REQ-0840
+  // @verifies REQ-0840, REQ-1111
   it('falls back to the backend day count for unparseable last performed timestamps', () => {
     const el = document.createElement(pbExercisesScreenTag) as HTMLElement & {
       state: ExercisesScreenState

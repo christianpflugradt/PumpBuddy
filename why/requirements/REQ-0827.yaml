@@ -1,7 +1,7 @@
 id: REQ-0827
 name: Progress uses local calendar days
-description: The Progress screen must assign heat map cells and recent activity to local calendar days, so that a workout
-  late in the evening does not count as the next day.
+description: The Progress screen must assign heat map cells and the consistency rating to local calendar days, so that a
+  workout late in the evening does not count as the next day.
 rationale: Days must match the user's own calendar.
 area: insights
 decisions:

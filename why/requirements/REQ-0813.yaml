@@ -4,3 +4,5 @@ description: The volume stat must sum load times repetitions in kilograms over a
   and a complete unilateral pair as the average of its two sides, and ignoring incomplete pairs.
 rationale: Volume must be comparable across bilateral, unilateral and timed work.
 area: insights
+decisions:
+- DEC-1012

@@ -1,5 +1,5 @@
 id: DEC-0802
 name: Local calendar days in insight screens
 context: Insight screens group, label and count workouts by day and month from ISO timestamps that identify instants.
-decision: Derive every day- or month-based label, bucket and count from the local calendar of the browser, never from UTC.
+decision: Derive every day- or month-based label, bucket and count from the local calendar of the browser, never from UTC. The recent 30-day window and the days ago label are elapsed-time measures instead, see DEC-1011.
 rationale: A workout appears on the day and in the month the user experienced it.

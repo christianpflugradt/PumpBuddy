@@ -4,6 +4,7 @@ import type {
 } from './workout-contract'
 import { dispatchUiAction, findClickedAction } from './ui-action-events'
 import { escapeAttribute, escapeHtml } from './escape-html'
+import { isWithinRecentWindow, wholeDaysAgo } from './recent-window'
 import './pb-side-menu'
 
 export const pbProgressScreenTag = 'pb-progress-screen'
@@ -78,11 +79,8 @@ type ParsedWorkoutEntry = {
 
 const resolveRecentWindowWorkouts = (
   workouts: WorkoutProgressEntry[],
-  dayCount: number,
 ): ParsedWorkoutEntry[] => {
   const now = new Date()
-  const windowEndDay = toLocalDayTimestamp(now)
-  const windowStartDay = windowEndDay - (dayCount - 1) * DAY_MS
 
   return workouts
     .map((workout): ParsedWorkoutEntry | null => {
@@ -91,15 +89,14 @@ const resolveRecentWindowWorkouts = (
         return null
       }
 
-      const dayTimestamp = toLocalDayTimestamp(date)
-      if (dayTimestamp < windowStartDay || dayTimestamp > windowEndDay) {
+      if (!isWithinRecentWindow(date, now)) {
         return null
       }
 
       return {
         workout,
         date,
-        dayTimestamp,
+        dayTimestamp: toLocalDayTimestamp(date),
       }
     })
     .filter((entry): entry is ParsedWorkoutEntry => entry !== null)
@@ -108,7 +105,7 @@ const resolveRecentWindowWorkouts = (
 const resolveScoredWorkouts = (
   workouts: WorkoutProgressEntry[],
 ): WorkoutProgressEntry[] =>
-  resolveRecentWindowWorkouts(workouts, 30)
+  resolveRecentWindowWorkouts(workouts)
     .filter(
       ({ workout }) =>
         workout.workout_progress_status === 'AVAILABLE' &&
@@ -304,7 +301,7 @@ const buildHeatMapCells = (workouts: WorkoutProgressEntry[]): HeatMapCell[] => {
     }
   >()
 
-  for (const { workout, date } of resolveRecentWindowWorkouts(workouts, 30)) {
+  for (const { workout, date } of resolveRecentWindowWorkouts(workouts)) {
     const nextCell = heatMapCellVariant(workout.progress_tone)
     const key = toLocalDayKey(date)
     const completedAtMs = date.getTime()
@@ -361,10 +358,11 @@ const buildHeatMapCells = (workouts: WorkoutProgressEntry[]): HeatMapCell[] => {
 }
 
 const renderRecentActivity = (workouts: WorkoutProgressEntry[]): string => {
-  const windowedWorkouts = resolveRecentWindowWorkouts(workouts, 30).sort(
+  const windowedWorkouts = resolveRecentWindowWorkouts(workouts).sort(
     (left, right) => right.date.getTime() - left.date.getTime(),
   )
-  const currentDay = toLocalDayTimestamp(new Date())
+  const now = new Date()
+  const currentDay = toLocalDayTimestamp(now)
 
   const lastWorkout = windowedWorkouts[0] ?? null
   const lastWorkoutText = (() => {
@@ -372,10 +370,7 @@ const renderRecentActivity = (workouts: WorkoutProgressEntry[]): string => {
       return 'No workouts'
     }
 
-    const days = Math.max(
-      0,
-      Math.round((currentDay - lastWorkout.dayTimestamp) / DAY_MS),
-    )
+    const days = wholeDaysAgo(lastWorkout.date, now)
     if (days <= 0) {
       return 'Today'
     }
@@ -414,7 +409,7 @@ type ConsistencySummary = {
 const computeConsistencySummary = (
   workouts: WorkoutProgressEntry[],
 ): ConsistencySummary => {
-  const recentWindowWorkouts = resolveRecentWindowWorkouts(workouts, 30)
+  const recentWindowWorkouts = resolveRecentWindowWorkouts(workouts)
   const parsedDates = recentWindowWorkouts.map((entry) => entry.date)
 
   const workoutCount = parsedDates.length
@@ -456,7 +451,9 @@ const computeConsistencySummary = (
   const gaps: number[] = []
   const firstTrainingDay = trainingDays[0] ?? windowEndDay
   const lastTrainingDay = trainingDays.at(-1) ?? windowEndDay
-  gaps.push(Math.round((firstTrainingDay - windowStartDay) / DAY_MS))
+  gaps.push(
+    Math.max(0, Math.round((firstTrainingDay - windowStartDay) / DAY_MS)),
+  )
   for (let index = 1; index < trainingDays.length; index += 1) {
     const previous = trainingDays[index - 1] ?? firstTrainingDay
     const current = trainingDays[index] ?? previous

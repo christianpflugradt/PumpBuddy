@@ -69,6 +69,60 @@ async fn workout_write_and_read_paths_round_trip() {
     assert_eq!(summary.completed_set_count, 2);
 }
 
+// @verifies REQ-1109
+#[tokio::test]
+async fn completed_set_count_counts_a_unilateral_index_only_with_both_sides() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let repository = DomainRepository::new(db.pool);
+
+    let unilateral_set = |set_index: i32, set_side: &str| NewWorkoutSet {
+        set_index,
+        set_side: set_side.to_owned(),
+        repetition_kind: None,
+        repetition_value: Some(8),
+        load_display_value: Some(20.0),
+        load_display_unit: "kg".to_owned(),
+        load_canonical_kg: Some(20.0),
+        completed_at: Some("2026-01-15T09:05:00Z".to_owned()),
+    };
+    let created = repository
+        .create_workout(&NewWorkout {
+            training_plan_id: "30000000-0000-0000-0000-000000000001".to_owned(),
+            gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
+            started_at: Some("2026-01-15T09:00:00Z".to_owned()),
+            completed_at: Some("2026-01-15T09:35:00Z".to_owned()),
+            current_exercise_position: None,
+            exercises: vec![NewWorkoutExercise {
+                training_plan_exercise_id: "32000000-0000-0000-0000-000000000002".to_owned(),
+                position: 2,
+                selected_variant_id: Some("20000000-0000-0000-0000-000000000002".to_owned()),
+                selected_station_id: Some("50000000-0000-0000-0000-000000000002".to_owned()),
+                selected_training_plan_exercise_variant_id: Some(
+                    "33000000-0000-0000-0000-000000000002".to_owned(),
+                ),
+                load_input_mode: None,
+                set_tracking_mode: Some("UNILATERAL".to_owned()),
+                skipped_at: None,
+                completed_at: None,
+                sets: vec![
+                    unilateral_set(1, "LEFT"),
+                    unilateral_set(1, "RIGHT"),
+                    unilateral_set(2, "LEFT"),
+                ],
+            }],
+        })
+        .await
+        .expect("workout create should succeed");
+
+    let summary = repository
+        .fetch_workout_summary(&created.id)
+        .await
+        .expect("summary fetch should succeed")
+        .expect("summary should exist");
+    assert_eq!(summary.completed_set_count, 1);
+}
+
 #[tokio::test]
 async fn create_workout_persists_one_set_per_exercise_with_placeholder_nulls() {
     let _guard = test_lock().lock().await;
