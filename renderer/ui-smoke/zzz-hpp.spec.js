@@ -1710,13 +1710,17 @@ test('UI smoke configurator exercises > create, rename, and delete a draft lifec
     .click()
   await expect(editor).toContainText('2 variants')
   await expect(editor).toContainText('No Variants yet.')
-  await page.waitForLoadState('networkidle')
-  await editor.getByLabel('Name').fill('Back Squat')
-  await editor.getByRole('button', { name: 'Save Name' }).click()
-  await page
-    .getByRole('alertdialog', { name: 'Historical rename warning' })
-    .getByRole('button', { name: 'Save Name' })
-    .click()
+  const renameWarning = page.getByRole('alertdialog', {
+    name: 'Historical rename warning',
+  })
+  await expect(async () => {
+    await editor.getByLabel('Name').fill('Back Squat')
+    await editor
+      .getByRole('button', { name: 'Save Name' })
+      .click({ timeout: 500 })
+    await expect(renameWarning).toBeVisible({ timeout: 500 })
+  }).toPass()
+  await renameWarning.getByRole('button', { name: 'Save Name' }).click()
   await expect(list).toContainText('Back Squat')
   await expect(list).not.toContainText('Barbell Squat')
 })
