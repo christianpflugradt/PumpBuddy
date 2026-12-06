@@ -1,6 +1,6 @@
 id: REQ-0008
 name: Baseline majority for workout progress
-description: Workout progress must be absent unless more than half of the workout's exercises have a baseline, and a workout
+description: Workout progress must be absent unless more than half of its scored exercises have a baseline, and a workout
   without exercises must have none.
 rationale: A comparison of a few exercises must not be presented as a statement about the whole workout.
 area: progression

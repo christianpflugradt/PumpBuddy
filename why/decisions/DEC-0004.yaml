@@ -2,6 +2,6 @@ id: DEC-0004
 name: Strict majority of baselines
 context: Workout progress compares exercises with their historical baselines. With too few comparable exercises the average
   says little about the workout.
-decision: Report workout progress only when more than half of the workout's exercises have a baseline, so that exactly half
-  is insufficient.
-rationale: Progress is shown only when most of the workout can actually be compared.
+decision: Report workout progress only when more than half of the workout's scored exercises have a baseline, so that exactly
+  half is insufficient. Exercises without a score, such as skipped ones, are left out of the count.
+rationale: Progress is shown only when most of what was done can actually be compared, regardless of how many exercises were skipped.

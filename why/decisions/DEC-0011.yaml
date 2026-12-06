@@ -1,0 +1,9 @@
+id: DEC-0011
+name: Partly unloaded exercises are not scored
+context: A set without a load is not necessarily a bodyweight set, and a score built only from the loaded sets of the same
+  exercise is lower than the work done, so that the exercise turns red against its baseline although most of it was
+  done identically.
+decision: Score an exercise with the load formula only when every set has a load and a repetition value; when some sets
+  have a load and others do not, or a set lacks its repetition value, the exercise has no score.
+rationale: A missing score is more honest than one that contradicts what the user did, and it matches the rule that an exercise
+  without repetition data has none.

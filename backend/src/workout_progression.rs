@@ -8,14 +8,18 @@ pub(crate) fn compute_workout_progress(
     exercise_scores_by_id: &HashMap<String, Option<i32>>,
     baseline_by_exercise_id: &HashMap<String, i32>,
 ) -> Option<f64> {
-    let total_exercise_count = exercise_scores_by_id.len();
+    let scored_exercise_ids: Vec<&String> = exercise_scores_by_id
+        .iter()
+        .filter_map(|(exercise_id, score)| score.is_some().then_some(exercise_id))
+        .collect();
+    let total_exercise_count = scored_exercise_ids.len();
     if total_exercise_count == 0 {
         return None;
     }
 
-    let covered_exercise_count = exercise_scores_by_id
-        .keys()
-        .filter(|exercise_id| baseline_by_exercise_id.contains_key(*exercise_id))
+    let covered_exercise_count = scored_exercise_ids
+        .iter()
+        .filter(|exercise_id| baseline_by_exercise_id.contains_key(**exercise_id))
         .count();
 
     // Strict majority: exactly 50% baseline coverage is insufficient.

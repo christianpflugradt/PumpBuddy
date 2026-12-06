@@ -1,8 +1,9 @@
 id: REQ-0009
 name: Missing baselines in the majority gate
-description: Exercises without a baseline must count toward the number of exercises in the majority gate but must not contribute
-  to the average.
-rationale: The gate must reflect how much of the workout is comparable, not only the comparable part.
+description: Scored exercises without a baseline must count toward the number of exercises in the majority gate but must not
+  contribute to the average, and exercises without a score, such as skipped ones, must not count at all.
+rationale: The gate must reflect how much of what was done is comparable, not only the comparable part, and skipping an exercise
+  must not weaken the comparison of the others.
 area: progression
 decisions:
 - DEC-0004

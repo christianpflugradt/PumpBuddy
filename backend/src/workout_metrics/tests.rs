@@ -206,14 +206,34 @@ fn mode_ids(row: &WorkoutExercisesPerformanceRow) -> Vec<String> {
 
 // @verifies REQ-0004
 #[test]
-fn performance_score_ignores_sets_without_load_or_repetition() {
+fn performance_score_is_absent_when_a_set_lacks_load_or_repetition() {
     let sets = [
         set(Some(10.0), Some(8)),
         set(None, Some(5)),
         set(Some(20.0), None),
     ];
 
-    assert_eq!(compute_performance_score(&sets, "REPS"), Some(80));
+    assert_eq!(compute_performance_score(&sets, "REPS"), None);
+}
+
+// @verifies REQ-0004
+#[test]
+fn performance_score_is_absent_when_one_loaded_exercise_set_has_no_load() {
+    let sets = [
+        set(Some(50.0), Some(10)),
+        set(Some(50.0), Some(10)),
+        set(None, Some(10)),
+    ];
+
+    assert_eq!(compute_performance_score(&sets, "REPS"), None);
+}
+
+// @verifies REQ-0004
+#[test]
+fn performance_score_is_absent_when_a_repetition_only_set_has_no_repetitions() {
+    let sets = [set(None, Some(8)), set(None, None)];
+
+    assert_eq!(compute_performance_score(&sets, "REPS"), None);
 }
 
 // @verifies REQ-0005

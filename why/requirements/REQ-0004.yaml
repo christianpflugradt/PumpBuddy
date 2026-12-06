@@ -1,5 +1,9 @@
 id: REQ-0004
-name: Incomplete sets ignored by the weighted score
-description: When the weighted score applies, sets without a load or without a repetition value must not contribute to it.
-rationale: A set that lacks one of the two values cannot be weighed against the others.
+name: Partly unloaded exercise has no weighted score
+description: When any set of an exercise has a load, the exercise must have no performance score unless every set has both
+  a load and a repetition value.
+rationale: A partly unloaded exercise is not comparable with its baseline, and a score built from the remaining sets would
+  pass for a drop in performance.
 area: progression
+decisions:
+- DEC-0011

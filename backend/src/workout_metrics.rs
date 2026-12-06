@@ -76,36 +76,22 @@ pub(crate) struct FirstSetSummary {
     pub(crate) repetition_value: Option<i32>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum PerformanceScoreFormula {
-    LoadReps,
-    LoadSecs,
-    TotalReps,
-    TotalSecs,
-}
-
 fn saturating_i128_to_i32(value: i128) -> i32 {
     i32::try_from(value).unwrap_or(if value < 0 { i32::MIN } else { i32::MAX })
 }
 
 fn sum_weighted_score(sets: &[NewWorkoutSet]) -> Option<i32> {
     let mut total_milli: i128 = 0;
-    let mut has_weighted_data = false;
 
     for set in sets {
         let (Some(load_kg), Some(repetition_value)) = (set.load_canonical_kg, set.repetition_value)
         else {
-            continue;
+            return None;
         };
 
         let scale: f64 = LOAD_MILLI_SCALE.as_();
         let load_milli: i128 = (load_kg * scale).round().as_();
         total_milli += load_milli * i128::from(repetition_value);
-        has_weighted_data = true;
-    }
-
-    if !has_weighted_data {
-        return None;
     }
 
     Some(saturating_i128_to_i32(total_milli / LOAD_MILLI_SCALE))
@@ -113,61 +99,26 @@ fn sum_weighted_score(sets: &[NewWorkoutSet]) -> Option<i32> {
 
 fn sum_total_repetition_value(sets: &[NewWorkoutSet]) -> Option<i32> {
     let mut total: i128 = 0;
-    let mut has_repetition_data = false;
 
     for set in sets {
-        if let Some(repetition_value) = set.repetition_value {
-            total += i128::from(repetition_value);
-            has_repetition_data = true;
-        }
-    }
-
-    if !has_repetition_data {
-        return None;
+        total += i128::from(set.repetition_value?);
     }
 
     Some(saturating_i128_to_i32(total))
 }
 
-fn selected_performance_formula(
-    sets: &[NewWorkoutSet],
-    repetition_kind: &str,
-) -> Option<PerformanceScoreFormula> {
-    let normalized_repetition_kind = normalize_repetition_kind(Some(repetition_kind));
-    let has_weighted_data = sets
-        .iter()
-        .any(|set| set.load_canonical_kg.is_some() && set.repetition_value.is_some());
-    let has_repetition_data = sets.iter().any(|set| set.repetition_value.is_some());
-
-    if normalized_repetition_kind == REPETITION_KIND_REPS {
-        if has_weighted_data {
-            Some(PerformanceScoreFormula::LoadReps)
-        } else if has_repetition_data {
-            Some(PerformanceScoreFormula::TotalReps)
-        } else {
-            None
-        }
-    } else if has_weighted_data {
-        Some(PerformanceScoreFormula::LoadSecs)
-    } else if has_repetition_data {
-        Some(PerformanceScoreFormula::TotalSecs)
-    } else {
-        None
-    }
-}
-
 pub(crate) fn compute_performance_score(
     sets: &[NewWorkoutSet],
-    repetition_kind: &str,
+    _repetition_kind: &str,
 ) -> Option<i32> {
-    match selected_performance_formula(sets, repetition_kind) {
-        Some(PerformanceScoreFormula::LoadReps | PerformanceScoreFormula::LoadSecs) => {
-            sum_weighted_score(sets)
-        }
-        Some(PerformanceScoreFormula::TotalReps | PerformanceScoreFormula::TotalSecs) => {
-            sum_total_repetition_value(sets)
-        }
-        None => None,
+    if sets.is_empty() {
+        return None;
+    }
+
+    if sets.iter().any(|set| set.load_canonical_kg.is_some()) {
+        sum_weighted_score(sets)
+    } else {
+        sum_total_repetition_value(sets)
     }
 }
 

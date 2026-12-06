@@ -150,3 +150,33 @@ fn workout_progress_is_absent_without_exercises() {
 
     assert_eq!(compute_workout_progress(&HashMap::new(), &baselines), None);
 }
+
+// @verifies REQ-0009
+#[test]
+fn workout_progress_ignores_skipped_exercises_in_the_majority_gate() {
+    let exercise_scores = HashMap::from([
+        ("a".to_owned(), Some(100)),
+        ("b".to_owned(), Some(110)),
+        ("c".to_owned(), None),
+        ("d".to_owned(), None),
+    ]);
+    let baselines = HashMap::from([("a".to_owned(), 100), ("b".to_owned(), 100)]);
+
+    let progress = compute_workout_progress(&exercise_scores, &baselines)
+        .expect("both exercises that were done are comparable");
+
+    assert!((progress - 1.05).abs() < 1e-9);
+}
+
+// @verifies REQ-0009
+#[test]
+fn workout_progress_is_absent_when_the_only_baseline_belongs_to_a_skipped_exercise() {
+    let exercise_scores = HashMap::from([
+        ("a".to_owned(), Some(100)),
+        ("b".to_owned(), None),
+        ("c".to_owned(), Some(100)),
+    ]);
+    let baselines = HashMap::from([("a".to_owned(), 100), ("b".to_owned(), 100)]);
+
+    assert_eq!(compute_workout_progress(&exercise_scores, &baselines), None);
+}

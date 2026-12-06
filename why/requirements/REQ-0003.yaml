@@ -1,5 +1,5 @@
 id: REQ-0003
 name: No score without repetition data
-description: An exercise in which no set has a repetition value must have no performance score.
+description: An exercise with no sets, or in which any set has no repetition value, must have no performance score.
 rationale: A missing score is more honest than a made-up one.
 area: progression
