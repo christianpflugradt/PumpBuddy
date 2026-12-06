@@ -1,7 +1,8 @@
 id: REQ-0279
 name: Suggested loads respect the maximum load preference
 description: Suggested loads must be limited to the user's maximum load preference while sets already recorded above that
-  limit must stay unchanged.
+  limit must stay unchanged. Per-side profile loads are compared with the limit as total loads. When no profile load
+  satisfies the limit, the lowest profile load is suggested.
 rationale: Suggestions stay within what the user allows, without rewriting recorded work.
 area: progression
 decisions:

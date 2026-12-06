@@ -3,5 +3,7 @@ name: Suggestions stay on the load profile
 context: A station can only realize the loads of its load profile, and some stations enter the load per side while history
   stores the total.
 decision: Snap every suggested load to the nearest realizable profile load, convert between per-side and total loads at
-  the boundary and derive a start load from the shape of the profile.
+  the boundary and derive a start load from the shape of the profile. The maximum load
+  preference limits the total load; when it excludes every profile load, the lowest profile load stays suggestible so
+  that suggestion and confirmation agree on the profile.
 rationale: The user is never suggested a load the station cannot set.

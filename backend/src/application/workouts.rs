@@ -765,8 +765,11 @@ async fn assemble_active_workout_exercise(
             .map_err(WorkoutValidationError::Persistence)?,
         None => Vec::new(),
     };
-    let clamped_profile_loads =
-        workout_suggestion_logic::clamp_profile_loads_to_max(&profile_loads, max_load_kg);
+    let clamped_profile_loads = workout_suggestion_logic::clamp_profile_loads_to_max(
+        &profile_loads,
+        max_load_kg,
+        exercise.load_input_mode.as_deref(),
+    );
     let has_no_load_option_selection = exercise.selected_station_id.is_none()
         && exercise
             .selected_training_plan_exercise_variant_id

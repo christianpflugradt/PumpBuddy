@@ -478,7 +478,7 @@ fn progression_uses_a_profile_load_at_or_above_the_last_load_when_available() {
 // @verifies REQ-0066
 #[test]
 fn last_session_progression_stays_within_the_clamped_profile() {
-    let loads = clamp_profile_loads_to_max(&[10.0, 15.0, 20.0], 15.0);
+    let loads = clamp_profile_loads_to_max(&[10.0, 15.0, 20.0], 15.0, None);
     let mut input = suggestion_input("REPS", Some("station"), &loads);
     input.rep_min = Some(8);
     input.rep_max = Some(12);
@@ -574,7 +574,26 @@ fn historical_suggestion_rules_apply_only_to_repetition_exercises() {
 #[test]
 fn profile_loads_above_the_maximum_load_are_excluded() {
     assert_eq!(
-        clamp_profile_loads_to_max(&[10.0, 20.0, 30.0, 40.0], 30.0),
+        clamp_profile_loads_to_max(&[10.0, 20.0, 30.0, 40.0], 30.0, None),
         vec![10.0, 20.0, 30.0]
+    );
+}
+
+// @verifies REQ-0279
+// @verifies REQ-0280
+#[test]
+fn profile_above_the_maximum_load_keeps_only_the_lowest_profile_load() {
+    assert_eq!(
+        clamp_profile_loads_to_max(&[200.0, 120.0, 400.0], 100.0, None),
+        vec![120.0]
+    );
+}
+
+// @verifies REQ-0279
+#[test]
+fn per_side_profile_loads_are_compared_as_total_loads() {
+    assert_eq!(
+        clamp_profile_loads_to_max(&[20.0, 40.0, 50.0, 80.0], 100.0, Some("PER_SIDE")),
+        vec![20.0, 40.0, 50.0]
     );
 }

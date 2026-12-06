@@ -267,12 +267,27 @@ fn profile_to_canonical_units(load_value: f64, load_input_mode: Option<&str>) ->
     }
 }
 
-pub(crate) fn clamp_profile_loads_to_max(profile_loads: &[f64], max_load_kg: f64) -> Vec<f64> {
-    profile_loads
+pub(crate) fn clamp_profile_loads_to_max(
+    profile_loads: &[f64],
+    max_load_kg: f64,
+    load_input_mode: Option<&str>,
+) -> Vec<f64> {
+    let allowed: Vec<f64> = profile_loads
         .iter()
         .copied()
-        .filter(|load| *load <= max_load_kg + FLOAT_TOLERANCE)
-        .collect()
+        .filter(|load| {
+            profile_to_canonical_units(*load, load_input_mode) <= max_load_kg + FLOAT_TOLERANCE
+        })
+        .collect();
+    if allowed.is_empty() {
+        return profile_loads
+            .iter()
+            .copied()
+            .min_by(f64::total_cmp)
+            .into_iter()
+            .collect();
+    }
+    allowed
 }
 
 fn suggest_last_session_progression(
