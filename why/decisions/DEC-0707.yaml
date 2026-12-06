@@ -1,0 +1,5 @@
+id: DEC-0707
+name: "One fixed Story format and a fixed dark design"
+context: "The owner shares to Instagram Stories, and every shared image should look the same."
+decision: "Render one 1080 x 1920 px (9:16) PNG in the dark design of the application, whatever the theme of the device. Offer no setting for format or theme."
+rationale: "Another format later is only another canvas size over the same content, so a setting now would be speculative."

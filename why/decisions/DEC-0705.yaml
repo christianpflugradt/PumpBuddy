@@ -1,0 +1,5 @@
+id: DEC-0705
+name: "The share image is a purpose-built static card, not a screenshot"
+context: "The owner posts screenshots of the completion screen as Instagram Stories. They contain OS chrome, are cropped by hand and capture a random frame of the arrow animation."
+decision: "Build a dedicated card as an SVG string in the renderer and rasterize it to a PNG on a canvas. The card is independent of the device size, theme, scroll position and animation. Rasterizing the live DOM with a library such as html-to-image was rejected: it adds a dependency, has known problems with foreignObject, fonts and images in Safari on iOS, and would still depend on the viewport and the animation. Rendering on the backend was rejected: the backend knows neither the viewport nor the share target, it would need an image rendering dependency, and the Web Share call has to happen in the browser anyway."
+rationale: "The image is reproducible, needs no dependency and avoids the Safari problems of DOM rasterization."

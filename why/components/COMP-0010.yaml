@@ -12,6 +12,7 @@ must_not:
 - Do not render UI.
 - Do not accept a response that violates the contract.
 files:
+- renderer/src/completion-derivations.ts
 - renderer/src/logical-set-count.ts
 - renderer/src/openapi-contract.ts
 - renderer/src/recent-window.ts

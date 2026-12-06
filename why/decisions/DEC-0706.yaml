@@ -1,0 +1,5 @@
+id: DEC-0706
+name: "The card is derived in the renderer and nothing leaves the device unless the user shares"
+context: "The backend owns progress and workout state, and the card only presents what the completion screen already shows."
+decision: "Derive the card in the renderer from the same pure derivations and the same message as the completion screen. Create no endpoint and store no image. The PNG exists on the device and leaves it only when the user chooses a share target."
+rationale: "Sharing the derivations means card and screen cannot disagree, and no new data flow or contract change is needed."

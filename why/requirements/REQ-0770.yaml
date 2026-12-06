@@ -1,0 +1,8 @@
+id: REQ-0770
+name: "Share image format and design"
+description: "The share image must be a 1080 x 1920 px PNG in the fixed dark design of the application, whatever the theme of the device."
+rationale: "Every shared image looks the same and fits an Instagram Story."
+area: interface
+decisions:
+- DEC-0705
+- DEC-0707

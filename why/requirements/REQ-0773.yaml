@@ -1,0 +1,8 @@
+id: REQ-0773
+name: "Share image progress visual is static"
+description: "The share image must draw four static arrows in the colour of the feedback category, or a static grey wave without comparison data, with the fade at both ends of the band."
+rationale: "A still image has no animation frame to depend on; the colours stay those of REQ-0761."
+area: interface
+decisions:
+- DEC-0704
+- DEC-0705

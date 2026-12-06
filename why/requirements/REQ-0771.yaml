@@ -1,0 +1,7 @@
+id: REQ-0771
+name: "Share image content"
+description: "The share image must show the banner, plan name, Completed, progress band with its message, duration with the optional deviation line and the four stat tiles, and no controls, date, gym or user name."
+rationale: "The image shows the result and nothing personal beyond the plan name."
+area: interface
+decisions:
+- DEC-0705

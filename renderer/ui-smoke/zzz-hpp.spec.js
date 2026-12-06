@@ -746,7 +746,7 @@ const setSecsViaPicker = async ({ page, minutes, seconds }) => {
   throw new Error(`Unable to set SECS picker value to ${expected}.`)
 }
 
-// @verifies REQ-0613, REQ-0622, REQ-0703, REQ-0707, REQ-0720, REQ-0723, REQ-0728, REQ-0729, REQ-0730, REQ-0753, REQ-0757
+// @verifies REQ-0613, REQ-0622, REQ-0703, REQ-0707, REQ-0720, REQ-0723, REQ-0728, REQ-0729, REQ-0730, REQ-0753, REQ-0757, REQ-0769, REQ-0770, REQ-0775, REQ-0776
 test('UI smoke happy path > sign in, select plan/gym, complete workout and view summary', async ({
   page,
 }) => {
@@ -1156,6 +1156,27 @@ test('UI smoke happy path > sign in, select plan/gym, complete workout and view 
   ).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Completed' })).toBeVisible()
   await expect(page.getByLabel('Workout completion metrics')).toHaveCount(0)
+
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'canShare', {
+      value: undefined,
+      configurable: true,
+    })
+  })
+  const [shareDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    clickWithMouse(page, page.getByRole('button', { name: 'Share image' })),
+  ])
+  expect(shareDownload.suggestedFilename()).toBe('pumpbuddy-workout.png')
+  const shareImage = await fs.readFile(await shareDownload.path())
+  expect(
+    shareImage
+      .subarray(0, 8)
+      .equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
+  ).toBe(true)
+  expect(shareImage.readUInt32BE(16)).toBe(1080)
+  expect(shareImage.readUInt32BE(20)).toBe(1920)
+  await expect(page.locator('.completion-share-status')).toHaveText('')
 })
 
 // @verifies REQ-0736, REQ-0983

@@ -1,0 +1,7 @@
+id: REQ-0776
+name: "Share image is prepared before the tap"
+description: "The renderer must build the PNG when the completion screen shows its state, so that the share call happens within the user gesture, and must build it on the tap when it is not ready yet."
+rationale: "Safari only allows the share call shortly after the tap."
+area: interface
+decisions:
+- DEC-0705

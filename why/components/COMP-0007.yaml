@@ -15,6 +15,9 @@ must_not:
 - Do not decide progression locally.
 files:
 - renderer/src/completed-set-history.ts
+- renderer/src/completion-share-card.ts
+- renderer/src/completion-share-image.ts
+- renderer/src/completion-visual-assets.ts
 - renderer/src/current-set-phase.ts
 - renderer/src/pb-completion-screen.ts
 - renderer/src/pb-exercise-screen.ts
@@ -100,3 +103,12 @@ requirements:
 - REQ-0766
 - REQ-0767
 - REQ-0768
+- REQ-0769
+- REQ-0770
+- REQ-0771
+- REQ-0772
+- REQ-0773
+- REQ-0774
+- REQ-0775
+- REQ-0776
+- REQ-0777

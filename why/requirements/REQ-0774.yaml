@@ -1,0 +1,7 @@
+id: REQ-0774
+name: "Share image margins"
+description: "The share image must centre the card on the canvas with at least 220 px clear at the top and at the bottom."
+rationale: "Instagram overlays its own controls there."
+area: interface
+decisions:
+- DEC-0705

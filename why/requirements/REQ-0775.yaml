@@ -1,0 +1,7 @@
+id: REQ-0775
+name: "Share hand-off"
+description: "Sharing must hand the PNG to the system share sheet when files can be shared and download it otherwise, must treat a cancelled share as no error and must show a failure on the screen without leaving it."
+rationale: "The same action works on a phone and on a desktop browser."
+area: interface
+decisions:
+- DEC-0706

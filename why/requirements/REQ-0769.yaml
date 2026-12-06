@@ -1,0 +1,7 @@
+id: REQ-0769
+name: "Share image action"
+description: "The completion screen must offer a Share image button next to Return to Start."
+rationale: "The owner shares the result without taking a screenshot."
+area: interface
+decisions:
+- DEC-0705

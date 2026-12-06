@@ -1,0 +1,7 @@
+id: REQ-0777
+name: "Share image is tested without a share sheet"
+description: "The card builder, the PNG export and the share and download paths must be covered by automated tests that use fakes instead of a real share sheet."
+rationale: "A system share sheet cannot be driven by automated tests."
+area: engineering
+decisions:
+- DEC-1010

@@ -1,0 +1,8 @@
+id: REQ-0772
+name: "Share image matches the screen"
+description: "The share image must use the same derived values and the same message as the completion screen at the time of the tap."
+rationale: "The shared image says what the user just saw."
+area: interface
+decisions:
+- DEC-0706
+- DEC-1004
