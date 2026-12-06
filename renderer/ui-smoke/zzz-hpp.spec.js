@@ -1725,7 +1725,6 @@ test('UI smoke configurator exercises > create, rename, and delete a draft lifec
 test('UI smoke configurator Variant compatibility opens its Station and saves staged selections', async ({
   page,
 }) => {
-  // TODO(#444): Add a second compatible station fixture to cover multi-station selection and removal.
   let isLoggedIn = false
   let enabledVariantIds = ['variant-press']
   const stationCompatibility = () => ({
@@ -1979,4 +1978,122 @@ test('UI smoke configurator Variant compatibility opens its Station and saves st
   await savedPicker.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(stationScreen).toContainText('2 enabled')
   await expect(stationScreen).toContainText('Cable Press')
+})
+
+// @verifies REQ-0949, REQ-0950, REQ-0958
+test('UI smoke configurator Variant compatibility selects and removes multiple Stations', async ({
+  page,
+}) => {
+  let isLoggedIn = false
+  let enabledStationIds = ['station-1']
+  const stations = [
+    {
+      gym_id: 'gym-1',
+      gym_name: 'North Gym',
+      station_id: 'station-1',
+      station_name: 'Chest Press Rack',
+    },
+    {
+      gym_id: 'gym-1',
+      gym_name: 'North Gym',
+      station_id: 'station-2',
+      station_name: 'Selector Press',
+    },
+  ]
+  const json = (route, body) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(body),
+    })
+
+  await page.route('**/auth/session', async (route) =>
+    route.fulfill({
+      status: isLoggedIn ? 200 : 401,
+      contentType: 'application/json',
+      body: isLoggedIn ? JSON.stringify({ user: { name: 'Dev User' } }) : '{}',
+    }),
+  )
+  await page.route('**/auth/login', async (route) => {
+    isLoggedIn = true
+    await json(route, {})
+  })
+  await page.route('**/api/training-plans', (route) => json(route, []))
+  await page.route('**/api/gyms', (route) => json(route, []))
+  await page.route('**/api/load-profiles', (route) => json(route, []))
+  await page.route(
+    '**/api/exercises/exercise-1/variants/variant-press/compatibilities',
+    async (route) => {
+      if (route.request().method() === 'PUT') {
+        enabledStationIds = JSON.parse(
+          route.request().postData() ?? '{}',
+        ).station_ids
+      }
+      await json(route, {
+        exercise_id: 'exercise-1',
+        variant_id: 'variant-press',
+        enabled_stations: stations.filter((station) =>
+          enabledStationIds.includes(station.station_id),
+        ),
+        eligible_stations: stations,
+      })
+    },
+  )
+  await page.route('**/api/exercises/exercise-1/variants', (route) =>
+    json(route, [
+      {
+        id: 'variant-press',
+        exercise_id: 'exercise-1',
+        name: 'Machine Press',
+        status: 'active',
+        requires_station: true,
+        load_input_mode: 'TOTAL',
+        set_tracking_mode: 'BILATERAL',
+        repetition_kind: 'REPS',
+      },
+    ]),
+  )
+  await page.route('**/api/exercises', (route) =>
+    json(route, [
+      {
+        id: 'exercise-1',
+        name: 'Chest Press',
+        status: 'active',
+        variant_count: 1,
+      },
+    ]),
+  )
+
+  await page.goto('/')
+  await page.getByLabel('Login').fill('main')
+  await page.getByLabel('Password', { exact: true }).fill('test-api-key')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByRole('button', { name: 'Open navigation menu' }).click()
+  await page.getByRole('button', { name: 'Configurator' }).click()
+  await page.getByRole('button', { name: 'Open navigation menu' }).click()
+  await page
+    .locator('pb-side-menu[mode="configurator"]')
+    .getByRole('button', { name: 'Exercises' })
+    .click()
+  await page.getByRole('button', { name: 'Chest Press' }).click()
+  await page.getByRole('button', { name: 'Machine Press' }).click()
+
+  const variantScreen = page.getByRole('region', { name: 'Variant editor' })
+  await expect(variantScreen).toContainText('1 enabled')
+  await variantScreen.getByRole('button', { name: 'Edit' }).click()
+  const picker = page.getByRole('dialog', { name: 'Compatible Stations' })
+  await picker.getByRole('checkbox', { name: /Selector Press/u }).click()
+  await expect(picker).toContainText('2 selected')
+  await picker.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(variantScreen).toContainText('2 enabled')
+  await expect(variantScreen).toContainText('Chest Press Rack')
+  await expect(variantScreen).toContainText('Selector Press')
+
+  await variantScreen.getByRole('button', { name: 'Edit' }).click()
+  await picker.getByRole('checkbox', { name: /Chest Press Rack/u }).click()
+  await expect(picker).toContainText('1 selected')
+  await picker.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(variantScreen).toContainText('1 enabled')
+  await expect(variantScreen).not.toContainText('Chest Press Rack')
+  await expect(variantScreen).toContainText('Selector Press')
 })
