@@ -1479,7 +1479,6 @@ test('UI smoke guidance edits stay local until save and appear as advisory worko
 test('UI smoke configurator exercises > navigation, search, lifecycle, loading, and error states', async ({
   page,
 }) => {
-  // TODO(#443): Add exercise create/detail lifecycle coverage when those editor flows have stable UI smoke fixtures.
   let isLoggedIn = false
   let holdNextExerciseResponse = false
   let failNextExerciseResponse = false
@@ -1608,6 +1607,118 @@ test('UI smoke configurator exercises > navigation, search, lifecycle, loading, 
     .getByRole('button', { name: 'Exercises' })
     .click()
   await expect(screen).toContainText('Unable to load exercises right now.')
+})
+
+// @verifies REQ-0906, REQ-0911
+test('UI smoke configurator exercises > create, rename, and delete a draft lifecycle', async ({
+  page,
+}) => {
+  let isLoggedIn = false
+  let exercises = [
+    {
+      id: 'exercise-active',
+      name: 'Barbell Squat',
+      status: 'active',
+      variant_count: 2,
+    },
+  ]
+  const json = (route, status, body) =>
+    route.fulfill({
+      status,
+      contentType: 'application/json',
+      body: JSON.stringify(body),
+    })
+
+  await page.route('**/auth/session', async (route) =>
+    json(
+      route,
+      isLoggedIn ? 200 : 401,
+      isLoggedIn ? { user: { name: 'Dev User' } } : {},
+    ),
+  )
+  await page.route('**/auth/login', async (route) => {
+    isLoggedIn = true
+    await json(route, 200, {})
+  })
+  await page.route('**/api/training-plans', (route) => json(route, 200, []))
+  await page.route('**/api/gyms', (route) => json(route, 200, []))
+  await page.route('**/api/load-profiles', (route) => json(route, 200, []))
+  await page.route('**/api/exercises/*/variants', (route) =>
+    json(route, 200, []),
+  )
+  await page.route('**/api/exercises/*', async (route) => {
+    const id = route.request().url().split('/').pop()
+    if (route.request().method() === 'DELETE') {
+      exercises = exercises.filter((exercise) => exercise.id !== id)
+      await route.fulfill({ status: 204 })
+      return
+    }
+    const { name } = JSON.parse(route.request().postData() ?? '{}')
+    exercises = exercises.map((exercise) =>
+      exercise.id === id ? { ...exercise, name } : exercise,
+    )
+    await json(
+      route,
+      200,
+      exercises.find((exercise) => exercise.id === id),
+    )
+  })
+  await page.route('**/api/exercises', async (route) => {
+    if (route.request().method() === 'POST') {
+      const { name } = JSON.parse(route.request().postData() ?? '{}')
+      const created = {
+        id: 'exercise-draft',
+        name,
+        status: 'new',
+        variant_count: 0,
+      }
+      exercises = [...exercises, created]
+      await json(route, 201, created)
+      return
+    }
+    await json(route, 200, exercises)
+  })
+
+  await page.goto('/')
+  await page.getByLabel('Login').fill('main')
+  await page.getByLabel('Password', { exact: true }).fill('test-api-key')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByRole('button', { name: 'Open navigation menu' }).click()
+  await page.getByRole('button', { name: 'Configurator' }).click()
+  await page.getByRole('button', { name: 'Open navigation menu' }).click()
+  await page
+    .locator('pb-side-menu[mode="configurator"]')
+    .getByRole('button', { name: 'Exercises' })
+    .click()
+
+  const list = page.getByRole('region', {
+    name: 'Configurator exercises screen',
+  })
+  await page.getByRole('button', { name: 'New Exercise' }).click()
+  const editor = page.getByRole('region', { name: 'Exercise editor' })
+  await editor.getByLabel('Name').fill('Overhead Press')
+  await editor.getByRole('button', { name: 'Create Exercise' }).click()
+  await expect(editor).toContainText('0 variants')
+  await expect(editor).toContainText('No Variants yet.')
+
+  await editor.getByRole('button', { name: 'Delete Draft' }).click()
+  await expect(list).not.toContainText('Overhead Press')
+  await expect(list).toContainText('Barbell Squat')
+
+  await page
+    .getByRole('button', { name: 'Open Barbell Squat exercise' })
+    .click()
+  await expect(editor).toContainText('2 variants')
+  await expect(editor).toContainText('No Variants yet.')
+  await page.waitForLoadState('networkidle')
+  await editor.getByLabel('Name').fill('Back Squat')
+  await editor.getByRole('button', { name: 'Save Name' }).click()
+  await page
+    .getByRole('alertdialog', { name: 'Historical rename warning' })
+    .getByRole('button', { name: 'Save Name' })
+    .click()
+  await expect(list).toContainText('Back Squat')
+  await expect(list).not.toContainText('Barbell Squat')
 })
 
 // @verifies REQ-0949, REQ-0950, REQ-0958
