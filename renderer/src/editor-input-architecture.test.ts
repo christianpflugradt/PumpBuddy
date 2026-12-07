@@ -10,10 +10,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const script = path.resolve(
-  __dirname,
-  '../scripts/check-editor-input-architecture.mjs',
-)
+const script = path.resolve('scripts/check-editor-input-architecture.mjs')
 const editor = 'pb-configurator-fixture-editor-screen.ts'
 
 const runCheck = (source: string) => {
