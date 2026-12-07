@@ -51,10 +51,6 @@ run = [
   "git ls-files -z --cached --others --exclude-standard '*.sh' | xargs -0 -r shellcheck --rcfile=.shellcheckrc --",
 ]
 
-[tasks.verify]
-description = "Run the deterministic Please Behave checks and stop at the first blocker"
-run = "please run --at pre-push --checks-only --fail-fast"
-
 [tasks.setup]
 description = "Prepare locked dependencies, cached images, generated API models and local browser inputs"
 run = "tools/governance/prepare.sh check"
