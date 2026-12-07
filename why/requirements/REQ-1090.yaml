@@ -6,5 +6,5 @@ rationale: Development conveniences must not leak into production.
 area: delivery
 decisions:
 - DEC-1008
-test_exemption: Verified by review of runtime/compose/compose.dev.yaml, which builds from source and mounts 10-seed-dev.sql, and compose.prod.yaml, which
+test_exemption: Verified by review of runtime/compose/compose.dev.yaml, which builds from source and seeds development data through the seed-dev service, and compose.prod.yaml, which
   uses the published GHCR images.

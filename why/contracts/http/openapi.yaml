@@ -7,6 +7,15 @@ info:
     The behavior behind these endpoints, such as authentication, error handling and
     request validation, is specified in why/ (see COMP-0001 and COMP-0002).
 paths:
+  /ready:
+    get:
+      summary: Report whether the database schema is current
+      operationId: getReadiness
+      responses:
+        '200':
+          description: The database is reachable and every embedded migration is applied
+        '503':
+          description: The database is unreachable or migrations are pending
   /auth/login:
     post:
       summary: Log in with login and password

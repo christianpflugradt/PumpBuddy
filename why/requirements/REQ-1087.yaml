@@ -5,5 +5,5 @@ description: The schema must not carry a role or permission column and the API m
   the bootstrap service carries no extra privilege.
 rationale: A speculative permission model adds complexity without a use.
 area: security
-test_exemption: A scoping rule that forbids a feature, verified by review of the users table in runtime/database/00-schema.sql and of why/contracts/http/openapi.yaml,
+test_exemption: A scoping rule that forbids a feature, verified by review of the users table in backend/migrations/20261207120000_baseline.sql and of why/contracts/http/openapi.yaml,
   which hold no role.

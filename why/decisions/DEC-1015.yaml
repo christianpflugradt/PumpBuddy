@@ -1,0 +1,5 @@
+id: DEC-1015
+name: Readiness reflects the schema
+context: A release that needs a column the migration has not created yet must not receive traffic, while the health probe must keep working without the database.
+decision: Offer a separate public readiness probe that succeeds only when the database is reachable and every embedded migration is recorded as applied, and keep the health probe independent of the database.
+rationale: Traffic reaches a backend only when the schema it needs is present, and liveness stays separate from readiness.

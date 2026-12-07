@@ -1,7 +1,7 @@
 use pumpbuddy_backend::{
     api::{AppState, app_router, print_help},
     application::build_metadata::current_build_metadata,
-    persistence::DomainRepository,
+    persistence::{DomainRepository, migrate},
 };
 use sqlx::postgres::PgPoolOptions;
 use std::{env, net::SocketAddr};
@@ -46,6 +46,36 @@ fn log_event(event: &str, fields: &[(&str, String)]) {
     }
 
     eprintln!("{line}");
+}
+
+async fn run_migrations(pool: &sqlx::PgPool, app_version: &str) {
+    match migrate(pool).await {
+        Ok(applied) if applied.is_empty() => log_event(
+            "migrations_up_to_date",
+            &[("application_version", app_version.to_owned())],
+        ),
+        Ok(applied) => {
+            for migration in applied {
+                log_event(
+                    "migration_applied",
+                    &[
+                        ("version", migration.version.to_string()),
+                        ("name", migration.description),
+                    ],
+                );
+            }
+        }
+        Err(err) => {
+            log_event(
+                "migrations_failed",
+                &[
+                    ("application_version", app_version.to_owned()),
+                    ("error", err.to_string()),
+                ],
+            );
+            std::process::exit(1);
+        }
+    }
 }
 
 #[tokio::main]
@@ -103,9 +133,20 @@ async fn main() {
             std::process::exit(1);
         });
 
-    let app = app_router(AppState {
-        repository: DomainRepository::new(db_pool),
-    });
+    if args.get(1).is_some_and(|arg| arg == "migrate") {
+        run_migrations(&db_pool, build_metadata.app_version).await;
+        return;
+    }
+
+    let repository = DomainRepository::new(db_pool);
+    if !repository.schema_is_current().await {
+        log_event(
+            "backend_schema_migrations_pending",
+            &[("application_version", build_metadata.app_version.to_owned())],
+        );
+    }
+
+    let app = app_router(AppState { repository });
 
     let listener =
         tokio::net::TcpListener::bind(addr)

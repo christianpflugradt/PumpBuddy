@@ -4,6 +4,10 @@ mod test_runtime {
     };
 }
 
+mod persistence {
+    pub use crate::persistence::migrate;
+}
+
 #[path = "test_support/postgres.rs"]
 mod postgres;
 

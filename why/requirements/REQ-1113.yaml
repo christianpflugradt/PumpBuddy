@@ -1,0 +1,7 @@
+id: REQ-1113
+name: Concurrent migrate runs do not interleave
+description: Concurrent migrate runs must not apply the same migration twice.
+rationale: Two operators or services must not corrupt the schema.
+area: delivery
+decisions:
+- DEC-1013

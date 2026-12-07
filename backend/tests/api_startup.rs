@@ -34,6 +34,7 @@ fn help_flags_print_the_environment_variables_and_exit_successfully() {
             "BACKEND_HOST",
             "BACKEND_PORT",
             "DATABASE_URL",
+            "migrate",
             "0.0.0.0",
             "8080",
         ] {

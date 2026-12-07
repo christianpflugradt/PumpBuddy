@@ -1,0 +1,9 @@
+id: REQ-1116
+name: Development seed is applied after migrate to an empty database
+description: The development topology must apply the development seed only after the migrate service has completed and only while the users table is empty.
+rationale: The seed needs the schema and must never overwrite existing development data.
+area: delivery
+decisions:
+- DEC-1008
+- DEC-1013
+test_exemption: Verified by review of the seed-dev services in runtime/compose/compose.dev.yaml and of runtime/database/seed-if-empty.sh, which skips a non-empty users table.

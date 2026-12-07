@@ -1,0 +1,7 @@
+id: REQ-1117
+name: Applied migrations are never edited
+description: A migration that has been applied anywhere must never be edited; the migrator must verify the checksum of every applied migration and reject a changed one.
+rationale: An edited migration makes databases that applied it differ silently.
+area: storage
+decisions:
+- DEC-1013

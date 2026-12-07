@@ -14,13 +14,25 @@ services:
   backend:
     image: ghcr.io/christianpflugradt/pumpbuddy-backend:${APP_VERSION:?APP_VERSION is required}
     depends_on:
-      postgres:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       init-access-key:
         condition: service_completed_successfully
     environment:
       BACKEND_HOST: 0.0.0.0
       BACKEND_PORT: "8080"
+      DATABASE_URL: postgresql://pumpbuddy:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/pumpbuddy
+    networks:
+      - pumpbuddy-internal
+
+  migrate:
+    image: ghcr.io/christianpflugradt/pumpbuddy-backend:${APP_VERSION:?APP_VERSION is required}
+    command: ["migrate"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
       DATABASE_URL: postgresql://pumpbuddy:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/pumpbuddy
     networks:
       - pumpbuddy-internal
@@ -39,15 +51,14 @@ services:
       start_period: 5s
     volumes:
       - postgres-data:/var/lib/postgresql
-      - ../database/00-schema.sql:/docker-entrypoint-initdb.d/00-schema.sql:ro
     networks:
       - pumpbuddy-internal
 
   init-access-key:
     image: postgres:18-alpine@sha256:b6972e1115a4ff8eba5d7f7d19184926d1e16d7d1136ae1e1a7ebf286da0f015
     depends_on:
-      postgres:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     environment:
       PGPASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
       DB_HOST: postgres

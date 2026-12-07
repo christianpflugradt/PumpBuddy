@@ -5,6 +5,7 @@ FROM rust:${RUST_TOOLCHAIN}-bookworm@sha256:0e2bcaef56d041a486784e54104a81aebe0d
 WORKDIR /app
 
 COPY ["Cargo.toml", "Cargo.lock", "build.rs", "./"]
+COPY ["migrations", "./migrations"]
 COPY ["src", "./src"]
 COPY ["tests", "./tests"]
 COPY ["target/generated/openapi/rust/src/models", "./target/generated/openapi/rust/src/models"]

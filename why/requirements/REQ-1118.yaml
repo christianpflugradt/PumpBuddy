@@ -1,0 +1,8 @@
+id: REQ-1118
+name: Migrations take no long exclusive locks
+description: A migration must not hold a long exclusive lock; indexes must be created concurrently in a migration whose first line is -- no-transaction and existing rows must be backfilled in batches.
+rationale: The running release must keep serving while a migration runs.
+area: storage
+decisions:
+- DEC-1014
+test_exemption: A rule for authoring migrations, verified by review of backend/migrations.

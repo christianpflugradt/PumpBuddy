@@ -4,6 +4,10 @@ mod test_runtime {
     };
 }
 
+mod persistence {
+    pub use pumpbuddy_backend::persistence::migrate;
+}
+
 #[path = "../../src/test_support/postgres.rs"]
 mod postgres;
 

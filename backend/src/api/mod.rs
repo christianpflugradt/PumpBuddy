@@ -4,6 +4,7 @@ pub(crate) mod error;
 mod handlers;
 mod middleware;
 pub(crate) mod models;
+mod ready;
 mod router;
 mod session;
 
@@ -26,6 +27,7 @@ pub fn print_help() {
     println!("  DATABASE_URL  PostgreSQL connection string (required)");
     println!();
     println!("Usage:");
-    println!("  pumpbuddy-backend");
+    println!("  pumpbuddy-backend          Serve the HTTP API (never changes the schema)");
+    println!("  pumpbuddy-backend migrate  Apply pending database migrations and exit");
     println!("  pumpbuddy-backend --help");
 }

@@ -1,0 +1,8 @@
+id: REQ-1119
+name: Schema changes are expand then contract
+description: Every schema change must first be an additive expand step compatible with the release before it, released and migrated before any code uses it, and may be followed by a contract step only when no running release needs the old shape. Rolling back means redeploying the earlier release, never reverting the schema.
+rationale: Every release then works with the schema of the release before it.
+area: storage
+decisions:
+- DEC-1014
+test_exemption: A delivery rule for authoring migrations, verified by review of backend/migrations and stated for agents in AGENTS.md.

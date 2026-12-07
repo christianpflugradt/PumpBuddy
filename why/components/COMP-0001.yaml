@@ -27,6 +27,7 @@ files:
 - backend/src/api/middleware.rs
 - backend/src/api/mod.rs
 - backend/src/api/models.rs
+- backend/src/api/ready.rs
 - backend/src/api/router.rs
 - backend/src/api/session.rs
 - backend/src/lib.rs
@@ -105,3 +106,4 @@ requirements:
 - REQ-0176
 - REQ-0177
 - REQ-0178
+- REQ-1120

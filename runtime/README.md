@@ -12,8 +12,10 @@ to the internet.
 - `compose/compose.dev.yaml`: builds images from local source (development)
 - `compose/compose.prod.yaml`: runs published GHCR images (production)
 - `compose/.env.example`: environment variable template for production
-- `database/00-schema.sql`: schema only
-- `database/10-seed-dev.sql`: development seed data
+- `database/10-seed-dev.sql`: development seed data, applied by the `seed-dev` service only while `users` is empty
+- `database/seed-if-empty.sh`: guard script of the `seed-dev` service
+
+The schema lives in `backend/migrations` and is applied by the one-shot `migrate` service.
 
 ## Production Start
 
@@ -87,8 +89,23 @@ Use this update pattern instead:
 
 ```bash
 docker compose --env-file runtime/compose/.env.prod -f runtime/compose/compose.prod.yaml pull
+docker compose --env-file runtime/compose/.env.prod -f runtime/compose/compose.prod.yaml run --rm migrate
 docker compose --env-file runtime/compose/.env.prod -f runtime/compose/compose.prod.yaml up -d
 ```
+
+The `migrate` step applies pending database migrations and logs each applied migration or that the schema is up to date. Starting the backend never migrates. On a fresh installation a plain `up -d` works because `backend` and `init-access-key` wait for `migrate`. The `backend` answers `GET /ready` with 200 only when every migration of its release is applied.
+
+Schema changes ship in two steps (expand, then contract), so rolling back means redeploying the earlier release, never reverting the schema. The `migrate` service connects as the database owner; a separate restricted runtime role is not provided.
+
+## First Deployment on an Existing Installation
+
+Databases created before migrations existed were initialized from a schema file and changed by hand. The baseline migration contains that schema with idempotent statements, so `migrate` adopts a matching database without changing it. A table that differs would be skipped silently, so verify equality once before the first migrate:
+
+1. Dump the production schema: `docker compose ... exec postgres pg_dump -U pumpbuddy --schema-only pumpbuddy > production.sql`.
+2. Build a fresh database from the release with `run --rm migrate` against an empty PostgreSQL and dump it the same way.
+3. Compare both dumps. Fix differences in the production database by hand so it matches, then run `migrate`.
+
+Never edit the baseline migration afterwards.
 
 ## Development Start
 
@@ -98,7 +115,7 @@ Use the Mise tasks for local development:
 mise run run-app
 ```
 
-Builds local images from source, starts the stack, and seeds development data.
+Builds local images from source, starts the stack, applies the migrations and seeds development data into an empty database.
 
 ```bash
 mise run stop-app

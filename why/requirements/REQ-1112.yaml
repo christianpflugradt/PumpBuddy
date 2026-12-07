@@ -1,0 +1,7 @@
+id: REQ-1112
+name: Migrate subcommand applies pending migrations
+description: The backend executable must offer a migrate subcommand that creates the complete schema on an empty database, adopts a database that already has the baseline schema, applies nothing on a second run, logs the version and name of each applied migration or that the schema is up to date, and exits with a non-zero status on any failure.
+rationale: Schema changes reach new and existing installations through one explicit, observable step.
+area: delivery
+decisions:
+- DEC-1013

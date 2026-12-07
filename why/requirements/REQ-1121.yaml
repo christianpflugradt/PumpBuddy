@@ -1,0 +1,9 @@
+id: REQ-1121
+name: Backend tests build the schema with the embedded migrations
+description: Backend tests must build the database schema with the embedded migrator and not from a separate schema file.
+rationale: Test and production schemas must not drift apart.
+area: engineering
+decisions:
+- DEC-1010
+- DEC-1013
+test_exemption: Verified by review of initialize_test_schema in backend/src/test_support/postgres.rs, which calls the embedded migrator.

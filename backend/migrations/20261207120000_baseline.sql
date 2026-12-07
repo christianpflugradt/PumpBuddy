@@ -1,4 +1,3 @@
-BEGIN;
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
@@ -545,5 +544,3 @@ CREATE TRIGGER workout_sets_set_row_timestamps
 BEFORE INSERT OR UPDATE ON workout_sets
 FOR EACH ROW
 EXECUTE FUNCTION set_row_timestamps();
-
-COMMIT;

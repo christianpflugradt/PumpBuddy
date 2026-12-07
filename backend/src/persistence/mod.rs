@@ -17,6 +17,7 @@ mod exercises;
 mod gyms;
 mod load_profiles;
 mod logging;
+mod migrations;
 mod suggestions;
 #[cfg(test)]
 mod tests;
@@ -108,6 +109,7 @@ pub use auth::{
     ActiveUserSecret, AuthenticatedSession, LoginAttemptState, SideMenuMiddleClickCounts,
     SideMenuMiddleScreen,
 };
+pub use migrations::{AppliedMigration, MIGRATOR, migrate};
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct ActiveWorkoutReadModel {

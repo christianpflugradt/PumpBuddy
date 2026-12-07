@@ -1,5 +1,5 @@
 id: DEC-1008
 name: Reproducible images and separate topologies
 context: Deployments must behave like what was tested and development needs conveniences production must not have.
-decision: Pin the compiler version and image digests and keep separate dev and production compose files with one schema file.
+decision: Pin the compiler version and image digests and keep separate dev and production compose files with one migration set.
 rationale: Pinned inputs make builds repeatable and separate topologies keep seed data out of production.

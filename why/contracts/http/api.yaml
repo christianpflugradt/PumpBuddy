@@ -9,6 +9,7 @@ contracts:
       - openapi.yaml
     requirements:
       - REQ-0124
+      - REQ-1120
       - REQ-0149
       - REQ-0150
       - REQ-0152

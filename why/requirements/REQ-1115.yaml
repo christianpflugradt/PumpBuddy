@@ -1,0 +1,9 @@
+id: REQ-1115
+name: Compose topologies migrate before the backend starts
+description: Both compose topologies must run a one-shot migrate service from the backend image before the backend and the bootstrap service start, and PostgreSQL must not apply a schema file on initialization. The update procedure is pull, run the migrate service, then up.
+rationale: A fresh installation works with a plain up and an update shows explicitly whether a release changed the schema.
+area: delivery
+decisions:
+- DEC-1013
+- DEC-1014
+test_exemption: Verified by review of runtime/compose/compose.dev.yaml and compose.prod.yaml, whose migrate services run before backend and init-access-key, and by the migrate subcommand tests in backend/tests/migrations.rs.

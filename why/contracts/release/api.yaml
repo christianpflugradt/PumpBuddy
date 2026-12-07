@@ -17,7 +17,11 @@ contracts:
       - REQ-0393
       - REQ-1089
       - REQ-1090
-      - REQ-1091
+      - REQ-1112
+      - REQ-1113
+      - REQ-1114
+      - REQ-1115
+      - REQ-1116
       - REQ-1092
       - REQ-1093
       - REQ-1078

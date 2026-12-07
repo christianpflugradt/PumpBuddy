@@ -141,10 +141,10 @@ Operational quickstart:
 
 - [`runtime/README.md`](runtime/README.md)
 
-Database bootstrap files live in:
-
-- [`runtime/database/00-schema.sql`](runtime/database/00-schema.sql) (schema only)
-- [`runtime/database/10-seed-dev.sql`](runtime/database/10-seed-dev.sql) (dev seed data only)
+The database schema is defined by the forward-only SQL migrations in
+[`backend/migrations`](backend/migrations), applied by `pumpbuddy-backend migrate`.
+The development seed lives in
+[`runtime/database/10-seed-dev.sql`](runtime/database/10-seed-dev.sql) (dev seed data only).
 
 Development quick run:
 

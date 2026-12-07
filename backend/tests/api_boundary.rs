@@ -65,6 +65,14 @@ async fn health_probe_answers_ok_without_session_or_database() {
     assert_eq!(body, b"ok");
 }
 
+// @verifies REQ-1120
+#[tokio::test]
+async fn ready_probe_fails_without_session_when_the_database_is_unreachable() {
+    let (status, _, _) = send("GET", "/ready", None, None).await;
+
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+}
+
 // @verifies REQ-0102
 #[tokio::test]
 async fn every_api_route_rejects_requests_without_a_session() {

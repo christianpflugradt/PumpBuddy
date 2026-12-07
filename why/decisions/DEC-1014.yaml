@@ -1,0 +1,5 @@
+id: DEC-1014
+name: Migrations run by subcommand and in two steps
+context: A backend that migrated at startup would change the schema under a release that is still running, and a schema change released together with the code that needs it cannot be rolled back.
+decision: Apply migrations only through the migrate subcommand, never when the backend starts, and deliver every schema change as an additive expand step followed later by a contract step once no running release needs the old shape.
+rationale: Every release works with the schema of the release before it, so rolling back the application is always possible, and the owner sees in the explicit migrate step whether a release changed the schema.

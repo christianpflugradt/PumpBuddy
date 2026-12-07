@@ -237,7 +237,8 @@ pub async fn reset_test_database(pool: &PgPool) {
         auth_login_attempts, \
         sessions, \
         user_secrets, \
-        users \
+        users, \
+        _sqlx_migrations \
         CASCADE",
         )
         .execute(pool)
@@ -252,10 +253,9 @@ pub async fn reset_test_database(pool: &PgPool) {
 }
 
 pub async fn initialize_test_schema(pool: &PgPool) {
-    sqlx::raw_sql(include_str!("../../../runtime/database/00-schema.sql"))
-        .execute(pool)
+    super::persistence::migrate(pool)
         .await
-        .expect("00-schema.sql should apply cleanly");
+        .expect("embedded migrations should apply cleanly");
 }
 
 pub async fn initialize_test_seed(pool: &PgPool) {

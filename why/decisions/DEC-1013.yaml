@@ -1,0 +1,5 @@
+id: DEC-1013
+name: Forward-only SQL migrations embedded in the backend
+context: The schema was one file applied only to an empty database, so every later change had to be applied to production by hand and nothing recorded which changes a database already had.
+decision: Keep the schema as plain forward-only SQL migrations in backend/migrations, embedded in the backend executable and applied by the sqlx migrator, which records them and verifies their checksums. The first migration is the baseline of the former schema file, which is deleted.
+rationale: The code and the schema it needs travel in one artifact, the database records what it has, tests and production build the schema the same way and there is a single definition of the schema.

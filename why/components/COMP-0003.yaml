@@ -5,6 +5,7 @@ scope:
 - Own the connection pool, shared helpers, transactions and error mapping.
 - Store and query users and sessions, active and completed workouts, progression and suggestions, and the catalog.
 - Own persistence logging.
+- Own the embedded forward-only migrations in backend/migrations and the migrator that applies them.
 out_of_scope:
 - description: Use-case rules.
   owner: COMP-0002
@@ -22,6 +23,8 @@ files:
 - backend/src/persistence/load_profiles.rs
 - backend/src/log_line.rs
 - backend/src/persistence/logging.rs
+- backend/migrations/20261207120000_baseline.sql
+- backend/src/persistence/migrations.rs
 - backend/src/persistence/mod.rs
 - backend/src/persistence/suggestions.rs
 - backend/src/persistence/training_plans.rs
@@ -78,3 +81,10 @@ requirements:
 - REQ-1107
 - REQ-1108
 - REQ-1109
+- REQ-1112
+- REQ-1113
+- REQ-1114
+- REQ-1117
+- REQ-1118
+- REQ-1119
+- REQ-1121

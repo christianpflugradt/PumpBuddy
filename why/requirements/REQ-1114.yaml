@@ -1,0 +1,7 @@
+id: REQ-1114
+name: Starting the backend never changes the schema
+description: The schema must be changed only by the migrate subcommand; starting the backend must not migrate and must log a backend_schema_migrations_pending event when embedded migrations are not applied.
+rationale: A start that migrated on its own would change the schema under a release that still runs.
+area: delivery
+decisions:
+- DEC-1014
