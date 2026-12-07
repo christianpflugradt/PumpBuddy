@@ -1,11 +1,11 @@
 id: REQ-0177
 name: API surface and contract change together
-description: A commit that changes the backend API surface must change the OpenAPI contract in the same commit, and a commit
-  that changes only the contract must carry an API-Contract-Only-Reason trailer.
+description: The commits of a push that change the backend API surface must change the OpenAPI contract, and commits that
+  change only the contract must carry an API-Contract-Only-Reason trailer.
 rationale: Code and contract must not drift apart.
 area: engineering
 decisions:
 - DEC-0101
 - DEC-1001
-test_exemption: Verified by make check-api-contract (tools/check/verify-api-contract-alignment.sh), which fails a commit
-  that changes backend/src/api without the contract or the contract alone without a stated reason.
+test_exemption: Verified by the api-contract rule (.please/checks/api-contract/check.sh), which fails a push that changes
+  backend/src/api without the contract or the contract alone without a stated reason.

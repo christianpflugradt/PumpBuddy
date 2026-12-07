@@ -1,0 +1,9 @@
+id = "renderer-architecture"
+version = "1.0"
+name = "Renderer editor input architecture"
+description = "Every configurator editor screen uses the shared text input binding"
+run_at = ["pre-push", "check"]
+
+[check]
+command = "node renderer/scripts/check-editor-input-architecture.mjs"
+timeout_seconds = 60

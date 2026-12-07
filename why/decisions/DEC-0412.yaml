@@ -1,0 +1,6 @@
+id: DEC-0412
+name: Row timestamps owned by the database
+context: Core tables record when a row was created and changed.
+decision: Persist created_at and updated_at on all core tables and write both exclusively through a shared database
+  trigger function.
+rationale: Timestamp semantics live in one place and application code stays read-only for these operational fields.

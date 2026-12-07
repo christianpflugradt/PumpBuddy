@@ -92,22 +92,22 @@ docker compose --env-file runtime/compose/.env.prod -f runtime/compose/compose.p
 
 ## Development Start
 
-Use the Makefile for local development:
+Use the Mise tasks for local development:
 
 ```bash
-make run-app
+mise run run-app
 ```
 
 Builds local images from source, starts the stack, and seeds development data.
 
 ```bash
-make stop-app
+mise run stop-app
 ```
 
 Stops and removes the development stack containers.
 
 ```bash
-make rebuild-app
+mise run rebuild-app
 ```
 
 Rebuilds and restarts the development stack from scratch and reseeds the database.

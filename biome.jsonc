@@ -347,10 +347,7 @@
       }
     },
     {
-      "includes": [
-        "renderer/scripts/run-coverage.mjs",
-        "renderer/scripts/merge-ui-smoke-coverage.mjs"
-      ],
+      "includes": ["renderer/scripts/merge-ui-smoke-coverage.mjs"],
       "linter": {
         "rules": {
           "style": {
@@ -364,25 +361,6 @@
             "useOptionalChain": "off",
             // Keep distinct missing-field checks readable in the coverage parser.
             "useSimplifiedLogicExpression": "off"
-          }
-        }
-      }
-    },
-    {
-      "includes": ["renderer/scripts/run-coverage.mjs"],
-      "linter": {
-        "rules": {
-          "style": {
-            // The coverage reader uses NaN as its missing-measurement marker.
-            "useNumberNamespace": "off"
-          },
-          "complexity": {
-            // Keep the existing fallback catch in the coverage runner.
-            "noUselessCatchBinding": "off"
-          },
-          "correctness": {
-            // The coverage fallback ignores the parse error while checking the runner exit status.
-            "noUnusedVariables": "off"
           }
         }
       }
@@ -402,7 +380,6 @@
       "includes": [
         "renderer/scripts/merge-ui-smoke-coverage.mjs",
         "renderer/scripts/prepare-node-tests.mjs",
-        "renderer/scripts/run-coverage.mjs",
         "renderer/src/exercise-performance-derivation.ts",
         "renderer/src/pb-exercise-screen.ts",
         "renderer/src/pb-history-screen.ts",

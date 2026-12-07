@@ -1,0 +1,7 @@
+id: DEC-0413
+name: Relational storage for workout structure and preferences
+context: Workouts consist of ordered exercises and sets, and users keep a few durable preferences.
+decision: Store workout exercises and sets as relational child rows with ordering and uniqueness constraints, and store
+  preferences as keyed rows per user instead of columns of the user.
+rationale: Constraints, ordering and read and write paths of the active workout stay efficient, and new preferences need no
+  schema change of the user or of stable session payloads.

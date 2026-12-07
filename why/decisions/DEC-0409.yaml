@@ -1,0 +1,8 @@
+id: DEC-0409
+name: Lifecycle policy per entity
+context: Catalog and plan data is referenced by recorded workouts, while workout data and projections are disposable.
+decision: Archive catalog entities that history refers to by keeping the row and its references. Treat plan versions and read
+  projections as insert-only. Allow physical deletion of workouts, their children, guidance and station compatibility
+  mappings when a business rule permits it, and cascade it to aggregate children.
+rationale: History stays interpretable after catalog changes, while data without historical weight can be removed without
+  leaving orphans.

@@ -8,7 +8,7 @@ conditions:
     rationale: It stays fast and avoids emulation; the release platform is covered by release-candidate.
 success_criteria:
   - A failing image build fails.
-  - Missing generated API models fail with a hint to prepare them.
+  - Missing generated API models fail the build, which `mise run setup` prevents.
 out_of_scope:
   - description: Running or publishing the images.
   - description: Other platforms, which release-candidate builds.

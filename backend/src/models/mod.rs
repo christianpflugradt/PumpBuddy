@@ -1,5 +1,5 @@
 // Generated OpenAPI model wiring.
-// Refresh with `make refresh-backend-api-client`.
+// Refresh with `tools/generate-api-clients.sh`.
 
 pub mod active_workout {
     include!(concat!(

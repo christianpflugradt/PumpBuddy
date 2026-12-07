@@ -1,10 +1,10 @@
 id = "backend-tests"
-version = "1.0"
+version = "1.1"
 name = "Backend tests"
 description = "All backend tests pass"
 run_at = ["pre-push", "check"]
 
 [check]
-command = "make check-backend"
+command = "env TESTCONTAINERS_COMMAND=remove cargo test --offline --locked --manifest-path backend/Cargo.toml"
 timeout_seconds = 1800
 resource = "build"

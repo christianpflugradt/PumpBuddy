@@ -1,0 +1,9 @@
+id = "renderer-unit"
+version = "1.0"
+name = "Renderer unit tests"
+description = "The renderer unit tests pass"
+run_at = ["pre-push", "check"]
+
+[check]
+command = "env -C renderer node_modules/.bin/vitest run --coverage"
+timeout_seconds = 600

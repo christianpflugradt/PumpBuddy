@@ -1,10 +1,10 @@
 id = "release-candidate-backend"
-version = "1.0"
+version = "1.1"
 name = "Release candidate backend image"
 description = "The backend Docker image builds for the platform of the job"
 run_at = ["release"]
 
 [check]
-command = "make check-release-candidate-backend"
+command = "sh @rule/check.sh"
 timeout_seconds = 3600
 resource = "build"

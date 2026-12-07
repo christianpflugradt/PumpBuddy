@@ -1,10 +1,10 @@
 id = "release-artifacts"
-version = "1.0"
+version = "1.1"
 name = "Release image build"
 description = "Both shipped Docker images build"
 run_at = ["pre-push", "check"]
 
 [check]
-command = "make check-release-artifacts"
+command = "sh @rule/check.sh"
 timeout_seconds = 2400
 resource = "build"

@@ -1,5 +1,13 @@
 'use strict'
+const path = require('node:path')
 const { defineConfig, devices } = require('@playwright/test')
+
+process.env.PLAYWRIGHT_BROWSERS_PATH ??= path.resolve(
+  __dirname,
+  '..',
+  '.cache',
+  'playwright',
+)
 
 const slowMoMs = Number.parseInt(process.env.PW_SLOWMO ?? '', 10)
 const launchOptions =
@@ -27,7 +35,7 @@ module.exports = defineConfig({
     launchOptions,
   },
   webServer: {
-    command: `npm run start -- --port ${playwrightPort}`,
+    command: `npm run build && npm run start -- --port ${playwrightPort}`,
     url: playwrightBaseUrl,
     reuseExistingServer: !process.env.CI,
     timeout: 240 * 1000,

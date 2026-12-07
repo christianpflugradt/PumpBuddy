@@ -1,0 +1,7 @@
+id: DEC-0411
+name: Case-safe names unique per user
+context: Users identify load profiles, gyms and other owned catalog entries by name.
+decision: Enforce case-safe uniqueness of names within one user's set in application validation and in a normalized unique
+  constraint or index of the database. Different users may use the same name.
+rationale: Renames and creations cannot produce ambiguous or crashing outcomes, and the database holds even when validation
+  is bypassed.

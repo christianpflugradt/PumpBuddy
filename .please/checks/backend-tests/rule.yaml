@@ -8,9 +8,10 @@ conditions:
     rationale: Checks never install or update dependencies.
 success_criteria:
   - A failing test fails the rule.
-  - Missing generated API models fail with a hint to prepare them.
+  - Missing generated API models fail the build, which `mise run setup` prevents.
 out_of_scope:
   - description: Dependency vulnerabilities.
 limitations:
-  - Needs a Docker daemon and prepared dependencies, because checks never install anything.
+  - Needs a Docker daemon, the PostgreSQL test image, generated API models and fetched crates, which `mise run setup` prepares, because checks never install anything.
+  - Testcontainers removes its containers when the run ends.
 placement: Local, because the backend suite uses the project's PostgreSQL integration tests.

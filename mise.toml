@@ -56,26 +56,30 @@ description = "Run the deterministic Please Behave checks and stop at the first 
 run = "please run --at pre-push --checks-only --fail-fast"
 
 [tasks.setup]
-description = "Prepare locked dependencies, cached images and local browser inputs"
-run = "make prepare"
+description = "Prepare locked dependencies, cached images, generated API models and local browser inputs"
+run = "tools/governance/prepare.sh check"
 
 [tasks.run-app]
-description = "Start the development application"
-run = "make run-app"
+description = "Generate the API models and start the development application"
+env = { COMPOSE_FILE = "runtime/compose/compose.dev.yaml" }
+run = ["tools/generate-api-clients.sh", "docker compose up -d"]
 
 [tasks.stop-app]
 description = "Stop the development application"
-run = "make stop-app"
+env = { COMPOSE_FILE = "runtime/compose/compose.dev.yaml" }
+run = "docker compose stop"
 
 [tasks.rebuild-app]
-description = "Rebuild and start the development application"
-run = "make rebuild-app"
+description = "Regenerate the API models, rebuild and start the development application"
+env = { COMPOSE_FILE = "runtime/compose/compose.dev.yaml" }
+run = [
+  "tools/generate-api-clients.sh",
+  "docker compose down --volumes --remove-orphans",
+  "docker compose build --no-cache",
+  "docker compose up -d --force-recreate",
+  "tools/seed-dev-access-key.sh",
+]
 
 [tasks."setup:candidate"]
 description = "Prepare locked renderer dependencies and API models for candidate images"
 run = "tools/governance/prepare.sh candidate"
-
-[tasks.build]
-description = "Build and verify both Docker images"
-run = "make check-release-artifacts"
-

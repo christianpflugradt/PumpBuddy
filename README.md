@@ -51,29 +51,25 @@ mise exec -- please sync --yes
 `mise run format` rewrites Rust, Python, shell, JavaScript and TypeScript sources.
 The hooks check formatting with `rust-format`, `python-format`, `shell-format`
 and `typescript-format`. `mise run verify` runs the deterministic
-checks and stops at the first blocker. Use `mise exec -- make check` for the full manual run and `mise exec -- git commit` /
+checks and stops at the first blocker. Use `mise exec -- please run --at pre-push --checks-only` for the full manual run and `mise exec -- git commit` /
 `mise exec -- git push` so hooks inherit the same configured tools without shell
 activation. Plain commands require mise shell activation or equivalent PATH
-setup; installing tools alone does not activate them. Git, Bash, make, a native
+setup; installing tools alone does not activate them. Git, Bash, a native
 compiler/linker and Docker with an accessible daemon remain host prerequisites.
 Mise installs the pinned Rust toolchain and the published governor; credentials remain
 external. The Argon2 CLI is needed for explicit development access-key seeding.
 
 Git hooks are the final local gates. Pre-commit checks formatting. Pre-push runs
-the complete local suite, including the framework contracts and Docker artifact builds.
+the complete local suite, including the Docker artifact builds.
 Inspect captured failures with `please status --details`, fix them and retry Git.
-Targeted checks remain available through `make check-backend`,
-`make check-renderer`, `make check-framework` and `make check-release-artifacts`.
-`make check` explicitly runs the complete local gate.
-
-The Makefile is the contributor/agent quality command interface. Preparation is
-separate from checks. Node, Python and standalone validation tools are pinned in
+Each rule runs one tool: reproduce a failing check with the `command` in
+`.please/checks/<rule>/rule.toml`. Mise tasks serve development only, and
+preparation is separate from checks. Node, Python and standalone validation tools are pinned in
 [`mise.toml`](mise.toml). CI installs the configured tools through mise.
 
 Toolchain versions, including Rust, are pinned exactly and Renovate updates the pins, so no
 moving channel (`stable`, `latest`, floating tags or refs) is needed. A moving target requires a
-strong, documented reason; do not revert a pin to one. Nightly, beta and development compilers
-are rejected by preparation and backend checks.
+strong, documented reason; do not revert a pin to one.
 
 The backend Dockerfile pins its compiler version and image digest for
 reproducible container builds, updated by Renovate separately from the mise pin. The renderer builder remains aligned with Node.
@@ -97,7 +93,7 @@ Renovate performs these merges itself (`platformAutomerge: false`) and rebases
 branches that fall behind `main` before merging. GitHub-native auto-merge does
 not need to be enabled. This policy applies to Renovate PRs only.
 
-CI has a single `Check` job containing software and framework validation.
+CI has a single `Check` job containing software validation.
 The independent `Statistics` workflow calculates coverage, production lines of code (LOC, counted with scc without tests and generated code) and test counts per component, and sends them to
 [badges-and-stuff](https://github.com/christianpflugradt/badges-and-stuff), which renders the
 badges; it needs the repository secret `STATISTICS_TOKEN`. Quality CI does not write
@@ -118,10 +114,11 @@ Canonical API contract:
 - `why/contracts/http/openapi.yaml`
 
 Prepare the locked renderer dependencies and generator image with `mise run
-setup`. Regenerate the models after editing the contract:
+setup`, which also generates the models. Regenerate them after editing the
+contract:
 
 ```bash
-make refresh-api-clients
+tools/generate-api-clients.sh
 ```
 
 The backend generator uses [Rust model templates](tools/openapi/rust) to emit
@@ -130,12 +127,6 @@ models that pass the shared Clippy rules.
 The renderer generation target checks the generated TypeScript and emits its
 ES modules and matching declaration files together. Vite loads the modules,
 and the renderer's strict TypeScript check reads the declarations.
-
-Targeted commands:
-
-- `make refresh-backend-api-client`
-- `make refresh-frontend-api-client`
-- `npm run generate:openapi` (from `renderer/`)
 
 ## Runtime and Operations
 
@@ -158,7 +149,7 @@ Database bootstrap files live in:
 Development quick run:
 
 ```bash
-make run-app
+mise run run-app
 ```
 
 Production run:

@@ -1,0 +1,5 @@
+id: DEC-0410
+name: Single-user self-service surface
+context: The authenticated HTTP surface has one kind of principal and no administrative API.
+decision: Persist no roles or authorization data and keep every authenticated operation self-service for the session user.
+rationale: Authorization modeling without distinct principals or admin-only capabilities would be speculative.

@@ -1,0 +1,17 @@
+purpose: Keep the renderer unit tests passing.
+problem: A regression in unit-tested renderer logic reaches main.
+value: The complete Vitest suite runs with coverage before every push.
+conditions:
+  - statement: The complete Vitest suite passes with coverage collection enabled.
+    rationale: The coverage thresholds of the Vitest configuration apply to the same run.
+  - statement: The check runs offline.
+    rationale: Checks use installed tools and synthetic API responses.
+success_criteria:
+  - A failing test fails the rule.
+out_of_scope:
+  - description: The browser smoke tests, which renderer-ui-smoke runs.
+  - description: The editor input architecture, which renderer-architecture checks.
+  - description: The shared TypeScript ruleset owns stack, lint, formatting, suppressions and type checks.
+limitations:
+  - Needs prepared npm dependencies, which `mise run setup` installs, because checks never install anything.
+placement: Local, because the suite exercises PumpBuddy behavior.

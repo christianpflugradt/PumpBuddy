@@ -1,6 +1,6 @@
 [project]
-name = "pumpbuddy-validation"
+name = "pumpbuddy-tools"
 version = "0.0.0"
-description = "Python dependencies of the repository validation and repository tools"
+description = "Python tools of the repository"
 requires-python = ">=3.13"
-dependencies = ["pydantic>=2.12,<3", "PyYAML>=6.0,<7"]
+dependencies = []

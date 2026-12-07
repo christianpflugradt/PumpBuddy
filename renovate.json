@@ -56,12 +56,12 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Track OpenAPI generator image in Makefile",
+      "description": "Track OpenAPI generator image in the client generation script",
       "managerFilePatterns": [
-        "/(^|/)Makefile$/"
+        "/(^|/)tools/generate-api-clients\\.sh$/"
       ],
       "matchStrings": [
-        "OPENAPI_GENERATOR_IMAGE \\?= (?<depName>[^\\s:@]+(?:/[^\\s:@]+)*):(?<currentValue>[^\\s@]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?"
+        "OPENAPI_GENERATOR_IMAGE=\"(?<depName>[^\\s:@]+(?:/[^\\s:@]+)*):(?<currentValue>[^\\s@\"]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?\""
       ],
       "datasourceTemplate": "docker"
     },

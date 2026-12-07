@@ -1,0 +1,9 @@
+id = "renderer-ui-smoke"
+version = "1.0"
+name = "Renderer UI smoke tests"
+description = "The browser smoke tests of the renderer pass"
+run_at = ["pre-push", "check"]
+
+[check]
+command = "env -C renderer node_modules/.bin/playwright test"
+timeout_seconds = 1200

@@ -11,8 +11,8 @@ Run `mise trust` and `mise install` to prepare the project versions of Node,
 Python, ShellCheck, actionlint and Gitleaks from `mise.toml`. CI reads the same
 Node pin. Mise manages the pinned Rust toolchain with rustfmt, Clippy and LLVM tools; machine-level packages remain
 host prerequisites.
-Local checks reject prerelease compilers. LLVM tools are used by optional coverage.
-Git, Bash, make, a native compiler/linker and Docker with an accessible daemon
+LLVM tools are used by the Statistics workflow for backend coverage.
+Git, Bash, a native compiler/linker and Docker with an accessible daemon
 remain host prerequisites. The Argon2 CLI is needed for explicit development
 access-key seeding. Host installations on Nix-managed machines remain under the
 user's control; ask the user for any required Nix adjustment. Repository setup
@@ -22,7 +22,7 @@ The backend Docker compiler version and digest stay pinned for reproducible
 container builds and are updated by Renovate separately from the mise pin.
 The toolchain pinning policy is in the README.
 
-Run `mise run setup` (which delegates to `make prepare`) explicitly to install
+Run `mise run setup` explicitly to install
 locked npm dependencies, prepare the
 repository-local Python environment (`.venv`), fetch Cargo dependencies, cache the OpenAPI
 generator and PostgreSQL test image, generate models and prepare browsers.
@@ -30,7 +30,7 @@ This downloads dependencies but does not install machine-wide tools. CI prepares
 Chromium, Firefox and WebKit; local preparation uses Chromium. Repeat preparation
 when dependency locks, toolchain pins or generator pins change.
 
-Use `mise exec -- please sync --yes` for hook setup and `mise exec -- make check`
+Use `mise exec -- please sync --yes` for hook setup and `mise exec -- please run --at pre-push --checks-only`
 for manual validation without shell activation. Run Git as
 `mise exec -- git commit` and `mise exec -- git push` so hooks inherit the same
 configured tools. Plain commands require mise shell activation or equivalent
@@ -47,7 +47,7 @@ the shell that invokes Git. Managed wrappers resolve `please` from that PATH;
 the global installation is not replaced by this repository.
 
 Git hooks are the final local validation gates. Do not manually repeat the full
-gate before Git operations. Targeted Makefile diagnosis and explicit formatting
+gate before Git operations. Reproducing a failing check with its own command and explicit formatting
 are permitted. Inspect failures with `please status --details`, fix their cause
 and retry Git. Never bypass hooks.
 
@@ -57,9 +57,10 @@ Pre-commit rules must stay fast (a total of about two seconds): slower rules run
 
 | Rule | Execution points |
 | --- | --- |
-| framework | pre-push, check |
 | backend-tests | pre-push, check |
-| renderer-tests | pre-push, check |
+| renderer-architecture | pre-push, check |
+| renderer-unit | pre-push, check |
+| renderer-ui-smoke | pre-push, check |
 | api-contract | pre-push, check |
 | bootstrap-secret-handoff | pre-push, check |
 | release-artifacts | pre-push, check |
@@ -69,16 +70,15 @@ Pre-commit rules must stay fast (a total of about two seconds): slower rules run
 The shared repository-conventions rule `workflow-syntax` checks GitHub Actions workflows.
 
 The backend test rule runs the complete native suite, including Testcontainers
-PostgreSQL integration tests. The renderer rule checks
-the editor-input architecture, unit coverage, instrumented build, browser smoke
-and merged coverage. The architecture check recognizes both quote styles in imports
-and direct listener registrations.
+PostgreSQL integration tests. The renderer rules check
+the editor-input architecture, run the unit tests with coverage and run the
+browser smoke tests against a fresh build. The architecture check recognizes both
+quote styles in imports and direct listener registrations.
 
 The imported Rust ruleset checks the Cargo stack, Clippy lints, inline
 suppressions, default rustfmt formatting and unused dependencies. It discovers
 the backend crate from its tracked Cargo manifest.
 
-Framework retains Pydantic project/example contracts and cross-file consistency.
 The imported shell ruleset checks the POSIX shell stack, lint, inline suppressions
 and format of tracked scripts. ShellCheck reads `.shellcheckrc`, and shfmt reads
 the POSIX dialect and simplification settings from `.editorconfig`.
@@ -92,7 +92,7 @@ It installs Biome through mise and discovers the renderer's tracked
 API generation is a prerequisite of backend, renderer and Docker builds.
 Preparation generates the models before quality checks. Backend and Docker
 build checks share the build resource; the renderer check runs alongside them. Actions packages only after a
-successful candidate build and verifies archives before transfer and publication. Targeted backend/renderer Makefile
+successful candidate build and verifies archives before transfer and publication. Backend and renderer
 checks expect dependencies and generated models prepared beforehand.
 
 Cargo tests run offline with the lockfile. Clippy uses the lockfile. npm fallback execution is
@@ -173,7 +173,7 @@ release unless breaking. Breaking changes are major. Historical build(release)
 version commits are ignored. Scoped reverts cancel unreleased originals in
 version calculation and notes. No generated version commit is created.
 
-Candidate builds the versioned Docker images. Source checks, framework checks and backend/renderer tests are reused from CI. Release Candidate is a matrix of the targets linux-amd64 and linux-arm64, each on a native runner, and it is the only place that builds the images as release archives, with provenance and SBOM; the backend and renderer builds are separate Rules of up to an hour each, and publication assembles the platforms into one image index.
+Candidate builds the versioned Docker images. Source checks and backend/renderer tests are reused from CI. Release Candidate is a matrix of the targets linux-amd64 and linux-arm64, each on a native runner, and it is the only place that builds the images as release archives, with provenance and SBOM; the backend and renderer builds are separate Rules of up to an hour each, and publication assembles the platforms into one image index.
 Pre-push and CI keep building the images natively for the host platform with `release-artifacts`, so they stay fast.
 Backend APP_VERSION, BUILD_COMMIT and BUILD_TIMESTAMP and renderer APP_VERSION
 are retained; both runtime images also record source/version labels.

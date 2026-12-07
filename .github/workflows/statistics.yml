@@ -39,10 +39,15 @@ jobs:
       - name: Prepare dependencies
         run: tools/governance/prepare.sh statistics
 
-      - name: Run backend quality and write coverage metric
+      - name: Run backend tests and write coverage metric
         env:
-          COVERAGE_METRIC_OUTPUT_DIR: ${{ github.workspace }}/build/statistics
-        run: make coverage-backend
+          TESTCONTAINERS_COMMAND: remove
+        run: |
+          set -euo pipefail
+          mkdir -p build/statistics
+          cargo llvm-cov --offline --locked --manifest-path backend/Cargo.toml --json --output-path "$RUNNER_TEMP/backend-llvm-cov.json"
+          percent="$(jq '.data[0].totals.lines.percent' "$RUNNER_TEMP/backend-llvm-cov.json")"
+          python3 tools/write-coverage-metric.py build/statistics/backend-coverage.json "backend coverage" "$percent" line "all files"
 
       - name: Count backend lines of code and tests
         run: |
@@ -88,10 +93,19 @@ jobs:
       - name: Prepare dependencies
         run: tools/governance/prepare.sh statistics
 
-      - name: Run renderer quality and write coverage metric
+      - name: Run renderer unit tests with coverage
+        run: npm --prefix renderer run test:coverage
+
+      - name: Run renderer UI smoke tests with coverage
+        env:
+          UI_SMOKE_COVERAGE: '1'
+        run: npm --prefix renderer run test:ui-smoke
+
+      - name: Merge renderer coverage and write coverage metric
         env:
           COVERAGE_METRIC_OUTPUT_DIR: ${{ github.workspace }}/build/statistics
-        run: make coverage-renderer
+          WRITE_COVERAGE_METRICS: '1'
+        run: npm --prefix renderer run coverage:merge-ui-smoke
 
       - name: Count renderer lines of code and tests
         run: |

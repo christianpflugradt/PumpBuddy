@@ -6,5 +6,5 @@ rationale: Standard output and logs may be collected and retained.
 area: security
 decisions:
 - DEC-1007
-test_exemption: Verified by make check-bootstrap-secret-handoff, which fails when compose.prod.yaml prints the key to stdout, and by review
+test_exemption: Verified by the bootstrap-secret-handoff rule, which fails when compose.prod.yaml prints the key to stdout, and by review
   of the init-access-key service, which writes the key with umask 077 and chmod 600 to the bootstrap-secret-handoff volume and logs only the file path.

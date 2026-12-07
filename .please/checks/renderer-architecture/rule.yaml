@@ -1,0 +1,15 @@
+purpose: Keep text input handling in the configurator editors uniform.
+problem: An editor that registers its own input listeners behaves differently when typing.
+value: A violation is found at push instead of by a user.
+conditions:
+  - statement: Every configurator editor screen imports and creates a TextInputBinding.
+    rationale: One shared mechanism keeps typing behavior uniform.
+  - statement: No editor screen registers or removes input listeners directly.
+    rationale: Direct listeners bypass the shared binding.
+success_criteria:
+  - Each violation fails and names the editor screen.
+out_of_scope:
+  - description: Whether the binding behaves correctly, which the unit tests cover.
+limitations:
+  - Editor screens are found by their file name pattern in renderer/src.
+placement: Local, because the editor screens exist only in this repository.

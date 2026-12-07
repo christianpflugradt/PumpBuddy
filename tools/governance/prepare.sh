@@ -14,21 +14,16 @@ if [ "$(node --version)" != "v$expected_node" ]; then
 fi
 npm --prefix renderer ci --ignore-scripts
 if [ "$mode" = candidate ]; then
-  generator="$(sed -n 's/^OPENAPI_GENERATOR_IMAGE ?= //p' Makefile)"
-  docker pull "$generator"
-  make refresh-api-clients
+  tools/generate-api-clients.sh
   exit 0
 fi
 if [ "$mode" = readiness ]; then
   exit 0
 fi
 uv sync --locked
-sh tools/governance/require-release-rust.sh
 cargo fetch --locked --manifest-path backend/Cargo.toml
-generator="$(sed -n 's/^OPENAPI_GENERATOR_IMAGE ?= //p' Makefile)"
-docker pull "$generator"
 docker pull postgres:18-alpine
-make refresh-api-clients
+tools/generate-api-clients.sh
 if [ "${CI:-}" = true ]; then
   (cd renderer && ./node_modules/.bin/playwright install --with-deps chromium firefox webkit)
 else

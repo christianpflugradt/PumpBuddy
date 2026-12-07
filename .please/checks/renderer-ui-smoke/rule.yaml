@@ -1,0 +1,17 @@
+purpose: Keep the critical renderer workflows working in a browser.
+problem: A regression in a user workflow passes the unit tests and reaches main.
+value: The smoke tests exercise the built renderer against synthetic API responses before every push.
+conditions:
+  - statement: The Playwright smoke tests pass against a production build of the renderer.
+    rationale: The Playwright web server builds the renderer first, so the tests never run against a stale build.
+  - statement: The check runs offline.
+    rationale: Checks use installed tools, installed browsers and synthetic API responses.
+success_criteria:
+  - A failing smoke test fails the rule.
+out_of_scope:
+  - description: Unit tests, which renderer-unit runs.
+  - description: Coverage statistics, which the Statistics workflow collects.
+limitations:
+  - Needs prepared npm dependencies and browsers, which `mise run setup` installs, because checks never install anything.
+  - Runs Chromium locally and Chromium, Firefox and WebKit in CI.
+placement: Local, because the smoke tests exercise PumpBuddy workflows.

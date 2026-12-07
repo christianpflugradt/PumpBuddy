@@ -1,9 +1,0 @@
-id = "renderer-tests"
-version = "1.0"
-name = "Renderer tests and coverage"
-description = "The renderer passes editor-input architecture, unit, browser smoke and coverage checks"
-run_at = ["pre-push", "check"]
-
-[check]
-command = "make check-renderer"
-timeout_seconds = 1200

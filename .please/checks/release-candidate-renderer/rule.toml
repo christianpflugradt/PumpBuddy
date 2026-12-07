@@ -1,10 +1,10 @@
 id = "release-candidate-renderer"
-version = "1.0"
+version = "1.1"
 name = "Release candidate renderer image"
 description = "The renderer Docker image builds for the platform of the job"
 run_at = ["release"]
 
 [check]
-command = "make check-release-candidate-renderer"
+command = "sh @rule/check.sh"
 timeout_seconds = 3600
 resource = "build"

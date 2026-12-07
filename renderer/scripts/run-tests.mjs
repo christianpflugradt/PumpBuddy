@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 
-// Default to non-watch mode so CI/make check never hangs.
+// Default to non-watch mode so CI never hangs.
 const rawArgs = process.argv.slice(2)
 const forwardedArgs =
   rawArgs.length === 0

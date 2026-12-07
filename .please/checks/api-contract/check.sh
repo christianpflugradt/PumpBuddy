@@ -1,12 +1,13 @@
 #!/usr/bin/env sh
 set -eu
 
-source_commit="${QUALITY_GATE_SOURCE_COMMIT:-}"
-if [ -z "${source_commit}" ]; then
-  source_commit="$(git rev-parse HEAD)"
+base="$(git rev-parse --verify --quiet '@{upstream}' || git rev-parse --verify --quiet origin/main || true)"
+if [ -z "${base}" ]; then
+  echo "API contract alignment cannot find @{upstream} or origin/main to compare with." >&2
+  exit 2
 fi
 
-changed_files="$(git show --name-only --pretty=format: "${source_commit}" | sed '/^$/d' || true)"
+changed_files="$(git diff --name-only "${base}...HEAD" | sed '/^$/d' || true)"
 if [ -z "${changed_files}" ]; then
   echo "API_CONTRACT_ALIGNMENT=skipped_no_changed_files"
   exit 0
@@ -35,7 +36,7 @@ done
 contract_only_reason="$(printf '%s\n' "${contract_only_reason}" | awk 'NF {print; exit}')"
 if [ -z "${contract_only_reason}" ]; then
   contract_only_reason="$(
-    git show -s --format=%B "${source_commit}" |
+    git log --format=%B "${base}..HEAD" |
       sed -n 's/^API-Contract-Only-Reason:[[:space:]]*//p' |
       awk 'NF {print; exit}'
   )"
