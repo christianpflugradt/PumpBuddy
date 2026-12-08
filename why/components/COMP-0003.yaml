@@ -24,6 +24,7 @@ files:
 - backend/src/log_line.rs
 - backend/src/persistence/logging.rs
 - backend/migrations/20261207120000_baseline.sql
+- backend/migrations/20261209100000_create_strava_connections.sql
 - backend/src/persistence/migrations.rs
 - backend/src/persistence/mod.rs
 - backend/src/persistence/suggestions.rs

@@ -206,6 +206,7 @@ pub async fn reset_test_database(pool: &PgPool) {
             gyms, \
             exercises, \
             training_plans, \
+            strava_connections, \
             user_preferences, \
             auth_login_attempts, \
             sessions, \
@@ -233,6 +234,7 @@ pub async fn reset_test_database(pool: &PgPool) {
         gyms, \
         exercises, \
         training_plans, \
+        strava_connections, \
         user_preferences, \
         auth_login_attempts, \
         sessions, \
