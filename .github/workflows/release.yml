@@ -67,7 +67,7 @@ jobs:
         with:
           install_args: node python github:please-behave/cli
           experimental: true
-          version: 2026.11.13
+          version: 2026.11.14
       - name: Prepare candidate inputs
         run: mise run setup:candidate
       - name: Set up Buildx
@@ -119,7 +119,7 @@ jobs:
         with:
           install_args: python node
           experimental: true
-          version: 2026.11.13
+          version: 2026.11.14
       - name: Verify complete release candidate evidence
         uses: christianpflugradt/repository-catalog/actions/release/evidence@22990a1663e959609c8cdbb085851cb0ce3a27da # updates/actions/release
         with:
