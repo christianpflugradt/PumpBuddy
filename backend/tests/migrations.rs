@@ -113,7 +113,10 @@ async fn migrate_adopts_a_database_that_already_has_the_baseline_schema() {
 
     migrate(pool).await.expect("adoption should succeed");
 
-    assert_eq!(recorded_migrations(pool).await, 1);
+    assert_eq!(
+        recorded_migrations(pool).await,
+        i64::try_from(MIGRATOR.iter().count()).expect("count should fit")
+    );
     let users: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM users")
         .fetch_one(pool)
         .await
