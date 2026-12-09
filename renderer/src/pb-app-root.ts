@@ -204,7 +204,10 @@ class PbAppRootElement extends HTMLElement {
     const onlyGuardOrDraftChanged =
       previous &&
       value &&
+      previous !== value &&
       previous.viewState === value.viewState &&
+      (previous.configuratorDraft !== value.configuratorDraft ||
+        previous.configuratorExitGuard !== value.configuratorExitGuard) &&
       Object.keys(value).every(
         (key) =>
           key === 'configuratorDraft' ||

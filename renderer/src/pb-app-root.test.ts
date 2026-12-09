@@ -274,6 +274,62 @@ describe('pb-app-root', () => {
     )
   })
 
+  // @verifies REQ-1140
+  it('renders an exercise changed in place when the same state is set again', () => {
+    const el = document.createElement(pbAppRootTag) as HTMLElement & {
+      state: AppState
+    }
+    document.body.append(el)
+    const state = createAppStateFixture()
+    state.viewState = { screen: 'exercise', exerciseIndex: 0 }
+    state.workoutPlan = {
+      id: 'plan-1',
+      name: 'Plan',
+      exercises: [
+        {
+          repetitionKind: 'SECS',
+          isSecsTimerRunning: false,
+          trainingPlanExerciseId: 'ex-1',
+          name: 'Plank',
+          fallbackOptions: [],
+          selectedTrainingPlanExerciseVariantId: null,
+          selectedVariantId: null,
+          selectedStationId: null,
+          selectedStationProfileLoadsKg: [],
+          loadInputMode: 'TOTAL',
+          setTrackingMode: 'BILATERAL',
+          isFallbackOptionConfirmed: true,
+          skippedAt: null,
+          suggestedSet: { loadValue: null, reps: 0 },
+          activeSet: { loadValue: null, reps: 0 },
+          activeSetInput: { loadValue: '', reps: '0' },
+          completedSets: [],
+          currentSetIndex: 1,
+          currentSetSide: 'BILATERAL',
+          isReadOnly: false,
+        },
+      ],
+    }
+    el.state = state
+    const exercise = state.workoutPlan.exercises[0]
+    const playButton = (): HTMLElement | null =>
+      el.querySelector('[data-ui-action="increment-reps"]')
+    expect(playButton()?.getAttribute('aria-label')).toBe('Start timer')
+
+    if (exercise) {
+      exercise.isSecsTimerRunning = true
+    }
+    el.state = state
+    expect(playButton()?.getAttribute('aria-label')).toBe('Pause timer')
+
+    if (exercise) {
+      exercise.isSecsTimerRunning = false
+    }
+    el.state = state
+    expect(playButton()?.getAttribute('aria-label')).toBe('Start timer')
+    el.remove()
+  })
+
   // @verifies REQ-0641, REQ-0647
   it('renders settings screen when settings view is selected', () => {
     const el = document.createElement(pbAppRootTag) as HTMLElement & {

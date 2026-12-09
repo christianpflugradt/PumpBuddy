@@ -1149,6 +1149,11 @@ test('UI smoke happy path > sign in, select plan/gym, complete workout and view 
     'data-history-state',
     'empty',
   )
+  await clickWithMouse(page, page.getByRole('button', { name: 'Start timer' }))
+  await expect(page.getByRole('button', { name: 'Pause timer' })).toBeVisible()
+  await clickWithMouse(page, page.getByRole('button', { name: 'Reset timer' }))
+  await expect(page.getByRole('button', { name: 'Start timer' })).toBeVisible()
+  await expect(page.locator('#exercise-secs')).toHaveText('0:00')
   await setSecsViaPicker({ page, minutes: 0, seconds: 45 })
   await clickWithMouse(page, page.getByRole('button', { name: 'Complete Set' }))
   const secsHistoryRow = completedSetHistory

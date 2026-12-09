@@ -1,0 +1,6 @@
+id: REQ-1140
+name: Root renders every state update
+description: The app root may skip rendering only when a configurator draft or exit guard changed on a new state object; a
+  state mutated in place and set again must reach the current screen.
+rationale: Timed exercise controls changed state in place, so play and reset appeared dead while the screen kept its old state.
+area: interface
