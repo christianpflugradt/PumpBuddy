@@ -71,7 +71,9 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
     const key = value.station
       ? `edit:${value.station.id}`
       : `create:${value.gymId}`
-    if (key !== this.#loadedKey) {
+    if (key === this.#loadedKey) {
+      this.#adoptLateLoadProfile(value)
+    } else {
       this.#loadedKey = key
       this.#nameDraft = value.station?.name ?? ''
       const currentProfileId = value.station?.load_profile.id
@@ -99,6 +101,19 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
       this.#compatibilitySubmitError = null
     }
     this.#render()
+  }
+
+  #adoptLateLoadProfile(value: ConfiguratorStationEditorScreenState): void {
+    const profileId = value.station?.load_profile.id
+    if (
+      profileId &&
+      this.#loadProfileIdDraft === '' &&
+      this.#initialLoadProfileId === '' &&
+      this.#availableProfiles().some((profile) => profile.id === profileId)
+    ) {
+      this.#loadProfileIdDraft = profileId
+      this.#initialLoadProfileId = profileId
+    }
   }
   get state(): ConfiguratorStationEditorScreenState {
     return this.#state

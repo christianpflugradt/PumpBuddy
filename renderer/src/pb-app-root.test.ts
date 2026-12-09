@@ -61,6 +61,84 @@ describe('pb-app-root', () => {
     el.remove()
   })
 
+  // @verifies REQ-1138
+  it('keeps the typed exercise name when variants arrive late', () => {
+    const el = document.createElement(pbAppRootTag) as HTMLElement & {
+      state: AppState
+    }
+    document.body.append(el)
+    const state = createAppStateFixture()
+    state.viewState = {
+      screen: 'configurator-exercise-detail',
+      exerciseId: 'squat',
+    }
+    state.configuratorExercisesScreen = {
+      exercises: [
+        { id: 'squat', name: 'Squat', status: 'new', variant_count: 1 },
+      ],
+      isLoading: false,
+      errorMessage: null,
+      hasLoaded: true,
+    }
+    el.state = state
+    const screen = el.querySelector('pb-configurator-exercise-editor-screen')
+    const input = el.querySelector<HTMLInputElement>('[data-field="name"]')
+    expect(input).toBeTruthy()
+    if (!input) {
+      return
+    }
+    input.value = 'Front Squat'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+
+    el.state = {
+      ...state,
+      configuratorExerciseDetailScreen: {
+        exerciseId: 'squat',
+        variants: [],
+        isLoading: false,
+        errorMessage: null,
+      },
+    }
+
+    expect(el.querySelector('pb-configurator-exercise-editor-screen')).toBe(
+      screen,
+    )
+    expect(
+      el.querySelector<HTMLInputElement>('[data-field="name"]')?.value,
+    ).toBe('Front Squat')
+    expect(
+      el.querySelector<HTMLButtonElement>(
+        '[data-ui-action="save-configurator-exercise"]',
+      )?.disabled,
+    ).toBe(false)
+    el.remove()
+  })
+
+  // @verifies REQ-1138
+  it('re-creates a configurator screen when another record is opened', () => {
+    const el = document.createElement(pbAppRootTag) as HTMLElement & {
+      state: AppState
+    }
+    document.body.append(el)
+    const state = createAppStateFixture()
+    state.viewState = {
+      screen: 'configurator-exercise-detail',
+      exerciseId: 'a',
+    }
+    el.state = state
+    const screen = el.querySelector('pb-configurator-exercise-editor-screen')
+
+    el.state = {
+      ...state,
+      viewState: { screen: 'configurator-exercise-detail', exerciseId: 'b' },
+    }
+
+    expect(el.querySelector('pb-configurator-exercise-editor-screen')).not.toBe(
+      screen,
+    )
+    el.remove()
+  })
+
   // @verifies REQ-0644
   it('passes session user to start screen for personalized greeting', () => {
     const el = document.createElement(pbAppRootTag) as HTMLElement & {

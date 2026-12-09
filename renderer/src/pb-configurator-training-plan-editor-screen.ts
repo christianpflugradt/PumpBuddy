@@ -66,6 +66,7 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
     errorMessage: null,
   }
   #loaded = ''
+  #loadedDetail: ConfiguratorTrainingPlanEditorScreenState['detail'] = null
   #name = ''
   #draft: DraftExercise[] = []
   #guidance: Record<string, GuidanceDraft> = {}
@@ -114,8 +115,9 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
     const key = detail
       ? `${value.trainingPlanId}:${detail.selected_version_number}`
       : ''
-    if (detail && key !== this.#loaded) {
+    if (detail && (key !== this.#loaded || detail !== this.#loadedDetail)) {
       this.#loaded = key
+      this.#loadedDetail = detail
       this.#name = detail.name
       this.#draft = detail.exercises
         .map((item) => ({
@@ -161,6 +163,7 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
       this.#saving = false
       this.#saveConfirmation = null
       this.#pendingSave = null
+      this.#emitDraftState()
     }
     this.#render()
   }

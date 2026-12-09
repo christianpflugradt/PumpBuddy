@@ -1,0 +1,6 @@
+id: REQ-1139
+name: Screen state stability check
+description: The pre-push gate must fail when the app root replaces a screen element without first trying an in-place
+  update, or when a configurator editor reads input state back from its DOM.
+rationale: Screen re-creation that discards user state keeps recurring in agent work and is cheaper to stop at push.
+area: interface

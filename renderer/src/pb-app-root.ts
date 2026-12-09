@@ -150,8 +150,22 @@ const exerciseScreenState = (
   uiFeedback: state.uiFeedback,
 })
 
+const sameView = (
+  left: AppRootState['viewState'],
+  right: AppRootState['viewState'],
+): boolean => {
+  const leftEntries = Object.entries(left)
+  return (
+    leftEntries.length === Object.keys(right).length &&
+    leftEntries.every(
+      ([key, value]) => (right as Record<string, unknown>)[key] === value,
+    )
+  )
+}
+
 class PbAppRootElement extends HTMLElement {
   #state: AppRootState | null = null
+  #renderedView: AppRootState['viewState'] | null = null
 
   connectedCallback(): void {
     registerPbStartScreen()
@@ -243,6 +257,11 @@ class PbAppRootElement extends HTMLElement {
       }
     }
 
+    if (this.#updateConfiguratorScreenInPlace(state)) {
+      this.#renderExitGuard(state)
+      return
+    }
+
     this.innerHTML = `<div class="pb-app-root"></div><pb-configurator-exit-guard></pb-configurator-exit-guard>`
 
     this.#renderExitGuard(state)
@@ -252,6 +271,41 @@ class PbAppRootElement extends HTMLElement {
       return
     }
 
+    this.#mountScreen(state, container)
+  }
+
+  // A configurator screen owns user input (drafts, focus), so a state update
+  // for the same view must reach the existing element instead of replacing it.
+  #updateConfiguratorScreenInPlace(state: AppRootState): boolean {
+    const screenKind = state.viewState.screen
+    if (
+      !screenKind.startsWith('configurator-') ||
+      this.#renderedView === null ||
+      !sameView(this.#renderedView, state.viewState)
+    ) {
+      return false
+    }
+    const current = this.querySelector('.pb-app-root')?.firstElementChild as
+      | (HTMLElement & { state: unknown })
+      | null
+      | undefined
+    if (!current) {
+      return false
+    }
+    const staging = document.createElement('div')
+    this.#mountScreen(state, staging)
+    const next = staging.firstElementChild as
+      | (HTMLElement & { state: unknown })
+      | null
+    if (!next || next.localName !== current.localName) {
+      return false
+    }
+    current.state = next.state
+    return true
+  }
+
+  #mountScreen(state: AppRootState, container: HTMLElement): void {
+    this.#renderedView = state.viewState
     if (state.viewState.screen === 'start') {
       const el = document.createElement(pbStartScreenTag) as HTMLElement & {
         state: AppState['startScreen']

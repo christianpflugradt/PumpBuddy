@@ -1,0 +1,16 @@
+purpose: Keep typed input and focus when state updates reach a screen.
+problem: Replacing a screen element on every state update discards what the user typed.
+value: A violation is found at push instead of by a user.
+conditions:
+  - statement: The app root tries an in-place screen update before it replaces a screen element through innerHTML or replaceChildren.
+    rationale: A late state update must reach the existing screen and keep its draft.
+  - statement: No configurator editor screen reads input state back from its DOM.
+    rationale: State that lives only in the DOM is lost when the element is re-created.
+success_criteria:
+  - Each violation fails and names the file.
+out_of_scope:
+  - description: Whether the in-place update preserves the draft, which the unit tests cover.
+limitations:
+  - The root and the editor screens are found by their file names in renderer/src.
+  - The in-place update is recognized by a call to a private method whose name contains InPlace.
+placement: Local, because the app root and the editors exist only in this repository.

@@ -1,0 +1,6 @@
+id: REQ-1138
+name: Configurator screens update in place
+description: When the state changes for the configurator screen already shown, with the same screen and record, the app
+  root must update that screen element in place and keep what the user typed and the focus.
+rationale: A late update such as arriving variants must not re-create an editor and discard its draft.
+area: interface

@@ -1,0 +1,9 @@
+id = "renderer-screen-state"
+version = "1.0"
+name = "Renderer screen state stability"
+description = "The app root updates screens in place and editors keep input state outside their DOM"
+run_at = ["pre-push", "check"]
+
+[check]
+command = "node renderer/scripts/check-screen-state-stability.mjs"
+timeout_seconds = 60

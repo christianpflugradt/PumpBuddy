@@ -57,6 +57,23 @@ const createState = (
 
 describe('pb-configurator-station-editor-screen', () => {
   beforeEach(() => registerPbConfiguratorStationEditorScreen())
+
+  // @verifies REQ-1138
+  it('adopts the station load profile when the profiles arrive late', () => {
+    const el = document.createElement(
+      pbConfiguratorStationEditorScreenTag,
+    ) as HTMLElement & { state: ConfiguratorStationEditorScreenState }
+    document.body.append(el)
+    const state = createState()
+    el.state = { ...state, loadProfiles: [] }
+
+    el.state = state
+
+    expect(el.textContent).toContain('Cable Stack')
+    expect(el.textContent).not.toContain('Choose a Load Profile')
+    el.remove()
+  })
+
   // @verifies REQ-0934, REQ-0967
   it('reports reverted fields and staged compatibility selections to the shared exit guard', () => {
     const el = document.createElement(
