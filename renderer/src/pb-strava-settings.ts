@@ -75,7 +75,7 @@ class PbStravaSettingsElement extends HTMLElement {
     }
     const element = target.closest<HTMLElement>('[data-strava-action]')
     const action = element?.dataset.stravaAction as UiAction | undefined
-    if (!element || !action || !this.contains(element) || this.#isBusy) {
+    if (!(element && action && this.contains(element)) || this.#isBusy) {
       return
     }
 
@@ -188,7 +188,7 @@ class PbStravaSettingsElement extends HTMLElement {
     const clientSecret = this.#clientSecretDraft.trim()
     if (
       clientId.length === 0 ||
-      (!settings?.has_client_secret && !clientSecret)
+      !(settings?.has_client_secret || clientSecret)
     ) {
       this.#errorMessage = 'Enter the client ID and the client secret.'
       this.#render()

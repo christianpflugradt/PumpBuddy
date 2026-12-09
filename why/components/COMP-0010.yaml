@@ -18,6 +18,7 @@ files:
 - renderer/src/recent-window.ts
 - renderer/src/side-menu-preferences.ts
 - renderer/src/strava-api.ts
+- renderer/src/strava-contract.ts
 - renderer/src/workout-api.ts
 - renderer/src/workout-contract.ts
 - renderer/src/workout-load-display.ts

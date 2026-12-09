@@ -37,7 +37,7 @@ test('UI smoke Strava > store credentials, connect through the callback and disc
   await page.route('**/api/active-workout', (route) =>
     json(route, 404, { message: 'No active workout' }),
   )
-  await page.route('**/api/strava/settings', async (route) => {
+  await page.route('**/api/strava/settings', (route) => {
     const method = route.request().method()
     if (method === 'PUT') {
       const body = route.request().postDataJSON()

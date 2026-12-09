@@ -1,9 +1,9 @@
+import { parseErrorResponsePayload } from './openapi-contract'
 import {
-  parseErrorResponsePayload,
   parseStravaAuthorizeUrl,
   parseStravaSettings,
   serializeStravaSettingsUpdateRequest,
-} from './openapi-contract'
+} from './strava-contract'
 import type { StravaSettings, StravaSettingsUpdate } from './workout-contract'
 
 type StravaSettingsLoad =

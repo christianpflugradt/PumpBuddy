@@ -240,9 +240,9 @@ export const createApp = (
     startScreen: createInitialStartScreenState(),
     workoutPlan: null,
     viewState:
-      peekStravaOutcome() !== null
-        ? { screen: 'settings' }
-        : { screen: 'start' },
+      peekStravaOutcome() === null
+        ? { screen: 'start' }
+        : { screen: 'settings' },
     completion: {
       startedAt: null,
       completedAt: null,
