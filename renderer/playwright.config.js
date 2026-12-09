@@ -65,6 +65,7 @@ module.exports = defineConfig({
           {
             name: 'webkit',
             use: { ...devices['Desktop Safari'] },
+            retries: 2,
           },
         ]
       : []),

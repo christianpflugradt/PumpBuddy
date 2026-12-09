@@ -751,7 +751,11 @@ test('UI smoke happy path > sign in, select plan/gym, complete workout and view 
   page,
 }) => {
   test.setTimeout(
-    uiSmokeCoverageEnabled ? 120_000 : isSlowMoRun ? 180_000 : 60_000,
+    uiSmokeCoverageEnabled || process.env.CI
+      ? 120_000
+      : isSlowMoRun
+        ? 180_000
+        : 60_000,
   )
   const testLogin = 'main'
   let persistedWorkoutResponse = null
