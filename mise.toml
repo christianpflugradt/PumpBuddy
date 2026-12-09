@@ -43,7 +43,7 @@ description = "Format, then lint and type-check Rust, TypeScript, Python and she
 run = [
   "mise run format",
   "cargo clippy --manifest-path backend/Cargo.toml --workspace --all-targets --locked -- -D warnings",
-  "git ls-files -z --cached --others --exclude-standard '*.ts' '*.tsx' '*.mts' '*.cts' '*.js' '*.jsx' '*.mjs' '*.cjs' | xargs -0 -r biome lint --config-path=biome.jsonc --vcs-enabled=false --",
+  "tools/lint-typescript.sh",
   "cd renderer && node_modules/.bin/tsc --project tsconfig.json --noEmit --checkJs false",
   "cd renderer && knip --config knip.jsonc --no-progress",
   "cd renderer && knip --config knip.jsonc --no-progress --production",
