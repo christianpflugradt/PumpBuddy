@@ -5,6 +5,7 @@ scope:
 - Choose a plan and start or resume a workout.
 - Present and confirm sets, timers and completion.
 - Keep local workout state and orchestrate the backend calls.
+- Share the completed workout on Strava on demand and follow an automatic share until it settles.
 out_of_scope:
 - description: Display derivations shared with history.
   owner: COMP-0010
@@ -28,6 +29,7 @@ files:
 - renderer/src/workout-controller-screen-data.ts
 - renderer/src/workout-controller-secs-timer.ts
 - renderer/src/workout-controller-settings.ts
+- renderer/src/strava-share-controller.ts
 - renderer/src/workout-controller.ts
 - renderer/src/workout-plan-core.ts
 - renderer/src/workout-state.ts
@@ -112,3 +114,4 @@ requirements:
 - REQ-0775
 - REQ-0776
 - REQ-0777
+- REQ-1137

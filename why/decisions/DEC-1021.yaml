@@ -1,0 +1,5 @@
+id: DEC-1021
+name: Sharing is explicit, idempotent and never part of the completion transaction
+context: The share depends on a third-party service that can be slow, down or rate limited, and a workout must never be lost or blocked because of it.
+decision: Make sharing opt-in through auto_share, persist the workout first (REQ-0228), let a unique strava_shares row guarantee at most one activity per workout, and treat a failure as data to show and retry, not as an error of the completion.
+rationale: The user stays in control of what leaves their installation, completion keeps its guarantees, and a double click or a retry never produces a duplicate on Strava.

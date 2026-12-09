@@ -1,11 +1,13 @@
 mod client;
 mod crypto;
+mod description;
 
 pub use client::{
-    Athlete, BoxFuture, ClientCredentials, HttpStravaClient, StravaClient, StravaClientError,
-    TokenGrant, authorize_url,
+    ActivityError, Athlete, BoxFuture, ClientCredentials, HttpStravaClient, NewActivity,
+    StravaClient, StravaClientError, TokenGrant, authorize_url,
 };
 pub use crypto::{CryptoError, StravaCipher};
+pub use description::{ExerciseDigest, SetDigest, SetSide, WorkoutDigest, describe_workout};
 
 /// Everything the application layer needs to talk to Strava. Built from the
 /// environment at startup; `None` in [`StravaRuntime`] means the feature is off.

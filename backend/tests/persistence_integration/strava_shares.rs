@@ -1,0 +1,222 @@
+const SHARE_WORKOUT_ID: &str = "41000000-0000-0000-0000-000000009930";
+
+async fn insert_share_workout(pool: &sqlx::PgPool, started_at: Option<&str>, completed: bool) {
+    sqlx::query(
+        "INSERT INTO workouts (id, training_plan_version_id, gym_id, user_id, started_at, completed_at)
+         VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::timestamptz,
+                 CASE WHEN $6 THEN '2026-02-02T09:30:00Z'::timestamptz END)",
+    )
+    .bind(SHARE_WORKOUT_ID)
+    .bind("31000000-0000-0000-0000-000000000001")
+    .bind("50000000-0000-0000-0000-000000000001")
+    .bind(DEV_USER_ID)
+    .bind(started_at)
+    .bind(completed)
+    .execute(pool)
+    .await
+    .expect("workout should insert");
+}
+
+// @verifies REQ-1135
+#[tokio::test]
+async fn strava_share_claim_is_atomic_and_idempotent_per_workout() {
+    use pumpbuddy_backend::persistence::{
+        StravaShareClaim, StravaShareRepository, StravaShareStatus,
+    };
+
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    insert_share_workout(&db.pool, Some("2026-02-02T09:00:00Z"), true).await;
+    let repository = DomainRepository::new(db.pool.clone());
+
+    let attempts = (0..8).map(|_| {
+        let repository = repository.clone();
+        tokio::spawn(async move {
+            repository
+                .claim_strava_share(SHARE_WORKOUT_ID, DEV_USER_ID, 300)
+                .await
+                .expect("claim")
+        })
+    });
+    let mut claimed = 0;
+    for attempt in attempts {
+        if attempt.await.expect("task") == StravaShareClaim::Claimed {
+            claimed += 1;
+        }
+    }
+    assert_eq!(claimed, 1, "exactly one concurrent caller owns the share");
+    let rows: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM strava_shares")
+        .fetch_one(&db.pool)
+        .await
+        .expect("count");
+    assert_eq!(rows, 1);
+
+    repository
+        .mark_strava_share_shared(SHARE_WORKOUT_ID, 9_876_543_210)
+        .await
+        .expect("shared");
+    let StravaShareClaim::Existing(existing) = repository
+        .claim_strava_share(SHARE_WORKOUT_ID, DEV_USER_ID, 300)
+        .await
+        .expect("claim")
+    else {
+        panic!("a shared workout must not be claimed again");
+    };
+    assert_eq!(existing.status, StravaShareStatus::Shared);
+    assert_eq!(existing.strava_activity_id, Some(9_876_543_210));
+}
+
+// @verifies REQ-1135
+#[tokio::test]
+async fn strava_share_failed_and_stale_pending_rows_can_be_claimed_again() {
+    use pumpbuddy_backend::persistence::{
+        StravaShareClaim, StravaShareRepository, StravaShareStatus,
+    };
+
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    insert_share_workout(&db.pool, Some("2026-02-02T09:00:00Z"), true).await;
+    let repository = DomainRepository::new(db.pool.clone());
+
+    repository
+        .claim_strava_share(SHARE_WORKOUT_ID, DEV_USER_ID, 300)
+        .await
+        .expect("claim");
+    repository
+        .mark_strava_share_failed(SHARE_WORKOUT_ID, "RATE_LIMITED")
+        .await
+        .expect("failed");
+    let failed = repository
+        .fetch_strava_share(SHARE_WORKOUT_ID, DEV_USER_ID)
+        .await
+        .expect("fetch")
+        .expect("row");
+    assert_eq!(failed.status, StravaShareStatus::Failed);
+    assert_eq!(failed.error_code.as_deref(), Some("RATE_LIMITED"));
+
+    assert_eq!(
+        repository
+            .claim_strava_share(SHARE_WORKOUT_ID, DEV_USER_ID, 300)
+            .await
+            .expect("claim"),
+        StravaShareClaim::Claimed
+    );
+    let retried = repository
+        .fetch_strava_share(SHARE_WORKOUT_ID, DEV_USER_ID)
+        .await
+        .expect("fetch")
+        .expect("row");
+    assert_eq!(retried.status, StravaShareStatus::Pending);
+    assert_eq!(retried.error_code, None);
+
+    assert!(matches!(
+        repository
+            .claim_strava_share(SHARE_WORKOUT_ID, DEV_USER_ID, 300)
+            .await
+            .expect("claim"),
+        StravaShareClaim::Existing(_)
+    ));
+    sqlx::query("UPDATE strava_shares SET attempted_at = NOW() - INTERVAL '10 minutes'")
+        .execute(&db.pool)
+        .await
+        .expect("age the attempt");
+    assert_eq!(
+        repository
+            .claim_strava_share(SHARE_WORKOUT_ID, DEV_USER_ID, 300)
+            .await
+            .expect("claim"),
+        StravaShareClaim::Claimed
+    );
+}
+
+// @verifies REQ-1135
+#[tokio::test]
+async fn strava_share_belongs_to_its_workout_and_goes_with_it() {
+    use pumpbuddy_backend::persistence::StravaShareRepository;
+
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    insert_share_workout(&db.pool, Some("2026-02-02T09:00:00Z"), true).await;
+    let repository = DomainRepository::new(db.pool.clone());
+
+    assert!(
+        repository
+            .claim_strava_share(SHARE_WORKOUT_ID, USER_B_ID, 300)
+            .await
+            .is_err(),
+        "another user's workout cannot be claimed"
+    );
+    repository
+        .claim_strava_share(SHARE_WORKOUT_ID, DEV_USER_ID, 300)
+        .await
+        .expect("claim");
+    assert!(
+        sqlx::query("UPDATE strava_shares SET status = 'BOGUS'")
+            .execute(&db.pool)
+            .await
+            .is_err(),
+        "the status is constrained"
+    );
+
+    sqlx::query("DELETE FROM workouts WHERE id = $1::uuid")
+        .bind(SHARE_WORKOUT_ID)
+        .execute(&db.pool)
+        .await
+        .expect("workout delete");
+    let rows: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM strava_shares")
+        .fetch_one(&db.pool)
+        .await
+        .expect("count");
+    assert_eq!(rows, 0);
+}
+
+// @verifies REQ-1132
+#[tokio::test]
+async fn strava_share_source_applies_the_utc_offset_and_reports_missing_start() {
+    use pumpbuddy_backend::persistence::StravaShareRepository;
+
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    insert_share_workout(&db.pool, Some("2026-02-02T09:00:00Z"), true).await;
+    let repository = DomainRepository::new(db.pool.clone());
+
+    let source = repository
+        .fetch_strava_share_source(SHARE_WORKOUT_ID, DEV_USER_ID, 120)
+        .await
+        .expect("source")
+        .expect("workout");
+    assert!(source.completed);
+    assert_eq!(
+        source.start_date_local.as_deref(),
+        Some("2026-02-02T11:00:00Z")
+    );
+    assert_eq!(source.elapsed_seconds, Some(1_800));
+    let behind = repository
+        .fetch_strava_share_source(SHARE_WORKOUT_ID, DEV_USER_ID, -330)
+        .await
+        .expect("source")
+        .expect("workout");
+    assert_eq!(
+        behind.start_date_local.as_deref(),
+        Some("2026-02-02T03:30:00Z")
+    );
+    assert!(
+        repository
+            .fetch_strava_share_source(SHARE_WORKOUT_ID, USER_B_ID, 0)
+            .await
+            .expect("source")
+            .is_none()
+    );
+
+    sqlx::query("UPDATE workouts SET started_at = NULL")
+        .execute(&db.pool)
+        .await
+        .expect("clear start");
+    let unstarted = repository
+        .fetch_strava_share_source(SHARE_WORKOUT_ID, DEV_USER_ID, 0)
+        .await
+        .expect("source")
+        .expect("workout");
+    assert_eq!(unstarted.start_date_local, None);
+    assert_eq!(unstarted.elapsed_seconds, None);
+}

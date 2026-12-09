@@ -30,6 +30,8 @@ import {
   updateConfiguratorExerciseVariant,
   updateTrainingPlan,
 } from './workout-api'
+import { createStravaShareController } from './strava-share-controller'
+import { shareOnStravaAction } from './strava-share-status'
 import {
   canReopenFallbackOptionSelection,
   canReopenPreviousExercise,
@@ -518,6 +520,14 @@ export const createApp = (
     render()
   }
 
+  const stravaShare = createStravaShareController({
+    getState,
+    setState,
+    render,
+    fetchJson,
+    activeWorkoutApi,
+  })
+
   const orchestrator = createWorkflowOrchestrator({
     getState,
     setState,
@@ -528,6 +538,9 @@ export const createApp = (
     openConfirmDialog,
     closeConfirmDialog,
     pulseUiFeedback,
+    watchPendingShare: (workoutId) => {
+      void stravaShare.watchPendingShare(workoutId)
+    },
   })
 
   const loadAboutScreenMetadata = screenDataController.loadAboutScreenMetadata
@@ -1634,6 +1647,17 @@ export const createApp = (
         }
         render()
         return
+      case shareOnStravaAction: {
+        const payload = (
+          customEvent.detail as { payload?: { workoutId?: unknown } }
+        ).payload
+        const workoutId =
+          typeof payload?.workoutId === 'string' ? payload.workoutId.trim() : ''
+        if (workoutId.length > 0) {
+          void stravaShare.shareWorkout(workoutId)
+        }
+        return
+      }
       case 'return-to-start':
         if (state.viewState.screen !== 'completion') {
           return

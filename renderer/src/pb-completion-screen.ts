@@ -1,4 +1,5 @@
-import type { WorkoutProgressStatus } from './workout-contract'
+import type { StravaShare, WorkoutProgressStatus } from './workout-contract'
+import { renderStravaShare, shareOnStravaAction } from './strava-share-status'
 import type { WorkoutPlan } from './workout-types'
 import {
   deriveCompletionSummary,
@@ -31,10 +32,12 @@ export type CompletionScreenState = {
     averageDurationMinutes?: number | null
     workoutProgress?: number | null
     workoutProgressStatus?: WorkoutProgressStatus
+    workoutId?: string | null
+    stravaShare?: StravaShare | null
   }
 }
 
-type UiAction = 'return-to-start'
+type UiAction = 'return-to-start' | typeof shareOnStravaAction
 
 const renderCompletionHeader = (): string => `
   <header class="app-header">
@@ -129,6 +132,13 @@ class PbCompletionScreenElement extends HTMLElement {
 
     const clicked = findClickedAction<UiAction>(this, event)
     if (!clicked) {
+      return
+    }
+
+    if (clicked.action === shareOnStravaAction) {
+      dispatchUiAction(this, clicked.action, {
+        workoutId: clicked.actionElement.dataset.workoutId ?? '',
+      })
       return
     }
 
@@ -255,6 +265,7 @@ class PbCompletionScreenElement extends HTMLElement {
             )
             .join('')}
         </section>
+        ${renderStravaShare(this.#state?.completion.workoutId, this.#state?.completion.stravaShare)}
 
         <div class="step-actions">
           <button

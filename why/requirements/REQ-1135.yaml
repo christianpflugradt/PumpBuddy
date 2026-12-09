@@ -1,0 +1,7 @@
+id: REQ-1135
+name: Sharing is idempotent per workout
+description: A workout must have at most one share row inserted as PENDING before Strava is called, a shared workout must be answered with 409 and its existing activity, a failed share and a PENDING share older than five minutes must be retryable, and a failure must be stored as an error code that distinguishes reconnect, retry later and refused.
+rationale: A double click, a race or a retry never creates a second activity, and the user learns what to do about a failure.
+area: workout
+decisions:
+- DEC-1021

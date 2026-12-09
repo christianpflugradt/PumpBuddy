@@ -19,6 +19,7 @@ mod load_profiles;
 mod logging;
 mod migrations;
 mod strava;
+mod strava_shares;
 mod suggestions;
 #[cfg(test)]
 mod tests;
@@ -112,6 +113,10 @@ pub use auth::{
 };
 pub use migrations::{AppliedMigration, MIGRATOR, migrate};
 pub use strava::{StravaConnectionRecord, StravaRepository, StravaTokenUpdate};
+pub use strava_shares::{
+    StravaShareClaim, StravaShareRecord, StravaShareRepository, StravaShareSource,
+    StravaShareSourceExercise, StravaShareSourceSet, StravaShareStatus,
+};
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct ActiveWorkoutReadModel {

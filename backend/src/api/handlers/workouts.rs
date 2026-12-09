@@ -26,6 +26,7 @@ use crate::application::workouts::{
 
 use crate::api::AppState;
 use crate::api::error::{ErrorDetails, MissingExerciseDetail};
+use crate::api::models::validate_utc_offset;
 use crate::api::models::{
     ActiveWorkoutResponse, ConfirmActiveWorkoutSetRequest, CreateActiveWorkoutRequest,
     CreateWorkoutRequest, ReopenActiveWorkoutExerciseRequest,
@@ -36,7 +37,10 @@ use crate::api::models::{
     workout_history_list_response, workout_progress_response, workout_summary_response,
 };
 use crate::api::session::AuthenticatedSession;
+use crate::api::strava::{now_unix, pending_share_response, share_response};
 use crate::api::{ApiError, map_persistence_error};
+use crate::application::strava_share::{prepare_auto_share, run_share};
+use crate::strava::StravaRuntime;
 
 fn missing_exercise_detail(
     missing_exercise: MissingExerciseRealizability,
@@ -129,6 +133,7 @@ pub(crate) async fn get_workout_exercises_performance(
 
 pub(crate) async fn get_workout_summary(
     State(state): State<AppState>,
+    Extension(strava): Extension<StravaRuntime>,
     Extension(session): Extension<AuthenticatedSession>,
     Path(workout_id): Path<String>,
 ) -> Result<Json<WorkoutSummaryResponse>, ApiError> {
@@ -137,11 +142,15 @@ pub(crate) async fn get_workout_summary(
         .await
         .map_err(map_workout_validation_error)?;
 
-    Ok(Json(workout_summary_response(summary)))
+    let mut response = workout_summary_response(summary);
+    response.strava_share =
+        share_response(&state.repository, &strava, &session, &workout_id).await?;
+    Ok(Json(response))
 }
 
 pub(crate) async fn get_workout_detail(
     State(state): State<AppState>,
+    Extension(strava): Extension<StravaRuntime>,
     Extension(session): Extension<AuthenticatedSession>,
     Path(workout_id): Path<String>,
 ) -> Result<Json<WorkoutDetailResponse>, ApiError> {
@@ -150,7 +159,10 @@ pub(crate) async fn get_workout_detail(
         .await
         .map_err(map_workout_validation_error)?;
 
-    Ok(Json(workout_detail_response(detail)?))
+    let mut response = workout_detail_response(detail)?;
+    response.strava_share =
+        share_response(&state.repository, &strava, &session, &workout_id).await?;
+    Ok(Json(response))
 }
 
 pub(crate) async fn create_workout(
@@ -313,11 +325,13 @@ pub(crate) async fn reopen_active_workout_exercise(
 
 pub(crate) async fn complete_active_workout(
     State(state): State<AppState>,
+    Extension(strava): Extension<StravaRuntime>,
     Extension(session): Extension<AuthenticatedSession>,
     Path(workout_id): Path<String>,
     Json(payload): Json<crate::api::models::CompleteActiveWorkoutRequest>,
 ) -> Result<Json<crate::api::models::WorkoutSummaryResponse>, ApiError> {
     let command = payload.validate_and_into_command()?;
+    let utc_offset_minutes = validate_utc_offset(payload.utc_offset_minutes)?;
     let session = session_user_id(&session);
 
     let summary =
@@ -325,7 +339,30 @@ pub(crate) async fn complete_active_workout(
             .await
             .map_err(map_workout_validation_error)?;
 
-    Ok(Json(workout_summary_response(summary)))
+    let mut response = workout_summary_response(summary);
+    let auto_share = prepare_auto_share(
+        &state.repository,
+        &strava,
+        &session,
+        &workout_id,
+        utc_offset_minutes,
+        now_unix(),
+    )
+    .await;
+    response.strava_share = if let Some(prepared) = auto_share {
+        let repository = state.repository.clone();
+        tokio::spawn(async move {
+            // A lost result leaves the row PENDING, which becomes retryable after five minutes.
+            let _ = run_share(&repository, &strava, prepared, now_unix()).await;
+        });
+        Some(Box::new(pending_share_response()))
+    } else {
+        share_response(&state.repository, &strava, &session, &workout_id)
+            .await
+            .ok()
+            .flatten()
+    };
+    Ok(Json(response))
 }
 
 pub(crate) async fn cancel_active_workout(

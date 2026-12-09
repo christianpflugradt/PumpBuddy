@@ -342,6 +342,7 @@ describe('workout-api request building', () => {
     await api.updateActiveWorkout('aw-1', { current_exercise_position: 3 })
     const summary = await api.completeActiveWorkout('aw-1', {
       completed_at: '2026-04-17T10:45:00Z',
+      utc_offset_minutes: 120,
     })
 
     const calls = callsOf(fetchMock)
@@ -358,8 +359,58 @@ describe('workout-api request building', () => {
     expect(sentBody(calls[1])).toEqual({ current_exercise_position: 3 })
     expect(sentBody(calls[2])).toEqual({
       completed_at: '2026-04-17T10:45:00.000Z',
+      utc_offset_minutes: 120,
     })
     expect(summary.id).toBe('w1')
+  })
+
+  // @verifies REQ-1136
+  it('shares a workout on Strava with the UTC offset', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({ status: 'SHARED', strava_activity_id: 42 }),
+      )
+
+    const share = await createActiveWorkoutApi(
+      asFetch(fetchMock),
+    ).shareWorkoutOnStrava('w 1', { utc_offset_minutes: -330 })
+
+    const calls = callsOf(fetchMock)
+    expect([calls[0]?.[0], calls[0]?.[1].method]).toEqual([
+      '/api/workouts/w%201/strava-share',
+      'POST',
+    ])
+    expect(sentBody(calls[0])).toEqual({ utc_offset_minutes: -330 })
+    expect(share).toEqual({ status: 'SHARED', strava_activity_id: 42 })
+  })
+
+  // @verifies REQ-1136
+  it('answers the existing share when Strava sharing conflicts', async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce({
+      ok: false,
+      status: 409,
+      json: async () => ({ status: 'SHARED', strava_activity_id: 42 }),
+    })
+
+    await expect(
+      createActiveWorkoutApi(asFetch(fetchMock)).shareWorkoutOnStrava('w1', {
+        utc_offset_minutes: 0,
+      }),
+    ).resolves.toEqual({ status: 'SHARED', strava_activity_id: 42 })
+  })
+
+  // @verifies REQ-1136
+  it('rejects a refused Strava share with its request error', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(failureResponse(400, { message: 'No start time' }))
+
+    await expect(
+      createActiveWorkoutApi(asFetch(fetchMock)).shareWorkoutOnStrava('w1', {
+        utc_offset_minutes: 0,
+      }),
+    ).rejects.toMatchObject({ status: 400 })
   })
 
   // @verifies REQ-1022

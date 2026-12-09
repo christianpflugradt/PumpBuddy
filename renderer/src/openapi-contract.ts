@@ -44,6 +44,11 @@ import {
   instanceOfStravaSettingsResponse,
   StravaSettingsResponseFromJSON,
 } from '../generated/openapi/typescript/models/StravaSettingsResponse.js'
+import { ShareWorkoutOnStravaRequestToJSON } from '../generated/openapi/typescript/models/ShareWorkoutOnStravaRequest.js'
+import {
+  instanceOfStravaShare,
+  StravaShareFromJSON,
+} from '../generated/openapi/typescript/models/StravaShare.js'
 import { StravaSettingsUpdateRequestToJSON } from '../generated/openapi/typescript/models/StravaSettingsUpdateRequest.js'
 import { TrainingPlanDetailResponseFromJSON } from '../generated/openapi/typescript/models/TrainingPlanDetailResponse.js'
 import { TrainingPlanDefinitionRequestToJSON } from '../generated/openapi/typescript/models/TrainingPlanDefinitionRequest.js'
@@ -96,8 +101,10 @@ import type {
   ReopenActiveWorkoutExerciseRequest,
   SelectActiveWorkoutExerciseOptionRequest,
   SkipActiveWorkoutExerciseRequest,
+  ShareWorkoutOnStravaRequest,
   StravaSettings,
   StravaSettingsUpdate,
+  StravaShare,
   TrainingPlanDetailResponse,
   TrainingPlanDefinitionRequest,
   TrainingPlanSaveResponse,
@@ -551,7 +558,23 @@ export const serializeCompleteActiveWorkoutRequest = (
 ): unknown =>
   CompleteActiveWorkoutRequestToJSON({
     completed_at: new Date(payload.completed_at),
+    utc_offset_minutes: payload.utc_offset_minutes,
   })
+
+export const serializeShareWorkoutOnStravaRequest = (
+  payload: ShareWorkoutOnStravaRequest,
+): unknown => ShareWorkoutOnStravaRequestToJSON(payload)
+
+export const parseStravaShare = (json: unknown): StravaShare => {
+  if (
+    typeof json !== 'object' ||
+    json === null ||
+    !instanceOfStravaShare(json)
+  ) {
+    throw new TypeError('Expected a Strava share payload.')
+  }
+  return toRendererModel<StravaShare>(StravaShareFromJSON(json))
+}
 
 export const serializeConfirmActiveWorkoutSetRequest = (
   payload: ConfirmActiveWorkoutSetRequest,

@@ -26,7 +26,7 @@ use super::AppState;
 use super::middleware;
 use super::strava::{
     delete_strava_settings, get_strava_settings, post_strava_authorization, put_strava_settings,
-    strava_callback,
+    share_workout_on_strava, strava_callback,
 };
 use crate::strava::StravaRuntime;
 
@@ -153,6 +153,10 @@ pub fn app_router_with_strava(app_state: AppState, strava: StravaRuntime) -> Rou
         .route(
             "/active-workout/{workout_id}/complete",
             post(complete_active_workout),
+        )
+        .route(
+            "/workouts/{workout_id}/strava-share",
+            post(share_workout_on_strava),
         )
         .route("/workouts/{workout_id}/summary", get(get_workout_summary))
         .route("/workouts/{workout_id}", get(get_workout_detail));

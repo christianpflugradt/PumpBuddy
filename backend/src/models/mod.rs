@@ -804,3 +804,19 @@ pub mod strava_sharing_options {
     ));
 }
 pub use strava_sharing_options::StravaSharingOptions;
+
+pub mod share_workout_on_strava_request {
+    include!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/target/generated/openapi/rust/src/models/share_workout_on_strava_request.rs"
+    ));
+}
+pub use share_workout_on_strava_request::ShareWorkoutOnStravaRequest;
+
+pub mod strava_share {
+    include!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/target/generated/openapi/rust/src/models/strava_share.rs"
+    ));
+}
+pub use strava_share::StravaShare;

@@ -54,7 +54,7 @@ pub struct StravaSettingsUpdate {
     pub include_gym_name: Option<bool>,
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StravaTokenError {
     Disabled,
     NotConnected,
@@ -349,6 +349,27 @@ pub async fn access_token_for(
     user_id: &str,
     now_unix: i64,
 ) -> Result<String, StravaTokenError> {
+    obtain_access_token(repository, strava, user_id, now_unix, false).await
+}
+
+/// Like [`access_token_for`], but refreshes even when the stored token looks valid, for a
+/// token Strava just refused.
+pub async fn refreshed_access_token_for(
+    repository: &(impl StravaRepository + ?Sized),
+    strava: &StravaRuntime,
+    user_id: &str,
+    now_unix: i64,
+) -> Result<String, StravaTokenError> {
+    obtain_access_token(repository, strava, user_id, now_unix, true).await
+}
+
+async fn obtain_access_token(
+    repository: &(impl StravaRepository + ?Sized),
+    strava: &StravaRuntime,
+    user_id: &str,
+    now_unix: i64,
+    force_refresh: bool,
+) -> Result<String, StravaTokenError> {
     let (Some(cipher), Some(client)) = (strava.cipher(), strava.client()) else {
         return Err(StravaTokenError::Disabled);
     };
@@ -372,9 +393,11 @@ pub async fn access_token_for(
         ACCESS_TOKEN_COLUMN,
         record.access_token_enc.as_deref(),
     );
-    if let (Some(access_token), Some(expires_at)) =
-        (access_token, record.access_token_expires_at_unix)
-        && expires_at - now_unix > REFRESH_MARGIN_SECONDS
+    if let (false, Some(access_token), Some(expires_at)) = (
+        force_refresh,
+        access_token,
+        record.access_token_expires_at_unix,
+    ) && expires_at - now_unix > REFRESH_MARGIN_SECONDS
     {
         return Ok(access_token);
     }

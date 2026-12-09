@@ -746,7 +746,7 @@ const setSecsViaPicker = async ({ page, minutes, seconds }) => {
   throw new Error(`Unable to set SECS picker value to ${expected}.`)
 }
 
-// @verifies REQ-0613, REQ-0622, REQ-0703, REQ-0707, REQ-0720, REQ-0723, REQ-0728, REQ-0729, REQ-0730, REQ-0753, REQ-0757, REQ-0769, REQ-0770, REQ-0775, REQ-0776
+// @verifies REQ-0613, REQ-0622, REQ-0703, REQ-0707, REQ-0720, REQ-0723, REQ-0728, REQ-0729, REQ-0730, REQ-0753, REQ-0757, REQ-0769, REQ-0770, REQ-0775, REQ-0776, REQ-1136, REQ-1137
 test('UI smoke happy path > sign in, select plan/gym, complete workout and view summary', async ({
   page,
 }) => {
@@ -760,6 +760,8 @@ test('UI smoke happy path > sign in, select plan/gym, complete workout and view 
   const testLogin = 'main'
   let persistedWorkoutResponse = null
   let isLoggedIn = false
+  let completionBody = null
+  let shareBody = null
   await maybeEnableVisualClickFeedback(page)
 
   await page.route('**/auth/session', async (route) => {
@@ -866,6 +868,15 @@ test('UI smoke happy path > sign in, select plan/gym, complete workout and view 
     })
   })
 
+  await page.route('**/api/workouts/*/strava-share', async (route) => {
+    shareBody = route.request().postDataJSON()
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ status: 'SHARED', strava_activity_id: 4242 }),
+    })
+  })
+
   await page.route('**/api/active-workout/**', async (route) => {
     const request = route.request()
     const url = request.url()
@@ -958,6 +969,7 @@ test('UI smoke happy path > sign in, select plan/gym, complete workout and view 
     }
 
     if (request.method() === 'POST' && url.endsWith('/complete')) {
+      completionBody = request.postDataJSON()
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -971,6 +983,7 @@ test('UI smoke happy path > sign in, select plan/gym, complete workout and view 
           completed_at: COMPLETED_AT,
           exercise_count: 3,
           completed_set_count: 4,
+          strava_share: { status: 'NOT_SHARED' },
         }),
       })
       return
@@ -1160,6 +1173,19 @@ test('UI smoke happy path > sign in, select plan/gym, complete workout and view 
   ).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Completed' })).toBeVisible()
   await expect(page.getByLabel('Workout completion metrics')).toHaveCount(0)
+
+  expect(completionBody.utc_offset_minutes).toEqual(expect.any(Number))
+  const stravaShare = page.getByLabel('Strava share')
+  await expect(stravaShare).toContainText('Not shared on Strava.')
+  await clickWithMouse(
+    page,
+    stravaShare.getByRole('button', { name: 'Share on Strava' }),
+  )
+  await expect(stravaShare).toContainText('Shared on Strava.')
+  await expect(
+    stravaShare.getByRole('link', { name: 'View on Strava' }),
+  ).toHaveAttribute('href', 'https://www.strava.com/activities/4242')
+  expect(shareBody.utc_offset_minutes).toBe(completionBody.utc_offset_minutes)
 
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'canShare', {

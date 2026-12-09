@@ -1,0 +1,7 @@
+id: REQ-1136
+name: Share command and status in the contract
+description: The contract must define the share command per workout, the optional UTC offset on the completion command and a strava_share object on the workout summary and the workout detail that is present only while a Strava connection exists.
+rationale: Renderer and backend change together, and users without a connection see nothing.
+area: contract
+decisions:
+- DEC-1021

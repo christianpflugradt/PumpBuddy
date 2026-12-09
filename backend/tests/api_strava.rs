@@ -10,8 +10,8 @@ use pumpbuddy_backend::{
     api::{AppState, app_router_with_strava},
     persistence::DomainRepository,
     strava::{
-        Athlete, BoxFuture, ClientCredentials, StravaCipher, StravaClient, StravaClientError,
-        StravaRuntime, TokenGrant,
+        ActivityError, Athlete, BoxFuture, ClientCredentials, NewActivity, StravaCipher,
+        StravaClient, StravaClientError, StravaRuntime, TokenGrant,
     },
 };
 use rand::rngs::OsRng;
@@ -75,6 +75,14 @@ impl StravaClient for FakeStrava {
             .expect("lock")
             .push(access_token.to_owned());
         Box::pin(async { Ok(()) })
+    }
+
+    fn create_activity<'a>(
+        &'a self,
+        _access_token: &'a str,
+        _activity: &'a NewActivity,
+    ) -> BoxFuture<'a, Result<i64, ActivityError>> {
+        Box::pin(async { Err(ActivityError::Unavailable) })
     }
 }
 

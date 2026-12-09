@@ -5,8 +5,11 @@ use serde::Deserialize;
 const AUTHORIZE_URL: &str = "https://www.strava.com/oauth/authorize";
 const TOKEN_URL: &str = "https://www.strava.com/oauth/token";
 const DEAUTHORIZE_URL: &str = "https://www.strava.com/oauth/deauthorize";
+const ACTIVITIES_URL: &str = "https://www.strava.com/api/v3/activities";
 const SCOPE: &str = "activity:write";
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
+const ACTIVITY_TIMEOUT: Duration = Duration::from_secs(10);
+const ACTIVITY_SPORT_TYPE: &str = "WeightTraining";
 
 pub type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
 
@@ -16,6 +19,27 @@ pub enum StravaClientError {
     Rejected,
     /// Strava could not be reached or answered something unusable.
     Unavailable,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ActivityError {
+    /// Strava refused the access token.
+    Unauthorized,
+    RateLimited,
+    /// Strava refused the activity itself.
+    Rejected,
+    /// Strava could not be reached, failed or answered something unusable.
+    Unavailable,
+}
+
+/// A manual activity as Strava's `POST /activities` takes it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NewActivity {
+    pub name: String,
+    /// ISO 8601 local start time, for example `2026-12-09T18:30:00Z`.
+    pub start_date_local: String,
+    pub elapsed_seconds: i64,
+    pub description: String,
 }
 
 pub struct ClientCredentials<'a> {
@@ -54,6 +78,13 @@ pub trait StravaClient: Send + Sync {
         &'a self,
         access_token: &'a str,
     ) -> BoxFuture<'a, Result<(), StravaClientError>>;
+
+    /// Returns the ID of the created activity.
+    fn create_activity<'a>(
+        &'a self,
+        access_token: &'a str,
+        activity: &'a NewActivity,
+    ) -> BoxFuture<'a, Result<i64, ActivityError>>;
 }
 
 pub fn authorize_url(client_id: &str, redirect_uri: &str, state: &str) -> Option<String> {
@@ -175,6 +206,40 @@ impl StravaClient for HttpStravaClient {
             }
         })
     }
+
+    fn create_activity<'a>(
+        &'a self,
+        access_token: &'a str,
+        activity: &'a NewActivity,
+    ) -> BoxFuture<'a, Result<i64, ActivityError>> {
+        Box::pin(async move {
+            let response = self
+                .http
+                .post(ACTIVITIES_URL)
+                .bearer_auth(access_token)
+                .timeout(ACTIVITY_TIMEOUT)
+                .form(&[
+                    ("name", activity.name.as_str()),
+                    ("sport_type", ACTIVITY_SPORT_TYPE),
+                    ("start_date_local", activity.start_date_local.as_str()),
+                    ("elapsed_time", &activity.elapsed_seconds.to_string()),
+                    ("description", activity.description.as_str()),
+                ])
+                .send()
+                .await
+                .map_err(|_| ActivityError::Unavailable)?;
+            let status = response.status();
+            if !status.is_success() {
+                return Err(activity_error_for_status(status.as_u16()));
+            }
+            // The body can carry tokens of the athlete, so it is parsed and never logged.
+            let body = response
+                .text()
+                .await
+                .map_err(|_| ActivityError::Unavailable)?;
+            parse_activity_response(&body)
+        })
+    }
 }
 
 #[derive(Deserialize)]
@@ -210,6 +275,26 @@ fn parse_token_response(body: &str) -> Result<TokenGrant, StravaClientError> {
                 .join(" "),
         }),
     })
+}
+
+fn activity_error_for_status(status: u16) -> ActivityError {
+    match status {
+        401 => ActivityError::Unauthorized,
+        429 => ActivityError::RateLimited,
+        400..=499 => ActivityError::Rejected,
+        _ => ActivityError::Unavailable,
+    }
+}
+
+#[derive(Deserialize)]
+struct ActivityResponse {
+    id: i64,
+}
+
+fn parse_activity_response(body: &str) -> Result<i64, ActivityError> {
+    serde_json::from_str::<ActivityResponse>(body)
+        .map(|activity| activity.id)
+        .map_err(|_| ActivityError::Unavailable)
 }
 
 #[cfg(test)]

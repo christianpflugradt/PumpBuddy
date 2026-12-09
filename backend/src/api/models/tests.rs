@@ -1,3 +1,4 @@
+use super::validate_utc_offset;
 use super::{
     CompleteActiveWorkoutRequest, CreateActiveWorkoutRequest, CreateWorkoutRequest,
     CreateWorkoutSetInput, ReopenActiveWorkoutExerciseRequest,
@@ -392,6 +393,7 @@ fn skip_active_workout_exercise_request_maps_command() {
 fn complete_active_workout_request_maps_completion_command() {
     let command = CompleteActiveWorkoutRequest {
         completed_at: "2026-02-10T09:30:00Z".to_owned(),
+        utc_offset_minutes: None,
     }
     .validate_and_into_command()
     .expect("completion command should validate");
@@ -401,6 +403,7 @@ fn complete_active_workout_request_maps_completion_command() {
     assert_domain_validation_message(
         CompleteActiveWorkoutRequest {
             completed_at: " ".to_owned(),
+            utc_offset_minutes: None,
         }
         .validate_and_into_command(),
         "completed_at is required",
@@ -1177,4 +1180,18 @@ fn performance_response_rejects_status_and_tone_outside_the_contract_vocabulary(
         .expect_err("unknown tone must fail");
     assert_eq!(bad_tone.field, "workout_exercises_performance_group_tone");
     assert_eq!(bad_tone.value, "PURPLE");
+}
+
+// @verifies REQ-1136
+#[test]
+fn utc_offset_defaults_to_utc_and_stays_within_real_time_zones() {
+    assert_eq!(validate_utc_offset(None).expect("default"), 0);
+    assert_eq!(validate_utc_offset(Some(-720)).expect("minimum"), -720);
+    assert_eq!(validate_utc_offset(Some(840)).expect("maximum"), 840);
+    for offset in [-721, 841] {
+        assert!(matches!(
+            validate_utc_offset(Some(offset)),
+            Err(ApiError::Validation(_))
+        ));
+    }
 }

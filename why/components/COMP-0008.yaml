@@ -2,7 +2,7 @@ id: COMP-0008
 name: Insights and browsing UI
 purpose: Let the user review completed workouts, progress and the catalog read-only.
 scope:
-- Show history, workout detail and progress.
+- Show history, workout detail and progress, with the Strava share status of a workout.
 - Show exercises, variants, gyms, stations and training plans with their performance.
 out_of_scope:
 - description: Editing the catalog.
@@ -125,3 +125,4 @@ requirements:
 - REQ-0896
 - REQ-0897
 - REQ-0898
+- REQ-1137

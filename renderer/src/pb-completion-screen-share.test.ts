@@ -179,4 +179,74 @@ describe('pb-completion-screen share image', () => {
       second.querySelector('[data-ui-action="return-to-start"]'),
     ).not.toBeNull()
   })
+
+  // @verifies REQ-1137
+  it('shows nothing about Strava without a share', () => {
+    prepare.mockResolvedValue(png)
+    const element = mount()
+
+    expect(element.querySelector('.strava-share')).toBeNull()
+  })
+
+  // @verifies REQ-1137
+  it('shows the Strava share status and dispatches the share action with the workout id', () => {
+    prepare.mockResolvedValue(png)
+    const element = mount()
+    element.state = {
+      ...state,
+      completion: {
+        ...state.completion,
+        workoutId: 'w1',
+        stravaShare: { status: 'NOT_SHARED' },
+      },
+    }
+    const actions: unknown[] = []
+    element.addEventListener('pb-ui-action', (event) => {
+      actions.push((event as CustomEvent).detail)
+    })
+
+    expect(
+      element
+        .querySelector('.strava-share')
+        ?.getAttribute('data-strava-share-status'),
+    ).toBe('NOT_SHARED')
+    element
+      .querySelector<HTMLButtonElement>('[data-ui-action="share-on-strava"]')
+      ?.click()
+
+    expect(actions).toEqual([
+      { action: 'share-on-strava', payload: { workoutId: 'w1' } },
+    ])
+  })
+
+  // @verifies REQ-1137
+  it('shows the retry button for a failed share and the link for a shared one', () => {
+    prepare.mockResolvedValue(png)
+    const element = mount()
+    element.state = {
+      ...state,
+      completion: {
+        ...state.completion,
+        workoutId: 'w1',
+        stravaShare: { status: 'FAILED', error_code: 'UNAVAILABLE' },
+      },
+    }
+    expect(
+      element
+        .querySelector('[data-ui-action="share-on-strava"]')
+        ?.textContent?.trim(),
+    ).toBe('Retry')
+
+    element.state = {
+      ...state,
+      completion: {
+        ...state.completion,
+        workoutId: 'w1',
+        stravaShare: { status: 'SHARED', strava_activity_id: 11 },
+      },
+    }
+    expect(element.querySelector('a')?.getAttribute('href')).toBe(
+      'https://www.strava.com/activities/11',
+    )
+  })
 })

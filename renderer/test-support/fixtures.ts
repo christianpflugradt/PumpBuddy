@@ -117,5 +117,6 @@ export const createActiveWorkoutApiFixture = (
   reopenActiveWorkoutExercise: vi.fn(),
   cancelActiveWorkout: vi.fn(),
   completeActiveWorkout: vi.fn(),
+  shareWorkoutOnStrava: vi.fn(),
   ...overrides,
 })

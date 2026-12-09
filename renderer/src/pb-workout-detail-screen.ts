@@ -9,6 +9,7 @@ import { countWorkoutDetailLogicalSets } from './logical-set-count'
 import { sumWorkoutDetailVolumeKg } from './workout-volume'
 import { escapeHtml } from './escape-html'
 import { dispatchUiAction, findClickedAction } from './ui-action-events'
+import { renderStravaShare, shareOnStravaAction } from './strava-share-status'
 
 export const pbWorkoutDetailScreenTag = 'pb-workout-detail-screen'
 
@@ -21,7 +22,10 @@ export type WorkoutDetailScreenState = {
   returnScreen?: 'progress' | undefined
 }
 
-type UiAction = 'navigate-history' | 'open-exercise-variant-detail'
+type UiAction =
+  | 'navigate-history'
+  | 'open-exercise-variant-detail'
+  | typeof shareOnStravaAction
 
 type DetailStat = {
   value: string
@@ -423,6 +427,13 @@ class PbWorkoutDetailScreenElement extends HTMLElement {
       return
     }
 
+    if (action === shareOnStravaAction) {
+      dispatchUiAction(this, action, {
+        workoutId: actionElement.dataset.workoutId ?? '',
+      })
+      return
+    }
+
     dispatchUiAction(this, action)
   }
 
@@ -490,6 +501,7 @@ class PbWorkoutDetailScreenElement extends HTMLElement {
                 .join('')}
             </ul>
           </header>
+          ${renderStravaShare(detail?.id, detail?.strava_share)}
           ${renderExerciseSections(detail, { enableVariantRowNavigation })}
           ${this.#renderStatus()}
         </section>

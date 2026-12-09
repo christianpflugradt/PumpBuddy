@@ -1,0 +1,7 @@
+id: REQ-1132
+name: A completed workout is posted as one Strava activity
+description: A completed workout must be posted as exactly one manual WeightTraining activity carrying the training plan name, the start time in the user's local time, the elapsed time and a description, and a workout without a start time must be refused with an error instead of a guessed start.
+rationale: The user gets one faithful entry on Strava without retyping the workout.
+area: workout
+decisions:
+- DEC-1021

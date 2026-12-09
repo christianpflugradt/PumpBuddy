@@ -1,0 +1,7 @@
+id: REQ-1133
+name: The Strava description lists the workout
+description: The English description must start with the gym name when the connection includes it and the workout has a gym, then carry one line per processed exercise with its sets, giving repetitions and load in the unit each set was recorded in, timed sets in seconds and unilateral sets per side, and it must omit skipped exercises.
+rationale: The activity reads like the workout detail without leaking data the user switched off.
+area: workout
+decisions:
+- DEC-1021

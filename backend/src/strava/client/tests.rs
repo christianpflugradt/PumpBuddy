@@ -59,3 +59,27 @@ fn rejects_an_unusable_token_response() {
 fn builds_the_http_client_with_the_shared_tls_stack() {
     assert!(HttpStravaClient::new().is_ok());
 }
+
+// @verifies REQ-1135
+#[test]
+fn maps_activity_statuses_to_retryable_and_final_errors() {
+    assert_eq!(activity_error_for_status(401), ActivityError::Unauthorized);
+    assert_eq!(activity_error_for_status(429), ActivityError::RateLimited);
+    assert_eq!(activity_error_for_status(400), ActivityError::Rejected);
+    assert_eq!(activity_error_for_status(403), ActivityError::Rejected);
+    assert_eq!(activity_error_for_status(500), ActivityError::Unavailable);
+    assert_eq!(activity_error_for_status(503), ActivityError::Unavailable);
+}
+
+// @verifies REQ-1132
+#[test]
+fn reads_only_the_id_of_a_created_activity() {
+    assert_eq!(
+        parse_activity_response(r#"{"id":9876543210,"name":"Push","athlete":{"id":1}}"#),
+        Ok(9_876_543_210)
+    );
+    assert_eq!(
+        parse_activity_response("{}"),
+        Err(ActivityError::Unavailable)
+    );
+}

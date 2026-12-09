@@ -95,6 +95,12 @@ openssl rand -base64 32
 3. Each user registers their own Strava application at <https://www.strava.com/settings/api> and enters the host shown in the PumpBuddy settings as its Authorization Callback Domain.
 4. In the PumpBuddy settings the user enters the client ID and client secret of that application and selects Connect Strava. Strava asks for the `activity:write` scope and returns to the settings.
 
+### Sharing workouts
+
+A connected user can post each completed workout to Strava as one manual `WeightTraining` activity with the plan name, the start and duration, and a description of the exercises and sets. No GPS, heart-rate or other data is sent, and Strava's own default decides who sees the activity. The user shares from the Share on Strava button on the completion screen and the workout detail, or turns on `auto_share` in the settings so that every completed workout is shared in the background without delaying the completion. `auto_share` is off by default, and the gym name is part of the description only while `include_gym_name` is on.
+
+A workout is shared at most once. A failed share can be retried from the same button; the backend stores why it failed. The start time uses the UTC offset of the browser at completion or at the manual share, so it can be off by an hour across a daylight-saving change.
+
 Whoever loses or replaces the key can no longer decrypt stored values; those users appear as not connected and reconnect. The key is not rotated.
 
 ## Safe Production Updates

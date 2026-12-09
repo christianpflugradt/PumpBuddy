@@ -3,6 +3,7 @@ import {
   requireFixtureValue,
 } from '../test-support/fixtures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { currentUtcOffsetMinutes } from './strava-share-controller'
 import { createApp } from './workout-controller'
 import type { AppState } from './workout-types'
 import { registerPbAppRoot } from './pb-app-root'
@@ -644,6 +645,30 @@ describe('workout-controller (createApp)', () => {
 
     expect(app.state?.viewState.screen).toBe('settings')
     window.history.replaceState(null, '', '/')
+  })
+
+  // @verifies REQ-1137
+  it('shares a workout on Strava through the share action', async () => {
+    const app = document.createElement('pb-app-root') as HTMLElement & {
+      state?: AppState
+    }
+    const activeWorkoutApi = createActiveWorkoutApiFixture()
+    vi.mocked(activeWorkoutApi.shareWorkoutOnStrava).mockResolvedValueOnce({
+      status: 'SHARED',
+      strava_activity_id: 1,
+    })
+    createApp(app, vi.fn(), activeWorkoutApi, () => 'now')
+    await flush()
+
+    dispatchActionWithDetail(app, {
+      action: 'share-on-strava',
+      payload: { workoutId: 'w1' },
+    })
+    await flush()
+
+    expect(activeWorkoutApi.shareWorkoutOnStrava).toHaveBeenCalledWith('w1', {
+      utc_offset_minutes: currentUtcOffsetMinutes(),
+    })
   })
 
   it('preselects favorite gym on start screen when favorite is available', async () => {

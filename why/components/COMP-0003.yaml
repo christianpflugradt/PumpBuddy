@@ -5,6 +5,7 @@ scope:
 - Own the connection pool, shared helpers, transactions and error mapping.
 - Store and query users and sessions, active and completed workouts, progression and suggestions, and the catalog.
 - Store the Strava connection of a user as opaque ciphertext and its single-use authorization state.
+- Store the Strava share of a workout with an atomic claim, and read the workout data a share is built from.
 - Own persistence logging.
 - Own the embedded forward-only migrations in backend/migrations and the migrator that applies them.
 out_of_scope:
@@ -31,6 +32,7 @@ files:
 - backend/src/persistence/mod.rs
 - backend/src/persistence/suggestions.rs
 - backend/src/persistence/strava.rs
+- backend/src/persistence/strava_shares.rs
 - backend/src/persistence/training_plans.rs
 - backend/src/persistence/workouts.rs
 depends_on:
@@ -95,3 +97,4 @@ requirements:
 - REQ-1122
 - REQ-1124
 - REQ-1127
+- REQ-1135

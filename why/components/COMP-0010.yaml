@@ -3,7 +3,7 @@ name: Workout model and API client
 purpose: Own the typed contract with the backend and the shared workout model and derivations.
 scope:
 - Call the backend through the generated OpenAPI contract and validate responses.
-- Own shared workout types and pure display derivations such as load, volume and set counts.
+- Own shared workout types and pure display derivations such as load, volume, set counts and the Strava share status.
 - Own persisted UI preferences.
 out_of_scope:
 - description: Screen rendering.
@@ -18,6 +18,7 @@ files:
 - renderer/src/recent-window.ts
 - renderer/src/side-menu-preferences.ts
 - renderer/src/strava-api.ts
+- renderer/src/strava-share-status.ts
 - renderer/src/workout-api.ts
 - renderer/src/workout-contract.ts
 - renderer/src/workout-load-display.ts
@@ -102,3 +103,4 @@ requirements:
 - REQ-1110
 - REQ-1111
 - REQ-1128
+- REQ-1136

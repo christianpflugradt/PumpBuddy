@@ -576,4 +576,62 @@ describe('pb-workout-detail-screen', () => {
       'Unable to load workout detail right now.',
     )
   })
+
+  // @verifies REQ-1137
+  it('shows nothing about Strava without a share', () => {
+    const el = document.createElement(
+      pbWorkoutDetailScreenTag,
+    ) as HTMLElement & { state: WorkoutDetailScreenState }
+    el.state = createState()
+
+    expect(el.querySelector('.strava-share')).toBeNull()
+  })
+
+  // @verifies REQ-1137
+  it('shows the Strava share status and dispatches the share action', () => {
+    const el = document.createElement(
+      pbWorkoutDetailScreenTag,
+    ) as HTMLElement & { state: WorkoutDetailScreenState }
+    const base = createState()
+    el.state = {
+      ...base,
+      detail: {
+        ...requireFixtureValue(base.detail),
+        strava_share: { status: 'NOT_SHARED' },
+      },
+    }
+    document.body.append(el)
+    const actions: unknown[] = []
+    el.addEventListener('pb-ui-action', (event) => {
+      actions.push((event as CustomEvent).detail)
+    })
+
+    el.querySelector<HTMLButtonElement>(
+      '[data-ui-action="share-on-strava"]',
+    )?.click()
+
+    expect(actions).toEqual([
+      { action: 'share-on-strava', payload: { workoutId: 'workout-1' } },
+    ])
+  })
+
+  // @verifies REQ-1137
+  it('tells the user to reconnect Strava without a retry button', () => {
+    const el = document.createElement(
+      pbWorkoutDetailScreenTag,
+    ) as HTMLElement & { state: WorkoutDetailScreenState }
+    const base = createState()
+    el.state = {
+      ...base,
+      detail: {
+        ...requireFixtureValue(base.detail),
+        strava_share: { status: 'FAILED', error_code: 'RECONNECT_REQUIRED' },
+      },
+    }
+
+    expect(el.querySelector('.strava-share-status')?.textContent).toContain(
+      'Reconnect Strava in the settings',
+    )
+    expect(el.querySelector('[data-ui-action="share-on-strava"]')).toBeNull()
+  })
 })

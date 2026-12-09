@@ -1,0 +1,7 @@
+id: REQ-1134
+name: Auto-share never delays or fails the completion
+description: With auto_share on, the backend must start the share only after the completion is persisted and answer the completion without waiting for Strava, and with auto_share off the user must be able to share a completed workout on demand.
+rationale: A third-party outage must never cost or block a workout.
+area: workout
+decisions:
+- DEC-1021

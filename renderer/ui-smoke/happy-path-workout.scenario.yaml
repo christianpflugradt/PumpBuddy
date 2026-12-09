@@ -90,3 +90,12 @@ scenario:
       expect:
         - "Plan Completed screen is visible"
         - "Workout metrics show 3 exercises completed"
+
+    - name: "Share on Strava"
+      user_action:
+        type: click
+        field: "Share on Strava"
+      expect:
+        - "The completion answer carried the renderer's UTC offset"
+        - "The share command carried the same UTC offset"
+        - "The status shows Shared on Strava with a link to the activity"

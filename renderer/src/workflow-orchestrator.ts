@@ -5,6 +5,7 @@ import {
 } from './workout-api'
 import type { FetchJson, ActiveWorkoutApi } from './workout-api'
 import type { ActiveWorkoutResponse } from './workout-contract'
+import { currentUtcOffsetMinutes } from './strava-share-controller'
 import type { AppState, WorkoutMode, WorkoutPlan } from './workout-types'
 import {
   canReopenPreviousExercise,
@@ -46,6 +47,7 @@ export const createWorkflowOrchestrator = (dependencies: {
   ) => void
   closeConfirmDialog: () => void
   pulseUiFeedback: (key: keyof AppState['uiFeedback']) => void
+  watchPendingShare?: (workoutId: string) => void
 }): {
   bootstrapStartScreen: () => Promise<void>
   startWorkout: () => Promise<void>
@@ -69,6 +71,7 @@ export const createWorkflowOrchestrator = (dependencies: {
     now,
     closeConfirmDialog,
     pulseUiFeedback,
+    watchPendingShare,
   } = dependencies
   const workoutModeFromApiGymId = (gymId: string | null): WorkoutMode =>
     gymId === null ? 'free-mode' : 'configured-gym'
@@ -422,6 +425,7 @@ export const createWorkflowOrchestrator = (dependencies: {
         workoutId,
         {
           completed_at: completedAt,
+          utc_offset_minutes: currentUtcOffsetMinutes(),
         },
       )
 
@@ -437,6 +441,8 @@ export const createWorkflowOrchestrator = (dependencies: {
           workoutProgress: completionSummary?.workout_progress ?? null,
           workoutProgressStatus:
             completionSummary?.workout_progress_status ?? 'NOT_ENOUGH_DATA',
+          workoutId,
+          stravaShare: completionSummary?.strava_share ?? null,
         },
         activeWorkout: {
           id: null,
@@ -449,6 +455,9 @@ export const createWorkflowOrchestrator = (dependencies: {
           errorMessage: null,
         },
       })
+      if (completionSummary?.strava_share?.status === 'PENDING') {
+        watchPendingShare?.(workoutId)
+      }
     } catch {
       const current = getState()
       setState({

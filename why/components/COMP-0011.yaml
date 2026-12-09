@@ -4,6 +4,7 @@ purpose: Isolate everything that talks to Strava or protects the stored Strava c
 scope:
 - Perform the Strava OAuth calls (code exchange, token refresh, deauthorization) over HTTPS and build the authorize URL.
 - Encrypt and decrypt the stored Strava values with AES-256-GCM, bound to the user and the column.
+- Create the manual activity of a shared workout and build its English description.
 - Provide the runtime that application services reach through a trait, so tests substitute a fake client.
 out_of_scope:
 - description: Orchestration of settings, connection state and the token provider.
@@ -19,6 +20,7 @@ must_not:
 files:
 - backend/src/strava/client.rs
 - backend/src/strava/crypto.rs
+- backend/src/strava/description.rs
 - backend/src/strava/mod.rs
 depends_on: []
 requirements:
@@ -27,3 +29,5 @@ requirements:
 - REQ-1126
 - REQ-1127
 - REQ-1131
+- REQ-1132
+- REQ-1133

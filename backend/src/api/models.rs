@@ -532,6 +532,20 @@ impl UpdateActiveWorkoutRequest {
     }
 }
 
+const MIN_UTC_OFFSET_MINUTES: i32 = -720;
+const MAX_UTC_OFFSET_MINUTES: i32 = 840;
+
+/// The renderer's UTC offset in minutes; absent means UTC.
+pub fn validate_utc_offset(utc_offset_minutes: Option<i32>) -> Result<i32, ApiError> {
+    let offset = utc_offset_minutes.unwrap_or_default();
+    if !(MIN_UTC_OFFSET_MINUTES..=MAX_UTC_OFFSET_MINUTES).contains(&offset) {
+        return Err(ApiError::Validation(format!(
+            "utc_offset_minutes must be between {MIN_UTC_OFFSET_MINUTES} and {MAX_UTC_OFFSET_MINUTES}"
+        )));
+    }
+    Ok(offset)
+}
+
 impl CompleteActiveWorkoutRequest {
     pub fn validate_and_into_command(&self) -> Result<ActiveWorkoutCompletionCommand, ApiError> {
         if self.completed_at.trim().is_empty() {
@@ -854,6 +868,7 @@ pub fn workout_summary_response(summary: DomainWorkoutSummary) -> WorkoutSummary
         average_duration_minutes: Some(summary.average_duration_minutes),
         workout_progress,
         workout_progress_status,
+        strava_share: None,
     }
 }
 
@@ -892,6 +907,7 @@ pub fn workout_detail_response(
             .into_iter()
             .map(workout_detail_exercise_response)
             .collect::<Result<Vec<_>, _>>()?,
+        strava_share: None,
     })
 }
 

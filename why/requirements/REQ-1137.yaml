@@ -1,0 +1,7 @@
+id: REQ-1137
+name: Share status and button on the workout screens
+description: When a Strava connection exists, the completion screen and the workout detail must show the share status as not shared, sharing, shared with a link to the activity or failed with a retry, must offer a Share on Strava button while the workout is not shared, and must send the renderer's UTC offset with the completion and the share commands; without a connection they must show nothing.
+rationale: The user sees what left their installation and can act on a failure.
+area: interface
+decisions:
+- DEC-1021

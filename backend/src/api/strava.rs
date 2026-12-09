@@ -1,6 +1,6 @@
 use axum::{
     Extension, Json,
-    extract::{Query, State},
+    extract::{Path, Query, State},
     http::{
         HeaderMap, StatusCode,
         header::{HOST, LOCATION, ORIGIN},
@@ -15,13 +15,18 @@ use crate::{
         StravaCallbackFailure, StravaError, StravaSettings, StravaSettingsUpdate,
         complete_authorization, disconnect, load_settings, start_authorization, update_settings,
     },
+    application::strava_share::{
+        ShareFailure, ShareState, ShareView, StravaShareError, share_view, share_workout,
+    },
+    persistence::DomainRepository,
     strava::StravaRuntime,
 };
 
+use super::models::validate_utc_offset;
 use super::{ApiError, AppState, error::map_persistence_error, session::AuthenticatedSession};
 use crate::models::{
-    StravaAuthorizationResponse, StravaSettingsResponse, StravaSettingsUpdateRequest,
-    StravaSharingOptions,
+    ShareWorkoutOnStravaRequest, StravaAuthorizationResponse, StravaSettingsResponse,
+    StravaSettingsUpdateRequest, StravaShare, StravaSharingOptions, strava_share,
 };
 
 const NOT_ENABLED_MESSAGE: &str = "The Strava integration is not enabled";
@@ -120,6 +125,86 @@ pub(crate) async fn strava_callback(
     (StatusCode::SEE_OTHER, [(LOCATION, target)]).into_response()
 }
 
+pub(crate) async fn share_workout_on_strava(
+    State(state): State<AppState>,
+    Extension(strava): Extension<StravaRuntime>,
+    Extension(session): Extension<AuthenticatedSession>,
+    Path(workout_id): Path<String>,
+    Json(payload): Json<ShareWorkoutOnStravaRequest>,
+) -> Result<Response, ApiError> {
+    let utc_offset_minutes = validate_utc_offset(Some(payload.utc_offset_minutes))?;
+    let outcome = share_workout(
+        &state.repository,
+        &strava,
+        &session.user_id,
+        &workout_id,
+        utc_offset_minutes,
+        now_unix(),
+    )
+    .await;
+    match outcome {
+        Ok(view) => Ok(Json(strava_share_response(view)).into_response()),
+        Err(StravaShareError::AlreadyShared(view)) => {
+            Ok((StatusCode::CONFLICT, Json(strava_share_response(view))).into_response())
+        }
+        Err(error) => Err(map_share_error(error)),
+    }
+}
+
+/// The share to show on a workout answer; `None` while the user has no connection.
+pub(crate) async fn share_response(
+    repository: &DomainRepository,
+    strava: &StravaRuntime,
+    user_id: &str,
+    workout_id: &str,
+) -> Result<Option<Box<StravaShare>>, ApiError> {
+    let view = share_view(repository, strava, user_id, workout_id, now_unix())
+        .await
+        .map_err(map_share_error)?;
+    Ok(view.map(|view| Box::new(strava_share_response(view))))
+}
+
+pub(crate) fn pending_share_response() -> StravaShare {
+    strava_share_response(crate::application::strava_share::pending_view())
+}
+
+fn strava_share_response(view: ShareView) -> StravaShare {
+    StravaShare {
+        status: match view.state {
+            ShareState::NotShared => strava_share::Status::NotShared,
+            ShareState::Pending => strava_share::Status::Pending,
+            ShareState::Shared => strava_share::Status::Shared,
+            ShareState::Failed => strava_share::Status::Failed,
+        },
+        strava_activity_id: view.strava_activity_id,
+        error_code: view.failure.map(|failure| match failure {
+            ShareFailure::ReconnectRequired => strava_share::ErrorCode::ReconnectRequired,
+            ShareFailure::RateLimited => strava_share::ErrorCode::RateLimited,
+            ShareFailure::Unavailable => strava_share::ErrorCode::Unavailable,
+            ShareFailure::Rejected => strava_share::ErrorCode::Rejected,
+            ShareFailure::Stalled => strava_share::ErrorCode::Stalled,
+        }),
+    }
+}
+
+fn map_share_error(error: StravaShareError) -> ApiError {
+    match error {
+        StravaShareError::Disabled => ApiError::ServiceDisabled(NOT_ENABLED_MESSAGE.to_owned()),
+        StravaShareError::NotConnected => {
+            ApiError::Validation("Strava is not connected".to_owned())
+        }
+        StravaShareError::NotFound => ApiError::NotFound("Workout not found".to_owned()),
+        StravaShareError::NotCompleted => {
+            ApiError::Validation("Only a completed workout can be shared".to_owned())
+        }
+        StravaShareError::MissingStartTime => {
+            ApiError::Validation("The workout has no start time and cannot be shared".to_owned())
+        }
+        StravaShareError::AlreadyShared(_) | StravaShareError::Internal => ApiError::Internal,
+        StravaShareError::Persistence(error) => map_persistence_error(error),
+    }
+}
+
 fn settings_response(settings: StravaSettings, callback_domain: String) -> StravaSettingsResponse {
     StravaSettingsResponse {
         client_id: settings.client_id,
@@ -143,7 +228,7 @@ fn map_strava_error(error: StravaError) -> ApiError {
     }
 }
 
-fn now_unix() -> i64 {
+pub(crate) fn now_unix() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .ok()

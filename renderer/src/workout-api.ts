@@ -30,7 +30,9 @@ import type {
   LoadProfileSummary,
   ReopenActiveWorkoutExerciseRequest,
   SelectActiveWorkoutExerciseOptionRequest,
+  ShareWorkoutOnStravaRequest,
   SkipActiveWorkoutExerciseRequest,
+  StravaShare,
   TrainingPlanDetailResponse,
   TrainingPlanDefinitionRequest,
   TrainingPlanSaveResponse,
@@ -63,6 +65,7 @@ import {
   parseLoadProfileDetailResponse,
   parseLoadProfileSummary,
   parseLoadProfileSummaries,
+  parseStravaShare,
   parseTrainingPlanDetailResponse,
   parseTrainingPlanSaveResponse,
   parseTrainingPlanSaveImpactResponse,
@@ -91,6 +94,7 @@ import {
   serializeConfiguratorExerciseVariantUpdateRequest,
   serializeReopenActiveWorkoutExerciseRequest,
   serializeSelectActiveWorkoutExerciseOptionRequest,
+  serializeShareWorkoutOnStravaRequest,
   serializeSkipActiveWorkoutExerciseRequest,
   serializeUpdateActiveWorkoutRequest,
   serializeTrainingPlanDefinitionRequest,
@@ -135,6 +139,10 @@ export type ActiveWorkoutApi = {
     workoutId: string,
     payload: CompleteActiveWorkoutRequest,
   ) => Promise<WorkoutSummary>
+  shareWorkoutOnStrava: (
+    workoutId: string,
+    payload: ShareWorkoutOnStravaRequest,
+  ) => Promise<StravaShare>
 }
 
 export class RequestError extends Error {
@@ -436,6 +444,16 @@ export const loadWorkoutExercisesPerformance = async (
     await fetchJson<unknown>('/api/workouts/exercises-performance'),
   )
 
+export const loadWorkoutSummary = async (
+  fetchJson: FetchJson,
+  workoutId: string,
+): Promise<WorkoutSummary> =>
+  parseWorkoutSummary(
+    await fetchJson<unknown>(
+      `/api/workouts/${encodeURIComponent(workoutId)}/summary`,
+    ),
+  )
+
 export const loadWorkoutDetail = async (
   fetchJson: FetchJson,
   workoutId: string,
@@ -594,6 +612,28 @@ export const createActiveWorkoutApi = (
           serializeCompleteActiveWorkoutRequest(payload),
         ),
       ),
+    shareWorkoutOnStrava: async (workoutId, payload) => {
+      const response = await fetchImpl(
+        `/api/workouts/${encodeURIComponent(workoutId)}/strava-share`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(serializeShareWorkoutOnStravaRequest(payload)),
+          credentials: 'same-origin',
+        },
+      )
+      // 409 answers with the existing share instead of an error.
+      if (response.ok || response.status === 409) {
+        return parseStravaShare(await response.json())
+      }
+      if (response.status === 401) {
+        dispatchUnauthorized()
+      }
+      throw new RequestError(
+        response.status,
+        await parseErrorResponse(response),
+      )
+    },
   }
 }
 

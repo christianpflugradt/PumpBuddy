@@ -324,6 +324,24 @@ export type StravaSettingsUpdate = {
 export type WorkoutProgressStatus = 'AVAILABLE' | 'NOT_ENOUGH_DATA'
 export type WorkoutProgressTone = 'GREEN' | 'YELLOW' | 'RED' | 'GRAY'
 
+type StravaShareStatus = 'NOT_SHARED' | 'PENDING' | 'SHARED' | 'FAILED'
+type StravaShareErrorCode =
+  | 'RECONNECT_REQUIRED'
+  | 'RATE_LIMITED'
+  | 'UNAVAILABLE'
+  | 'REJECTED'
+  | 'STALLED'
+
+export type StravaShare = {
+  status: StravaShareStatus
+  strava_activity_id?: number
+  error_code?: StravaShareErrorCode
+}
+
+export type ShareWorkoutOnStravaRequest = {
+  utc_offset_minutes: number
+}
+
 export type WorkoutSummary = {
   id: string
   training_plan_id: string
@@ -337,6 +355,7 @@ export type WorkoutSummary = {
   average_duration_minutes?: number | null
   workout_progress?: number | null
   workout_progress_status: WorkoutProgressStatus
+  strava_share?: StravaShare
 }
 
 export type WorkoutHistorySummary = {
@@ -480,6 +499,7 @@ export type WorkoutDetailResponse = {
     workout_progress_status: WorkoutProgressStatus
   }
   exercises: WorkoutDetailExercise[]
+  strava_share?: StravaShare
 }
 
 type ActiveWorkoutSet = {
@@ -596,6 +616,7 @@ export type ReopenActiveWorkoutExerciseRequest = {
 
 export type CompleteActiveWorkoutRequest = {
   completed_at: string
+  utc_offset_minutes?: number
 }
 
 export type TrainingPlanExerciseVariantsResponse = {

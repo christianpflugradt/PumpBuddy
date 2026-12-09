@@ -3,12 +3,14 @@ import {
   requireFixtureValue,
 } from '../test-support/fixtures'
 import { describe, it, expect, vi } from 'vitest'
+import { currentUtcOffsetMinutes } from './strava-share-controller'
 import { createWorkflowOrchestrator } from './workflow-orchestrator'
 import { canReopenPreviousExercise } from './workout-state'
 import * as workoutApi from './workout-api'
+import type { WorkoutPlan } from './workout-types'
 
 describe('workflow-orchestrator', () => {
-  const setup = () => {
+  const setup = (extra: { watchPendingShare?: (id: string) => void } = {}) => {
     let state = createAppStateFixture()
     const fetchJson = vi.fn()
     const activeWorkoutApi = {
@@ -21,6 +23,7 @@ describe('workflow-orchestrator', () => {
       reopenActiveWorkoutExercise: vi.fn(),
       cancelActiveWorkout: vi.fn(),
       completeActiveWorkout: vi.fn(),
+      shareWorkoutOnStrava: vi.fn(),
     }
 
     const orchestrator = createWorkflowOrchestrator({
@@ -35,6 +38,7 @@ describe('workflow-orchestrator', () => {
       openConfirmDialog: vi.fn(),
       closeConfirmDialog: vi.fn(),
       pulseUiFeedback: vi.fn(),
+      ...extra,
     })
 
     return { orchestrator, getState: () => state, fetchJson, activeWorkoutApi }
@@ -179,6 +183,48 @@ describe('workflow-orchestrator', () => {
     expect(getState().completion.averageDurationMinutes).toBe(14)
     expect(getState().completion.workoutProgress).toBe(1.1)
     expect(getState().completion.workoutProgressStatus).toBe('AVAILABLE')
+  })
+
+  // @verifies REQ-1137
+  it('completes with the UTC offset and carries the Strava share into the completion', async () => {
+    const watchPendingShare = vi.fn()
+    const { orchestrator, getState, activeWorkoutApi } = setup({
+      watchPendingShare,
+    })
+    const state = getState()
+    state.viewState = { screen: 'exercise', exerciseIndex: 0 }
+    state.activeWorkout.id = 'workout-1'
+    state.workoutPlan = {
+      id: 'plan-1',
+      name: 'Leg Day',
+      exercises: [],
+    } as unknown as WorkoutPlan
+    activeWorkoutApi.completeActiveWorkout.mockResolvedValueOnce({
+      id: 'workout-1',
+      training_plan_id: 'plan-1',
+      training_plan_name: 'Leg Day',
+      gym_id: null,
+      gym_name: null,
+      started_at: '2026-01-01T00:00:00.000Z',
+      completed_at: '2026-01-01T00:10:00.000Z',
+      exercise_count: 1,
+      completed_set_count: 1,
+      workout_progress_status: 'NOT_ENOUGH_DATA',
+      strava_share: { status: 'PENDING' },
+    })
+
+    await orchestrator.completeWorkout(requireFixtureValue(state.workoutPlan))
+
+    expect(activeWorkoutApi.completeActiveWorkout).toHaveBeenCalledWith(
+      'workout-1',
+      {
+        completed_at: 'now',
+        utc_offset_minutes: currentUtcOffsetMinutes(),
+      },
+    )
+    expect(getState().completion.workoutId).toBe('workout-1')
+    expect(getState().completion.stravaShare).toEqual({ status: 'PENDING' })
+    expect(watchPendingShare).toHaveBeenCalledWith('workout-1')
   })
 
   // @verifies REQ-0706, REQ-0716

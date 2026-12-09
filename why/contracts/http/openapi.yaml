@@ -1385,6 +1385,62 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '500':
           $ref: '#/components/responses/InternalServerError'
+  /api/workouts/{workoutId}/strava-share:
+    post:
+      summary: Share a completed workout on the connected Strava account
+      description: |
+        Posts the completed workout as one manual WeightTraining activity. The
+        renderer sends its current UTC offset in minutes because the backend stores
+        instants and has no time zone database. A workout is shared at most once:
+        a share that already succeeded or is still in progress answers 409 with the
+        existing share, a failed or stalled share is retried. A Strava failure is
+        not an HTTP error; it is answered as a share with status FAILED and an
+        error_code.
+      operationId: shareWorkoutOnStrava
+      parameters:
+        - name: workoutId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShareWorkoutOnStravaRequest'
+      responses:
+        '200':
+          description: The share attempt finished; status is SHARED or FAILED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StravaShare'
+        '400':
+          description: The workout is not completed, has no start time, or Strava is not connected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Workout not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The workout is already shared or being shared; the body is the existing share
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StravaShare'
+        '503':
+          $ref: '#/components/responses/StravaNotEnabled'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /api/active-workout:
     get:
       summary: Retrieve the resumable active workout
@@ -2083,6 +2139,44 @@ components:
       properties:
         authorize_url:
           type: string
+    ShareWorkoutOnStravaRequest:
+      type: object
+      required:
+        - utc_offset_minutes
+      properties:
+        utc_offset_minutes:
+          type: integer
+          format: int32
+          minimum: -720
+          maximum: 840
+          description: The renderer's current UTC offset in minutes (local time minus UTC).
+    StravaShare:
+      type: object
+      description: |
+        Strava share state of one completed workout. It is present on workout answers only
+        while a Strava connection exists; users without a connection see nothing.
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum: [NOT_SHARED, PENDING, SHARED, FAILED]
+          description: |
+            NOT_SHARED means no attempt exists. PENDING means an attempt is running.
+            SHARED means the activity exists on Strava. FAILED means the last attempt failed
+            or stalled and may be retried.
+        strava_activity_id:
+          type: integer
+          format: int64
+          description: Strava activity ID; present when status is SHARED.
+        error_code:
+          type: string
+          enum: [RECONNECT_REQUIRED, RATE_LIMITED, UNAVAILABLE, REJECTED, STALLED]
+          description: |
+            Present when status is FAILED. RECONNECT_REQUIRED means the Strava authorization is
+            gone and the account must be connected again in the settings. RATE_LIMITED and
+            UNAVAILABLE mean retry later. REJECTED means Strava refused the activity. STALLED
+            means an attempt never finished.
     LoadProfileSummary:
       type: object
       description: |
@@ -3035,6 +3129,14 @@ components:
         completed_at:
           type: string
           format: date-time
+        utc_offset_minutes:
+          type: integer
+          format: int32
+          minimum: -720
+          maximum: 840
+          description: |
+            The renderer's current UTC offset in minutes (local time minus UTC). The backend
+            applies it to the start time of a Strava share started by auto-share. Absent means UTC.
     ActiveWorkoutProgressPayload:
       type: object
       deprecated: true
@@ -4174,6 +4276,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/WorkoutDetailExercise'
+        strava_share:
+          $ref: '#/components/schemas/StravaShare'
     WorkoutDetailHero:
       type: object
       required:
@@ -4437,3 +4541,5 @@ components:
             AVAILABLE means workout_progress contains a numeric value.
             NOT_ENOUGH_DATA means progress is intentionally unavailable for this completion.
             Uses the same centralized backend not-enough-data gating semantics as Progress and Exercises payloads.
+        strava_share:
+          $ref: '#/components/schemas/StravaShare'

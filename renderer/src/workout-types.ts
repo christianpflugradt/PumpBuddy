@@ -17,6 +17,7 @@ import type {
   WorkoutExercisesPerformanceGroup,
   WorkoutHistorySummary,
   WorkoutProgressEntry,
+  StravaShare,
   WorkoutProgressStatus,
 } from './workout-contract'
 import type { SideMenuMiddleClickCounts } from './side-menu-preferences'
@@ -359,6 +360,8 @@ export type AppState = {
     averageDurationMinutes?: number | null
     workoutProgress?: number | null
     workoutProgressStatus?: WorkoutProgressStatus
+    workoutId?: string | null
+    stravaShare?: StravaShare | null
   }
   confirmDialog: {
     message: string | null

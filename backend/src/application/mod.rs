@@ -5,5 +5,6 @@ pub mod gyms;
 pub mod load_profiles;
 mod logging;
 pub mod strava;
+pub mod strava_share;
 pub mod training_plans;
 pub mod workouts;

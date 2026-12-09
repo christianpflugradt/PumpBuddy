@@ -428,3 +428,4 @@ fn active_workout_fixture() -> NewWorkout {
         }],
     }
 }
+include!("persistence_integration/strava_shares.rs");
