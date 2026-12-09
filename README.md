@@ -7,7 +7,6 @@
 [![renderer tests](https://christianpflugradt.github.io/badges-and-stuff/pumpbuddy/renderer-tests.svg)](https://christianpflugradt.github.io/badges-and-stuff/) [![renderer coverage](https://christianpflugradt.github.io/badges-and-stuff/pumpbuddy/renderer-coverage.svg)](https://christianpflugradt.github.io/badges-and-stuff/) [![renderer LOC](https://christianpflugradt.github.io/badges-and-stuff/pumpbuddy/renderer-loc.svg)](https://christianpflugradt.github.io/badges-and-stuff/)
 
 PumpBuddy is a personal training companion for structured gym workouts.
-It focuses on clear plans, low-friction execution, and durable training history.
 
 ## Product Idea
 
