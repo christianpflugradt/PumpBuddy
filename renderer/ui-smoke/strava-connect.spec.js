@@ -69,9 +69,11 @@ test('UI smoke Strava > store credentials, connect through the callback and disc
       connected: true,
       athlete_name: 'Ada Lovelace',
     }
+    // WebKit cannot fulfill a route with a redirect status, so redirect from the page.
     return route.fulfill({
-      status: 303,
-      headers: { location: `${baseURL}/?strava=connected` },
+      status: 200,
+      contentType: 'text/html',
+      body: `<meta http-equiv="refresh" content="0;url=${baseURL}/?strava=connected">`,
     })
   })
 
