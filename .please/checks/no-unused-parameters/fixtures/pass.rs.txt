@@ -1,0 +1,17 @@
+trait Store {
+    fn load(&self, _key: &str) -> Option<String> {
+        None
+    }
+}
+
+struct Memory;
+
+impl Store for Memory {
+    fn load(&self, _key: &str) -> Option<String> {
+        None
+    }
+}
+
+fn used(key: &str) -> usize {
+    key.len()
+}

@@ -1,8 +1,8 @@
 use super::{DomainRepository, PersistenceError, logging};
 use super::{WorkoutDetailReadModel, WorkoutProgressReadModel, WorkoutSummaryReadModel};
 use crate::domain::{
-    NewWorkout, NewWorkoutExercise, REPETITION_KIND_REPS, Workout, WorkoutDetailExercise,
-    WorkoutDetailHero, WorkoutDetailSetLine, WorkoutExercise, WorkoutHistorySummary, WorkoutSet,
+    NewWorkout, NewWorkoutExercise, Workout, WorkoutDetailExercise, WorkoutDetailHero,
+    WorkoutDetailSetLine, WorkoutExercise, WorkoutHistorySummary, WorkoutSet,
     normalize_repetition_kind,
 };
 use crate::workout_metrics;
@@ -751,9 +751,6 @@ pub(super) async fn insert_workout_progress(
     new_workout: &NewWorkout,
     user_id: &str,
 ) -> Result<(), PersistenceError> {
-    let repetition_kind_by_variant_id =
-        selected_variant_repetition_kinds(tx, &new_workout.exercises).await?;
-
     let write_completion_scores = new_workout.completed_at.is_some();
 
     for exercise in &new_workout.exercises {
@@ -765,11 +762,7 @@ pub(super) async fn insert_workout_progress(
         // 22P02 errors if unexpected characters slip in. Parse here and
         // bind Option<uuid::Uuid> so the client driver sends a proper UUID
         // binary parameter when available.
-        let values = ExerciseWriteValues::resolve(
-            exercise,
-            &repetition_kind_by_variant_id,
-            write_completion_scores,
-        );
+        let values = ExerciseWriteValues::resolve(exercise, write_completion_scores);
         let should_complete_on_transition = new_workout.completed_at.is_none()
             && new_workout
                 .current_exercise_position
@@ -960,39 +953,6 @@ pub(super) async fn fetch_workout(
     Ok(Some(workout))
 }
 
-pub(super) async fn selected_variant_repetition_kinds(
-    connection: &mut sqlx::PgConnection,
-    exercises: &[NewWorkoutExercise],
-) -> Result<HashMap<Uuid, String>, PersistenceError> {
-    let selected_variant_ids: Vec<Uuid> = exercises
-        .iter()
-        .filter_map(|exercise| {
-            exercise
-                .selected_variant_id
-                .as_deref()
-                .and_then(|id| id.parse().ok())
-        })
-        .collect();
-
-    if selected_variant_ids.is_empty() {
-        return Ok(HashMap::new());
-    }
-
-    let rows = sqlx::query(
-        "SELECT id, repetition_kind
-         FROM exercise_variants
-         WHERE id = ANY($1::uuid[])",
-    )
-    .bind(&selected_variant_ids)
-    .fetch_all(connection)
-    .await?;
-
-    Ok(rows
-        .into_iter()
-        .map(|row| (row.get("id"), row.get("repetition_kind")))
-        .collect())
-}
-
 pub(super) struct ExerciseWriteValues {
     pub(super) selected_variant: Option<Uuid>,
     pub(super) selected_station: Option<Uuid>,
@@ -1001,11 +961,7 @@ pub(super) struct ExerciseWriteValues {
 }
 
 impl ExerciseWriteValues {
-    pub(super) fn resolve(
-        exercise: &NewWorkoutExercise,
-        repetition_kind_by_variant_id: &HashMap<Uuid, String>,
-        write_completion_scores: bool,
-    ) -> Self {
+    pub(super) fn resolve(exercise: &NewWorkoutExercise, write_completion_scores: bool) -> Self {
         let selected_variant = exercise
             .selected_variant_id
             .as_deref()
@@ -1018,17 +974,11 @@ impl ExerciseWriteValues {
             .selected_training_plan_exercise_variant_id
             .as_deref()
             .and_then(|s| s.parse().ok());
-        let selected_repetition_kind = selected_variant
-            .as_ref()
-            .and_then(|variant_id| repetition_kind_by_variant_id.get(variant_id))
-            .map_or(REPETITION_KIND_REPS, |kind| {
-                normalize_repetition_kind(Some(kind.as_str()))
-            });
         let completion_transition_marks_exercise_completed = exercise.completed_at.is_some()
             || (exercise.skipped_at.is_none() && !exercise.sets.is_empty());
         let performance_score =
             if write_completion_scores && completion_transition_marks_exercise_completed {
-                workout_metrics::compute_performance_score(&exercise.sets, selected_repetition_kind)
+                workout_metrics::compute_performance_score(&exercise.sets)
             } else {
                 None
             };

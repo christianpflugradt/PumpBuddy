@@ -107,10 +107,7 @@ fn sum_total_repetition_value(sets: &[NewWorkoutSet]) -> Option<i32> {
     Some(saturating_i128_to_i32(total))
 }
 
-pub(crate) fn compute_performance_score(
-    sets: &[NewWorkoutSet],
-    _repetition_kind: &str,
-) -> Option<i32> {
+pub(crate) fn compute_performance_score(sets: &[NewWorkoutSet]) -> Option<i32> {
     if sets.is_empty() {
         return None;
     }

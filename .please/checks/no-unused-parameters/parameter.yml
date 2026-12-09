@@ -1,0 +1,19 @@
+id: underscore-prefixed-parameter
+language: rust
+severity: error
+message: Remove the unused parameter instead of silencing it with an underscore prefix.
+rule:
+  kind: parameter
+  has:
+    field: pattern
+    kind: identifier
+    regex: ^_
+  not:
+    inside:
+      any:
+        - kind: trait_item
+        - kind: impl_item
+          has:
+            field: trait
+            regex: .
+      stopBy: end

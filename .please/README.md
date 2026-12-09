@@ -58,6 +58,7 @@ Pre-commit rules must stay fast (a total of about two seconds): slower rules run
 | Rule | Execution points |
 | --- | --- |
 | backend-tests | pre-push, check |
+| no-unused-parameters | pre-push, check |
 | renderer-architecture | pre-push, check |
 | renderer-screen-state | pre-push, check |
 | renderer-unit | pre-push, check |

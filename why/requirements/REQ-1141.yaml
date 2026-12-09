@@ -1,0 +1,8 @@
+id: REQ-1141
+name: No underscore-prefixed parameters in backend code
+description: Backend production code must not declare a function parameter whose name starts with an underscore, except in
+  trait declarations and trait implementations, whose signature the trait dictates.
+rationale: The prefix silences rustc's unused_variables, so an unused parameter and the work behind it stay unnoticed.
+area: engineering
+test_exemption: Verified by the no-unused-parameters rule (.please/checks/no-unused-parameters/check.sh), which fails a push
+  with such a parameter and proves itself on a passing and a failing fixture.

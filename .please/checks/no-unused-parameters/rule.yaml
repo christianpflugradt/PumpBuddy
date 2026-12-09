@@ -1,0 +1,19 @@
+purpose: Keep unused function parameters out of backend production code.
+problem: An underscore prefix silences rustc's unused_variables, so a parameter nobody reads stays and its value is still computed and passed along.
+value: A dead parameter and the work behind it are found at push instead of by a later reader.
+conditions:
+  - statement: No function in backend production code has a parameter whose name starts with an underscore.
+    rationale: Such a parameter is unused by definition, and the prefix hides it from every lint.
+  - statement: Functions in trait declarations and in impl blocks of a trait are exempt.
+    rationale: The trait dictates the signature.
+  - statement: Test code is exempt, namely tests.rs files, test_support, test_runtime.rs and backend/tests.
+    rationale: Test doubles implement signatures they do not use.
+success_criteria:
+  - A fixture with an underscore-prefixed parameter fails.
+  - A fixture without one, and one that only uses trait signatures, passes.
+  - Each violation in the repository fails and names file and line.
+out_of_scope:
+  - description: Parameters that are unused without an underscore prefix, which rustc reports.
+limitations:
+  - Test code is found by file name.
+placement: Local, because the backend sources exist only in this repository.

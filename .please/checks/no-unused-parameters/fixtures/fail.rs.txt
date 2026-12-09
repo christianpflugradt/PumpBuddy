@@ -1,0 +1,3 @@
+fn unused(_key: &str) -> usize {
+    0
+}

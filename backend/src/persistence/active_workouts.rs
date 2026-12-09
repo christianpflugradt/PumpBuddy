@@ -9,7 +9,7 @@ use crate::domain::{
 };
 use sqlx::Row;
 use std::collections::HashMap;
-use workouts::{ExerciseWriteValues, insert_workout_exercise, selected_variant_repetition_kinds};
+use workouts::{ExerciseWriteValues, insert_workout_exercise};
 
 const ACTIVE_WORKOUT_CONFLICT_MESSAGE: &str = "An active workout already exists";
 const ACTIVE_WORKOUT_UNIQUE_INDEX: &str = "workouts_single_active_per_user_unique";
@@ -635,9 +635,6 @@ async fn merge_active_workout_progress(
         ));
     }
 
-    let repetition_kind_by_variant_id =
-        selected_variant_repetition_kinds(&mut tx, &normalized_workout.exercises).await?;
-
     let write_completion_scores = normalized_workout.completed_at.is_some();
 
     for exercise in &normalized_workout.exercises {
@@ -645,11 +642,7 @@ async fn merge_active_workout_progress(
             exercise.training_plan_exercise_id.clone(),
             exercise.position,
         );
-        let values = ExerciseWriteValues::resolve(
-            exercise,
-            &repetition_kind_by_variant_id,
-            write_completion_scores,
-        );
+        let values = ExerciseWriteValues::resolve(exercise, write_completion_scores);
         let should_complete_on_transition = exercise.completed_at.is_none()
             && should_complete_exercise_on_transition(
                 normalized_current_exercise_position,

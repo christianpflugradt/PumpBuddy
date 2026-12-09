@@ -26,7 +26,7 @@ fn set(load_canonical_kg: Option<f64>, repetition_value: Option<i32>) -> NewWork
 fn performance_score_uses_weighted_load_when_available() {
     let sets = [set(Some(12.5), Some(8)), set(Some(15.0), Some(6))];
 
-    assert_eq!(compute_performance_score(&sets, "REPS"), Some(190));
+    assert_eq!(compute_performance_score(&sets), Some(190));
 }
 
 // @verifies REQ-0002
@@ -34,7 +34,7 @@ fn performance_score_uses_weighted_load_when_available() {
 fn performance_score_falls_back_to_total_repetition_value() {
     let sets = [set(None, Some(8)), set(None, Some(6))];
 
-    assert_eq!(compute_performance_score(&sets, "REPS"), Some(14));
+    assert_eq!(compute_performance_score(&sets), Some(14));
 }
 
 // @verifies REQ-0003
@@ -42,7 +42,7 @@ fn performance_score_falls_back_to_total_repetition_value() {
 fn performance_score_returns_none_without_usable_set_data() {
     let sets = [set(Some(10.0), None), set(None, None)];
 
-    assert_eq!(compute_performance_score(&sets, "REPS"), None);
+    assert_eq!(compute_performance_score(&sets), None);
 }
 
 // @verifies REQ-0043, REQ-0044
@@ -213,7 +213,7 @@ fn performance_score_is_absent_when_a_set_lacks_load_or_repetition() {
         set(Some(20.0), None),
     ];
 
-    assert_eq!(compute_performance_score(&sets, "REPS"), None);
+    assert_eq!(compute_performance_score(&sets), None);
 }
 
 // @verifies REQ-0004
@@ -225,7 +225,7 @@ fn performance_score_is_absent_when_one_loaded_exercise_set_has_no_load() {
         set(None, Some(10)),
     ];
 
-    assert_eq!(compute_performance_score(&sets, "REPS"), None);
+    assert_eq!(compute_performance_score(&sets), None);
 }
 
 // @verifies REQ-0004
@@ -233,7 +233,7 @@ fn performance_score_is_absent_when_one_loaded_exercise_set_has_no_load() {
 fn performance_score_is_absent_when_a_repetition_only_set_has_no_repetitions() {
     let sets = [set(None, Some(8)), set(None, None)];
 
-    assert_eq!(compute_performance_score(&sets, "REPS"), None);
+    assert_eq!(compute_performance_score(&sets), None);
 }
 
 // @verifies REQ-0005
@@ -242,8 +242,8 @@ fn performance_score_saturates_at_i32_bounds() {
     let heavy = [set(Some(1_000_000.0), Some(3000))];
     let long = [set(None, Some(i32::MAX)), set(None, Some(i32::MAX))];
 
-    assert_eq!(compute_performance_score(&heavy, "REPS"), Some(i32::MAX));
-    assert_eq!(compute_performance_score(&long, "REPS"), Some(i32::MAX));
+    assert_eq!(compute_performance_score(&heavy), Some(i32::MAX));
+    assert_eq!(compute_performance_score(&long), Some(i32::MAX));
 }
 
 // @verifies REQ-0006, REQ-0048
