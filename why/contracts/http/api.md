@@ -10,3 +10,5 @@ probes and sign-in requires a session. Behavior behind the endpoints is specifie
 by the requirements of the `contract` area.
 
 A change to the backend API surface changes `openapi.yaml` in the same commit.
+
+Clippy pedantic allows at most three bools per struct, which includes the models generated from `openapi.yaml`; group further flags in a nested object when designing a schema.

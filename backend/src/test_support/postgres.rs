@@ -1,3 +1,5 @@
+// Shared through `#[path]` by every integration test crate: each crate must use every
+// helper here, otherwise `dead_code` fails in the crates that do not.
 use super::test_runtime::{TESTCONTAINERS_POSTGRES_IMAGE_NAME, TESTCONTAINERS_POSTGRES_IMAGE_TAG};
 use sqlx::{
     PgPool,

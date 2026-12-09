@@ -69,6 +69,9 @@ Pre-commit rules must stay fast (a total of about two seconds): slower rules run
 | release-candidate-backend | release |
 | release-candidate-renderer | release |
 
+`check.command` in a rule's `rule.toml` is an argv without a shell, so `cd` and `VAR=value` are rejected; use `env -C <dir>` and `env VAR=value`.
+Rust fixtures under `.please/checks` must not use the `.rs` extension, because the format rule rejects files that belong to no Cargo manifest; use `.rs.txt`.
+
 The shared repository-conventions rule `workflow-syntax` checks GitHub Actions workflows.
 
 The backend test rule runs the complete native suite, including Testcontainers
