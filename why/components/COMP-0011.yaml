@@ -1,0 +1,29 @@
+id: COMP-0011
+name: Strava integration
+purpose: Isolate everything that talks to Strava or protects the stored Strava credentials, so the integration can be replaced or removed with one module and one table.
+scope:
+- Perform the Strava OAuth calls (code exchange, token refresh, deauthorization) over HTTPS and build the authorize URL.
+- Encrypt and decrypt the stored Strava values with AES-256-GCM, bound to the user and the column.
+- Provide the runtime that application services reach through a trait, so tests substitute a fake client.
+out_of_scope:
+- description: Orchestration of settings, connection state and the token provider.
+  owner: COMP-0002
+- description: The table and its queries.
+  owner: COMP-0003
+- description: HTTP routes and wire models.
+  owner: COMP-0001
+must_not:
+- Do not reference the API's HTTP layer.
+- Do not log tokens or secrets.
+- Do not be called by persistence.
+files:
+- backend/src/strava/client.rs
+- backend/src/strava/crypto.rs
+- backend/src/strava/mod.rs
+depends_on: []
+requirements:
+- REQ-1123
+- REQ-1125
+- REQ-1126
+- REQ-1127
+- REQ-1131

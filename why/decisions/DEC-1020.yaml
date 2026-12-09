@@ -1,0 +1,5 @@
+id: DEC-1020
+name: The OAuth callback identifies the user by a single-use state
+context: The session cookie is SameSite=Strict (DEC-0602), so it is not sent on the cross-site redirect from Strava, and loosening the cookie would weaken every route to serve one.
+decision: Make the callback a public route that accepts only a random state, stored as a hash with a 10 minute expiry and consumed by its first use, and let it redirect to the settings with an outcome marker.
+rationale: The cookie keeps its strict policy for every other route, and a leaked callback URL cannot be replayed.

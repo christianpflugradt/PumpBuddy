@@ -81,6 +81,22 @@ docker compose --env-file runtime/compose/.env.prod -f runtime/compose/compose.p
 docker compose --env-file runtime/compose/.env.prod -f runtime/compose/compose.prod.yaml run --rm --no-deps --entrypoint /bin/sh init-access-key -lc 'test ! -e /bootstrap-secrets/initial-access-key'
 ```
 
+## Strava (optional)
+
+PumpBuddy can connect to a user's Strava account. The backend talks to Strava, so it needs outbound internet access, and it encrypts the stored Strava credentials with `STRAVA_ENCRYPTION_KEY`.
+
+1. Generate the key once and keep it with the other production secrets:
+
+```bash
+openssl rand -base64 32
+```
+
+2. Set `STRAVA_ENCRYPTION_KEY` in `runtime/compose/.env.prod` and restart the backend. Without the key the backend starts as before, the Strava section of the settings says that the integration is not enabled and every Strava endpoint answers `503`. A set but malformed key stops the backend at startup.
+3. Each user registers their own Strava application at <https://www.strava.com/settings/api> and enters the host shown in the PumpBuddy settings as its Authorization Callback Domain.
+4. In the PumpBuddy settings the user enters the client ID and client secret of that application and selects Connect Strava. Strava asks for the `activity:write` scope and returns to the settings.
+
+Whoever loses or replaces the key can no longer decrypt stored values; those users appear as not connected and reconnect. The key is not rotated.
+
 ## Safe Production Updates
 
 Do not run `docker compose down --volumes` in production.

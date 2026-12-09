@@ -7,6 +7,7 @@ scope:
 - Maintain exercises, variants, gyms, stations, load profiles and training plans with their compatibility and versioning
   rules.
 - Expose build metadata and structured operation logging.
+- Orchestrate the Strava settings, the authorization state, the connection and the token provider.
 out_of_scope:
 - description: HTTP routing and wire models.
   owner: COMP-0001
@@ -24,6 +25,7 @@ files:
 - backend/src/application/exercises.rs
 - backend/src/application/gyms.rs
 - backend/src/application/load_profiles.rs
+- backend/src/application/strava.rs
 - backend/src/application/logging.rs
 - backend/src/application/mod.rs
 - backend/src/application/training_plans.rs
@@ -32,6 +34,7 @@ depends_on:
 - COMP-0003
 - COMP-0004
 - COMP-0005
+- COMP-0011
 requirements:
 - REQ-0201
 - REQ-0202
@@ -193,3 +196,8 @@ requirements:
 - REQ-0387
 - REQ-0388
 - REQ-0393
+- REQ-1122
+- REQ-1124
+- REQ-1125
+- REQ-1126
+- REQ-1127

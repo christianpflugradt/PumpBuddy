@@ -1285,6 +1285,95 @@ pb-configurator-exercise-editor-screen .configurator-exercise-variants .configur
   background: var(--status-danger-bg);
 }
 
+.settings-strava {
+  display: grid;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+
+.settings-strava-title,
+.settings-strava p {
+  margin: 0;
+}
+
+.settings-strava-hint {
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.settings-strava-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.settings-strava-secret-state {
+  grid-column: 1;
+  color: var(--text-secondary);
+}
+
+.settings-strava-edit {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  border: 0;
+  background: transparent;
+  color: var(--brand-strong);
+  cursor: pointer;
+}
+
+.settings-strava-editor {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.settings-strava-input {
+  width: 100%;
+}
+
+.settings-strava-secret-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-sm);
+}
+
+.settings-strava-reveal {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.settings-strava-reveal[aria-pressed='true'] {
+  opacity: 0.6;
+}
+
+.settings-strava-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.settings-strava-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.settings-strava-notice {
+  color: var(--status-success-text);
+}
+
+.settings-strava-error {
+  color: var(--status-danger-text);
+  background: var(--status-danger-bg);
+  border-radius: var(--radius-md);
+  padding: var(--space-sm) var(--space-md);
+}
+
 .start-fields {
   display: grid;
   gap: var(--space-xl);

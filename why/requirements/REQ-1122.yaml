@@ -1,0 +1,7 @@
+id: REQ-1122
+name: Strava client credentials are user-owned and write-only
+description: A user must be able to store, replace and remove the client ID and client secret of their own Strava application; the client secret must be write-only and never be readable again.
+rationale: Every user brings their own Strava application, and a secret that can be read back could leak.
+area: access
+decisions:
+- DEC-1018

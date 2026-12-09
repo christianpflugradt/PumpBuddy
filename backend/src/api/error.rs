@@ -11,6 +11,7 @@ pub enum ApiError {
     Conflict(String),
     NotFound(String),
     Unauthorized,
+    ServiceDisabled(String),
     Validation(String),
     ValidationWithDetails {
         message: String,
@@ -68,6 +69,14 @@ impl IntoResponse for ApiError {
             )
                 .into_response(),
             Self::Unauthorized => StatusCode::UNAUTHORIZED.into_response(),
+            Self::ServiceDisabled(message) => (
+                StatusCode::SERVICE_UNAVAILABLE,
+                Json(ErrorResponse {
+                    message,
+                    details: None,
+                }),
+            )
+                .into_response(),
             Self::Conflict(message) => (
                 StatusCode::CONFLICT,
                 Json(ErrorResponse {

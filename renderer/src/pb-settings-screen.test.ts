@@ -38,6 +38,18 @@ describe('pb-settings-screen', () => {
     await Promise.resolve()
   }
 
+  // @verifies REQ-1129
+  it('embeds the Strava section', () => {
+    const el = document.createElement(pbSettingsScreenTag) as HTMLElement & {
+      state: SettingsScreenState
+    }
+    document.body.append(el)
+
+    el.state = createState()
+
+    expect(el.querySelector('pb-strava-settings')).not.toBeNull()
+  })
+
   // @verifies REQ-0649, REQ-0651
   it('renders session user fields with registration date before display name and editable entries after display name', () => {
     process.env.TZ = 'Asia/Dubai'

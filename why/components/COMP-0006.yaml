@@ -23,7 +23,9 @@ files:
 - renderer/src/pb-create-button.ts
 - renderer/src/pb-login.ts
 - renderer/src/pb-settings-screen.ts
+- renderer/src/pb-strava-settings.ts
 - renderer/src/pb-side-menu.ts
+- renderer/src/strava-outcome.ts
 - renderer/src/pumpbuddy-app.ts
 - renderer/src/styles.d.ts
 - renderer/src/styles.scss
@@ -117,3 +119,4 @@ requirements:
 - REQ-0682
 - REQ-0683
 - REQ-0684
+- REQ-1129

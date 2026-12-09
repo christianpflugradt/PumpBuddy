@@ -170,6 +170,9 @@ to `runtime/compose/.env.prod` and run `docker compose --env-file runtime/compos
 
 Point the reverse proxy at `http://127.0.0.1:8080` on the Docker host.
 
+The optional Strava integration is enabled by setting `STRAVA_ENCRYPTION_KEY`; see
+[`runtime/README.md`](runtime/README.md) for the key and the per-user Strava application setup.
+
 Before first production start, create the persistent postgres volume once:
 
 ```bash

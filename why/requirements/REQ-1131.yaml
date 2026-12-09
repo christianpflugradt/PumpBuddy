@@ -1,0 +1,7 @@
+id: REQ-1131
+name: Strava tests run offline
+description: Strava tests must run against a fake client with synthetic credentials and never call Strava.
+rationale: Tests must be deterministic and must not touch a live service.
+area: engineering
+decisions:
+- DEC-1010

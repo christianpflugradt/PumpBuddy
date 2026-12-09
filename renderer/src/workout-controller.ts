@@ -43,6 +43,7 @@ import {
 } from './workout-state'
 import { createWorkflowOrchestrator } from './workflow-orchestrator'
 import { pbAppRootTag } from './pb-app-root'
+import { peekStravaOutcome } from './strava-outcome'
 import { pbExerciseScreenTag } from './pb-exercise-screen'
 import {
   createSecsTimerController,
@@ -238,7 +239,10 @@ export const createApp = (
     },
     startScreen: createInitialStartScreenState(),
     workoutPlan: null,
-    viewState: { screen: 'start' },
+    viewState:
+      peekStravaOutcome() !== null
+        ? { screen: 'settings' }
+        : { screen: 'start' },
     completion: {
       startedAt: null,
       completedAt: null,

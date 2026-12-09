@@ -1,0 +1,5 @@
+id: DEC-1019
+name: Stored credentials are encrypted with an environment key
+context: Strava credentials must be recoverable, unlike session tokens (DEC-0301), so hashing is not an option, and a leaked database dump or backup must not yield working tokens (REQ-1085).
+decision: Encrypt the client secret and the tokens with AES-256-GCM using a key from STRAVA_ENCRYPTION_KEY that stays out of the database and the repository. A missing key disables the feature, and a value that cannot be decrypted counts as not connected.
+rationale: The database alone is useless to an attacker, existing deployments keep booting, and a lost key costs a reconnect instead of data.

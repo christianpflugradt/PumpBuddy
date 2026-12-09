@@ -305,6 +305,22 @@ export type AboutMetadata = {
   channel: 'stable'
 }
 
+export type StravaSettings = {
+  client_id?: string
+  has_client_secret: boolean
+  connected: boolean
+  athlete_name?: string
+  sharing: { auto_share: boolean; include_gym_name: boolean }
+  callback_domain: string
+}
+
+export type StravaSettingsUpdate = {
+  client_id?: string
+  client_secret?: string
+  auto_share?: boolean
+  include_gym_name?: boolean
+}
+
 export type WorkoutProgressStatus = 'AVAILABLE' | 'NOT_ENOUGH_DATA'
 export type WorkoutProgressTone = 'GREEN' | 'YELLOW' | 'RED' | 'GRAY'
 

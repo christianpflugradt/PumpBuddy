@@ -1,0 +1,6 @@
+id: REQ-1130
+name: Strava key is documented and passed through
+description: "STRAVA_ENCRYPTION_KEY must be listed in the backend help output, passed through the environment in the production compose file and documented in runtime/README.md together with the setup of the user's Strava application."
+rationale: Required configuration must be discoverable.
+area: delivery
+test_exemption: Verified by review of print_help in backend/src/api/mod.rs, runtime/compose/compose.prod.yaml and runtime/README.md.

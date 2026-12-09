@@ -4,7 +4,7 @@ purpose: Expose the backend as one authenticated HTTP surface and translate betw
 scope:
 - Start the service and wire the router, middleware, session extraction, error mapping and request-boundary validation.
 - Own the generated OpenAPI model wiring and the conversion between wire models and application models.
-- Serve the HTTP handlers for authentication, workouts, the catalog and build information.
+- Serve the HTTP handlers for authentication, workouts, the catalog, build information and the Strava settings, authorization and public callback.
 out_of_scope:
 - description: Business rules for authentication, workouts, progression and the catalog.
   owner: COMP-0002
@@ -30,6 +30,7 @@ files:
 - backend/src/api/ready.rs
 - backend/src/api/router.rs
 - backend/src/api/session.rs
+- backend/src/api/strava.rs
 - backend/src/lib.rs
 - backend/src/main.rs
 - backend/src/models/mod.rs
@@ -37,6 +38,7 @@ depends_on:
 - COMP-0002
 - COMP-0003
 - COMP-0004
+- COMP-0011
 requirements:
 - REQ-0101
 - REQ-0102
@@ -107,3 +109,5 @@ requirements:
 - REQ-0177
 - REQ-0178
 - REQ-1120
+- REQ-1125
+- REQ-1128

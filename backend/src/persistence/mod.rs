@@ -18,6 +18,7 @@ mod gyms;
 mod load_profiles;
 mod logging;
 mod migrations;
+mod strava;
 mod suggestions;
 #[cfg(test)]
 mod tests;
@@ -110,6 +111,7 @@ pub use auth::{
     SideMenuMiddleScreen,
 };
 pub use migrations::{AppliedMigration, MIGRATOR, migrate};
+pub use strava::{StravaConnectionRecord, StravaRepository, StravaTokenUpdate};
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct ActiveWorkoutReadModel {

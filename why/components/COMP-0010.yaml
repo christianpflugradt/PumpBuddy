@@ -17,6 +17,7 @@ files:
 - renderer/src/openapi-contract.ts
 - renderer/src/recent-window.ts
 - renderer/src/side-menu-preferences.ts
+- renderer/src/strava-api.ts
 - renderer/src/workout-api.ts
 - renderer/src/workout-contract.ts
 - renderer/src/workout-load-display.ts
@@ -100,3 +101,4 @@ requirements:
 - REQ-1077
 - REQ-1110
 - REQ-1111
+- REQ-1128

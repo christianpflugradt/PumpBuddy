@@ -394,6 +394,7 @@ include!("persistence_integration/suggestion_engine.rs");
 include!("persistence_integration/progression_and_stationless.rs");
 include!("persistence_integration/durability_and_cancel.rs");
 include!("persistence_integration/training_plan_writes.rs");
+include!("persistence_integration/strava_connections.rs");
 
 fn active_workout_fixture() -> NewWorkout {
     NewWorkout {

@@ -4,6 +4,7 @@ purpose: Own all PostgreSQL access through sqlx and map rows to domain values.
 scope:
 - Own the connection pool, shared helpers, transactions and error mapping.
 - Store and query users and sessions, active and completed workouts, progression and suggestions, and the catalog.
+- Store the Strava connection of a user as opaque ciphertext and its single-use authorization state.
 - Own persistence logging.
 - Own the embedded forward-only migrations in backend/migrations and the migrator that applies them.
 out_of_scope:
@@ -28,6 +29,7 @@ files:
 - backend/src/persistence/migrations.rs
 - backend/src/persistence/mod.rs
 - backend/src/persistence/suggestions.rs
+- backend/src/persistence/strava.rs
 - backend/src/persistence/training_plans.rs
 - backend/src/persistence/workouts.rs
 depends_on:
@@ -89,3 +91,6 @@ requirements:
 - REQ-1118
 - REQ-1119
 - REQ-1121
+- REQ-1122
+- REQ-1124
+- REQ-1127

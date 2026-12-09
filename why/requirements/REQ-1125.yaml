@@ -1,0 +1,7 @@
+id: REQ-1125
+name: Missing Strava key disables the feature
+description: When STRAVA_ENCRYPTION_KEY is unset the backend must start normally, every Strava endpoint must answer 503 with a defined error and the callback must redirect with the error marker; a stored value that cannot be decrypted must count as not connected.
+rationale: Existing deployments keep booting, and a lost key leads to a reconnect instead of a failure.
+area: security
+decisions:
+- DEC-1019

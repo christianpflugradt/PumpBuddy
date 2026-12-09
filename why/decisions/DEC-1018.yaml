@@ -1,0 +1,5 @@
+id: DEC-1018
+name: Every user brings their own Strava application
+context: Strava distinguishes the API application (client ID and secret) from the athlete's authorization. A new application serves only its owner without review, a shared application is capped at a small number of athletes unless Strava approves more, and a self-hosted open-source product cannot ship a central secret.
+decision: Each user registers their own Strava application, enters its client ID and secret in PumpBuddy and authorizes it with scope activity:write. One application per installation with credentials in the environment was rejected.
+rationale: No operator configuration beyond the encryption key is needed, several users can share one installation, and the athlete cap and the review do not apply.

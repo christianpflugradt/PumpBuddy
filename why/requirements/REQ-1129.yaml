@@ -1,0 +1,7 @@
+id: REQ-1129
+name: Strava settings behavior
+description: The Strava section must show the host to enter as Authorization Callback Domain, show the client secret masked with a reveal that shows only the draft being typed, show a stored placeholder instead of the secret after saving, discard the drafts when edit mode ends, keep the edit open when saving fails, show the connected athlete with Connect and Disconnect buttons, store the two sharing options immediately, show the outcome of the callback, and show only a notice when the feature is disabled.
+rationale: The user manages the connection without ever handling a token, and secrets do not linger in the UI.
+area: interface
+decisions:
+- DEC-0603

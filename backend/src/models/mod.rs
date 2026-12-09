@@ -772,3 +772,35 @@ pub mod workout_progress_response {
     ));
 }
 pub use workout_progress_response::WorkoutProgressResponse;
+
+pub mod strava_authorization_response {
+    include!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/target/generated/openapi/rust/src/models/strava_authorization_response.rs"
+    ));
+}
+pub use strava_authorization_response::StravaAuthorizationResponse;
+
+pub mod strava_settings_response {
+    include!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/target/generated/openapi/rust/src/models/strava_settings_response.rs"
+    ));
+}
+pub use strava_settings_response::StravaSettingsResponse;
+
+pub mod strava_settings_update_request {
+    include!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/target/generated/openapi/rust/src/models/strava_settings_update_request.rs"
+    ));
+}
+pub use strava_settings_update_request::StravaSettingsUpdateRequest;
+
+pub mod strava_sharing_options {
+    include!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/target/generated/openapi/rust/src/models/strava_sharing_options.rs"
+    ));
+}
+pub use strava_sharing_options::StravaSharingOptions;

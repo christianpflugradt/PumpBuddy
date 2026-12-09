@@ -632,6 +632,20 @@ describe('workout-controller (createApp)', () => {
     expect(app.state?.startScreen.selectedWorkoutMode).toBe('free-mode')
   })
 
+  // @verifies REQ-1129
+  it('opens the settings after the Strava callback redirect', async () => {
+    window.history.replaceState(null, '', '/?strava=connected')
+    const app = document.createElement('pb-app-root') as HTMLElement & {
+      state?: AppState
+    }
+
+    createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now')
+    await flush()
+
+    expect(app.state?.viewState.screen).toBe('settings')
+    window.history.replaceState(null, '', '/')
+  })
+
   it('preselects favorite gym on start screen when favorite is available', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
       state?: AppState

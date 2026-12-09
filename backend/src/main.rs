@@ -1,7 +1,8 @@
 use pumpbuddy_backend::{
-    api::{AppState, app_router, print_help},
+    api::{AppState, app_router_with_strava, print_help},
     application::build_metadata::current_build_metadata,
     persistence::{DomainRepository, migrate},
+    strava::{HttpStravaClient, StravaCipher, StravaRuntime},
 };
 use sqlx::postgres::PgPoolOptions;
 use std::{env, net::SocketAddr};
@@ -78,6 +79,37 @@ async fn run_migrations(pool: &sqlx::PgPool, app_version: &str) {
     }
 }
 
+fn strava_runtime_from_env(app_version: &str) -> StravaRuntime {
+    let Some(key) = env::var("STRAVA_ENCRYPTION_KEY")
+        .ok()
+        .filter(|value| !value.trim().is_empty())
+    else {
+        log_event(
+            "strava_disabled",
+            &[
+                ("application_version", app_version.to_owned()),
+                ("reason", "missing_encryption_key".to_owned()),
+            ],
+        );
+        return StravaRuntime::disabled();
+    };
+
+    let runtime = StravaCipher::from_base64_key(&key)
+        .ok()
+        .zip(HttpStravaClient::new().ok())
+        .map(|(cipher, client)| StravaRuntime::enabled(cipher, client));
+    runtime.unwrap_or_else(|| {
+        log_event(
+            "backend_startup_failed",
+            &[
+                ("application_version", app_version.to_owned()),
+                ("reason", "invalid_strava_encryption_key".to_owned()),
+            ],
+        );
+        std::process::exit(2);
+    })
+}
+
 #[tokio::main]
 async fn main() {
     let build_metadata = current_build_metadata();
@@ -146,7 +178,8 @@ async fn main() {
         );
     }
 
-    let app = app_router(AppState { repository });
+    let strava = strava_runtime_from_env(build_metadata.app_version);
+    let app = app_router_with_strava(AppState { repository }, strava);
 
     let listener =
         tokio::net::TcpListener::bind(addr)

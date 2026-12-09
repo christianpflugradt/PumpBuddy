@@ -1,0 +1,7 @@
+id: REQ-1123
+name: Strava secrets are encrypted at rest
+description: The Strava client secret, access token and refresh token must be stored as AES-256-GCM ciphertext with a random nonce whose associated data binds the value to its user and column, and must never be returned by an endpoint, logged or sent to the renderer.
+rationale: A leaked database dump or backup must not yield working Strava tokens, and values must not be swappable between rows.
+area: security
+decisions:
+- DEC-1019

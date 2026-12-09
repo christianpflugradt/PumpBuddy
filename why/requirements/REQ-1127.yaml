@@ -1,0 +1,7 @@
+id: REQ-1127
+name: Strava tokens are refreshed before expiry
+description: The token provider must refresh an access token that is expired or about to expire, store a rotated refresh token and require reconnection when Strava rejects the refresh.
+rationale: Access tokens last about six hours and sharing must work without the user present.
+area: access
+decisions:
+- DEC-1017

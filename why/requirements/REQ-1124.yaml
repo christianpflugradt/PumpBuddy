@@ -1,0 +1,7 @@
+id: REQ-1124
+name: Strava authorization state is single-use
+description: The authorization state must be random, stored only as a hash, expire after 10 minutes, be consumed by its first use and be the only credential the public callback accepts.
+rationale: The SameSite=Strict session cookie is not sent on the cross-site redirect from Strava, so the state must carry the identity safely.
+area: security
+decisions:
+- DEC-1020

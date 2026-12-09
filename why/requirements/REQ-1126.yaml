@@ -1,0 +1,8 @@
+id: REQ-1126
+name: Connecting and disconnecting Strava
+description: Completing the authorization must store the encrypted tokens and the athlete, disconnecting must delete the connection and ask Strava to revoke the authorization on a best-effort basis, and changing the client ID or the client secret must discard the stored tokens and the athlete.
+rationale: Tokens and athlete belong to one Strava application and must not outlive it.
+area: access
+decisions:
+- DEC-1016
+- DEC-1017

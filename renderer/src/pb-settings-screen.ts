@@ -3,6 +3,10 @@ import type { SessionUser } from './workout-types'
 import { escapeHtml } from './escape-html'
 import { dispatchUiAction, findClickedAction } from './ui-action-events'
 import './pb-side-menu'
+import {
+  pbStravaSettingsTag,
+  registerPbStravaSettings,
+} from './pb-strava-settings'
 
 export const pbSettingsScreenTag = 'pb-settings-screen'
 
@@ -1244,6 +1248,7 @@ class PbSettingsScreenElement extends HTMLElement {
               </dd>
             </div>
           </dl>
+          <${pbStravaSettingsTag}></${pbStravaSettingsTag}>
         </section>
       </div>
     `
@@ -1251,6 +1256,7 @@ class PbSettingsScreenElement extends HTMLElement {
 }
 
 export const registerPbSettingsScreen = (): void => {
+  registerPbStravaSettings()
   if (!customElements.get(pbSettingsScreenTag)) {
     customElements.define(pbSettingsScreenTag, PbSettingsScreenElement)
   }

@@ -24,9 +24,26 @@ use super::handlers::{
 
 use super::AppState;
 use super::middleware;
+use super::strava::{
+    delete_strava_settings, get_strava_settings, post_strava_authorization, put_strava_settings,
+    strava_callback,
+};
+use crate::strava::StravaRuntime;
+
 pub fn app_router(app_state: AppState) -> Router {
+    app_router_with_strava(app_state, StravaRuntime::disabled())
+}
+
+pub fn app_router_with_strava(app_state: AppState, strava: StravaRuntime) -> Router {
     let api = Router::new()
         .route("/about", get(get_about_metadata))
+        .route(
+            "/strava/settings",
+            get(get_strava_settings)
+                .put(put_strava_settings)
+                .delete(delete_strava_settings),
+        )
+        .route("/strava/authorization", post(post_strava_authorization))
         .route("/gyms", get(list_gyms).post(create_gym))
         .route(
             "/gyms/{gym_id}",
@@ -154,6 +171,7 @@ pub fn app_router(app_state: AppState) -> Router {
             "/auth/session/side-menu-middle-clicks",
             post(super::auth::increment_side_menu_middle_click),
         )
+        .route("/auth/strava/callback", get(strava_callback))
         .nest(
             "/api",
             api.layer(axum::middleware::from_fn_with_state(
@@ -161,5 +179,6 @@ pub fn app_router(app_state: AppState) -> Router {
                 middleware::require_session,
             )),
         )
+        .layer(axum::Extension(strava))
         .with_state(app_state)
 }

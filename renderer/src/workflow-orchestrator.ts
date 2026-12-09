@@ -84,7 +84,10 @@ export const createWorkflowOrchestrator = (dependencies: {
     setState({
       ...state,
       workoutPlan: null,
-      viewState: { screen: 'start' },
+      viewState:
+        state.viewState.screen === 'settings'
+          ? state.viewState
+          : { screen: 'start' },
       completion: {
         startedAt: null,
         completedAt: null,

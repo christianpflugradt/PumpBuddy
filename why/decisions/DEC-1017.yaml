@@ -1,0 +1,5 @@
+id: DEC-1017
+name: The backend performs all Strava communication
+context: The renderer cannot keep secrets (REQ-0621) and tokens must be refreshed without a user present.
+decision: Let only the backend talk to Strava. The renderer edits settings and starts the authorization, and the backend does the OAuth exchange and the token refresh. The compose network is not internal, so DEC-1005 stays valid.
+rationale: Secrets and tokens never reach the browser, and the topology does not change.

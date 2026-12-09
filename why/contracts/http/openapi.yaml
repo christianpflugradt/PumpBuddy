@@ -143,6 +143,37 @@ paths:
           description: Logout succeeded
         '500':
           $ref: '#/components/responses/InternalServerError'
+  /auth/strava/callback:
+    get:
+      summary: Complete the Strava authorization after the user approved it on strava.com
+      description: |
+        Public route, because the SameSite=Strict session cookie is not sent on the cross-site
+        redirect from strava.com. The single-use state is the only credential. The response
+        redirects to the settings with a strava=connected or strava=error marker.
+      operationId: completeStravaAuthorization
+      parameters:
+        - name: state
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: code
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: error
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '303':
+          description: Redirect to the settings with the outcome marker
+          headers:
+            Location:
+              schema:
+                type: string
   /api/about:
     get:
       summary: Retrieve About metadata for renderer display
@@ -158,6 +189,89 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalServerError'
+  /api/strava/settings:
+    get:
+      summary: Read the Strava connection settings
+      operationId: getStravaSettings
+      responses:
+        '200':
+          description: Strava settings read model without any secret or token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StravaSettingsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/StravaNotEnabled'
+    put:
+      summary: Store or update the Strava client credentials and sharing options
+      description: |
+        The client secret is write-only. Changing the client ID or the client secret discards the
+        stored tokens and the athlete.
+      operationId: updateStravaSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StravaSettingsUpdateRequest'
+      responses:
+        '200':
+          description: Updated Strava settings read model
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StravaSettingsResponse'
+        '400':
+          description: Invalid Strava settings payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/StravaNotEnabled'
+    delete:
+      summary: Disconnect Strava and remove the stored credentials
+      operationId: deleteStravaSettings
+      responses:
+        '204':
+          description: Connection removed; Strava was asked to revoke the authorization on a best-effort basis
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/StravaNotEnabled'
+  /api/strava/authorization:
+    post:
+      summary: Start the Strava authorization
+      operationId: startStravaAuthorization
+      responses:
+        '200':
+          description: The Strava authorize URL the renderer navigates to
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StravaAuthorizationResponse'
+        '400':
+          description: Client ID and client secret are not stored yet
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/StravaNotEnabled'
   /api/gyms:
     get:
       summary: List available gyms
@@ -1758,6 +1872,12 @@ components:
   responses:
     Unauthorized:
       description: Unauthorized (empty response body)
+    StravaNotEnabled:
+      description: The Strava integration is not enabled because STRAVA_ENCRYPTION_KEY is not set
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
     InternalServerError:
       description: Internal server error
       content:
@@ -1910,6 +2030,58 @@ components:
         new_password:
           type: string
         confirm_new_password:
+          type: string
+    StravaSettingsResponse:
+      type: object
+      required:
+        - has_client_secret
+        - connected
+        - sharing
+        - callback_domain
+      properties:
+        client_id:
+          type: string
+        has_client_secret:
+          type: boolean
+        connected:
+          type: boolean
+        athlete_name:
+          type: string
+        sharing:
+          $ref: '#/components/schemas/StravaSharingOptions'
+        callback_domain:
+          type: string
+          description: Host the user enters as Authorization Callback Domain in their Strava application.
+    StravaSharingOptions:
+      type: object
+      required:
+        - auto_share
+        - include_gym_name
+      properties:
+        auto_share:
+          type: boolean
+        include_gym_name:
+          type: boolean
+    StravaSettingsUpdateRequest:
+      type: object
+      properties:
+        client_id:
+          type: string
+          maxLength: 64
+        client_secret:
+          type: string
+          maxLength: 128
+          writeOnly: true
+        auto_share:
+          type: boolean
+        include_gym_name:
+          type: boolean
+    StravaAuthorizationResponse:
+      type: object
+      required:
+        - authorize_url
+      properties:
+        authorize_url:
           type: string
     LoadProfileSummary:
       type: object

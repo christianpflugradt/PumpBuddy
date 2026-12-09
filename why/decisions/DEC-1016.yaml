@@ -1,0 +1,5 @@
+id: DEC-1016
+name: Strava is an isolated integration with its own table and component
+context: Strava is a third-party product whose API and terms can change.
+decision: Keep the integration in its own table (strava_connections) and its own backend component instead of generic key/value preferences or columns on existing tables.
+rationale: The integration can be replaced or removed by dropping one table and one module, sensitive values get typed columns with expiry and encryption instead of free text, and the generic preference mechanism (DEC-1003) stays unaware of a vendor.

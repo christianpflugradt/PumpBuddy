@@ -36,6 +36,15 @@ import { LoadProfileCreateRequestToJSON } from '../generated/openapi/typescript/
 import { LoadProfileDetailResponseFromJSON } from '../generated/openapi/typescript/models/LoadProfileDetailResponse.js'
 import { LoadProfileSummaryFromJSON } from '../generated/openapi/typescript/models/LoadProfileSummary.js'
 import { LoadProfileUpdateRequestToJSON } from '../generated/openapi/typescript/models/LoadProfileUpdateRequest.js'
+import {
+  instanceOfStravaAuthorizationResponse,
+  StravaAuthorizationResponseFromJSON,
+} from '../generated/openapi/typescript/models/StravaAuthorizationResponse.js'
+import {
+  instanceOfStravaSettingsResponse,
+  StravaSettingsResponseFromJSON,
+} from '../generated/openapi/typescript/models/StravaSettingsResponse.js'
+import { StravaSettingsUpdateRequestToJSON } from '../generated/openapi/typescript/models/StravaSettingsUpdateRequest.js'
 import { TrainingPlanDetailResponseFromJSON } from '../generated/openapi/typescript/models/TrainingPlanDetailResponse.js'
 import { TrainingPlanDefinitionRequestToJSON } from '../generated/openapi/typescript/models/TrainingPlanDefinitionRequest.js'
 import { TrainingPlanSaveResponseFromJSON } from '../generated/openapi/typescript/models/TrainingPlanSaveResponse.js'
@@ -87,6 +96,8 @@ import type {
   ReopenActiveWorkoutExerciseRequest,
   SelectActiveWorkoutExerciseOptionRequest,
   SkipActiveWorkoutExerciseRequest,
+  StravaSettings,
+  StravaSettingsUpdate,
   TrainingPlanDetailResponse,
   TrainingPlanDefinitionRequest,
   TrainingPlanSaveResponse,
@@ -186,6 +197,32 @@ export const parseActiveWorkoutResponse = (
   json: unknown,
 ): ActiveWorkoutResponse =>
   toRendererModel<ActiveWorkoutResponse>(ActiveWorkoutResponseFromJSON(json))
+
+export const parseStravaSettings = (json: unknown): StravaSettings => {
+  if (
+    typeof json !== 'object' ||
+    json === null ||
+    !instanceOfStravaSettingsResponse(json)
+  ) {
+    throw new TypeError('Strava settings response violates the contract.')
+  }
+  return toRendererModel<StravaSettings>(StravaSettingsResponseFromJSON(json))
+}
+
+export const parseStravaAuthorizeUrl = (json: unknown): string => {
+  if (
+    typeof json !== 'object' ||
+    json === null ||
+    !instanceOfStravaAuthorizationResponse(json)
+  ) {
+    throw new TypeError('Strava authorization response violates the contract.')
+  }
+  return StravaAuthorizationResponseFromJSON(json).authorize_url
+}
+
+export const serializeStravaSettingsUpdateRequest = (
+  payload: StravaSettingsUpdate,
+): unknown => StravaSettingsUpdateRequestToJSON(payload)
 
 export const parseErrorResponsePayload = (json: unknown): ErrorResponse =>
   toRendererModel<ErrorResponse>(ErrorResponseFromJSON(json))
