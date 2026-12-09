@@ -101,6 +101,8 @@ class PbStravaSettingsElement extends HTMLElement {
       case 'retry-strava-load':
         void this.#load()
         break
+      default:
+        break
     }
   }
 
@@ -409,7 +411,7 @@ class PbStravaSettingsElement extends HTMLElement {
           >
             Retry
           </button>`
-      case 'ready':
+      default:
         return `
           <p class="settings-strava-hint">
             Register your own application at strava.com/settings/api and enter
