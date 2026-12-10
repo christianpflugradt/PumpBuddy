@@ -5,13 +5,16 @@
   "rebaseWhen": "behind-base-branch",
   "automerge": false,
   "lockFileMaintenance": {
+    "enabled": true,
+    "extends": [
+      "schedule:daily"
+    ],
     "automerge": true
   },
   "platformAutomerge": false,
   "minimumReleaseAge": "7 days",
   "extends": [
     "config:best-practices",
-    ":maintainLockFilesDaily",
     "github>christianpflugradt/repository-catalog:renovate-governor",
     "github>christianpflugradt/repository-catalog:renovate-content-aware"
   ],
