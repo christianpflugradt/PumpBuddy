@@ -11,7 +11,7 @@
   "minimumReleaseAge": "7 days",
   "extends": [
     "config:best-practices",
-    ":maintainLockFilesMonthly",
+    ":maintainLockFilesDaily",
     "github>christianpflugradt/repository-catalog:renovate-governor",
     "github>christianpflugradt/repository-catalog:renovate-content-aware"
   ],
