@@ -3,3 +3,33 @@ id = "RUSTSEC-2026-0459"
 reason = "False positive: libsqlite3-sys is only in Cargo.lock through sqlx's optional SQLite driver. PumpBuddy uses sqlx with Postgres only and never compiles or links SQLite (cargo tree --target all finds no dependent)."
 until = 2027-06-12
 packages = ["libsqlite3-sys"]
+
+[[suppression]]
+id = "GHSA-3g3m-2fjr-6pw4"
+reason = "Dev-only coverage tooling (vite-plugin-istanbul > test-exclude); it only matches our own local file paths and ships in no image. test-exclude 8.0.0 is the latest release and pins glob ^13 and minimatch ^10, so no fixed version is installable without overriding two major versions."
+until = 2027-06-12
+packages = ["glob"]
+
+[[suppression]]
+id = "GHSA-qxr8-q827-836c"
+reason = "Dev-only coverage tooling (vite-plugin-istanbul > test-exclude); it only matches our own local file paths and ships in no image. test-exclude 8.0.0 is the latest release and pins glob ^13 and minimatch ^10, so no fixed version is installable without overriding two major versions."
+until = 2027-06-12
+packages = ["glob"]
+
+[[suppression]]
+id = "GHSA-c6wh-w8c3-cv3g"
+reason = "Dev-only coverage tooling (vite-plugin-istanbul > test-exclude); it only matches our own local file paths and ships in no image. test-exclude 8.0.0 is the latest release and pins glob ^13 and minimatch ^10, so no fixed version is installable without overriding two major versions."
+until = 2027-06-12
+packages = ["glob"]
+
+[[suppression]]
+id = "GHSA-g3hv-75wg-m249"
+reason = "Dev-only coverage tooling (vite-plugin-istanbul > test-exclude); it only matches our own local file paths and ships in no image. test-exclude 8.0.0 is the latest release and pins glob ^13 and minimatch ^10, so no fixed version is installable without overriding two major versions."
+until = 2027-06-12
+packages = ["minimatch"]
+
+[[suppression]]
+id = "GHSA-c859-jr93-m5j4"
+reason = "Dev-only coverage tooling (vite-plugin-istanbul > test-exclude); it only matches our own local file paths and ships in no image. test-exclude 8.0.0 is the latest release and pins glob ^13 and minimatch ^10, so no fixed version is installable without overriding two major versions."
+until = 2027-06-12
+packages = ["minimatch"]
