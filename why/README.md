@@ -30,6 +30,6 @@ Components follow the layers of the code, because the Rust dependency check assi
 
 ## Maintain Why
 
-State independently testable product obligations in separate requirements. Add or refine the relevant requirements and record significant decisions with their rationale as the product evolves. Update affected Why artifacts, tests, test citations and user documentation together. Use `mise exec -- please run --at pre-commit --checks-only` for local conformance.
+State independently testable product obligations in separate requirements. Add or refine the relevant requirements and record significant decisions with their rationale as the product evolves. Update affected Why artifacts, tests, test citations and user documentation together.
 
 Behavior, decisions, engineering rules, the domain vocabulary and the HTTP contract live in Why. The database schema is defined by the migrations in `backend/migrations`.

@@ -30,8 +30,7 @@ This downloads dependencies but does not install machine-wide tools. CI prepares
 Chromium, Firefox and WebKit; local preparation uses Chromium. Repeat preparation
 when dependency locks, toolchain pins or generator pins change.
 
-Use `mise exec -- please sync --yes` for hook setup and `mise exec -- please run --at pre-push --checks-only`
-for manual validation without shell activation. Run Git as
+Use `mise exec -- please sync --yes` for hook setup. Run Git as
 `mise exec -- git commit` and `mise exec -- git push` so hooks inherit the same
 configured tools. Plain commands require mise shell activation or equivalent
 PATH setup; `mise install` alone does not activate tools. The separately installed
@@ -42,32 +41,11 @@ external sources and managed Git wrappers. Custom hooks are preserved and requir
 explicit integration. Normal execution uses immutable
 cached imports. Reports under `.please/reports/` remain ignored.
 
-When using a repository-local governor, prepend `.tools/please/bin` to PATH in
-the shell that invokes Git. Managed wrappers resolve `please` from that PATH;
-the global installation is not replaced by this repository.
-
-Git hooks are the final local validation gates. Do not manually repeat the full
-gate before Git operations. Reproducing a failing check with its own command and explicit formatting
-are permitted. Inspect failures with `please status --details`, fix their cause
-and retry Git. Never bypass hooks.
-
 ## Local Rules
 
 Pre-commit rules must stay fast (a total of about two seconds): slower rules run at pre-push and check only.
 
-| Rule | Execution points |
-| --- | --- |
-| backend-tests | pre-push, check |
-| no-unused-parameters | pre-push, check |
-| renderer-architecture | pre-push, check |
-| renderer-screen-state | pre-push, check |
-| renderer-unit | pre-push, check |
-| renderer-ui-smoke | pre-push, check |
-| api-contract | pre-push, check |
-| bootstrap-secret-handoff | pre-push, check |
-| release-artifacts | pre-push, check |
-| release-candidate-backend | release |
-| release-candidate-renderer | release |
+`mise exec -- please run --at <point> --plan` lists the rules of each execution point.
 
 `check.command` in a rule's `rule.toml` is an argv without a shell, so `cd` and `VAR=value` are rejected; use `env -C <dir>` and `env VAR=value`.
 Rust fixtures under `.please/checks` must not use the `.rs` extension, because the format rule rejects files that belong to no Cargo manifest; use `.rs.txt`.
