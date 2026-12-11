@@ -1,0 +1,5 @@
+[[suppression]]
+id = "RUSTSEC-2026-0459"
+reason = "False positive: libsqlite3-sys is only in Cargo.lock through sqlx's optional SQLite driver. PumpBuddy uses sqlx with Postgres only and never compiles or links SQLite (cargo tree --target all finds no dependent)."
+until = 2027-06-12
+packages = ["libsqlite3-sys"]
