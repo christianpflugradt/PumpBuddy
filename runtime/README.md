@@ -97,7 +97,7 @@ openssl rand -base64 32
 
 ### Sharing workouts
 
-A connected user can post each completed workout to Strava as one manual `WeightTraining` activity with the plan name, the start and duration, and a description of the exercises and sets. No GPS, heart-rate or other data is sent, and Strava's own default decides who sees the activity. The user shares from the Share on Strava button on the completion screen and the workout detail, or turns on `auto_share` in the settings so that every completed workout is shared in the background without delaying the completion. `auto_share` is off by default, and the gym name is part of the description only while `include_gym_name` is on.
+A connected user can post each completed workout to Strava as one manual `WeightTraining` activity with the plan name, the start and duration, and a compact description of the exercises and sets that ends with `Proudly presented by PumpBuddy`. No GPS, heart-rate or other data is sent, and Strava's own default decides who sees the activity. The user shares from the Share on Strava button on the completion screen and the workout detail, or turns on `auto_share` in the settings so that every completed workout is shared in the background without delaying the completion. `auto_share` is off by default, and the gym name is part of the activity name (`<plan> @ <gym>`) only while `include_gym_name` is on.
 
 A workout is shared at most once. A failed share can be retried from the same button; the backend stores why it failed. The start time uses the UTC offset of the browser at completion or at the manual share, so it can be off by an hour across a daylight-saving change.
 

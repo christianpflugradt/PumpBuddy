@@ -4,7 +4,7 @@ use crate::persistence::{
 };
 use crate::strava::{
     ActivityError, ExerciseDigest, NewActivity, SetDigest, SetSide, StravaRuntime, WorkoutDigest,
-    describe_workout,
+    activity_name, describe_workout,
 };
 
 use super::strava::{
@@ -345,16 +345,19 @@ fn activity_of(
         return Err(StravaShareError::MissingStartTime);
     };
     Ok(NewActivity {
-        name: source.training_plan_name.clone(),
+        name: activity_name(
+            &source.training_plan_name,
+            source.gym_name.as_deref(),
+            include_gym_name,
+        ),
         start_date_local,
         elapsed_seconds,
-        description: describe_workout(&digest_of(source), include_gym_name),
+        description: describe_workout(&digest_of(source)),
     })
 }
 
 fn digest_of(source: StravaShareSource) -> WorkoutDigest {
     WorkoutDigest {
-        gym_name: source.gym_name,
         exercises: source
             .exercises
             .into_iter()
@@ -362,6 +365,7 @@ fn digest_of(source: StravaShareSource) -> WorkoutDigest {
                 name: exercise.name,
                 skipped: exercise.skipped,
                 timed: exercise.timed,
+                per_side_load: exercise.per_side_load,
                 sets: exercise
                     .sets
                     .into_iter()

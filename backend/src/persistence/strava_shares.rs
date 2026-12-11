@@ -54,6 +54,8 @@ pub struct StravaShareSourceExercise {
     pub name: String,
     pub skipped: bool,
     pub timed: bool,
+    /// The load of the selected variant is entered per side.
+    pub per_side_load: bool,
     pub sets: Vec<StravaShareSourceSet>,
 }
 
@@ -243,6 +245,7 @@ impl StravaShareRepository for DomainRepository {
                 e.name AS exercise_name,
                 (we.skipped_at IS NOT NULL) AS skipped,
                 (ev.repetition_kind = 'SECS') AS timed,
+                (ev.load_input_mode = 'PER_SIDE') AS per_side_load,
                 ws.set_index,
                 ws.set_side,
                 ws.repetition_value,
@@ -272,6 +275,7 @@ impl StravaShareRepository for DomainRepository {
                     name: row.get("exercise_name"),
                     skipped: row.get("skipped"),
                     timed: row.get::<Option<bool>, _>("timed").unwrap_or(false),
+                    per_side_load: row.get::<Option<bool>, _>("per_side_load").unwrap_or(false),
                     sets: Vec::new(),
                 });
             }

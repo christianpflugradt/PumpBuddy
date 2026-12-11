@@ -1,0 +1,7 @@
+id: REQ-1144
+name: Strava unilateral sets are written per side
+description: The sets of a unilateral exercise must be written for each side as "L <sets> | R <sets>" in set order with the load and repetition rules of the other exercises, a missing side as a dash, and sides that are identical in every group once with "(both sides)".
+rationale: Left and right can differ in load and repetitions, and identical sides do not need to be repeated.
+area: workout
+decisions:
+- DEC-1023

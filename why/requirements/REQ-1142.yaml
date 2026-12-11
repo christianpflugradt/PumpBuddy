@@ -1,0 +1,7 @@
+id: REQ-1142
+name: Strava loads are grouped and shown as entered
+description: A load must be written in the unit and with the rounding to two decimals without trailing zeros each set was recorded with, a load entered per side must be written as 2× the halved total, and consecutive sets with the same load must share it as "<load> × <repetitions>" with groups joined by " · ".
+rationale: The user thinks in the weight picked up, not in the stored total, and repeated loads would only make a long workout hard to read.
+area: workout
+decisions:
+- DEC-1023

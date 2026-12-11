@@ -1,0 +1,7 @@
+id: REQ-1143
+name: Strava repetitions and timed sets are compact
+description: Sets without load must list their repetitions as "6 / 5 / 4 reps", timed sets must be written from 60 seconds on as minutes and seconds and below as seconds, a set without load and repetitions must be written as a dash and a set with a load but without repetitions as the load alone.
+rationale: Bodyweight and timed exercises read naturally, and a minute and a half is easier to read as 1:30 than as 90 seconds.
+area: workout
+decisions:
+- DEC-1023

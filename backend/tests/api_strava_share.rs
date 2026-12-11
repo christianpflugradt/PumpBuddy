@@ -290,16 +290,12 @@ async fn sharing_posts_one_weight_training_activity_and_answers_a_second_share_w
     assert_eq!(posted.len(), 1);
     assert_eq!(posted[0].start_date_local, "2026-01-15T11:00:00Z");
     assert_eq!(posted[0].elapsed_seconds, 1_200);
-    assert_ne!(posted[0].name, "");
-    assert!(
-        posted[0].description.starts_with("Gym: "),
-        "{}",
-        posted[0].description
-    );
-    assert!(
-        posted[0].description.contains("20 kg x 10"),
-        "{}",
-        posted[0].description
+    assert_eq!(posted[0].name, "Leg Day @ Countryside Core Club");
+    assert_eq!(
+        posted[0].description,
+        "1 exercise · 1 set\n\n\
+         Deadlift: 20 kg × 10\n\n\
+         Proudly presented by PumpBuddy"
     );
 
     let (status, body) = call(
@@ -322,9 +318,10 @@ async fn sharing_posts_one_weight_training_activity_and_answers_a_second_share_w
     );
 }
 
+// @verifies REQ-1132
 // @verifies REQ-1133
 #[tokio::test]
-async fn the_gym_line_follows_the_connection_option() {
+async fn the_gym_in_the_name_follows_the_connection_option() {
     let _guard = test_lock().lock().await;
     let db = TestDatabase::require().await;
     let client = FakeStrava::new();
@@ -343,7 +340,9 @@ async fn the_gym_line_follows_the_connection_option() {
     .await;
 
     assert_eq!(status, StatusCode::OK);
-    assert!(!client.posted()[0].description.contains("Gym:"));
+    let posted = client.posted();
+    assert_eq!(posted[0].name, "Leg Day");
+    assert!(!posted[0].description.contains("Countryside Core Club"));
 }
 
 // @verifies REQ-1135

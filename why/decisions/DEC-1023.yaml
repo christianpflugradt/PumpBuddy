@@ -1,0 +1,5 @@
+id: DEC-1023
+name: The Strava activity is a compact summary that carries the gym in its name
+context: The first version put the gym into the description and wrote every set of every exercise with its own load, so the feed said little about the workout and long workouts were hard to read.
+decision: Name the activity after the plan and the gym, start the description with a summary line, write one compact line per exercise with grouped loads, loads entered per side as entered, the sides of unilateral exercises separately and timed sets as minutes and seconds, and end with a fixed footer without a setting.
+rationale: The name is what the feed shows first and the user thinks in the weight picked up. One set per line, a total volume (misleading for unilateral and bodyweight exercises and mixed units), the duration (Strava shows it) and a switchable footer were considered and rejected as longer, less truthful or speculative.

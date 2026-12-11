@@ -7,7 +7,9 @@ pub use client::{
     StravaClient, StravaClientError, TokenGrant, authorize_url,
 };
 pub use crypto::{CryptoError, StravaCipher};
-pub use description::{ExerciseDigest, SetDigest, SetSide, WorkoutDigest, describe_workout};
+pub use description::{
+    ExerciseDigest, SetDigest, SetSide, WorkoutDigest, activity_name, describe_workout,
+};
 
 /// Everything the application layer needs to talk to Strava. Built from the
 /// environment at startup; `None` in [`StravaRuntime`] means the feature is off.

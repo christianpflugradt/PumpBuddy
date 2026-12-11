@@ -220,3 +220,62 @@ async fn strava_share_source_applies_the_utc_offset_and_reports_missing_start() 
     assert_eq!(unstarted.start_date_local, None);
     assert_eq!(unstarted.elapsed_seconds, None);
 }
+
+// @verifies REQ-1142
+#[tokio::test]
+async fn strava_share_source_reports_whether_the_load_is_entered_per_side() {
+    use pumpbuddy_backend::persistence::StravaShareRepository;
+
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    insert_share_workout(&db.pool, Some("2026-02-02T09:00:00Z"), true).await;
+    for (id, position, plan_exercise, variant) in [
+        (
+            "42000000-0000-0000-0000-000000009931",
+            1,
+            "32000000-0000-0000-0000-000000000001",
+            "20000000-0000-0000-0000-000000000001",
+        ),
+        (
+            "42000000-0000-0000-0000-000000009932",
+            2,
+            "32000000-0000-0000-0000-000000000002",
+            "20000000-0000-0000-0000-000000000002",
+        ),
+    ] {
+        sqlx::query(
+            "INSERT INTO workout_exercises
+                 (id, workout_id, training_plan_exercise_id, user_id, position, selected_variant_id)
+             VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6::uuid)",
+        )
+        .bind(id)
+        .bind(SHARE_WORKOUT_ID)
+        .bind(plan_exercise)
+        .bind(DEV_USER_ID)
+        .bind(position)
+        .bind(variant)
+        .execute(&db.pool)
+        .await
+        .expect("workout exercise should insert");
+    }
+    let repository = DomainRepository::new(db.pool.clone());
+
+    let source = repository
+        .fetch_strava_share_source(SHARE_WORKOUT_ID, DEV_USER_ID, 0)
+        .await
+        .expect("source")
+        .expect("workout");
+
+    let per_side: Vec<(&str, bool)> = source
+        .exercises
+        .iter()
+        .map(|exercise| (exercise.name.as_str(), exercise.per_side_load))
+        .collect();
+    assert_eq!(
+        per_side,
+        vec![
+            ("Deadlift", false),
+            ("Bulgarian Split Squat", true),
+        ]
+    );
+}
