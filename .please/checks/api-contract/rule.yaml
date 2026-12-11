@@ -15,6 +15,6 @@ success_criteria:
 out_of_scope:
   - description: Whether contract and code agree in content.
 limitations:
-  - The commits not yet in the upstream branch, or in origin/main without an upstream, are examined together, not uncommitted changes.
+  - The commits since PLEASE_CHANGE_BASE when it is set, as in CI, otherwise those not yet in the upstream branch, or in origin/main without an upstream, are examined together, not uncommitted changes.
   - The changed file paths are fixed in the script.
 placement: Local, because the contract and the API surface exist only in this repository.

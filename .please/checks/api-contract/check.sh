@@ -1,13 +1,19 @@
 #!/usr/bin/env sh
 set -eu
 
-base="$(git rev-parse --verify --quiet '@{upstream}' || git rev-parse --verify --quiet origin/main || true)"
+if [ -n "${PLEASE_CHANGE_BASE:-}" ]; then
+  base="${PLEASE_CHANGE_BASE}"
+  range="${base}..HEAD"
+else
+  base="$(git rev-parse --verify --quiet '@{upstream}' || git rev-parse --verify --quiet origin/main || true)"
+  range="${base}...HEAD"
+fi
 if [ -z "${base}" ]; then
-  echo "API contract alignment cannot find @{upstream} or origin/main to compare with." >&2
+  echo "API contract alignment cannot find PLEASE_CHANGE_BASE, @{upstream} or origin/main to compare with." >&2
   exit 2
 fi
 
-changed_files="$(git diff --name-only "${base}...HEAD" | sed '/^$/d' || true)"
+changed_files="$(git diff --name-only "${range}" | sed '/^$/d' || true)"
 if [ -z "${changed_files}" ]; then
   echo "API_CONTRACT_ALIGNMENT=skipped_no_changed_files"
   exit 0
