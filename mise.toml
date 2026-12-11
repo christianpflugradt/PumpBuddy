@@ -25,7 +25,7 @@ ripgrep = "16.0.0"
 "aqua:ast-grep/ast-grep" = "0.51.3"
 "cargo:cargo-audit" = "0.23.0"
 "pipx:pip-audit" = "2.10.1"
-uv = "0.13.12"
+uv = "0.13.13"
 "cargo:cargo-llvm-cov" = "0.9.3"
 "aqua:boyter/scc" = "4.1.0"
 
