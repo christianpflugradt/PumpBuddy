@@ -4,5 +4,5 @@ description: Backend production code must not declare a function parameter whose
   trait declarations and trait implementations, whose signature the trait dictates.
 rationale: The prefix silences rustc's unused_variables, so an unused parameter and the work behind it stay unnoticed.
 area: engineering
-test_exemption: Verified by the no-unused-parameters rule (.please/checks/no-unused-parameters/check.sh), which fails a push
+test_exemption: Verified by the no-unused-parameters rule (.please/checks/no-unused-parameters/check.sh), which fails a commit
   with such a parameter and proves itself on a passing and a failing fixture.

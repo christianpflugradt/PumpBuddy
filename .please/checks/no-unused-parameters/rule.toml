@@ -1,8 +1,8 @@
 id = "no-unused-parameters"
-version = "1.0"
+version = "1.1"
 name = "No underscore-prefixed parameters"
 description = "Backend production code has no function parameter whose name starts with an underscore"
-run_at = ["pre-push", "check"]
+run_at = ["pre-commit", "pre-push", "check"]
 
 [check]
 command = "sh @rule/check.sh"

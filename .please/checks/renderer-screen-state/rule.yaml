@@ -1,6 +1,6 @@
 purpose: Keep typed input and focus when state updates reach a screen.
 problem: Replacing a screen element on every state update discards what the user typed.
-value: A violation is found at push instead of by a user.
+value: A violation is found at commit instead of by a user.
 conditions:
   - statement: The app root tries an in-place screen update before it replaces a screen element through innerHTML or replaceChildren.
     rationale: A late state update must reach the existing screen and keep its draft.

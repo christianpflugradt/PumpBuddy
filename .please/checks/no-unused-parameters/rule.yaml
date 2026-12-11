@@ -1,6 +1,6 @@
 purpose: Keep unused function parameters out of backend production code.
 problem: An underscore prefix silences rustc's unused_variables, so a parameter nobody reads stays and its value is still computed and passed along.
-value: A dead parameter and the work behind it are found at push instead of by a later reader.
+value: A dead parameter and the work behind it are found at commit instead of by a later reader.
 conditions:
   - statement: No function in backend production code has a parameter whose name starts with an underscore.
     rationale: Such a parameter is unused by definition, and the prefix hides it from every lint.
