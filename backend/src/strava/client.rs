@@ -108,13 +108,13 @@ pub struct HttpStravaClient {
 }
 
 impl HttpStravaClient {
-    /// Uses the ring provider and the webpki roots, like the database connection.
+    /// Uses the aws-lc-rs provider and the webpki roots, like the database connection.
     pub fn new() -> Result<Arc<Self>, StravaClientError> {
         let roots = rustls::RootCertStore {
             roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
         };
         let tls = rustls::ClientConfig::builder_with_provider(Arc::new(
-            rustls::crypto::ring::default_provider(),
+            rustls::crypto::aws_lc_rs::default_provider(),
         ))
         .with_safe_default_protocol_versions()
         .map_err(|_| StravaClientError::Unavailable)?

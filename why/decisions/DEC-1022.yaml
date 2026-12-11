@@ -1,0 +1,5 @@
+id: DEC-1022
+name: aws-lc-rs is the TLS crypto provider
+context: rustls deprecates its ring provider because ring has no post-quantum algorithms, and the backend terminates TLS toward PostgreSQL and Strava.
+decision: Use rustls with the aws-lc-rs provider and the webpki roots for the database connection and the Strava client, and keep ring out of the dependency graph, test dependencies included.
+rationale: aws-lc-rs is the provider rustls recommends and the Please Behave repositories already use, so the backend avoids a deprecated provider without suppressing warnings, and a single provider keeps the TLS behavior of both connections identical.

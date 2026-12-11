@@ -5,3 +5,4 @@ rationale: A leaked database dump or backup must not yield working Strava tokens
 area: security
 decisions:
 - DEC-1019
+- DEC-1022
