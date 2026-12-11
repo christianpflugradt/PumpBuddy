@@ -49,7 +49,7 @@ mise exec -- please sync --yes
 
 `mise run format` rewrites Rust, Python, shell, JavaScript and TypeScript sources.
 The hooks check formatting with `rust-format`, `python-format`, `shell-format`
-and `typescript-format`. Use `mise exec -- please run --at pre-push --checks-only` for the full manual run and `mise exec -- git commit` /
+and `typescript-format`. Use `mise exec -- git commit` /
 `mise exec -- git push` so hooks inherit the same configured tools without shell
 activation. Plain commands require mise shell activation or equivalent PATH
 setup; installing tools alone does not activate them. Git, Bash, a native
@@ -57,12 +57,7 @@ compiler/linker and Docker with an accessible daemon remain host prerequisites.
 Mise installs the pinned Rust toolchain and the published governor; credentials remain
 external. The Argon2 CLI is needed for explicit development access-key seeding.
 
-Git hooks are the final local gates. Pre-commit checks formatting. Pre-push runs
-the complete local suite, including the Docker artifact builds.
-Inspect captured failures with `please status --details`, fix them and retry Git.
-Each rule runs one tool: reproduce a failing check with the `command` in
-`.please/checks/<rule>/rule.toml`. Mise tasks serve development only, and
-preparation is separate from checks. Node, Python and standalone validation tools are pinned in
+Node, Python and standalone validation tools are pinned in
 [`mise.toml`](mise.toml). CI installs the configured tools through mise.
 
 Toolchain versions, including Rust, are pinned exactly and Renovate updates the pins, so no
