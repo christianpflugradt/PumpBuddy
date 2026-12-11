@@ -49,8 +49,7 @@ mise exec -- please sync --yes
 
 `mise run format` rewrites Rust, Python, shell, JavaScript and TypeScript sources.
 The hooks check formatting with `rust-format`, `python-format`, `shell-format`
-and `typescript-format`. `mise run verify` runs the deterministic
-checks and stops at the first blocker. Use `mise exec -- please run --at pre-push --checks-only` for the full manual run and `mise exec -- git commit` /
+and `typescript-format`. Use `mise exec -- please run --at pre-push --checks-only` for the full manual run and `mise exec -- git commit` /
 `mise exec -- git push` so hooks inherit the same configured tools without shell
 activation. Plain commands require mise shell activation or equivalent PATH
 setup; installing tools alone does not activate them. Git, Bash, a native
