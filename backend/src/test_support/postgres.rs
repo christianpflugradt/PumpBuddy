@@ -5,7 +5,7 @@ use sqlx::{
     PgPool,
     postgres::{PgConnectOptions, PgPoolOptions, PgSslMode},
 };
-use std::{env, path::PathBuf, str::FromStr, sync::OnceLock};
+use std::{env, path::PathBuf, process::Command, str::FromStr, sync::OnceLock};
 use testcontainers::{
     ContainerAsync, GenericImage, ImageExt,
     core::{IntoContainerPort, wait::WaitFor},
@@ -20,6 +20,19 @@ const TEST_DB_CONNECT_RETRY_DELAY: Duration = Duration::from_millis(250);
 struct ManagedTestContainer {
     _container: ContainerAsync<GenericImage>,
     database_url: String,
+}
+
+static CONTAINER_ID: OnceLock<String> = OnceLock::new();
+
+// The container lives in a static that is never dropped, so Testcontainers would leave it and
+// its anonymous volume behind after every test process.
+#[dtor::dtor(unsafe)]
+fn remove_testcontainer() {
+    if let Some(id) = CONTAINER_ID.get() {
+        let _ = Command::new("docker")
+            .args(["rm", "--force", "--volumes", id])
+            .output();
+    }
 }
 
 fn testcontainer_state() -> &'static tokio::sync::Mutex<Option<ManagedTestContainer>> {
@@ -108,6 +121,8 @@ pub(super) async fn ensure_testcontainer_database_url() -> Result<String, TestDa
         }
         Err(err) => panic!("should start postgres test container: {err}"),
     };
+
+    let _ = CONTAINER_ID.set(container.id().to_owned());
 
     let host_port = container
         .get_host_port_ipv4(5432.tcp())
