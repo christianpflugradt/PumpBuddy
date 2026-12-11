@@ -1,5 +1,5 @@
 id = "backend-tests"
-version = "1.1"
+version = "1.2"
 name = "Backend tests"
 description = "All backend tests pass"
 run_at = ["pre-push", "check"]
@@ -8,3 +8,14 @@ run_at = ["pre-push", "check"]
 command = "env TESTCONTAINERS_COMMAND=remove cargo test --offline --locked --manifest-path backend/Cargo.toml"
 timeout_seconds = 1800
 resource = "build"
+
+[check.trigger]
+changed_files = [
+  "backend/**",
+  "runtime/database/**",
+  "why/contracts/**",
+  "tools/openapi/**",
+  "tools/generate-api-clients.sh",
+  "mise.toml",
+  ".please/checks/backend-tests/**",
+]

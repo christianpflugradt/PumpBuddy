@@ -1,5 +1,5 @@
 id = "renderer-unit"
-version = "1.0"
+version = "1.1"
 name = "Renderer unit tests"
 description = "The renderer unit tests pass"
 run_at = ["pre-push", "check"]
@@ -7,3 +7,13 @@ run_at = ["pre-push", "check"]
 [check]
 command = "env -C renderer node_modules/.bin/vitest run --coverage"
 timeout_seconds = 600
+
+[check.trigger]
+changed_files = [
+  "renderer/**",
+  "why/contracts/**",
+  "tools/openapi/**",
+  "tools/generate-api-clients.sh",
+  "mise.toml",
+  ".please/checks/renderer-unit/**",
+]
