@@ -20,7 +20,7 @@ includes = [
 rust = { version = "1.100.1", profile = "minimal", components = "rustfmt,clippy,llvm-tools" }
 python = "3.15.2"
 node = "26.14.0"
-gh = "2.106.0"
+gh = "2.106.1"
 ripgrep = "16.0.0"
 "aqua:ast-grep/ast-grep" = "0.51.3"
 "cargo:cargo-audit" = "0.23.0"
