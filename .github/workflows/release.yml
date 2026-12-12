@@ -73,12 +73,12 @@ jobs:
       - name: Set up Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Verify the candidate at the release point
-        uses: christianpflugradt/repository-catalog/actions/release/governance@2e6f69dda620fd9a18b59c6ae9fcfd6e7b5037df # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/governance@30c797c00d60b6bea9f2c2d28f24a414c67b5554 # updates/actions/release
         with:
           context: ${{ matrix.target }}
           gateway-url: ${{ secrets.GATEWAY_URL }}
       - name: Check the image candidates of the platform
-        uses: christianpflugradt/repository-catalog/actions/release/check-image@2e6f69dda620fd9a18b59c6ae9fcfd6e7b5037df # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/check-image@30c797c00d60b6bea9f2c2d28f24a414c67b5554 # updates/actions/release
         with:
           target: ${{ matrix.target }}
           version: ${{ needs.plan.outputs.version }}
@@ -86,7 +86,7 @@ jobs:
             pumpbuddy-backend
             pumpbuddy-renderer
       - name: Record release candidate evidence
-        uses: christianpflugradt/repository-catalog/actions/release/evidence@2e6f69dda620fd9a18b59c6ae9fcfd6e7b5037df # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/evidence@30c797c00d60b6bea9f2c2d28f24a414c67b5554 # updates/actions/release
         with:
           operation: record
           version: ${{ needs.plan.outputs.version }}
@@ -121,12 +121,12 @@ jobs:
           experimental: true
           version: 2026.11.14
       - name: Verify complete release candidate evidence
-        uses: christianpflugradt/repository-catalog/actions/release/evidence@2e6f69dda620fd9a18b59c6ae9fcfd6e7b5037df # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/evidence@30c797c00d60b6bea9f2c2d28f24a414c67b5554 # updates/actions/release
         with:
           operation: verify
           version: ${{ needs.plan.outputs.version }}
       - name: Publish the verified images, version tag and release notes
-        uses: christianpflugradt/repository-catalog/actions/release/publish-image@2e6f69dda620fd9a18b59c6ae9fcfd6e7b5037df # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/publish-image@30c797c00d60b6bea9f2c2d28f24a414c67b5554 # updates/actions/release
         with:
           version: ${{ needs.plan.outputs.version }}
           source-sha: ${{ needs.plan.outputs.source_sha }}
