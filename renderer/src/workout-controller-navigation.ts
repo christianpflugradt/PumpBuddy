@@ -88,6 +88,7 @@ const canNavigateFromScreen = (state: AppState): boolean =>
   state.viewState.screen === 'configurator-gym-detail' ||
   state.viewState.screen === 'about' ||
   state.viewState.screen === 'settings' ||
+  state.viewState.screen === 'strava-exercise-mapping' ||
   state.viewState.screen === 'history' ||
   state.viewState.screen === 'progress' ||
   state.viewState.screen === 'exercises' ||
@@ -1619,6 +1620,18 @@ export const handleScreenNavigationAction = (
           ...state.exercisesScreen,
           restoreScrollY: null,
         },
+      })
+      render()
+      return true
+    }
+    case 'navigate-strava-exercise-mapping': {
+      const state = getState()
+      if (state.viewState.screen !== 'settings') {
+        return true
+      }
+      setState({
+        ...state,
+        viewState: { screen: 'strava-exercise-mapping' },
       })
       render()
       return true

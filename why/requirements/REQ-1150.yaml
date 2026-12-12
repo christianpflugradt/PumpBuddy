@@ -1,0 +1,7 @@
+id: REQ-1150
+name: The Strava type picker suggests types from the words of the name
+description: The suggestions of the picker must split the name of the exercise or variant on non-alphanumeric characters, ignore words shorter than 2 characters, match a word when it is a case-insensitive substring of any word of a catalog label, rank hits by the number of distinct matched words descending and then by label, and show all hits in a scrollable list.
+rationale: Partial words such as Tri still find Triceps, and entries that match more words of the name come first.
+area: interface
+decisions:
+- DEC-1024

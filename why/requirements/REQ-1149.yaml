@@ -1,0 +1,7 @@
+id: REQ-1149
+name: The Strava mapping screen groups exercises and labels the source of each type
+description: The mapping screen must list one group per exercise sorted by name with its variants below it, put groups that contain an entry without an effective type first, show on every row the name, the label of the effective type and its source as Manual, Automatic, From exercise or Not mapped, and open a picker for the row on tap.
+rationale: The user sees at once which entries still need a type and where each type comes from.
+area: interface
+decisions:
+- DEC-1024

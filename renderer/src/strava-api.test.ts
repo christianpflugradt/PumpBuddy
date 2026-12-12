@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createStravaSettingsApi } from './strava-api'
+import { createStravaMappingApi, createStravaSettingsApi } from './strava-api'
 
 const respond = (status: number, body?: unknown): Response =>
   new Response(body === undefined ? null : JSON.stringify(body), { status })
@@ -90,5 +90,107 @@ describe('strava api client', () => {
       errorMessage: 'Unable to disconnect Strava.',
     })
     window.removeEventListener('pb-unauthorized', unauthorized)
+  })
+})
+
+describe('strava mapping api client', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  const variant = {
+    id: 'v1',
+    name: 'Wide',
+    status: 'active',
+    source: 'MANUAL',
+    manual_type: 'CURL',
+    effective_type: 'CURL',
+  }
+  const mapping = {
+    id: 'e1',
+    name: 'Curl',
+    status: 'active',
+    source: 'AUTOMATIC',
+    effective_type: 'CURL',
+    variants: [variant],
+  }
+
+  // @verifies REQ-1148
+  it('loads the catalog and the mappings and treats 503 as disabled', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(respond(200, [mapping]))
+      .mockResolvedValueOnce(respond(200, [{ key: 'CURL', label: 'Curl' }]))
+      .mockResolvedValueOnce(respond(503, { message: 'off' }))
+      .mockResolvedValueOnce(respond(500, { message: 'broken' }))
+      .mockResolvedValueOnce(respond(200, [{ nope: 1 }]))
+    vi.stubGlobal('fetch', fetchMock)
+    const api = createStravaMappingApi()
+
+    const mappings = await api.loadMappings()
+    expect(mappings.kind === 'ready' && mappings.mappings[0]?.name).toBe('Curl')
+    const types = await api.loadTypes()
+    expect(types.kind === 'ready' && types.types).toEqual([
+      { key: 'CURL', label: 'Curl' },
+    ])
+    expect(await api.loadMappings()).toEqual({ kind: 'disabled' })
+    expect(await api.loadTypes()).toEqual({
+      kind: 'error',
+      errorMessage: 'broken',
+    })
+    expect((await api.loadMappings()).kind).toBe('error')
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/strava/exercise-mappings')
+    expect(fetchMock.mock.calls[1]?.[0]).toBe('/api/strava/exercise-types')
+  })
+
+  // @verifies REQ-1152
+  it('puts and deletes mappings per exercise and per variant', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(respond(200, mapping))
+      .mockResolvedValueOnce(respond(200, variant))
+      .mockResolvedValueOnce(respond(200, mapping))
+      .mockResolvedValueOnce(respond(400, { message: 'unknown type' }))
+    vi.stubGlobal('fetch', fetchMock)
+    const api = createStravaMappingApi()
+
+    expect(
+      await api.setType({ kind: 'exercise', id: 'e1' }, 'CURL'),
+    ).toMatchObject({ ok: true, exercise: { id: 'e1' } })
+    expect(
+      await api.setType({ kind: 'variant', id: 'v1' }, 'CURL'),
+    ).toMatchObject({ ok: true, variant: { id: 'v1' } })
+    expect(await api.resetType({ kind: 'exercise', id: 'e1' })).toMatchObject({
+      ok: true,
+    })
+    expect(await api.resetType({ kind: 'variant', id: 'v1' })).toEqual({
+      ok: false,
+      errorMessage: 'unknown type',
+    })
+
+    const call = (index: number): [string, RequestInit] =>
+      fetchMock.mock.calls[index] as [string, RequestInit]
+    expect(call(0)[0]).toBe('/api/strava/exercise-mappings/exercises/e1')
+    expect(call(0)[1].method).toBe('PUT')
+    expect(JSON.parse(String(call(0)[1].body))).toEqual({
+      exercise_type: 'CURL',
+    })
+    expect(call(1)[0]).toBe('/api/strava/exercise-mappings/variants/v1')
+    expect(call(2)[1].method).toBe('DELETE')
+  })
+
+  // @verifies REQ-1152
+  it('reports a network failure as a save error', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
+
+    expect(
+      await createStravaMappingApi().setType(
+        { kind: 'exercise', id: 'e1' },
+        'X',
+      ),
+    ).toEqual({
+      ok: false,
+      errorMessage: 'Unable to save the exercise mapping.',
+    })
   })
 })

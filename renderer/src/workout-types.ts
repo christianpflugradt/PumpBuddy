@@ -151,6 +151,7 @@ export type ViewState =
   | { screen: 'workout-detail'; workoutId: string; returnScreen?: 'progress' }
   | { screen: 'settings' }
   | { screen: 'about' }
+  | { screen: 'strava-exercise-mapping' }
   | { screen: 'exercise'; exerciseIndex: number }
   | { screen: 'completion' }
 

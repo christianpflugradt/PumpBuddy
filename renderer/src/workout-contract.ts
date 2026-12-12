@@ -326,6 +326,28 @@ export type StravaSettingsUpdate = {
   share_exercises?: boolean
 }
 
+export type StravaExerciseType = { key: string; label: string }
+
+export type StravaExerciseMappingSource =
+  | 'MANUAL'
+  | 'AUTOMATIC'
+  | 'INHERITED'
+  | 'NONE'
+
+export type StravaExerciseMappingVariant = {
+  id: string
+  name: string
+  status: 'new' | 'active' | 'inactive'
+  manual_type?: string
+  automatic_type?: string
+  effective_type?: string
+  source: StravaExerciseMappingSource
+}
+
+export type StravaExerciseMapping = StravaExerciseMappingVariant & {
+  variants: StravaExerciseMappingVariant[]
+}
+
 export type WorkoutProgressStatus = 'AVAILABLE' | 'NOT_ENOUGH_DATA'
 export type WorkoutProgressTone = 'GREEN' | 'YELLOW' | 'RED' | 'GRAY'
 

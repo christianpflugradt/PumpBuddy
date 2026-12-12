@@ -23,6 +23,7 @@ files:
 - renderer/src/pb-create-button.ts
 - renderer/src/pb-login.ts
 - renderer/src/pb-settings-screen.ts
+- renderer/src/pb-strava-mapping-screen.ts
 - renderer/src/pb-strava-settings.ts
 - renderer/src/pb-side-menu.ts
 - renderer/src/strava-outcome.ts
@@ -122,3 +123,8 @@ requirements:
 - REQ-1129
 - REQ-1138
 - REQ-1140
+- REQ-1149
+- REQ-1150
+- REQ-1151
+- REQ-1152
+- REQ-1153

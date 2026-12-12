@@ -18,6 +18,7 @@ files:
 - renderer/src/recent-window.ts
 - renderer/src/side-menu-preferences.ts
 - renderer/src/strava-api.ts
+- renderer/src/strava-exercise-mapping.ts
 - renderer/src/strava-share-status.ts
 - renderer/src/workout-api.ts
 - renderer/src/workout-contract.ts
@@ -104,3 +105,5 @@ requirements:
 - REQ-1111
 - REQ-1128
 - REQ-1136
+- REQ-1150
+- REQ-1151

@@ -11,6 +11,10 @@ import {
   pbExerciseScreenTag,
   registerPbExerciseScreen,
 } from './pb-exercise-screen'
+import {
+  pbStravaMappingScreenTag,
+  registerPbStravaMappingScreen,
+} from './pb-strava-mapping-screen'
 import type { AboutScreenState } from './pb-about-screen'
 import { pbAboutScreenTag, registerPbAboutScreen } from './pb-about-screen'
 import type { SettingsScreenState } from './pb-settings-screen'
@@ -173,6 +177,7 @@ class PbAppRootElement extends HTMLElement {
     registerPbCompletionScreen()
     registerPbSettingsScreen()
     registerPbAboutScreen()
+    registerPbStravaMappingScreen()
     registerPbHistoryScreen()
     registerPbProgressScreen()
     registerPbExercisesScreen()
@@ -581,6 +586,11 @@ class PbAppRootElement extends HTMLElement {
         gyms: state.startScreen.gyms,
       }
       container.append(el)
+      return
+    }
+
+    if (state.viewState.screen === 'strava-exercise-mapping') {
+      container.append(document.createElement(pbStravaMappingScreenTag))
       return
     }
 

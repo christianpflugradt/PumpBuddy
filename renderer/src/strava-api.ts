@@ -1,10 +1,21 @@
 import {
   parseErrorResponsePayload,
+  parseStravaExerciseMapping,
+  parseStravaExerciseMappingVariant,
+  parseStravaExerciseMappings,
+  parseStravaExerciseTypes,
+  serializeStravaExerciseMappingRequest,
   parseStravaAuthorizeUrl,
   parseStravaSettings,
   serializeStravaSettingsUpdateRequest,
 } from './openapi-contract'
-import type { StravaSettings, StravaSettingsUpdate } from './workout-contract'
+import type {
+  StravaExerciseMapping,
+  StravaExerciseMappingVariant,
+  StravaExerciseType,
+  StravaSettings,
+  StravaSettingsUpdate,
+} from './workout-contract'
 
 type StravaSettingsLoad =
   | { kind: 'ready'; settings: StravaSettings }
@@ -133,4 +144,96 @@ export const createStravaSettingsApi = (): StravaSettingsApi => ({
       return { ok: false, errorMessage: 'Unable to disconnect Strava.' }
     }
   },
+})
+
+type MappingLoad<T> =
+  | ({ kind: 'ready' } & T)
+  | { kind: 'disabled' }
+  | { kind: 'error'; errorMessage: string }
+
+export type StravaMappingTarget = { kind: 'exercise' | 'variant'; id: string }
+
+export type StravaMappingSaved =
+  | { exercise: StravaExerciseMapping }
+  | { variant: StravaExerciseMappingVariant }
+
+export type StravaMappingApi = {
+  loadMappings: () => Promise<
+    MappingLoad<{ mappings: StravaExerciseMapping[] }>
+  >
+  loadTypes: () => Promise<MappingLoad<{ types: StravaExerciseType[] }>>
+  setType: (
+    target: StravaMappingTarget,
+    exerciseType: string,
+  ) => Promise<StravaResult<StravaMappingSaved>>
+  resetType: (
+    target: StravaMappingTarget,
+  ) => Promise<StravaResult<StravaMappingSaved>>
+}
+
+const MAPPINGS_URL = '/api/strava/exercise-mappings'
+const TYPES_URL = '/api/strava/exercise-types'
+const SAVE_MAPPING_MESSAGE = 'Unable to save the exercise mapping.'
+
+const mappingUrl = (target: StravaMappingTarget): string =>
+  `${MAPPINGS_URL}/${target.kind === 'exercise' ? 'exercises' : 'variants'}/${encodeURIComponent(target.id)}`
+
+const loadList = async <T>(
+  url: string,
+  parse: (json: unknown) => T,
+): Promise<MappingLoad<{ value: T }>> => {
+  try {
+    const response = await send(url, 'GET')
+    if (response.status === 503) {
+      return { kind: 'disabled' }
+    }
+    if (!response.ok) {
+      const result = await failure(response, UNAVAILABLE_MESSAGE)
+      return { kind: 'error', errorMessage: result.errorMessage }
+    }
+    return { kind: 'ready', value: parse(await response.json()) }
+  } catch {
+    return { kind: 'error', errorMessage: UNAVAILABLE_MESSAGE }
+  }
+}
+
+const saveMapping = async (
+  target: StravaMappingTarget,
+  method: 'PUT' | 'DELETE',
+  body?: unknown,
+): Promise<StravaResult<StravaMappingSaved>> => {
+  try {
+    const response = await send(mappingUrl(target), method, body)
+    if (!response.ok) {
+      return await failure(response, SAVE_MAPPING_MESSAGE)
+    }
+    const json = await response.json()
+    return target.kind === 'exercise'
+      ? { ok: true, exercise: parseStravaExerciseMapping(json) }
+      : { ok: true, variant: parseStravaExerciseMappingVariant(json) }
+  } catch {
+    return { ok: false, errorMessage: SAVE_MAPPING_MESSAGE }
+  }
+}
+
+export const createStravaMappingApi = (): StravaMappingApi => ({
+  loadMappings: async () => {
+    const result = await loadList(MAPPINGS_URL, parseStravaExerciseMappings)
+    return result.kind === 'ready'
+      ? { kind: 'ready', mappings: result.value }
+      : result
+  },
+  loadTypes: async () => {
+    const result = await loadList(TYPES_URL, parseStravaExerciseTypes)
+    return result.kind === 'ready'
+      ? { kind: 'ready', types: result.value }
+      : result
+  },
+  setType: (target, exerciseType) =>
+    saveMapping(
+      target,
+      'PUT',
+      serializeStravaExerciseMappingRequest(exerciseType),
+    ),
+  resetType: (target) => saveMapping(target, 'DELETE'),
 })

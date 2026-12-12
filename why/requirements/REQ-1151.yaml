@@ -1,0 +1,7 @@
+id: REQ-1151
+name: The Strava type picker offers an advanced search over the whole label
+description: The advanced search of the picker must treat the trimmed term as one case-insensitive substring of the label with underscores read as spaces, and show the hits in a scrollable list.
+rationale: A user who knows the Strava name finds it without depending on the words of the exercise name.
+area: interface
+decisions:
+- DEC-1024

@@ -44,6 +44,19 @@ import {
   instanceOfStravaSettingsResponse,
   StravaSettingsResponseFromJSON,
 } from '../generated/openapi/typescript/models/StravaSettingsResponse.js'
+import {
+  instanceOfStravaExerciseMapping,
+  StravaExerciseMappingFromJSON,
+} from '../generated/openapi/typescript/models/StravaExerciseMapping.js'
+import {
+  instanceOfStravaExerciseMappingVariant,
+  StravaExerciseMappingVariantFromJSON,
+} from '../generated/openapi/typescript/models/StravaExerciseMappingVariant.js'
+import { StravaExerciseMappingRequestToJSON } from '../generated/openapi/typescript/models/StravaExerciseMappingRequest.js'
+import {
+  instanceOfStravaExerciseType,
+  StravaExerciseTypeFromJSON,
+} from '../generated/openapi/typescript/models/StravaExerciseType.js'
 import { ShareWorkoutOnStravaRequestToJSON } from '../generated/openapi/typescript/models/ShareWorkoutOnStravaRequest.js'
 import {
   instanceOfStravaShare,
@@ -102,6 +115,9 @@ import type {
   SelectActiveWorkoutExerciseOptionRequest,
   SkipActiveWorkoutExerciseRequest,
   ShareWorkoutOnStravaRequest,
+  StravaExerciseMapping,
+  StravaExerciseMappingVariant,
+  StravaExerciseType,
   StravaSettings,
   StravaSettingsUpdate,
   StravaShare,
@@ -642,3 +658,68 @@ export const parseStravaAuthorizeUrl = (json: unknown): string => {
 export const serializeStravaSettingsUpdateRequest = (
   payload: StravaSettingsUpdate,
 ): unknown => StravaSettingsUpdateRequestToJSON(payload)
+
+const parseList = <T>(
+  json: unknown,
+  isItem: (item: object) => boolean,
+  fromJson: (item: never) => unknown,
+  message: string,
+): T[] => {
+  if (
+    !Array.isArray(json) ||
+    json.some(
+      (item) => typeof item !== 'object' || item === null || !isItem(item),
+    )
+  ) {
+    throw new TypeError(message)
+  }
+  return json.map((item) => toRendererModel<T>(fromJson(item as never)))
+}
+
+export const parseStravaExerciseTypes = (json: unknown): StravaExerciseType[] =>
+  parseList(
+    json,
+    instanceOfStravaExerciseType,
+    StravaExerciseTypeFromJSON,
+    'Strava exercise types violate the contract.',
+  )
+
+export const parseStravaExerciseMappings = (
+  json: unknown,
+): StravaExerciseMapping[] =>
+  parseList(
+    json,
+    instanceOfStravaExerciseMapping,
+    StravaExerciseMappingFromJSON,
+    'Strava exercise mappings violate the contract.',
+  )
+
+export const parseStravaExerciseMapping = (
+  json: unknown,
+): StravaExerciseMapping => {
+  const [mapping] = parseStravaExerciseMappings([json])
+  if (!mapping) {
+    throw new TypeError('Strava exercise mapping violates the contract.')
+  }
+  return mapping
+}
+
+export const parseStravaExerciseMappingVariant = (
+  json: unknown,
+): StravaExerciseMappingVariant => {
+  if (
+    typeof json !== 'object' ||
+    json === null ||
+    !instanceOfStravaExerciseMappingVariant(json)
+  ) {
+    throw new TypeError('Strava variant mapping violates the contract.')
+  }
+  return toRendererModel<StravaExerciseMappingVariant>(
+    StravaExerciseMappingVariantFromJSON(json),
+  )
+}
+
+export const serializeStravaExerciseMappingRequest = (
+  exerciseType: string,
+): unknown =>
+  StravaExerciseMappingRequestToJSON({ exercise_type: exerciseType })

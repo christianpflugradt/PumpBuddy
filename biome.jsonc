@@ -216,6 +216,7 @@
       "includes": [
         "renderer/src/auth-gate.ts",
         "renderer/src/pb-settings-screen.ts",
+        "renderer/src/pb-strava-mapping-screen.ts",
         "renderer/src/pb-strava-settings.ts",
         "renderer/src/strava-share-controller.ts",
         "renderer/src/pumpbuddy-app.ts",
@@ -246,6 +247,7 @@
         "renderer/src/pb-gym-detail-screen.ts",
         "renderer/src/pb-settings-screen.ts",
         "renderer/src/pb-side-menu.ts",
+        "renderer/src/pb-strava-mapping-screen.ts",
         "renderer/src/pb-strava-settings.ts",
         "renderer/src/strava-share-controller.ts",
         "renderer/src/pumpbuddy-app.ts",
@@ -289,7 +291,9 @@
         "renderer/src/pb-start-screen.test.ts",
         "renderer/src/pb-start-screen.ts",
         "renderer/src/pb-station-detail-screen.test.ts",
+        "renderer/src/pb-strava-mapping-screen.test.ts",
         "renderer/src/pb-strava-settings.test.ts",
+        "renderer/src/pb-strava-mapping-screen.ts",
         "renderer/src/pb-strava-settings.ts",
         "renderer/src/strava-share-controller.ts",
         "renderer/src/strava-outcome.test.ts",
@@ -335,6 +339,7 @@
     {
       "includes": [
         "renderer/test-support/fixtures.ts",
+        "renderer/src/pb-strava-mapping-screen.test.ts",
         "renderer/src/pb-strava-settings.test.ts",
         "renderer/src/pb-training-plan-exercise-detail-screen.test.ts"
       ],

@@ -1,6 +1,8 @@
 import { escapeHtml } from './escape-html'
-import { createStravaSettingsApi } from './strava-api'
-import type { StravaSettingsApi } from './strava-api'
+import { createStravaMappingApi, createStravaSettingsApi } from './strava-api'
+import type { StravaMappingApi, StravaSettingsApi } from './strava-api'
+import { countUnmappedEntries } from './strava-exercise-mapping'
+import { dispatchUiAction } from './ui-action-events'
 import { dismissStravaOutcome, rememberStravaOutcome } from './strava-outcome'
 import type { StravaSettings } from './workout-contract'
 
@@ -24,9 +26,11 @@ type UiAction =
   | 'connect-strava'
   | 'disconnect-strava'
   | 'retry-strava-load'
+  | 'open-strava-exercise-mapping'
 
 class PbStravaSettingsElement extends HTMLElement {
   api: StravaSettingsApi = createStravaSettingsApi()
+  mappingApi: StravaMappingApi = createStravaMappingApi()
   navigate: (url: string) => void = (url) => window.location.assign(url)
 
   #phase: Phase = { kind: 'loading' }
@@ -37,6 +41,7 @@ class PbStravaSettingsElement extends HTMLElement {
   #clientSecretDraft = ''
   #errorMessage: string | null = null
   #hasStartedLoading = false
+  #unmappedCount = 0
 
   connectedCallback(): void {
     this.addEventListener('click', this.#onClick)
@@ -65,6 +70,16 @@ class PbStravaSettingsElement extends HTMLElement {
         : result.kind === 'disabled'
           ? { kind: 'disabled' }
           : { kind: 'error', errorMessage: result.errorMessage }
+    this.#render()
+    if (result.kind === 'ready') {
+      await this.#loadUnmappedCount()
+    }
+  }
+
+  async #loadUnmappedCount(): Promise<void> {
+    const result = await this.mappingApi.loadMappings()
+    this.#unmappedCount =
+      result.kind === 'ready' ? countUnmappedEntries(result.mappings) : 0
     this.#render()
   }
 
@@ -100,6 +115,9 @@ class PbStravaSettingsElement extends HTMLElement {
         break
       case 'retry-strava-load':
         void this.#load()
+        break
+      case 'open-strava-exercise-mapping':
+        dispatchUiAction(this, 'navigate-strava-exercise-mapping')
         break
       default:
         break
@@ -139,6 +157,8 @@ class PbStravaSettingsElement extends HTMLElement {
       void this.#saveSharing({ auto_share: target.checked })
     } else if (option === 'include-gym-name') {
       void this.#saveSharing({ include_gym_name: target.checked })
+    } else if (option === 'share-exercises') {
+      void this.#saveSharing({ share_exercises: target.checked })
     }
   }
 
@@ -233,6 +253,7 @@ class PbStravaSettingsElement extends HTMLElement {
   async #saveSharing(update: {
     auto_share?: boolean
     include_gym_name?: boolean
+    share_exercises?: boolean
   }): Promise<void> {
     this.#isBusy = true
     this.#errorMessage = null
@@ -401,7 +422,22 @@ class PbStravaSettingsElement extends HTMLElement {
       <label class="settings-strava-toggle">
         <input type="checkbox" data-strava-toggle="include-gym-name" ${settings.sharing.include_gym_name ? 'checked' : ''} ${disabled} />
         Include the gym name
-      </label>`
+      </label>
+      <label class="settings-strava-toggle">
+        <input type="checkbox" data-strava-toggle="share-exercises" ${settings.sharing.share_exercises ? 'checked' : ''} ${disabled} />
+        Send exercises to Strava
+      </label>
+      <div class="settings-strava-actions">
+        <button
+          type="button"
+          class="nav-button nav-button-secondary action-button action-button-secondary"
+          data-strava-action="open-strava-exercise-mapping"
+          ${disabled}
+        >
+          Exercise mapping
+        </button>
+        ${this.#unmappedCount > 0 ? `<span class="settings-strava-unmapped">${this.#unmappedCount} not mapped</span>` : ''}
+      </div>`
   }
 
   #bodyMarkup(): string {

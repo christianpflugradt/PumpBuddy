@@ -1,0 +1,7 @@
+id: REQ-1153
+name: The mapping screen is reached from the Strava settings
+description: The Strava settings must open the mapping screen from the Exercise mapping button, and the mapping screen must offer a way back to the settings.
+rationale: The settings stay short while the mapping lives on its own screen.
+area: interface
+decisions:
+- DEC-1024

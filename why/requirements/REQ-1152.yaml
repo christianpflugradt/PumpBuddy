@@ -1,0 +1,7 @@
+id: REQ-1152
+name: Picking a Strava type saves it at once and a manual one can be reset
+description: Picking an entry in the picker must save it as the manual mapping at once and return to the list showing Manual, a manual entry must offer Reset to automatic that removes the mapping so the row shows its automatic type, From exercise or Not mapped, and a failed save must keep the picker open and show an error.
+rationale: The user needs no extra confirmation, can always return to the computed type and sees why a change did not happen.
+area: interface
+decisions:
+- DEC-1024

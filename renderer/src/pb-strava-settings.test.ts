@@ -384,4 +384,74 @@ describe('pb-strava-settings', () => {
 
     expect(el.querySelector('.settings-strava-callback-domain')).not.toBeNull()
   })
+
+  // @verifies REQ-1129
+  it('stores the exercise switch immediately', async () => {
+    const api = createApi()
+    const el = await mount(api)
+    const box = el.querySelector<HTMLInputElement>(
+      '[data-strava-toggle="share-exercises"]',
+    ) as HTMLInputElement
+    expect(box.checked).toBe(false)
+    expect(el.textContent).toContain('Send exercises to Strava')
+
+    box.checked = true
+    box.dispatchEvent(new Event('change', { bubbles: true }))
+    await flush()
+
+    expect(api.save).toHaveBeenCalledWith({ share_exercises: true })
+  })
+
+  // @verifies REQ-1129, REQ-1153
+  it('opens the mapping screen and counts entries without a type', async () => {
+    const mappingApi = {
+      loadMappings: vi.fn(async () => ({
+        kind: 'ready' as const,
+        mappings: [
+          {
+            id: 'e1',
+            name: 'Curl',
+            status: 'active' as const,
+            source: 'NONE' as const,
+            variants: [
+              {
+                id: 'v1',
+                name: 'a',
+                status: 'active' as const,
+                source: 'NONE' as const,
+              },
+            ],
+          },
+        ],
+      })),
+    }
+    const el = document.createElement(pbStravaSettingsTag) as Element & {
+      mappingApi: unknown
+    }
+    el.api = createApi()
+    el.mappingApi = mappingApi
+    const listener = vi.fn()
+    document.body.addEventListener('pb-ui-action', listener)
+    document.body.append(el)
+    await flush()
+
+    expect(el.querySelector('.settings-strava-unmapped')?.textContent).toBe(
+      '2 not mapped',
+    )
+    await click(el, 'open-strava-exercise-mapping')
+    expect(listener.mock.calls[0]?.[0].detail.action).toBe(
+      'navigate-strava-exercise-mapping',
+    )
+    document.body.removeEventListener('pb-ui-action', listener)
+  })
+
+  // @verifies REQ-1129
+  it('shows no count when everything is mapped or the count cannot be loaded', async () => {
+    const el = await mount(createApi())
+
+    expect(el.querySelector('.settings-strava-unmapped')).toBeNull()
+    expect(
+      el.querySelector('[data-strava-action="open-strava-exercise-mapping"]'),
+    ).not.toBeNull()
+  })
 })

@@ -764,6 +764,16 @@ describe('workout-controller (createApp)', () => {
 
     dispatchAction(app, 'navigate-settings')
     expect(app.state?.viewState).toEqual({ screen: 'settings' })
+
+    // @verifies REQ-1153
+    dispatchAction(app, 'navigate-strava-exercise-mapping')
+    expect(app.state?.viewState).toEqual({ screen: 'strava-exercise-mapping' })
+
+    dispatchAction(app, 'navigate-strava-exercise-mapping')
+    expect(app.state?.viewState).toEqual({ screen: 'strava-exercise-mapping' })
+
+    dispatchAction(app, 'navigate-settings')
+    expect(app.state?.viewState).toEqual({ screen: 'settings' })
   })
 
   it('switches into configurator mode from navigation and back to workout browsing', async () => {
