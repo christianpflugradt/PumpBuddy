@@ -55,6 +55,11 @@ const mount = async (
   return el
 }
 
+const revealButton = (el: HTMLElement): HTMLButtonElement =>
+  el.querySelector<HTMLButtonElement>(
+    '[data-strava-action="toggle-strava-secret-reveal"]',
+  ) as HTMLButtonElement
+
 const click = async (el: HTMLElement, action: string): Promise<void> => {
   const target = el.querySelector<HTMLElement>(
     `[data-strava-action="${action}"]`,
@@ -133,9 +138,11 @@ describe('pb-strava-settings', () => {
       '[data-strava-input="client-secret"]',
     )
     expect(secret?.type).toBe('password')
+    expect(revealButton(el).hidden).toBe(true)
 
     type(el, 'client-id', '12345')
     type(el, 'client-secret', 'synthetic-secret')
+    expect(revealButton(el).hidden).toBe(false)
     await click(el, 'toggle-strava-secret-reveal')
     expect(
       el.querySelector<HTMLInputElement>('[data-strava-input="client-secret"]')
@@ -163,6 +170,27 @@ describe('pb-strava-settings', () => {
     )
     expect(reopened?.value).toBe('')
     expect(reopened?.placeholder).toBe('Stored')
+    expect(revealButton(el).hidden).toBe(true)
+  })
+
+  // @verifies REQ-1129
+  it('hides the reveal and masks the field again when the draft is cleared', async () => {
+    const el = await mount(createApi())
+
+    await click(el, 'enter-strava-credentials-edit')
+    type(el, 'client-secret', 'synthetic-secret')
+    await click(el, 'toggle-strava-secret-reveal')
+    type(el, 'client-secret', '')
+
+    expect(revealButton(el).hidden).toBe(true)
+    expect(
+      el.querySelector<HTMLInputElement>('[data-strava-input="client-secret"]')
+        ?.type,
+    ).toBe('password')
+
+    type(el, 'client-secret', 'another-secret')
+    expect(revealButton(el).hidden).toBe(false)
+    expect(revealButton(el).getAttribute('aria-pressed')).toBe('false')
   })
 
   // @verifies REQ-0654, REQ-1129

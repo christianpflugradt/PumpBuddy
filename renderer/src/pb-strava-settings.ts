@@ -115,6 +115,7 @@ class PbStravaSettingsElement extends HTMLElement {
       this.#clientIdDraft = target.value
     } else if (target.dataset.stravaInput === 'client-secret') {
       this.#clientSecretDraft = target.value
+      this.#syncSecretReveal()
     } else {
       return
     }
@@ -166,6 +167,13 @@ class PbStravaSettingsElement extends HTMLElement {
 
   #toggleSecretReveal(): void {
     this.#isSecretRevealed = !this.#isSecretRevealed
+    this.#syncSecretReveal()
+  }
+
+  #syncSecretReveal(): void {
+    if (!this.#clientSecretDraft) {
+      this.#isSecretRevealed = false
+    }
     const input = this.querySelector<HTMLInputElement>(
       '[data-strava-input="client-secret"]',
     )
@@ -176,6 +184,7 @@ class PbStravaSettingsElement extends HTMLElement {
       input.type = this.#isSecretRevealed ? 'text' : 'password'
     }
     if (button) {
+      button.hidden = !this.#clientSecretDraft
       button.setAttribute('aria-pressed', String(this.#isSecretRevealed))
       button.setAttribute(
         'aria-label',
@@ -316,6 +325,7 @@ class PbStravaSettingsElement extends HTMLElement {
             type="button"
             class="settings-strava-reveal"
             data-strava-action="toggle-strava-secret-reveal"
+            ${this.#clientSecretDraft ? '' : 'hidden'}
             aria-pressed="${this.#isSecretRevealed}"
             aria-label="${this.#isSecretRevealed ? 'Hide client secret' : 'Show client secret'}"
           >
