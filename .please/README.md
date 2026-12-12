@@ -55,8 +55,11 @@ The shared repository-conventions rule `workflow-syntax` checks GitHub Actions w
 The backend test rule runs the complete native suite, including Testcontainers
 PostgreSQL integration tests. The renderer rules check
 the editor-input architecture, run the unit tests with coverage and run the
-browser smoke tests against a fresh build. The architecture check recognizes both
-quote styles in imports and direct listener registrations.
+browser smoke tests against a fresh build on a dynamically assigned port. The
+smoke runner limits the build and tests to 15 minutes and stops its preview server
+on exit or interruption. Direct Playwright runs use port 41733 by default, with
+`PLAYWRIGHT_PORT` available for manual overrides. The architecture check
+recognizes both quote styles in imports and direct listener registrations.
 
 The imported Rust ruleset checks the Cargo stack, Clippy lints, inline
 suppressions, default rustfmt formatting and unused dependencies. It discovers

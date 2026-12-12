@@ -14,6 +14,7 @@ const launchOptions =
   Number.isFinite(slowMoMs) && slowMoMs > 0 ? { slowMo: slowMoMs } : undefined
 const playwrightPort = process.env.PLAYWRIGHT_PORT ?? '41733'
 const playwrightBaseUrl = `http://localhost:${playwrightPort}`
+const previewStarted = process.env.PLAYWRIGHT_PREVIEW_STARTED === '1'
 const isCi = Boolean(process.env.CI)
 
 module.exports = defineConfig({
@@ -34,12 +35,14 @@ module.exports = defineConfig({
     navigationTimeout: 20 * 1000,
     launchOptions,
   },
-  webServer: {
-    command: `npm run build && npm run start -- --port ${playwrightPort}`,
-    url: playwrightBaseUrl,
-    reuseExistingServer: !process.env.CI,
-    timeout: 240 * 1000,
-  },
+  webServer: previewStarted
+    ? undefined
+    : {
+        command: `npm run build && npm run start -- --port ${playwrightPort}`,
+        url: playwrightBaseUrl,
+        reuseExistingServer: false,
+        timeout: 240 * 1000,
+      },
   testMatch: ['**/*.spec.*'],
   projects: [
     {

@@ -15,7 +15,7 @@
     "vitest": "vitest",
     "vitest:run": "vitest run",
     "vitest:coverage": "vitest run --coverage",
-    "start": "vite preview --port 5173"
+    "start": "vite preview --strictPort"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",

@@ -1,8 +1,7 @@
 'use strict'
 const { chromium } = require('@playwright/test')
+const { use } = require('../playwright.config.js')
 
-const playwrightPort = process.env.PLAYWRIGHT_PORT ?? '41733'
-const playwrightBaseUrl = `http://localhost:${playwrightPort}`
 const testLogin = 'main'
 
 async function captureAuthState() {
@@ -10,7 +9,7 @@ async function captureAuthState() {
   const context = await browser.newContext()
   const page = await context.newPage()
   // Go through the login UI
-  await page.goto(`${playwrightBaseUrl}/login`)
+  await page.goto(`${use.baseURL}/login`)
   await page.fill('input#login', testLogin)
   await page.fill('input#password', 'test-api-key')
   await page.click('button, [type=submit]')

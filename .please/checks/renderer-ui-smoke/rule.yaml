@@ -3,11 +3,12 @@ problem: A regression in a user workflow passes the unit tests and reaches main.
 value: The smoke tests exercise the built renderer against synthetic API responses before every push.
 conditions:
   - statement: The Playwright smoke tests pass against a production build of the renderer.
-    rationale: The Playwright web server builds the renderer first, so the tests never run against a stale build.
+    rationale: The runner builds the renderer and starts a fresh preview server on a free port for every run.
   - statement: The check runs offline.
     rationale: Checks use installed tools, installed browsers and synthetic API responses.
 success_criteria:
   - A failing smoke test fails the rule.
+  - The runner cleans up its preview process group on exit, interruption and timeout.
 out_of_scope:
   - description: Unit tests, which renderer-unit runs.
   - description: Coverage statistics, which the Statistics workflow collects.
