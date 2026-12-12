@@ -6,6 +6,7 @@ const AUTHORIZE_URL: &str = "https://www.strava.com/oauth/authorize";
 const TOKEN_URL: &str = "https://www.strava.com/oauth/token";
 const DEAUTHORIZE_URL: &str = "https://www.strava.com/oauth/deauthorize";
 const ACTIVITIES_URL: &str = "https://www.strava.com/api/v3/activities";
+const UPLOADS_URL: &str = "https://www.strava.com/api/v3/uploads";
 const SCOPE: &str = "activity:write";
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
 const ACTIVITY_TIMEOUT: Duration = Duration::from_secs(10);
@@ -40,6 +41,33 @@ pub struct NewActivity {
     pub start_date_local: String,
     pub elapsed_seconds: i64,
     pub description: String,
+}
+
+/// A structured workout as Strava's `POST /uploads` takes it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NewUpload {
+    pub name: String,
+    pub description: String,
+    pub external_id: String,
+    /// The JSON file with the recorded sets.
+    pub file: String,
+}
+
+/// How far Strava got with an upload.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UploadProgress {
+    Processing,
+    /// The activity exists.
+    Ready(i64),
+    /// Strava found the activity already; it names the existing one.
+    Duplicate(i64),
+    Rejected,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct UploadReceipt {
+    pub upload_id: i64,
+    pub progress: UploadProgress,
 }
 
 pub struct ClientCredentials<'a> {
@@ -85,6 +113,19 @@ pub trait StravaClient: Send + Sync {
         access_token: &'a str,
         activity: &'a NewActivity,
     ) -> BoxFuture<'a, Result<i64, ActivityError>>;
+
+    /// Starts the processing of a structured workout. Strava processes it asynchronously.
+    fn upload_activity<'a>(
+        &'a self,
+        access_token: &'a str,
+        upload: &'a NewUpload,
+    ) -> BoxFuture<'a, Result<UploadReceipt, ActivityError>>;
+
+    fn upload_progress<'a>(
+        &'a self,
+        access_token: &'a str,
+        upload_id: i64,
+    ) -> BoxFuture<'a, Result<UploadProgress, ActivityError>>;
 }
 
 pub fn authorize_url(client_id: &str, redirect_uri: &str, state: &str) -> Option<String> {
@@ -240,6 +281,86 @@ impl StravaClient for HttpStravaClient {
             parse_activity_response(&body)
         })
     }
+
+    fn upload_activity<'a>(
+        &'a self,
+        access_token: &'a str,
+        upload: &'a NewUpload,
+    ) -> BoxFuture<'a, Result<UploadReceipt, ActivityError>> {
+        Box::pin(async move {
+            let boundary = format!("pumpbuddy-{}", uuid::Uuid::new_v4().simple());
+            let response = self
+                .http
+                .post(UPLOADS_URL)
+                .bearer_auth(access_token)
+                .timeout(ACTIVITY_TIMEOUT)
+                .header(
+                    reqwest::header::CONTENT_TYPE,
+                    format!("multipart/form-data; boundary={boundary}"),
+                )
+                .body(multipart_body(&boundary, upload))
+                .send()
+                .await
+                .map_err(|_| ActivityError::Unavailable)?;
+            read_upload_response(response).await
+        })
+    }
+
+    fn upload_progress<'a>(
+        &'a self,
+        access_token: &'a str,
+        upload_id: i64,
+    ) -> BoxFuture<'a, Result<UploadProgress, ActivityError>> {
+        Box::pin(async move {
+            let response = self
+                .http
+                .get(format!("{UPLOADS_URL}/{upload_id}"))
+                .bearer_auth(access_token)
+                .timeout(ACTIVITY_TIMEOUT)
+                .send()
+                .await
+                .map_err(|_| ActivityError::Unavailable)?;
+            read_upload_response(response)
+                .await
+                .map(|receipt| receipt.progress)
+        })
+    }
+}
+
+async fn read_upload_response(response: reqwest::Response) -> Result<UploadReceipt, ActivityError> {
+    let status = response.status();
+    if !status.is_success() {
+        return Err(activity_error_for_status(status.as_u16()));
+    }
+    // The body is parsed and never logged.
+    let body = response
+        .text()
+        .await
+        .map_err(|_| ActivityError::Unavailable)?;
+    parse_upload_response(&body)
+}
+
+fn multipart_body(boundary: &str, upload: &NewUpload) -> Vec<u8> {
+    let field = |name: &str, value: &str| {
+        format!(
+            "--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n{value}\r\n"
+        )
+    };
+    let file = format!(
+        "--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"workout.json\"\r\n\
+         Content-Type: application/json\r\n\r\n{}\r\n--{boundary}--\r\n",
+        upload.file
+    );
+    [
+        field("data_type", "json"),
+        field("sport_type", ACTIVITY_SPORT_TYPE),
+        field("name", &upload.name),
+        field("description", &upload.description),
+        field("external_id", &upload.external_id),
+        file,
+    ]
+    .concat()
+    .into_bytes()
 }
 
 #[derive(Deserialize)]
@@ -295,6 +416,40 @@ fn parse_activity_response(body: &str) -> Result<i64, ActivityError> {
     serde_json::from_str::<ActivityResponse>(body)
         .map(|activity| activity.id)
         .map_err(|_| ActivityError::Unavailable)
+}
+
+#[derive(Deserialize)]
+struct UploadResponse {
+    id: i64,
+    error: Option<String>,
+    activity_id: Option<i64>,
+}
+
+fn parse_upload_response(body: &str) -> Result<UploadReceipt, ActivityError> {
+    let parsed: UploadResponse =
+        serde_json::from_str(body).map_err(|_| ActivityError::Unavailable)?;
+    let progress = match (parsed.activity_id, parsed.error.as_deref()) {
+        (Some(activity_id), _) => UploadProgress::Ready(activity_id),
+        (None, Some(error)) if !error.trim().is_empty() => {
+            duplicate_activity_id(error).map_or(UploadProgress::Rejected, UploadProgress::Duplicate)
+        }
+        (None, _) => UploadProgress::Processing,
+    };
+    Ok(UploadReceipt {
+        upload_id: parsed.id,
+        progress,
+    })
+}
+
+/// Strava words a duplicate as "<file> duplicate of activity <id>".
+fn duplicate_activity_id(error: &str) -> Option<i64> {
+    let (_, rest) = error.split_once("duplicate of activity")?;
+    let digits: String = rest
+        .trim_start()
+        .chars()
+        .take_while(char::is_ascii_digit)
+        .collect();
+    digits.parse().ok()
 }
 
 #[cfg(test)]

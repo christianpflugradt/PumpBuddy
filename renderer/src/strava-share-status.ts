@@ -5,10 +5,13 @@ export const shareOnStravaAction = 'share-on-strava'
 
 const activityBaseUrl = 'https://www.strava.com/activities/'
 
+export const openStravaMappingAction = 'navigate-strava-exercise-mapping'
+
 type StravaShareView = {
   text: string
   activityUrl: string | null
   actionLabel: string | null
+  mappingLink?: boolean
 }
 
 const describeStravaShare = (share: StravaShare): StravaShareView => {
@@ -47,6 +50,13 @@ const describeFailure = (share: StravaShare): StravaShareView => {
         activityUrl: null,
         actionLabel: null,
       }
+    case 'UNMAPPED_EXERCISES':
+      return {
+        text: 'Some exercises have no Strava exercise. Map them and retry.',
+        activityUrl: null,
+        actionLabel: 'Retry',
+        mappingLink: true,
+      }
     case 'RATE_LIMITED':
     case 'UNAVAILABLE':
       return {
@@ -75,6 +85,16 @@ export const renderStravaShare = (
   const link = view.activityUrl
     ? ` <a class="strava-share-link" href="${escapeHtml(view.activityUrl)}" target="_blank" rel="noopener noreferrer">View on Strava</a>`
     : ''
+  const mapping = view.mappingLink
+    ? `
+        <button
+          type="button"
+          class="nav-button nav-button-secondary action-button action-button-secondary"
+          data-ui-action="${openStravaMappingAction}"
+        >
+          Map exercises
+        </button>`
+    : ''
   const button =
     view.actionLabel && workoutId
       ? `
@@ -91,7 +111,7 @@ export const renderStravaShare = (
   return `
     <section class="strava-share" aria-label="Strava share" data-strava-share-status="${share.status}">
       <p class="strava-share-status" role="status">${escapeHtml(view.text)}${link}</p>
-      ${button}
+      ${mapping}${button}
     </section>
   `
 }

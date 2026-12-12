@@ -6,6 +6,7 @@ import {
 import type { FetchJson, ActiveWorkoutApi } from './workout-api'
 import type { ActiveWorkoutResponse } from './workout-contract'
 import { currentUtcOffsetMinutes } from './strava-share-controller'
+import type { StravaStartCheck } from './strava-start-check'
 import type { AppState, WorkoutMode, WorkoutPlan } from './workout-types'
 import {
   canReopenPreviousExercise,
@@ -48,9 +49,10 @@ export const createWorkflowOrchestrator = (dependencies: {
   closeConfirmDialog: () => void
   pulseUiFeedback: (key: keyof AppState['uiFeedback']) => void
   watchPendingShare?: (workoutId: string) => void
+  checkStravaCoverage?: StravaStartCheck
 }): {
   bootstrapStartScreen: () => Promise<void>
-  startWorkout: () => Promise<void>
+  startWorkout: (options?: { skipStravaCheck?: boolean }) => Promise<void>
   cancelWorkout: () => Promise<void>
   completeWorkout: (planToPersist: WorkoutPlan) => Promise<void>
   finishWorkout: () => Promise<void>
@@ -233,7 +235,18 @@ export const createWorkflowOrchestrator = (dependencies: {
     render()
   }
 
-  const startWorkout = async (): Promise<void> => {
+  const unmappedExercisesOf = async (
+    options: { skipStravaCheck?: boolean },
+    trainingPlanId: string,
+    gymId: string | null,
+  ): ReturnType<StravaStartCheck> =>
+    options.skipStravaCheck || !dependencies.checkStravaCoverage
+      ? []
+      : dependencies.checkStravaCoverage({ trainingPlanId, gymId })
+
+  const startWorkout = async (
+    options: { skipStravaCheck?: boolean } = {},
+  ): Promise<void> => {
     const state = getState()
     if (
       !state.startScreen ||
@@ -259,13 +272,32 @@ export const createWorkflowOrchestrator = (dependencies: {
         isStarting: true,
         errorMessage: null,
         blockedStartModal: null,
+        unmappedExercisesModal: null,
       },
     })
     render()
 
+    const freeModeSelected =
+      state.startScreen.selectedWorkoutMode === 'free-mode'
+    const unmapped = await unmappedExercisesOf(
+      options,
+      selectedPlan.id,
+      freeModeSelected ? null : state.startScreen.selectedGymId,
+    )
+    if (unmapped.length > 0) {
+      setState({
+        ...getState(),
+        startScreen: {
+          ...getState().startScreen,
+          isStarting: false,
+          unmappedExercisesModal: unmapped,
+        },
+      })
+      render()
+      return
+    }
+
     try {
-      const freeModeSelected =
-        state.startScreen.selectedWorkoutMode === 'free-mode'
       const startedAt = now()
       const payloadGymId = gymIdForApiWorkoutMode(
         state.startScreen.selectedWorkoutMode,

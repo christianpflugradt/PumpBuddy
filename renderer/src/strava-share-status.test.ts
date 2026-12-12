@@ -37,6 +37,26 @@ describe('strava share status', () => {
     })
   })
 
+  // @verifies REQ-1155
+  it('tells the user to map exercises and offers the mapping screen and a retry', () => {
+    const host = document.createElement('div')
+    host.innerHTML = renderStravaShare('w1', {
+      status: 'FAILED',
+      error_code: 'UNMAPPED_EXERCISES',
+    })
+
+    expect(host.querySelector('.strava-share-status')?.textContent).toContain(
+      'Some exercises have no Strava exercise. Map them and retry.',
+    )
+    expect(
+      host.querySelector('[data-ui-action="navigate-strava-exercise-mapping"]')
+        ?.textContent,
+    ).toContain('Map exercises')
+    expect(
+      host.querySelector('[data-ui-action="share-on-strava"]')?.textContent,
+    ).toContain('Retry')
+  })
+
   // @verifies REQ-1137
   it('links a shared workout to its Strava activity', () => {
     expect(view({ status: 'SHARED', strava_activity_id: 987 })).toMatchObject({

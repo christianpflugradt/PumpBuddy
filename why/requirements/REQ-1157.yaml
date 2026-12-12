@@ -1,0 +1,7 @@
+id: REQ-1157
+name: A duplicate upload becomes the existing activity
+description: When Strava reports an upload as a duplicate of an existing activity and names its ID, the share must become SHARED with that activity ID, and any other upload error must be REJECTED.
+rationale: The external ID makes a repeated upload of the same workout a duplicate, so a lost answer or a stale attempt ends with the one activity that exists and never with a failure the user cannot fix.
+area: workout
+decisions:
+- DEC-1025

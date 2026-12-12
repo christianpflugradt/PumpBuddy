@@ -83,3 +83,98 @@ fn reads_only_the_id_of_a_created_activity() {
         Err(ActivityError::Unavailable)
     );
 }
+
+// @verifies REQ-1156
+#[test]
+fn an_upload_without_activity_or_error_is_still_processing() {
+    assert_eq!(
+        parse_upload_response(
+            r#"{"id":77,"status":"Your activity is still being processed.","error":null,"activity_id":null}"#
+        ),
+        Ok(UploadReceipt {
+            upload_id: 77,
+            progress: UploadProgress::Processing
+        })
+    );
+}
+
+// @verifies REQ-1156
+#[test]
+fn an_upload_with_an_activity_is_ready() {
+    assert_eq!(
+        parse_upload_response(r#"{"id":77,"error":null,"activity_id":4242}"#),
+        Ok(UploadReceipt {
+            upload_id: 77,
+            progress: UploadProgress::Ready(4242)
+        })
+    );
+}
+
+// @verifies REQ-1156
+#[test]
+fn an_upload_with_an_error_is_rejected() {
+    assert_eq!(
+        parse_upload_response(r#"{"id":77,"error":"The file is malformed","activity_id":null}"#),
+        Ok(UploadReceipt {
+            upload_id: 77,
+            progress: UploadProgress::Rejected
+        })
+    );
+}
+
+// @verifies REQ-1157
+#[test]
+fn a_duplicate_error_names_the_existing_activity() {
+    assert_eq!(
+        parse_upload_response(
+            r#"{"id":77,"error":"workout.json duplicate of activity 9876543210","activity_id":null}"#
+        ),
+        Ok(UploadReceipt {
+            upload_id: 77,
+            progress: UploadProgress::Duplicate(9_876_543_210)
+        })
+    );
+}
+
+// @verifies REQ-1157
+#[test]
+fn a_duplicate_error_without_an_activity_id_is_a_rejection() {
+    assert_eq!(
+        duplicate_activity_id("workout.json duplicate of activity"),
+        None
+    );
+    assert_eq!(duplicate_activity_id("something else"), None);
+}
+
+// @verifies REQ-1156
+#[test]
+fn an_unusable_upload_response_is_unavailable() {
+    assert_eq!(parse_upload_response("{}"), Err(ActivityError::Unavailable));
+}
+
+// @verifies REQ-1154
+#[test]
+fn the_multipart_body_carries_the_fields_and_the_file() {
+    let body = String::from_utf8(multipart_body(
+        "b",
+        &NewUpload {
+            name: "Leg Day".to_owned(),
+            description: "Two\nlines".to_owned(),
+            external_id: "pumpbuddy-1".to_owned(),
+            file: r#"{"version":"1.0"}"#.to_owned(),
+        },
+    ))
+    .expect("utf-8");
+
+    assert!(
+        body.starts_with(
+            "--b\r\nContent-Disposition: form-data; name=\"data_type\"\r\n\r\njson\r\n"
+        )
+    );
+    assert!(body.contains("name=\"sport_type\"\r\n\r\nWeightTraining\r\n"));
+    assert!(body.contains("name=\"description\"\r\n\r\nTwo\nlines\r\n"));
+    assert!(body.contains("name=\"external_id\"\r\n\r\npumpbuddy-1\r\n"));
+    assert!(body.contains(
+        "name=\"file\"; filename=\"workout.json\"\r\nContent-Type: application/json\r\n\r\n{\"version\":\"1.0\"}\r\n--b--\r\n"
+    ));
+}

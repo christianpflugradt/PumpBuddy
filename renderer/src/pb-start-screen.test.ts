@@ -13,6 +13,7 @@ describe('pb-start-screen', () => {
     isStarting: false,
     errorMessage: null,
     blockedStartModal: null,
+    unmappedExercisesModal: null,
     trainingPlans: [{ id: 'p1', name: 'Plan A', exercise_count: 3 }],
     gyms: [{ id: 'g1', name: 'Gym A' }],
     selectedTrainingPlanId: 'p1',
@@ -488,5 +489,57 @@ describe('pb-start-screen', () => {
 
     menuShell = el.querySelector('.side-menu-shell') as HTMLElement
     expect(menuShell.classList.contains('is-open')).toBe(false)
+  })
+
+  // @verifies REQ-1159
+  it('lists the unmapped entries with Map exercises and Start anyway', () => {
+    const el = document.createElement(pbStartScreenTag) as HTMLElement & {
+      state: StartScreenState
+    }
+    document.body.append(el)
+    const handler = vi.fn()
+    el.addEventListener('pb-ui-action', handler)
+    el.state = {
+      ...createState(),
+      unmappedExercisesModal: [
+        {
+          kind: 'EXERCISE',
+          id: 'e1',
+          name: 'Zottman',
+          exercise_name: 'Zottman',
+        },
+        { kind: 'VARIANT', id: 'v1', name: 'Wide', exercise_name: 'Curl' },
+      ],
+    }
+
+    const dialog = el.querySelector('[role="alertdialog"]')
+    expect(dialog?.textContent).toContain('Zottman')
+    expect(dialog?.textContent).toContain('Curl: Wide')
+    ;(
+      el.querySelector(
+        '[data-ui-action="start-workout-anyway"]',
+      ) as HTMLButtonElement
+    ).click()
+    ;(
+      el.querySelector(
+        '[data-ui-action="navigate-strava-exercise-mapping"]',
+      ) as HTMLButtonElement
+    ).click()
+    expect(
+      handler.mock.calls.map((call) => (call[0] as CustomEvent).detail.action),
+    ).toEqual(['start-workout-anyway', 'navigate-strava-exercise-mapping'])
+  })
+
+  // @verifies REQ-1159
+  it('shows no dialog without unmapped entries', () => {
+    const el = document.createElement(pbStartScreenTag) as HTMLElement & {
+      state: StartScreenState
+    }
+    document.body.append(el)
+    el.state = createState()
+
+    expect(
+      el.querySelector('[data-ui-action="start-workout-anyway"]'),
+    ).toBeNull()
   })
 })

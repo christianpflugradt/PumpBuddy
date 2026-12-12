@@ -1,17 +1,19 @@
 use axum::{
     Extension, Json,
-    extract::{Path, State},
+    extract::{Path, Query, State},
 };
+use serde::Deserialize;
 
 use crate::{
     application::strava_exercise_mappings::{
-        ExerciseMappingView, MappingTypeView, StravaMappingError, VariantMappingView,
-        delete_exercise_mapping, delete_variant_mapping, list_exercise_types, list_mappings,
-        set_exercise_mapping, set_variant_mapping,
+        ExerciseMappingView, MappingTypeView, StravaMappingError, UnmappedEntry, UnmappedKind,
+        VariantMappingView, delete_exercise_mapping, delete_variant_mapping, list_exercise_types,
+        list_mappings, set_exercise_mapping, set_variant_mapping, unmapped_entries,
     },
     models::{
         StravaExerciseMapping, StravaExerciseMappingRequest, StravaExerciseMappingVariant,
-        StravaExerciseType, strava_exercise_mapping, strava_exercise_mapping_variant,
+        StravaExerciseType, StravaUnmappedEntry, strava_exercise_mapping,
+        strava_exercise_mapping_variant, strava_unmapped_entry,
     },
     strava::{StravaRuntime, TypeSource},
 };
@@ -44,6 +46,44 @@ pub(crate) async fn get_strava_exercise_mappings(
         .await
         .map_err(map_mapping_error)?;
     Ok(Json(views.into_iter().map(exercise_response).collect()))
+}
+
+#[derive(Debug, Deserialize)]
+pub(crate) struct CoverageQuery {
+    #[serde(rename = "trainingPlanId")]
+    training_plan_id: String,
+    #[serde(rename = "gymId")]
+    gym_id: Option<String>,
+}
+
+pub(crate) async fn get_strava_exercise_mapping_coverage(
+    State(state): State<AppState>,
+    Extension(strava): Extension<StravaRuntime>,
+    Extension(session): Extension<AuthenticatedSession>,
+    Query(query): Query<CoverageQuery>,
+) -> Result<Json<Vec<StravaUnmappedEntry>>, ApiError> {
+    let entries = unmapped_entries(
+        &state.repository,
+        &strava,
+        &session.user_id,
+        &query.training_plan_id,
+        query.gym_id.as_deref(),
+    )
+    .await
+    .map_err(map_mapping_error)?;
+    Ok(Json(entries.into_iter().map(unmapped_response).collect()))
+}
+
+fn unmapped_response(entry: UnmappedEntry) -> StravaUnmappedEntry {
+    StravaUnmappedEntry {
+        kind: match entry.kind {
+            UnmappedKind::Exercise => strava_unmapped_entry::Kind::Exercise,
+            UnmappedKind::Variant => strava_unmapped_entry::Kind::Variant,
+        },
+        id: entry.id,
+        name: entry.name,
+        exercise_name: entry.exercise_name,
+    }
 }
 
 pub(crate) async fn put_strava_exercise_mapping(
@@ -177,7 +217,7 @@ fn map_mapping_error(error: StravaMappingError) -> ApiError {
         StravaMappingError::UnknownType => {
             ApiError::Validation("exercise_type is not a Strava exercise type".to_owned())
         }
-        StravaMappingError::NotFound => ApiError::NotFound("Exercise not found".to_owned()),
+        StravaMappingError::NotFound => ApiError::NotFound("Not found".to_owned()),
         StravaMappingError::Persistence(error) => map_persistence_error(error),
     }
 }

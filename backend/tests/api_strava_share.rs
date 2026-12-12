@@ -11,8 +11,9 @@ use pumpbuddy_backend::{
     application::auth::login_with_credentials,
     persistence::{DomainRepository, StravaConnectionRecord, StravaRepository},
     strava::{
-        ActivityError, BoxFuture, ClientCredentials, NewActivity, StravaCipher, StravaClient,
-        StravaClientError, StravaRuntime, TokenGrant,
+        ActivityError, BoxFuture, ClientCredentials, NewActivity, NewUpload, StravaCipher,
+        StravaClient, StravaClientError, StravaRuntime, TokenGrant, UploadPolling, UploadProgress,
+        UploadReceipt,
     },
 };
 use rand::rngs::OsRng;
@@ -35,10 +36,14 @@ const CLIENT_SECRET: &str = "synthetic-client-secret";
 const ACCESS_TOKEN: &str = "synthetic-access-token";
 const REFRESH_TOKEN: &str = "synthetic-refresh-token";
 const ACTIVITY_ID: i64 = 9_876_543_210;
+const UPLOAD_ID: i64 = 1_234_567;
 
 struct FakeStrava {
     activities: Mutex<Vec<NewActivity>>,
     outcomes: Mutex<VecDeque<Result<i64, ActivityError>>>,
+    uploads: Mutex<Vec<NewUpload>>,
+    progress: Mutex<VecDeque<Result<UploadProgress, ActivityError>>>,
+    progress_reads: AtomicU32,
     refreshes: AtomicU32,
     hold: AtomicBool,
 }
@@ -48,6 +53,9 @@ impl FakeStrava {
         Arc::new(Self {
             activities: Mutex::new(Vec::new()),
             outcomes: Mutex::new(VecDeque::new()),
+            uploads: Mutex::new(Vec::new()),
+            progress: Mutex::new(VecDeque::new()),
+            progress_reads: AtomicU32::new(0),
             refreshes: AtomicU32::new(0),
             hold: AtomicBool::new(false),
         })
@@ -59,6 +67,27 @@ impl FakeStrava {
 
     fn posted(&self) -> Vec<NewActivity> {
         self.activities.lock().expect("lock").clone()
+    }
+
+    /// The progress the next upload and the next reads of its status report; an empty
+    /// script means the activity is ready.
+    fn will_progress(
+        &self,
+        progress: impl IntoIterator<Item = Result<UploadProgress, ActivityError>>,
+    ) {
+        self.progress.lock().expect("lock").extend(progress);
+    }
+
+    fn uploaded(&self) -> Vec<NewUpload> {
+        self.uploads.lock().expect("lock").clone()
+    }
+
+    fn next_progress(&self) -> Result<UploadProgress, ActivityError> {
+        self.progress
+            .lock()
+            .expect("lock")
+            .pop_front()
+            .unwrap_or(Ok(UploadProgress::Ready(ACTIVITY_ID)))
     }
 }
 
@@ -113,6 +142,29 @@ impl StravaClient for FakeStrava {
             outcome
         })
     }
+
+    fn upload_activity<'a>(
+        &'a self,
+        _access_token: &'a str,
+        upload: &'a NewUpload,
+    ) -> BoxFuture<'a, Result<UploadReceipt, ActivityError>> {
+        self.uploads.lock().expect("lock").push(upload.clone());
+        let outcome = self.next_progress().map(|progress| UploadReceipt {
+            upload_id: UPLOAD_ID,
+            progress,
+        });
+        Box::pin(async move { outcome })
+    }
+
+    fn upload_progress<'a>(
+        &'a self,
+        _access_token: &'a str,
+        _upload_id: i64,
+    ) -> BoxFuture<'a, Result<UploadProgress, ActivityError>> {
+        self.progress_reads.fetch_add(1, Ordering::SeqCst);
+        let outcome = self.next_progress();
+        Box::pin(async move { outcome })
+    }
 }
 
 fn runtime(client: &Arc<FakeStrava>) -> StravaRuntime {
@@ -120,6 +172,10 @@ fn runtime(client: &Arc<FakeStrava>) -> StravaRuntime {
         StravaCipher::from_base64_key(KEY).expect("key"),
         client.clone(),
     )
+    .with_upload_polling(UploadPolling {
+        interval: Duration::from_millis(1),
+        attempts: 2,
+    })
 }
 
 fn router(pool: &PgPool, strava: StravaRuntime) -> axum::Router {
@@ -155,6 +211,19 @@ async fn login_cookie(pool: &PgPool) -> String {
 }
 
 async fn connect(pool: &PgPool, auto_share: bool, include_gym_name: bool) {
+    connect_with(pool, auto_share, include_gym_name, false).await;
+}
+
+async fn connect_sharing_exercises(pool: &PgPool) {
+    connect_with(pool, false, true, true).await;
+}
+
+async fn connect_with(
+    pool: &PgPool,
+    auto_share: bool,
+    include_gym_name: bool,
+    share_exercises: bool,
+) {
     let cipher = StravaCipher::from_base64_key(KEY).expect("key");
     let seal =
         |column: &str, value: &str| cipher.encrypt(DEV_USER_ID, column, value).expect("seal");
@@ -170,7 +239,7 @@ async fn connect(pool: &PgPool, auto_share: bool, include_gym_name: bool) {
             athlete_name: Some("Ada Lovelace".to_owned()),
             auto_share,
             include_gym_name,
-            share_exercises: false,
+            share_exercises,
         })
         .await
         .expect("connection should save");
@@ -801,4 +870,300 @@ async fn without_auto_share_the_completion_starts_nothing() {
         StatusCode::BAD_REQUEST,
         "an invalid offset is refused"
     );
+}
+
+async fn rename_deadlift_to_an_unmappable_name(pool: &PgPool) {
+    sqlx::query(
+        "UPDATE exercises SET name = 'Zzzy Custom Move' WHERE id = '10000000-0000-0000-0000-000000000001'",
+    )
+    .execute(pool)
+    .await
+    .expect("rename");
+}
+
+async fn upload_id_of(pool: &PgPool, workout_id: &str) -> Option<i64> {
+    sqlx::query("SELECT upload_id FROM strava_shares WHERE workout_id = $1::uuid")
+        .bind(workout_id)
+        .fetch_one(pool)
+        .await
+        .expect("share row")
+        .get("upload_id")
+}
+
+async fn share(app: &axum::Router, cookie: &str, workout_id: &str) -> (StatusCode, Value) {
+    call(
+        app,
+        "POST",
+        &share_uri(workout_id),
+        cookie,
+        Some(json!({ "utc_offset_minutes": 120 })),
+    )
+    .await
+}
+
+// @verifies REQ-1132
+// @verifies REQ-1154
+#[tokio::test]
+async fn sharing_with_exercises_uploads_the_sets_instead_of_posting_an_activity() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let client = FakeStrava::new();
+    let app = router(&db.pool, runtime(&client));
+    let cookie = login_cookie(&db.pool).await;
+    connect_sharing_exercises(&db.pool).await;
+    let workout_id = create_completed_workout(&app, &cookie).await;
+
+    let (status, body) = share(&app, &cookie, &workout_id).await;
+
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(
+        body,
+        json!({ "status": "SHARED", "strava_activity_id": ACTIVITY_ID })
+    );
+    assert_eq!(client.posted().len(), 0, "no manual activity is posted");
+    let uploads = client.uploaded();
+    assert_eq!(uploads.len(), 1);
+    assert_eq!(uploads[0].name, "Leg Day @ Countryside Core Club");
+    assert_eq!(uploads[0].external_id, format!("pumpbuddy-{workout_id}"));
+    assert_eq!(
+        uploads[0].description,
+        "1 exercise · 1 set\n\n\
+         Deadlift: 20 kg × 10\n\n\
+         Proudly presented by PumpBuddy"
+    );
+    let file: Value = serde_json::from_str(&uploads[0].file).expect("file is JSON");
+    assert_eq!(file["version"], json!("1.0"));
+    assert_eq!(file["start_time"], json!("2026-01-15T09:00:00Z"));
+    assert_eq!(file["utc_offset"], json!(7_200));
+    assert_eq!(file["elapsed_time"], json!(1_200));
+    assert_eq!(file["creator"], json!({ "name": "PumpBuddy" }));
+    assert_eq!(
+        file["sets"],
+        json!([{ "exercise_type": "DEADLIFT_GENERIC", "repetitions": 10, "weight": 20.0 }])
+    );
+}
+
+// @verifies REQ-1155
+#[tokio::test]
+async fn an_unmapped_exercise_fails_the_share_without_an_upload_and_a_retry_works_after_mapping() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let client = FakeStrava::new();
+    let app = router(&db.pool, runtime(&client));
+    let cookie = login_cookie(&db.pool).await;
+    connect_sharing_exercises(&db.pool).await;
+    rename_deadlift_to_an_unmappable_name(&db.pool).await;
+    let workout_id = create_completed_workout(&app, &cookie).await;
+
+    let (status, body) = share(&app, &cookie, &workout_id).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(
+        body,
+        json!({ "status": "FAILED", "error_code": "UNMAPPED_EXERCISES" })
+    );
+    assert_eq!(client.uploaded().len(), 0);
+    assert_eq!(client.posted().len(), 0);
+
+    let (status, _) = call(
+        &app,
+        "PUT",
+        "/api/strava/exercise-mappings/exercises/10000000-0000-0000-0000-000000000001",
+        &cookie,
+        Some(json!({ "exercise_type": "BARBELL_DEADLIFT" })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+
+    let (_, body) = share(&app, &cookie, &workout_id).await;
+    assert_eq!(body["status"], json!("SHARED"));
+    let uploads = client.uploaded();
+    assert_eq!(uploads.len(), 1);
+    let file: Value = serde_json::from_str(&uploads[0].file).expect("file is JSON");
+    assert_eq!(file["sets"][0]["exercise_type"], json!("BARBELL_DEADLIFT"));
+}
+
+// @verifies REQ-1156
+#[tokio::test]
+async fn an_upload_that_is_still_processing_stays_pending_and_the_next_share_resumes_it() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let client = FakeStrava::new();
+    let app = router(&db.pool, runtime(&client));
+    let cookie = login_cookie(&db.pool).await;
+    connect_sharing_exercises(&db.pool).await;
+    let workout_id = create_completed_workout(&app, &cookie).await;
+    client.will_progress([
+        Ok(UploadProgress::Processing),
+        Ok(UploadProgress::Processing),
+        Ok(UploadProgress::Processing),
+    ]);
+
+    let (status, body) = share(&app, &cookie, &workout_id).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body, json!({ "status": "PENDING" }));
+    assert_eq!(upload_id_of(&db.pool, &workout_id).await, Some(UPLOAD_ID));
+    assert_eq!(client.progress_reads.load(Ordering::SeqCst), 2);
+
+    let (status, body) = share(&app, &cookie, &workout_id).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(
+        body,
+        json!({ "status": "SHARED", "strava_activity_id": ACTIVITY_ID })
+    );
+    assert_eq!(client.uploaded().len(), 1, "the upload is not repeated");
+}
+
+// @verifies REQ-1156
+#[tokio::test]
+async fn a_pending_share_without_an_upload_still_answers_409() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let client = FakeStrava::new();
+    let app = router(&db.pool, runtime(&client));
+    let cookie = login_cookie(&db.pool).await;
+    connect_sharing_exercises(&db.pool).await;
+    let workout_id = create_completed_workout(&app, &cookie).await;
+    sqlx::query("INSERT INTO strava_shares (workout_id, user_id, status) VALUES ($1::uuid, $2::uuid, 'PENDING')")
+        .bind(&workout_id)
+        .bind(DEV_USER_ID)
+        .execute(&db.pool)
+        .await
+        .expect("pending row");
+
+    let (status, body) = share(&app, &cookie, &workout_id).await;
+
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(body, json!({ "status": "PENDING" }));
+    assert_eq!(client.uploaded().len(), 0);
+}
+
+// @verifies REQ-1156
+// @verifies REQ-1157
+#[tokio::test]
+async fn a_rejected_upload_fails_and_a_duplicate_becomes_the_existing_activity() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let client = FakeStrava::new();
+    let app = router(&db.pool, runtime(&client));
+    let cookie = login_cookie(&db.pool).await;
+    connect_sharing_exercises(&db.pool).await;
+    let workout_id = create_completed_workout(&app, &cookie).await;
+
+    client.will_progress([Ok(UploadProgress::Processing), Ok(UploadProgress::Rejected)]);
+    let (_, body) = share(&app, &cookie, &workout_id).await;
+    assert_eq!(
+        body,
+        json!({ "status": "FAILED", "error_code": "REJECTED" })
+    );
+
+    client.will_progress([Ok(UploadProgress::Duplicate(777))]);
+    let (_, body) = share(&app, &cookie, &workout_id).await;
+    assert_eq!(
+        body,
+        json!({ "status": "SHARED", "strava_activity_id": 777 })
+    );
+}
+
+// @verifies REQ-1135
+#[tokio::test]
+async fn an_upload_that_hits_the_rate_limit_fails_like_an_activity() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let client = FakeStrava::new();
+    let app = router(&db.pool, runtime(&client));
+    let cookie = login_cookie(&db.pool).await;
+    connect_sharing_exercises(&db.pool).await;
+    let workout_id = create_completed_workout(&app, &cookie).await;
+    client.will_progress([Err(ActivityError::RateLimited)]);
+
+    let (_, body) = share(&app, &cookie, &workout_id).await;
+
+    assert_eq!(
+        body,
+        json!({ "status": "FAILED", "error_code": "RATE_LIMITED" })
+    );
+}
+
+// @verifies REQ-1158
+#[tokio::test]
+async fn the_coverage_lists_the_exercises_of_a_free_mode_plan_without_a_type() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let client = FakeStrava::new();
+    let app = router(&db.pool, runtime(&client));
+    let cookie = login_cookie(&db.pool).await;
+    let uri = "/api/strava/exercise-mappings/coverage?trainingPlanId=30000000-0000-0000-0000-000000000001";
+
+    let (status, body) = call(&app, "GET", uri, &cookie, None).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let bulgarian = json!({
+        "kind": "EXERCISE",
+        "id": "10000000-0000-0000-0000-000000000002",
+        "name": "Bulgarian Split Squat",
+        "exercise_name": "Bulgarian Split Squat",
+    });
+    assert_eq!(body, json!([bulgarian]), "Deadlift maps automatically");
+
+    rename_deadlift_to_an_unmappable_name(&db.pool).await;
+    let (_, body) = call(&app, "GET", uri, &cookie, None).await;
+    assert_eq!(
+        body,
+        json!([
+            bulgarian,
+            {
+                "kind": "EXERCISE",
+                "id": "10000000-0000-0000-0000-000000000001",
+                "name": "Zzzy Custom Move",
+                "exercise_name": "Zzzy Custom Move",
+            }
+        ])
+    );
+}
+
+// @verifies REQ-1158
+#[tokio::test]
+async fn the_coverage_lists_the_selectable_variants_of_a_gym_without_a_type() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let client = FakeStrava::new();
+    let app = router(&db.pool, runtime(&client));
+    let cookie = login_cookie(&db.pool).await;
+    let uri = "/api/strava/exercise-mappings/coverage?trainingPlanId=30000000-0000-0000-0000-000000000001&gymId=50000000-0000-0000-0000-000000000001";
+
+    let (_, body) = call(&app, "GET", uri, &cookie, None).await;
+    assert_eq!(
+        body,
+        json!([]),
+        "the variant inherits the type of its exercise"
+    );
+
+    rename_deadlift_to_an_unmappable_name(&db.pool).await;
+    let (_, body) = call(&app, "GET", uri, &cookie, None).await;
+    assert_eq!(
+        body,
+        json!([{
+            "kind": "VARIANT",
+            "id": "20000000-0000-0000-0000-000000000001",
+            "name": "Conventional Barbell Deadlift",
+            "exercise_name": "Zzzy Custom Move",
+        }])
+    );
+}
+
+// @verifies REQ-1158
+#[tokio::test]
+async fn the_coverage_answers_404_for_an_unknown_plan_or_gym() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let client = FakeStrava::new();
+    let app = router(&db.pool, runtime(&client));
+    let cookie = login_cookie(&db.pool).await;
+
+    for uri in [
+        "/api/strava/exercise-mappings/coverage?trainingPlanId=99999999-0000-0000-0000-000000000001",
+        "/api/strava/exercise-mappings/coverage?trainingPlanId=30000000-0000-0000-0000-000000000001&gymId=99999999-0000-0000-0000-000000000001",
+    ] {
+        let (status, _) = call(&app, "GET", uri, &cookie, None).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{uri}");
+    }
 }

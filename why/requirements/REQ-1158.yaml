@@ -1,0 +1,7 @@
+id: REQ-1158
+name: The coverage endpoint lists entries without a Strava exercise type
+description: The contract must define, behind the session and answering 503 while Strava is disabled, a coverage check for a training plan and an optional gym that returns the exercises and variants without an effective type with their kind, ID, name and exercise name, being the variants that can be selected in the gym (those that need no station or have an enabled station there) in gym mode and the exercises of the plan in free mode, counting an inherited type as mapped, and answering 404 for an unknown or foreign plan or gym.
+rationale: The start screen can warn before the workout about what the upload would refuse, and uses the same definition of selectable variants as the workout itself.
+area: contract
+decisions:
+- DEC-1025

@@ -1,0 +1,7 @@
+id: REQ-1156
+name: An upload is polled briefly and resumed instead of repeated
+description: After the upload the share request must poll its status about once per second for about eight seconds and set the share to SHARED with the activity ID when Strava finished, to FAILED with REJECTED when Strava reported an error, and keep it PENDING with the stored upload ID while Strava still processes it, a share command for a PENDING share with an upload ID must resume polling that upload without answering 409 and without a second upload, a PENDING share without an upload ID must keep answering 409, a new attempt must start without the previous upload ID, and the body of an upload response must never be logged.
+rationale: Strava processes uploads asynchronously, so a request cannot always see the result, and a user who presses the button again must get the result and no second activity.
+area: workout
+decisions:
+- DEC-1025

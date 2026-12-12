@@ -29,8 +29,9 @@ use super::strava::{
     share_workout_on_strava, strava_callback,
 };
 use super::strava_exercise_mappings::{
-    delete_strava_exercise_mapping, delete_strava_variant_mapping, get_strava_exercise_mappings,
-    get_strava_exercise_types, put_strava_exercise_mapping, put_strava_variant_mapping,
+    delete_strava_exercise_mapping, delete_strava_variant_mapping,
+    get_strava_exercise_mapping_coverage, get_strava_exercise_mappings, get_strava_exercise_types,
+    put_strava_exercise_mapping, put_strava_variant_mapping,
 };
 use crate::strava::StravaRuntime;
 
@@ -52,6 +53,10 @@ pub fn app_router_with_strava(app_state: AppState, strava: StravaRuntime) -> Rou
         .route(
             "/strava/exercise-mappings",
             get(get_strava_exercise_mappings),
+        )
+        .route(
+            "/strava/exercise-mappings/coverage",
+            get(get_strava_exercise_mapping_coverage),
         )
         .route(
             "/strava/exercise-mappings/exercises/{exercise_id}",

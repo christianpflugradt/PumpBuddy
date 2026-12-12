@@ -9,7 +9,11 @@ import { countWorkoutDetailLogicalSets } from './logical-set-count'
 import { sumWorkoutDetailVolumeKg } from './workout-volume'
 import { escapeHtml } from './escape-html'
 import { dispatchUiAction, findClickedAction } from './ui-action-events'
-import { renderStravaShare, shareOnStravaAction } from './strava-share-status'
+import {
+  type openStravaMappingAction,
+  renderStravaShare,
+  shareOnStravaAction,
+} from './strava-share-status'
 
 export const pbWorkoutDetailScreenTag = 'pb-workout-detail-screen'
 
@@ -26,6 +30,7 @@ type UiAction =
   | 'navigate-history'
   | 'open-exercise-variant-detail'
   | typeof shareOnStravaAction
+  | typeof openStravaMappingAction
 
 type DetailStat = {
   value: string

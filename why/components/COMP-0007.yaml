@@ -6,6 +6,7 @@ scope:
 - Present and confirm sets, timers and completion.
 - Keep local workout state and orchestrate the backend calls.
 - Share the completed workout on Strava on demand and follow an automatic share until it settles.
+- Warn on the start screen about exercises without a Strava exercise type.
 out_of_scope:
 - description: Display derivations shared with history.
   owner: COMP-0010
@@ -30,6 +31,7 @@ files:
 - renderer/src/workout-controller-secs-timer.ts
 - renderer/src/workout-controller-settings.ts
 - renderer/src/strava-share-controller.ts
+- renderer/src/strava-start-check.ts
 - renderer/src/workout-controller.ts
 - renderer/src/workout-plan-core.ts
 - renderer/src/workout-state.ts
@@ -115,3 +117,4 @@ requirements:
 - REQ-0776
 - REQ-0777
 - REQ-1137
+- REQ-1159

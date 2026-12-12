@@ -57,6 +57,10 @@ import {
   instanceOfStravaExerciseType,
   StravaExerciseTypeFromJSON,
 } from '../generated/openapi/typescript/models/StravaExerciseType.js'
+import {
+  instanceOfStravaUnmappedEntry,
+  StravaUnmappedEntryFromJSON,
+} from '../generated/openapi/typescript/models/StravaUnmappedEntry.js'
 import { ShareWorkoutOnStravaRequestToJSON } from '../generated/openapi/typescript/models/ShareWorkoutOnStravaRequest.js'
 import {
   instanceOfStravaShare,
@@ -121,6 +125,7 @@ import type {
   StravaSettings,
   StravaSettingsUpdate,
   StravaShare,
+  StravaUnmappedEntry,
   TrainingPlanDetailResponse,
   TrainingPlanDefinitionRequest,
   TrainingPlanSaveResponse,
@@ -682,6 +687,16 @@ export const parseStravaExerciseTypes = (json: unknown): StravaExerciseType[] =>
     instanceOfStravaExerciseType,
     StravaExerciseTypeFromJSON,
     'Strava exercise types violate the contract.',
+  )
+
+export const parseStravaUnmappedEntries = (
+  json: unknown,
+): StravaUnmappedEntry[] =>
+  parseList(
+    json,
+    instanceOfStravaUnmappedEntry,
+    StravaUnmappedEntryFromJSON,
+    'Strava mapping coverage violates the contract.',
   )
 
 export const parseStravaExerciseMappings = (

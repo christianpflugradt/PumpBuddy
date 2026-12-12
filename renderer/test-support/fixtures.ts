@@ -84,6 +84,7 @@ export const createAppStateFixture = (): AppState => ({
     isStarting: false,
     errorMessage: null,
     blockedStartModal: null,
+    unmappedExercisesModal: null,
     trainingPlans: [],
     gyms: [],
     selectedTrainingPlanId: '',

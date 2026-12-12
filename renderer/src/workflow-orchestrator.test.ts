@@ -7,10 +7,16 @@ import { currentUtcOffsetMinutes } from './strava-share-controller'
 import { createWorkflowOrchestrator } from './workflow-orchestrator'
 import { canReopenPreviousExercise } from './workout-state'
 import * as workoutApi from './workout-api'
+import type { StravaStartCheck } from './strava-start-check'
 import type { WorkoutPlan } from './workout-types'
 
 describe('workflow-orchestrator', () => {
-  const setup = (extra: { watchPendingShare?: (id: string) => void } = {}) => {
+  const setup = (
+    extra: {
+      watchPendingShare?: (id: string) => void
+      checkStravaCoverage?: StravaStartCheck
+    } = {},
+  ) => {
     let state = createAppStateFixture()
     const fetchJson = vi.fn()
     const activeWorkoutApi = {
@@ -225,6 +231,79 @@ describe('workflow-orchestrator', () => {
     expect(getState().completion.workoutId).toBe('workout-1')
     expect(getState().completion.stravaShare).toEqual({ status: 'PENDING' })
     expect(watchPendingShare).toHaveBeenCalledWith('workout-1')
+  })
+
+  describe('Strava start check', () => {
+    const entries = [
+      { kind: 'EXERCISE', id: 'e1', name: 'Zottman', exercise_name: 'Zottman' },
+    ] as const
+
+    const prepare = (check: StravaStartCheck) => {
+      const context = setup({ checkStravaCoverage: check })
+      const { startScreen } = context.getState()
+      startScreen.trainingPlans = [
+        { id: 'plan-1', name: 'Arms', exercise_count: 1 },
+      ]
+      startScreen.gyms = [{ id: 'gym-1', name: 'Gym' }]
+      startScreen.selectedTrainingPlanId = 'plan-1'
+      startScreen.selectedGymId = 'gym-1'
+      return context
+    }
+
+    // @verifies REQ-1159
+    it('shows the missing entries instead of starting and passes plan and gym', async () => {
+      const check = vi.fn().mockResolvedValue(entries)
+      const { orchestrator, getState, activeWorkoutApi } = prepare(check)
+
+      await orchestrator.startWorkout()
+
+      expect(check).toHaveBeenCalledWith({
+        trainingPlanId: 'plan-1',
+        gymId: 'gym-1',
+      })
+      expect(getState().startScreen.unmappedExercisesModal).toEqual(entries)
+      expect(getState().startScreen.isStarting).toBe(false)
+      expect(activeWorkoutApi.createActiveWorkout).not.toHaveBeenCalled()
+    })
+
+    // @verifies REQ-1159
+    it('omits the gym in free mode', async () => {
+      const check = vi.fn().mockResolvedValue(entries)
+      const { orchestrator, getState } = prepare(check)
+      getState().startScreen.selectedWorkoutMode = 'free-mode'
+
+      await orchestrator.startWorkout()
+
+      expect(check).toHaveBeenCalledWith({
+        trainingPlanId: 'plan-1',
+        gymId: null,
+      })
+    })
+
+    // @verifies REQ-1159
+    it('starts without asking when the user chose to start anyway', async () => {
+      const check = vi.fn().mockResolvedValue(entries)
+      const { orchestrator, getState, activeWorkoutApi } = prepare(check)
+      activeWorkoutApi.createActiveWorkout.mockRejectedValue(new Error('x'))
+
+      await orchestrator.startWorkout({ skipStravaCheck: true })
+
+      expect(check).not.toHaveBeenCalled()
+      expect(activeWorkoutApi.createActiveWorkout).toHaveBeenCalledTimes(1)
+      expect(getState().startScreen.unmappedExercisesModal).toBeNull()
+    })
+
+    // @verifies REQ-1159
+    it('starts without a dialog when everything is mapped', async () => {
+      const check = vi.fn().mockResolvedValue([])
+      const { orchestrator, getState, activeWorkoutApi } = prepare(check)
+      activeWorkoutApi.createActiveWorkout.mockRejectedValue(new Error('x'))
+
+      await orchestrator.startWorkout()
+
+      expect(activeWorkoutApi.createActiveWorkout).toHaveBeenCalledTimes(1)
+      expect(getState().startScreen.unmappedExercisesModal).toBeNull()
+    })
   })
 
   // @verifies REQ-0706, REQ-0716

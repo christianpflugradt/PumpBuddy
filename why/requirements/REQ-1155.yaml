@@ -1,0 +1,7 @@
+id: REQ-1155
+name: Unmapped exercises refuse the upload instead of guessing
+description: When any exercise that is not skipped and has a set has no effective Strava exercise type, nothing must be uploaded and the share must become FAILED with the error code UNMAPPED_EXERCISES, a retry must work as for every failure, and the share status must tell the user that some exercises have no Strava exercise and offer to open the mapping screen.
+rationale: A silent fallback type would put a wrong exercise on the feed, while a clear failure lets the user map the exercise and retry.
+area: workout
+decisions:
+- DEC-1025

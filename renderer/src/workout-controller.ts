@@ -31,6 +31,8 @@ import {
   updateTrainingPlan,
 } from './workout-api'
 import { createStravaShareController } from './strava-share-controller'
+import { createStravaMappingApi, createStravaSettingsApi } from './strava-api'
+import { createStravaStartCheck } from './strava-start-check'
 import { shareOnStravaAction } from './strava-share-status'
 import {
   canReopenFallbackOptionSelection,
@@ -541,6 +543,10 @@ export const createApp = (
     watchPendingShare: (workoutId) => {
       void stravaShare.watchPendingShare(workoutId)
     },
+    checkStravaCoverage: createStravaStartCheck(
+      createStravaSettingsApi(),
+      createStravaMappingApi(),
+    ),
   })
 
   const loadAboutScreenMetadata = screenDataController.loadAboutScreenMetadata
@@ -1633,6 +1639,12 @@ export const createApp = (
       }
       case 'start-workout':
         void orchestrator.startWorkout()
+        return
+      case 'start-workout-anyway':
+        if (state.viewState.screen !== 'start') {
+          return
+        }
+        void orchestrator.startWorkout({ skipStravaCheck: true })
         return
       case 'dismiss-start-blocked-modal':
         if (state.viewState.screen !== 'start') {

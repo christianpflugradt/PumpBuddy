@@ -63,6 +63,7 @@ export const createInitialStartScreenState = (): StartScreenState => ({
   isStarting: false,
   errorMessage: null,
   blockedStartModal: null,
+  unmappedExercisesModal: null,
   trainingPlans: [],
   gyms: [],
   selectedTrainingPlanId: '',
@@ -76,7 +77,8 @@ export const canStartWorkout = (startScreen: StartScreenState): boolean =>
   (startScreen.selectedWorkoutMode === 'free-mode' ||
     startScreen.selectedGymId.length > 0) &&
   startScreen.errorMessage === null &&
-  startScreen.blockedStartModal === null
+  startScreen.blockedStartModal === null &&
+  startScreen.unmappedExercisesModal === null
 
 export const withFallbackOptionSelected = (
   workoutPlan: WorkoutPlan,

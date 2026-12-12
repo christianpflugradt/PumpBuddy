@@ -852,3 +852,11 @@ pub mod strava_share {
     ));
 }
 pub use strava_share::StravaShare;
+
+pub mod strava_unmapped_entry {
+    include!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/target/generated/openapi/rust/src/models/strava_unmapped_entry.rs"
+    ));
+}
+pub use strava_unmapped_entry::StravaUnmappedEntry;

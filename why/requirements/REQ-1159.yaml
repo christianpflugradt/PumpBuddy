@@ -1,0 +1,7 @@
+id: REQ-1159
+name: The start screen warns about unmapped exercises without blocking the start
+description: When Strava is connected and sending the exercises is on, the start screen must check the coverage before starting and, when entries are missing, show a dialog that lists them with Map exercises, which opens the mapping screen, and Start anyway, which starts the workout, and a failing check must start the workout without the dialog.
+rationale: The user learns early that a type is missing and can fix it, but a problem on the Strava side never keeps anyone from training.
+area: interface
+decisions:
+- DEC-1025

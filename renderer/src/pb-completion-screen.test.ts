@@ -90,6 +90,7 @@ describe('pb-completion-screen', () => {
     isStarting: false,
     errorMessage: null,
     blockedStartModal: null,
+    unmappedExercisesModal: null,
     trainingPlans: [{ id: 'p1', name: 'Plan A', exercise_count: 3 }],
     gyms: [{ id: 'g1', name: 'Gym A' }],
     selectedTrainingPlanId: 'p1',

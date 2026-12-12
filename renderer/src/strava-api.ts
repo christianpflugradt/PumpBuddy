@@ -4,6 +4,7 @@ import {
   parseStravaExerciseMappingVariant,
   parseStravaExerciseMappings,
   parseStravaExerciseTypes,
+  parseStravaUnmappedEntries,
   serializeStravaExerciseMappingRequest,
   parseStravaAuthorizeUrl,
   parseStravaSettings,
@@ -15,6 +16,7 @@ import type {
   StravaExerciseType,
   StravaSettings,
   StravaSettingsUpdate,
+  StravaUnmappedEntry,
 } from './workout-contract'
 
 type StravaSettingsLoad =
@@ -162,6 +164,10 @@ export type StravaMappingApi = {
     MappingLoad<{ mappings: StravaExerciseMapping[] }>
   >
   loadTypes: () => Promise<MappingLoad<{ types: StravaExerciseType[] }>>
+  loadCoverage: (query: {
+    trainingPlanId: string
+    gymId?: string | null
+  }) => Promise<MappingLoad<{ entries: StravaUnmappedEntry[] }>>
   setType: (
     target: StravaMappingTarget,
     exerciseType: string,
@@ -227,6 +233,19 @@ export const createStravaMappingApi = (): StravaMappingApi => ({
     const result = await loadList(TYPES_URL, parseStravaExerciseTypes)
     return result.kind === 'ready'
       ? { kind: 'ready', types: result.value }
+      : result
+  },
+  loadCoverage: async ({ trainingPlanId, gymId }) => {
+    const query = new URLSearchParams({ trainingPlanId })
+    if (gymId) {
+      query.set('gymId', gymId)
+    }
+    const result = await loadList(
+      `${MAPPINGS_URL}/coverage?${query.toString()}`,
+      parseStravaUnmappedEntries,
+    )
+    return result.kind === 'ready'
+      ? { kind: 'ready', entries: result.value }
       : result
   },
   setType: (target, exerciseType) =>

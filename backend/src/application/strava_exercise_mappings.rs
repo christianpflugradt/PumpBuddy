@@ -235,3 +235,63 @@ pub async fn delete_variant_mapping(
         .await?;
     variant_entry(repository, user_id, &variant_id).await
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UnmappedKind {
+    Exercise,
+    Variant,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnmappedEntry {
+    pub kind: UnmappedKind,
+    pub id: String,
+    pub name: String,
+    pub exercise_name: String,
+}
+
+/// The entries of a plan that have no effective Strava exercise type: its exercises in free
+/// mode, the variants that can be selected in the gym in gym mode. An inherited type counts.
+pub async fn unmapped_entries(
+    repository: &(impl StravaExerciseMappingRepository + ?Sized),
+    strava: &StravaRuntime,
+    user_id: &str,
+    training_plan_id: &str,
+    gym_id: Option<&str>,
+) -> Result<Vec<UnmappedEntry>, StravaMappingError> {
+    require_enabled(strava)?;
+    let training_plan_id = parsed_id(training_plan_id)?;
+    let gym_id = gym_id.map(parsed_id).transpose()?;
+    let candidates = repository
+        .list_strava_plan_mapping_candidates(user_id, &training_plan_id, gym_id.as_deref())
+        .await?
+        .ok_or(StravaMappingError::NotFound)?;
+
+    let mut entries = Vec::new();
+    for exercise in candidates.into_iter().map(exercise_view) {
+        if gym_id.is_none() {
+            if exercise.mapping.effective_type.is_none() {
+                entries.push(UnmappedEntry {
+                    kind: UnmappedKind::Exercise,
+                    id: exercise.id,
+                    exercise_name: exercise.name.clone(),
+                    name: exercise.name,
+                });
+            }
+            continue;
+        }
+        entries.extend(
+            exercise
+                .variants
+                .into_iter()
+                .filter(|variant| variant.mapping.effective_type.is_none())
+                .map(|variant| UnmappedEntry {
+                    kind: UnmappedKind::Variant,
+                    id: variant.id,
+                    name: variant.name,
+                    exercise_name: exercise.name.clone(),
+                }),
+        );
+    }
+    Ok(entries)
+}

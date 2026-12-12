@@ -16,6 +16,8 @@ const settingsBody = {
   callback_domain: 'pump.example',
 }
 
+const coverageUrl = '/api/strava/exercise-mappings/coverage'
+
 describe('strava api client', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -114,6 +116,49 @@ describe('strava mapping api client', () => {
     effective_type: 'CURL',
     variants: [variant],
   }
+
+  // @verifies REQ-1158
+  it('loads the coverage of a plan with and without a gym and never throws', async () => {
+    const entry = {
+      kind: 'VARIANT',
+      id: 'v1',
+      name: 'Wide',
+      exercise_name: 'Curl',
+    }
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(respond(200, [entry]))
+      .mockResolvedValueOnce(respond(200, []))
+      .mockResolvedValueOnce(respond(503, { message: 'off' }))
+      .mockRejectedValueOnce(new Error('offline'))
+    vi.stubGlobal('fetch', fetchMock)
+    const api = createStravaMappingApi()
+
+    expect(
+      await api.loadCoverage({ trainingPlanId: 'p 1', gymId: 'g1' }),
+    ).toEqual({
+      kind: 'ready',
+      entries: [entry],
+    })
+    expect(
+      await api.loadCoverage({ trainingPlanId: 'p1', gymId: null }),
+    ).toEqual({
+      kind: 'ready',
+      entries: [],
+    })
+    expect(await api.loadCoverage({ trainingPlanId: 'p1' })).toEqual({
+      kind: 'disabled',
+    })
+    expect((await api.loadCoverage({ trainingPlanId: 'p1' })).kind).toBe(
+      'error',
+    )
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      `${coverageUrl}?trainingPlanId=p+1&gymId=g1`,
+    )
+    expect(fetchMock.mock.calls[1]?.[0]).toBe(
+      `${coverageUrl}?trainingPlanId=p1`,
+    )
+  })
 
   // @verifies REQ-1148
   it('loads the catalog and the mappings and treats 503 as disabled', async () => {

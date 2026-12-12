@@ -1,0 +1,7 @@
+id: REQ-1154
+name: Strava upload carries one set per recorded set
+description: The upload must be a Strava JSON strength training file with version "1.0", the start as a UTC instant, the UTC offset in seconds, the elapsed time and the creator PumpBuddy, and one set for every recorded set of every exercise that is not skipped and has a set, ordered by completion time, set index and side, each with the effective Strava exercise type of the selected variant (of the exercise without a variant), the repetitions or for a timed exercise the duration in seconds, and the load in kilograms halved for a load entered per side and omitted without a load, where every left and right set is its own set, no set has a start time and the multipart request carries data_type json, sport_type WeightTraining, the unchanged name and description and the external_id "pumpbuddy-" followed by the workout ID.
+rationale: Strava has no field for a side, counts the volume of a per-side load once and needs no per-set times, so the sets arrive as Strava can show them and the workout stays one idempotent upload.
+area: workout
+decisions:
+- DEC-1025

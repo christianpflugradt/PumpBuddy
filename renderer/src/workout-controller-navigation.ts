@@ -1626,11 +1626,16 @@ export const handleScreenNavigationAction = (
     }
     case 'navigate-strava-exercise-mapping': {
       const state = getState()
-      if (state.viewState.screen !== 'settings') {
+      if (
+        !['settings', 'start', 'completion', 'workout-detail'].includes(
+          state.viewState.screen,
+        )
+      ) {
         return true
       }
       setState({
         ...state,
+        startScreen: { ...state.startScreen, unmappedExercisesModal: null },
         viewState: { screen: 'strava-exercise-mapping' },
       })
       render()

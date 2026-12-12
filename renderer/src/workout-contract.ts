@@ -328,6 +328,13 @@ export type StravaSettingsUpdate = {
 
 export type StravaExerciseType = { key: string; label: string }
 
+export type StravaUnmappedEntry = {
+  kind: 'EXERCISE' | 'VARIANT'
+  id: string
+  name: string
+  exercise_name: string
+}
+
 export type StravaExerciseMappingSource =
   | 'MANUAL'
   | 'AUTOMATIC'
@@ -358,6 +365,7 @@ type StravaShareErrorCode =
   | 'UNAVAILABLE'
   | 'REJECTED'
   | 'STALLED'
+  | 'UNMAPPED_EXERCISES'
 
 export type StravaShare = {
   status: StravaShareStatus

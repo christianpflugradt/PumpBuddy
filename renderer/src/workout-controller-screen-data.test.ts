@@ -152,6 +152,7 @@ const createState = (): AppState => ({
     isStarting: false,
     errorMessage: null,
     blockedStartModal: null,
+    unmappedExercisesModal: null,
     trainingPlans: [],
     gyms: [],
     selectedTrainingPlanId: 'start-plan',

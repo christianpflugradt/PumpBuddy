@@ -18,6 +18,7 @@ import type {
   WorkoutHistorySummary,
   WorkoutProgressEntry,
   StravaShare,
+  StravaUnmappedEntry,
   WorkoutProgressStatus,
 } from './workout-contract'
 import type { SideMenuMiddleClickCounts } from './side-menu-preferences'
@@ -172,6 +173,7 @@ export type StartScreenState = {
   isStarting: boolean
   errorMessage: string | null
   blockedStartModal: BlockedStartModalState | null
+  unmappedExercisesModal: StravaUnmappedEntry[] | null
   trainingPlans: TrainingPlanSummary[]
   gyms: GymSummary[]
   selectedTrainingPlanId: string

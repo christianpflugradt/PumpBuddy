@@ -317,6 +317,49 @@ paths:
           $ref: '#/components/responses/InternalServerError'
         '503':
           $ref: '#/components/responses/StravaNotEnabled'
+  /api/strava/exercise-mappings/coverage:
+    get:
+      summary: List the exercises and variants of a plan that have no Strava exercise type
+      description: |
+        Checks a workout before it starts. In gym mode (gymId given) the entries are the variants
+        that can be selected for the plan in that gym; in free mode (gymId omitted) they are the
+        exercises of the plan. Only entries without an effective type are returned; a variant that
+        inherits the type of its exercise counts as mapped.
+      operationId: getStravaExerciseMappingCoverage
+      parameters:
+        - name: trainingPlanId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: gymId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The entries without an effective type; empty when everything is mapped
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StravaUnmappedEntry'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Training plan or gym not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/StravaNotEnabled'
   /api/strava/exercise-mappings/exercises/{exerciseId}:
     parameters:
       - name: exerciseId
@@ -1564,13 +1607,17 @@ paths:
     post:
       summary: Share a completed workout on the connected Strava account
       description: |
-        Posts the completed workout as one manual WeightTraining activity. The
-        renderer sends its current UTC offset in minutes because the backend stores
-        instants and has no time zone database. A workout is shared at most once:
-        a share that already succeeded or is still in progress answers 409 with the
-        existing share, a failed or stalled share is retried. A Strava failure is
-        not an HTTP error; it is answered as a share with status FAILED and an
-        error_code.
+        Posts the completed workout as one WeightTraining activity: a manual activity
+        while the connection does not share exercises, an upload with the recorded sets
+        (Strava's JSON strength training upload) while it does. The renderer sends its
+        current UTC offset in minutes because the backend stores instants and has no time
+        zone database. A workout is shared at most once: a share that already succeeded
+        or is still in progress answers 409 with the existing share, a failed or stalled
+        share is retried. An upload is processed by Strava asynchronously; the request
+        waits a few seconds for it and otherwise answers a PENDING share, and a repeated
+        command on a PENDING share that has an upload resumes checking that upload
+        instead of answering 409. A Strava failure is not an HTTP error; it is answered
+        as a share with status FAILED and an error_code.
       operationId: shareWorkoutOnStrava
       parameters:
         - name: workoutId
@@ -1587,7 +1634,7 @@ paths:
               $ref: '#/components/schemas/ShareWorkoutOnStravaRequest'
       responses:
         '200':
-          description: The share attempt finished; status is SHARED or FAILED
+          description: The share attempt finished or is still processing; status is SHARED, FAILED or PENDING
           content:
             application/json:
               schema:
@@ -2389,6 +2436,21 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/StravaExerciseMappingVariant'
+    StravaUnmappedEntry:
+      type: object
+      required: [kind, id, name, exercise_name]
+      properties:
+        kind:
+          type: string
+          enum: [EXERCISE, VARIANT]
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        exercise_name:
+          type: string
+          description: The name of the exercise; equals name for an exercise.
     ShareWorkoutOnStravaRequest:
       type: object
       required:
@@ -2421,12 +2483,13 @@ components:
           description: Strava activity ID; present when status is SHARED.
         error_code:
           type: string
-          enum: [RECONNECT_REQUIRED, RATE_LIMITED, UNAVAILABLE, REJECTED, STALLED]
+          enum: [RECONNECT_REQUIRED, RATE_LIMITED, UNAVAILABLE, REJECTED, STALLED, UNMAPPED_EXERCISES]
           description: |
             Present when status is FAILED. RECONNECT_REQUIRED means the Strava authorization is
             gone and the account must be connected again in the settings. RATE_LIMITED and
             UNAVAILABLE mean retry later. REJECTED means Strava refused the activity. STALLED
-            means an attempt never finished.
+            means an attempt never finished. UNMAPPED_EXERCISES means a processed exercise has
+            no Strava exercise type, so nothing was uploaded; map the exercises and retry.
     LoadProfileSummary:
       type: object
       description: |

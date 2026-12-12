@@ -1,5 +1,9 @@
 import type { StravaShare, WorkoutProgressStatus } from './workout-contract'
-import { renderStravaShare, shareOnStravaAction } from './strava-share-status'
+import {
+  type openStravaMappingAction,
+  renderStravaShare,
+  shareOnStravaAction,
+} from './strava-share-status'
 import type { WorkoutPlan } from './workout-types'
 import {
   deriveCompletionSummary,
@@ -37,7 +41,10 @@ export type CompletionScreenState = {
   }
 }
 
-type UiAction = 'return-to-start' | typeof shareOnStravaAction
+type UiAction =
+  | 'return-to-start'
+  | typeof shareOnStravaAction
+  | typeof openStravaMappingAction
 
 const renderCompletionHeader = (): string => `
   <header class="app-header">

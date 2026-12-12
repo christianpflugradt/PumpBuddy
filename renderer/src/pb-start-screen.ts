@@ -1,4 +1,7 @@
-import type { BlockedStartModalState } from './workout-contract'
+import type {
+  BlockedStartModalState,
+  StravaUnmappedEntry,
+} from './workout-contract'
 import type { StartScreenState } from './workout-types'
 import './pb-side-menu'
 import { canStartWorkout } from './workout-state'
@@ -9,6 +12,8 @@ export const pbStartScreenTag = 'pb-start-screen'
 
 type UiAction =
   | 'start-workout'
+  | 'start-workout-anyway'
+  | 'navigate-strava-exercise-mapping'
   | 'dismiss-start-blocked-modal'
   | 'toggle-side-menu'
   | 'close-side-menu'
@@ -94,6 +99,59 @@ const renderBlockedStartModal = (
             data-ui-action="dismiss-start-blocked-modal"
           >
             OK
+          </button>
+        </div>
+      </section>
+    </div>
+  `
+}
+
+const renderUnmappedExercisesModal = (
+  entries: StravaUnmappedEntry[] | null,
+): string => {
+  if (!entries) {
+    return ''
+  }
+
+  return `
+    <div class="confirm-dialog-layer" role="presentation">
+      <div class="confirm-dialog-backdrop" role="presentation"></div>
+      <section
+        class="confirm-dialog"
+        role="alertdialog"
+        aria-modal="true"
+        aria-label="Exercises without a Strava exercise"
+      >
+        <p class="confirm-dialog-message">
+          Some exercises have no Strava exercise. Sharing this workout with its sets would fail until they are mapped.
+        </p>
+        <ul class="confirm-dialog-list" aria-label="Exercises without a Strava exercise">
+          ${entries
+            .map(
+              (entry) => `
+                <li>${
+                  entry.kind === 'VARIANT'
+                    ? `${escapeHtml(entry.exercise_name)}: ${escapeHtml(entry.name)}`
+                    : escapeHtml(entry.name)
+                }</li>
+              `,
+            )
+            .join('')}
+        </ul>
+        <div class="confirm-dialog-actions">
+          <button
+            type="button"
+            class="nav-button nav-button-secondary"
+            data-ui-action="start-workout-anyway"
+          >
+            Start anyway
+          </button>
+          <button
+            type="button"
+            class="nav-button nav-button-primary"
+            data-ui-action="navigate-strava-exercise-mapping"
+          >
+            Map exercises
           </button>
         </div>
       </section>
@@ -304,6 +362,7 @@ class PbStartScreenElement extends HTMLElement {
             ${state.isStarting ? 'Preparing Workout...' : 'Start Workout'}
           </button>
           ${renderBlockedStartModal(state.blockedStartModal)}
+          ${renderUnmappedExercisesModal(state.unmappedExercisesModal)}
         </section>
       </div>
     `

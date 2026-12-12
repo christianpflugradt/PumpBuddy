@@ -27,6 +27,8 @@ pub struct StravaShareRecord {
     pub strava_activity_id: Option<i64>,
     pub error_code: Option<String>,
     pub attempted_at_unix: i64,
+    /// The Strava upload of a structured share, once Strava accepted it.
+    pub upload_id: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -46,6 +48,8 @@ pub struct StravaShareSource {
     /// ISO 8601 start in the user's local time; `None` for a workout without a start.
     pub start_date_local: Option<String>,
     pub elapsed_seconds: Option<i64>,
+    /// ISO 8601 start as a UTC instant; `None` for a workout without a start.
+    pub start_time_utc: Option<String>,
     pub exercises: Vec<StravaShareSourceExercise>,
 }
 
@@ -56,6 +60,11 @@ pub struct StravaShareSourceExercise {
     pub timed: bool,
     /// The load of the selected variant is entered per side.
     pub per_side_load: bool,
+    /// The manual Strava exercise type of the exercise.
+    pub exercise_manual_type: Option<String>,
+    pub variant_name: Option<String>,
+    /// The manual Strava exercise type of the selected variant.
+    pub variant_manual_type: Option<String>,
     pub sets: Vec<StravaShareSourceSet>,
 }
 
@@ -66,6 +75,8 @@ pub struct StravaShareSourceSet {
     pub repetition_value: Option<i32>,
     pub load_display_value: Option<f64>,
     pub load_display_unit: String,
+    pub load_canonical_kg: Option<f64>,
+    pub completed_at_micros: i64,
 }
 
 pub trait StravaShareRepository {
@@ -84,6 +95,13 @@ pub trait StravaShareRepository {
         user_id: &str,
         stale_after_seconds: i32,
     ) -> impl std::future::Future<Output = Result<StravaShareClaim, PersistenceError>> + Send;
+
+    /// Keeps the upload of a `PENDING` share, so that a later request resumes it.
+    fn mark_strava_share_uploading(
+        &self,
+        workout_id: &str,
+        upload_id: i64,
+    ) -> impl std::future::Future<Output = Result<(), PersistenceError>> + Send;
 
     fn mark_strava_share_shared(
         &self,
@@ -110,7 +128,8 @@ macro_rules! share_columns {
         "status,
         strava_activity_id,
         error_code,
-        EXTRACT(EPOCH FROM attempted_at)::bigint AS attempted_at_unix"
+        EXTRACT(EPOCH FROM attempted_at)::bigint AS attempted_at_unix,
+        upload_id"
     };
 }
 
@@ -120,6 +139,7 @@ fn record_from_row(row: &sqlx::postgres::PgRow) -> Result<StravaShareRecord, Per
         strava_activity_id: row.get("strava_activity_id"),
         error_code: row.get("error_code"),
         attempted_at_unix: row.get("attempted_at_unix"),
+        upload_id: row.get("upload_id"),
     })
 }
 
@@ -153,7 +173,7 @@ impl StravaShareRepository for DomainRepository {
             "INSERT INTO strava_shares (workout_id, user_id, status, attempted_at)
              VALUES ($1::uuid, $2::uuid, 'PENDING', NOW())
              ON CONFLICT (workout_id) DO UPDATE
-             SET status = 'PENDING', error_code = NULL, attempted_at = NOW()
+             SET status = 'PENDING', error_code = NULL, upload_id = NULL, attempted_at = NOW()
              WHERE strava_shares.status = 'FAILED'
                 OR (strava_shares.status = 'PENDING'
                     AND strava_shares.attempted_at < NOW() - make_interval(secs => $3))
@@ -171,6 +191,19 @@ impl StravaShareRepository for DomainRepository {
             .await?
             .map(StravaShareClaim::Existing)
             .ok_or_else(|| PersistenceError::NotFound("Strava share not found".to_owned()))
+    }
+
+    async fn mark_strava_share_uploading(
+        &self,
+        workout_id: &str,
+        upload_id: i64,
+    ) -> Result<(), PersistenceError> {
+        sqlx::query("UPDATE strava_shares SET upload_id = $2 WHERE workout_id = $1::uuid")
+            .bind(workout_id)
+            .bind(upload_id)
+            .execute(&self.pool)
+            .await?;
+        Ok(())
     }
 
     async fn mark_strava_share_shared(
@@ -221,6 +254,10 @@ impl StravaShareRepository for DomainRepository {
                     (w.started_at AT TIME ZONE 'UTC') + make_interval(mins => $3),
                     'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"'
                 ) AS start_date_local,
+                to_char(
+                    w.started_at AT TIME ZONE 'UTC',
+                    'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"'
+                ) AS start_time_utc,
                 CASE WHEN w.started_at IS NOT NULL AND w.completed_at IS NOT NULL THEN
                     GREATEST(1, EXTRACT(EPOCH FROM (w.completed_at - w.started_at))::bigint)
                 END AS elapsed_seconds
@@ -246,15 +283,24 @@ impl StravaShareRepository for DomainRepository {
                 (we.skipped_at IS NOT NULL) AS skipped,
                 (ev.repetition_kind = 'SECS') AS timed,
                 (ev.load_input_mode = 'PER_SIDE') AS per_side_load,
+                em.exercise_type AS exercise_manual_type,
+                ev.name AS variant_name,
+                vm.exercise_type AS variant_manual_type,
                 ws.set_index,
                 ws.set_side,
                 ws.repetition_value,
                 ws.load_display_value::double precision AS load_display_value,
-                ws.load_display_unit
+                ws.load_display_unit,
+                ws.load_canonical_kg::double precision AS load_canonical_kg,
+                (EXTRACT(EPOCH FROM ws.completed_at) * 1000000)::bigint AS completed_at_micros
              FROM workout_exercises we
              JOIN training_plan_exercises tpe ON tpe.id = we.training_plan_exercise_id
              JOIN exercises e ON e.id = tpe.exercise_id
              LEFT JOIN exercise_variants ev ON ev.id = we.selected_variant_id
+             LEFT JOIN strava_exercise_mappings em
+               ON em.exercise_id = tpe.exercise_id AND em.user_id = $2::uuid
+             LEFT JOIN strava_exercise_mappings vm
+               ON vm.exercise_variant_id = ev.id AND vm.user_id = $2::uuid
              LEFT JOIN workout_sets ws
                ON ws.workout_exercise_id = we.id AND ws.user_id = $2::uuid
              WHERE we.workout_id = $1::uuid AND we.user_id = $2::uuid
@@ -276,6 +322,9 @@ impl StravaShareRepository for DomainRepository {
                     skipped: row.get("skipped"),
                     timed: row.get::<Option<bool>, _>("timed").unwrap_or(false),
                     per_side_load: row.get::<Option<bool>, _>("per_side_load").unwrap_or(false),
+                    exercise_manual_type: row.get("exercise_manual_type"),
+                    variant_name: row.get("variant_name"),
+                    variant_manual_type: row.get("variant_manual_type"),
                     sets: Vec::new(),
                 });
             }
@@ -288,6 +337,8 @@ impl StravaShareRepository for DomainRepository {
                     repetition_value: row.get("repetition_value"),
                     load_display_value: row.get("load_display_value"),
                     load_display_unit: row.get("load_display_unit"),
+                    load_canonical_kg: row.get("load_canonical_kg"),
+                    completed_at_micros: row.get("completed_at_micros"),
                 });
             }
         }
@@ -298,6 +349,7 @@ impl StravaShareRepository for DomainRepository {
             completed: workout.get("completed"),
             start_date_local: workout.get("start_date_local"),
             elapsed_seconds: workout.get("elapsed_seconds"),
+            start_time_utc: workout.get("start_time_utc"),
             exercises,
         }))
     }

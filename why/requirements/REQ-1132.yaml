@@ -1,8 +1,9 @@
 id: REQ-1132
 name: A completed workout is posted as one Strava activity
-description: A completed workout must be posted as exactly one manual WeightTraining activity named after the training plan, followed by " @ " and the gym name when the connection includes it and the workout has a gym, carrying the start time in the user's local time, the elapsed time and a description, and a workout without a start time must be refused with an error instead of a guessed start.
-rationale: The user gets one faithful entry on Strava without retyping the workout, and the feed shows where the workout took place unless the user switched that off.
+description: A completed workout must be posted as exactly one WeightTraining activity, an upload of its recorded sets while the connection sends the exercises and a manual activity otherwise, named after the training plan, followed by " @ " and the gym name when the connection includes it and the workout has a gym, carrying the start time in the user's local time, the elapsed time and a description, and a workout without a start time must be refused with an error instead of a guessed start.
+rationale: The user gets one faithful entry on Strava without retyping the workout, with structured sets when they chose that, and the feed shows where the workout took place unless the user switched that off.
 area: workout
 decisions:
 - DEC-1021
 - DEC-1023
+- DEC-1025

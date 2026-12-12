@@ -5,8 +5,8 @@ use std::{
 
 use super::*;
 use crate::strava::{
-    ActivityError, Athlete, BoxFuture, NewActivity, StravaCipher, StravaClient, StravaClientError,
-    StravaRuntime, TokenGrant,
+    ActivityError, Athlete, BoxFuture, NewActivity, NewUpload, StravaCipher, StravaClient,
+    StravaClientError, StravaRuntime, TokenGrant, UploadProgress, UploadReceipt,
 };
 
 const KEY: &str = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=";
@@ -177,6 +177,22 @@ impl StravaClient for FakeClient {
         _access_token: &'a str,
         _activity: &'a NewActivity,
     ) -> BoxFuture<'a, Result<i64, ActivityError>> {
+        Box::pin(async { Err(ActivityError::Unavailable) })
+    }
+
+    fn upload_activity<'a>(
+        &'a self,
+        _access_token: &'a str,
+        _upload: &'a NewUpload,
+    ) -> BoxFuture<'a, Result<UploadReceipt, ActivityError>> {
+        Box::pin(async { Err(ActivityError::Unavailable) })
+    }
+
+    fn upload_progress<'a>(
+        &'a self,
+        _access_token: &'a str,
+        _upload_id: i64,
+    ) -> BoxFuture<'a, Result<UploadProgress, ActivityError>> {
         Box::pin(async { Err(ActivityError::Unavailable) })
     }
 }

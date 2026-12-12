@@ -184,6 +184,7 @@ fn strava_share_response(view: ShareView) -> StravaShare {
             ShareFailure::Unavailable => strava_share::ErrorCode::Unavailable,
             ShareFailure::Rejected => strava_share::ErrorCode::Rejected,
             ShareFailure::Stalled => strava_share::ErrorCode::Stalled,
+            ShareFailure::UnmappedExercises => strava_share::ErrorCode::UnmappedExercises,
         }),
     }
 }
