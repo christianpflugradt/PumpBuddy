@@ -22,6 +22,7 @@ use std::{
     sync::{Arc, Mutex},
 };
 use tower::ServiceExt;
+use uuid::Uuid;
 
 const KEY: &str = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=";
 const LOGIN: &str = "strava-user";
@@ -210,6 +211,12 @@ async fn strava_endpoints_require_a_session_but_the_callback_does_not() {
         ("PUT", "/api/strava/settings"),
         ("DELETE", "/api/strava/settings"),
         ("POST", "/api/strava/authorization"),
+        ("GET", "/api/strava/exercise-types"),
+        ("GET", "/api/strava/exercise-mappings"),
+        ("PUT", "/api/strava/exercise-mappings/exercises/x"),
+        ("DELETE", "/api/strava/exercise-mappings/exercises/x"),
+        ("PUT", "/api/strava/exercise-mappings/variants/x"),
+        ("DELETE", "/api/strava/exercise-mappings/variants/x"),
     ] {
         let (status, _, _) = send(&app, request(method, uri, None, Some(json!({})))).await;
         assert_eq!(status, StatusCode::UNAUTHORIZED, "{method} {uri}");
@@ -239,6 +246,10 @@ async fn every_strava_endpoint_answers_a_defined_error_without_an_encryption_key
         ("GET", "/api/strava/settings"),
         ("DELETE", "/api/strava/settings"),
         ("POST", "/api/strava/authorization"),
+        ("GET", "/api/strava/exercise-types"),
+        ("GET", "/api/strava/exercise-mappings"),
+        ("DELETE", "/api/strava/exercise-mappings/exercises/x"),
+        ("DELETE", "/api/strava/exercise-mappings/variants/x"),
     ] {
         let (status, _, body) = send(&app, request(method, uri, Some(&cookie), None)).await;
         assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{method} {uri}");
@@ -310,6 +321,7 @@ async fn a_user_stores_credentials_connects_through_the_public_callback_and_disc
     assert_eq!(settings["client_id"], json!("12345"));
     assert_eq!(settings["has_client_secret"], json!(true));
     assert_eq!(settings["connected"], json!(false));
+    assert_eq!(settings["sharing"]["share_exercises"], json!(false));
     assert_eq!(settings["callback_domain"], json!("pump.example"));
     assert!(!String::from_utf8_lossy(&body).contains(CLIENT_SECRET));
 
@@ -417,4 +429,269 @@ async fn the_callback_rejects_missing_unknown_and_denied_requests() {
         assert_eq!(status, StatusCode::SEE_OTHER, "{uri}");
         assert_eq!(headers.get("location").expect("location"), "/?strava=error");
     }
+}
+
+// @verifies REQ-1128
+#[tokio::test]
+async fn share_exercises_is_part_of_the_settings_read_model_and_update() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let password = "pw-share-exercises";
+    insert_user_with_secret(&db.pool, password).await;
+    let app = router(db.pool.clone(), enabled(&Arc::new(FakeStrava::default())));
+    let cookie = login(&app, password).await;
+
+    let (_, _, body) = send(
+        &app,
+        request(
+            "PUT",
+            "/api/strava/settings",
+            Some(&cookie),
+            Some(json!({ "client_id": "12345", "client_secret": CLIENT_SECRET })),
+        ),
+    )
+    .await;
+    assert_eq!(json_body(&body)["sharing"]["share_exercises"], json!(false));
+
+    let (status, _, body) = send(
+        &app,
+        request(
+            "PUT",
+            "/api/strava/settings",
+            Some(&cookie),
+            Some(json!({ "share_exercises": true })),
+        ),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        json_body(&body)["sharing"],
+        json!({ "auto_share": false, "include_gym_name": true, "share_exercises": true })
+    );
+
+    let (_, _, body) = send(
+        &app,
+        request("GET", "/api/strava/settings", Some(&cookie), None),
+    )
+    .await;
+    assert_eq!(json_body(&body)["sharing"]["share_exercises"], json!(true));
+}
+
+async fn insert_exercise(pool: &PgPool, user_id: &str, name: &str) -> String {
+    sqlx::query_scalar(
+        "INSERT INTO exercises (user_id, name) VALUES ($1::uuid, $2) RETURNING id::text",
+    )
+    .bind(user_id)
+    .bind(name)
+    .fetch_one(pool)
+    .await
+    .expect("exercise should insert")
+}
+
+async fn insert_variant(pool: &PgPool, user_id: &str, exercise_id: &str, name: &str) -> String {
+    sqlx::query_scalar(
+        "INSERT INTO exercise_variants (exercise_id, user_id, name)
+         VALUES ($1::uuid, $2::uuid, $3) RETURNING id::text",
+    )
+    .bind(exercise_id)
+    .bind(user_id)
+    .bind(name)
+    .fetch_one(pool)
+    .await
+    .expect("variant should insert")
+}
+
+fn entry<'a>(list: &'a Value, name: &str) -> &'a Value {
+    list.as_array()
+        .expect("list")
+        .iter()
+        .find(|entry| entry["name"] == json!(name))
+        .expect("entry")
+}
+
+// @verifies REQ-1145
+#[tokio::test]
+async fn the_catalog_endpoint_lists_every_key_with_its_label_in_catalog_order() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let password = "pw-catalog";
+    insert_user_with_secret(&db.pool, password).await;
+    let app = router(db.pool.clone(), enabled(&Arc::new(FakeStrava::default())));
+    let cookie = login(&app, password).await;
+
+    let (status, _, body) = send(
+        &app,
+        request("GET", "/api/strava/exercise-types", Some(&cookie), None),
+    )
+    .await;
+
+    assert_eq!(status, StatusCode::OK);
+    let types = json_body(&body);
+    let types = types.as_array().expect("array");
+    assert_eq!(types.len(), 656);
+    assert_eq!(
+        types[0],
+        json!({ "key": "BENCH_PRESS_GENERIC", "label": "Bench Press Generic" })
+    );
+    assert!(
+        types.contains(&json!({ "key": "EZ_BAR_PREACHER_CURL", "label": "Ez Bar Preacher Curl" }))
+    );
+}
+
+// @verifies REQ-1147
+// @verifies REQ-1148
+#[tokio::test]
+async fn mappings_list_every_exercise_with_automatic_inherited_and_manual_types() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let password = "pw-mappings";
+    insert_user_with_secret(&db.pool, password).await;
+    let user_id: String = sqlx::query_scalar("SELECT id::text FROM users WHERE login_name = $1")
+        .bind(LOGIN)
+        .fetch_one(&db.pool)
+        .await
+        .expect("user");
+    let pulldown = insert_exercise(&db.pool, &user_id, "Lat Pulldown").await;
+    let wide = insert_variant(&db.pool, &user_id, &pulldown, "Wide-Grip Lat Pulldown").await;
+    let fly = insert_exercise(&db.pool, &user_id, "Chest Fly").await;
+    let fly_variant = insert_variant(&db.pool, &user_id, &fly, "Cable Chest Fly").await;
+    let app = router(db.pool.clone(), enabled(&Arc::new(FakeStrava::default())));
+    let cookie = login(&app, password).await;
+    let get = || request("GET", "/api/strava/exercise-mappings", Some(&cookie), None);
+
+    let (status, _, body) = send(&app, get()).await;
+    assert_eq!(status, StatusCode::OK);
+    let list = json_body(&body);
+    let pulldown_entry = entry(&list, "Lat Pulldown");
+    assert_eq!(pulldown_entry["id"], json!(pulldown));
+    assert_eq!(pulldown_entry["status"], json!("active"));
+    assert_eq!(pulldown_entry["automatic_type"], json!("LAT_PULLDOWN"));
+    assert_eq!(pulldown_entry["effective_type"], json!("LAT_PULLDOWN"));
+    assert_eq!(pulldown_entry["source"], json!("AUTOMATIC"));
+    assert!(pulldown_entry.get("manual_type").is_none());
+    let wide_entry = &pulldown_entry["variants"][0];
+    assert_eq!(wide_entry["id"], json!(wide));
+    assert_eq!(wide_entry["effective_type"], json!("LAT_PULLDOWN"));
+    assert_eq!(wide_entry["source"], json!("INHERITED"));
+    let fly_entry = entry(&list, "Chest Fly");
+    assert_eq!(fly_entry["source"], json!("NONE"));
+    assert!(fly_entry.get("effective_type").is_none());
+    assert_eq!(fly_entry["variants"][0]["source"], json!("NONE"));
+
+    let (status, _, body) = send(
+        &app,
+        request(
+            "PUT",
+            &format!("/api/strava/exercise-mappings/exercises/{fly}"),
+            Some(&cookie),
+            Some(json!({ "exercise_type": "DUMBBELL_FLYE" })),
+        ),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let updated = json_body(&body);
+    assert_eq!(updated["manual_type"], json!("DUMBBELL_FLYE"));
+    assert_eq!(updated["source"], json!("MANUAL"));
+    assert_eq!(
+        updated["variants"][0]["effective_type"],
+        json!("DUMBBELL_FLYE")
+    );
+    assert_eq!(updated["variants"][0]["source"], json!("INHERITED"));
+
+    let (status, _, body) = send(
+        &app,
+        request(
+            "PUT",
+            &format!("/api/strava/exercise-mappings/variants/{fly_variant}"),
+            Some(&cookie),
+            Some(json!({ "exercise_type": "CABLE_CROSSOVER" })),
+        ),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(json_body(&body)["source"], json!("MANUAL"));
+    let (_, _, body) = send(&app, get()).await;
+    let list = json_body(&body);
+    assert_eq!(
+        entry(&list, "Chest Fly")["variants"][0]["manual_type"],
+        json!("CABLE_CROSSOVER")
+    );
+
+    for uri in [
+        format!("/api/strava/exercise-mappings/exercises/{fly}"),
+        format!("/api/strava/exercise-mappings/variants/{fly_variant}"),
+        format!("/api/strava/exercise-mappings/variants/{fly_variant}"),
+    ] {
+        let (status, _, _) = send(&app, request("DELETE", &uri, Some(&cookie), None)).await;
+        assert_eq!(status, StatusCode::OK, "{uri}");
+    }
+    let (_, _, body) = send(&app, get()).await;
+    let list = json_body(&body);
+    assert_eq!(entry(&list, "Chest Fly")["source"], json!("NONE"));
+    assert_eq!(
+        entry(&list, "Chest Fly")["variants"][0]["source"],
+        json!("NONE")
+    );
+}
+
+// @verifies REQ-1148
+#[tokio::test]
+async fn mapping_writes_reject_unknown_types_and_unknown_or_foreign_ids() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let password = "pw-mapping-errors";
+    insert_user_with_secret(&db.pool, password).await;
+    let user_id: String = sqlx::query_scalar("SELECT id::text FROM users WHERE login_name = $1")
+        .bind(LOGIN)
+        .fetch_one(&db.pool)
+        .await
+        .expect("user");
+    let other_id: String = sqlx::query_scalar(
+        "INSERT INTO users (display_name, login_name) VALUES ('Other', 'other') RETURNING id::text",
+    )
+    .fetch_one(&db.pool)
+    .await
+    .expect("other user");
+    let own = insert_exercise(&db.pool, &user_id, "Row").await;
+    let foreign = insert_exercise(&db.pool, &other_id, "Row").await;
+    let foreign_variant = insert_variant(&db.pool, &other_id, &foreign, "Cable Row").await;
+    let app = router(db.pool.clone(), enabled(&Arc::new(FakeStrava::default())));
+    let cookie = login(&app, password).await;
+    let put = |uri: String, exercise_type: &str| {
+        request(
+            "PUT",
+            &uri,
+            Some(&cookie),
+            Some(json!({ "exercise_type": exercise_type })),
+        )
+    };
+
+    for key in ["NOT_AN_EXERCISE", "row_generic", ""] {
+        let (status, _, _) = send(
+            &app,
+            put(
+                format!("/api/strava/exercise-mappings/exercises/{own}"),
+                key,
+            ),
+        )
+        .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{key}");
+    }
+    for uri in [
+        format!("/api/strava/exercise-mappings/exercises/{foreign}"),
+        format!("/api/strava/exercise-mappings/exercises/{}", Uuid::new_v4()),
+        "/api/strava/exercise-mappings/exercises/not-an-id".to_owned(),
+        format!("/api/strava/exercise-mappings/variants/{foreign_variant}"),
+        format!("/api/strava/exercise-mappings/variants/{}", Uuid::new_v4()),
+    ] {
+        let (status, _, _) = send(&app, put(uri.clone(), "ROW_GENERIC")).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "PUT {uri}");
+        let (status, _, _) = send(&app, request("DELETE", &uri, Some(&cookie), None)).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "DELETE {uri}");
+    }
+    let stored: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM strava_exercise_mappings")
+        .fetch_one(&db.pool)
+        .await
+        .expect("count");
+    assert_eq!(stored, 0);
 }

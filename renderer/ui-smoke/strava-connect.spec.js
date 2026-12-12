@@ -18,7 +18,11 @@ test('UI smoke Strava > store credentials, connect through the callback and disc
   let settings = {
     has_client_secret: false,
     connected: false,
-    sharing: { auto_share: false, include_gym_name: true },
+    sharing: {
+      auto_share: false,
+      include_gym_name: true,
+      share_exercises: false,
+    },
     callback_domain: 'localhost',
   }
   let submittedSecret = null

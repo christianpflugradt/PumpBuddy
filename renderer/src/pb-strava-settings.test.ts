@@ -17,7 +17,11 @@ type Element = HTMLElement & {
 const settings = (overrides: Partial<StravaSettings> = {}): StravaSettings => ({
   has_client_secret: false,
   connected: false,
-  sharing: { auto_share: false, include_gym_name: true },
+  sharing: {
+    auto_share: false,
+    include_gym_name: true,
+    share_exercises: false,
+  },
   callback_domain: 'pump.example',
   ...overrides,
 })
@@ -328,7 +332,11 @@ describe('pb-strava-settings', () => {
       settings: settings({
         client_id: '12345',
         has_client_secret: true,
-        sharing: { auto_share: true, include_gym_name: true },
+        sharing: {
+          auto_share: true,
+          include_gym_name: true,
+          share_exercises: false,
+        },
       }),
     })
     const el = await mount(api)

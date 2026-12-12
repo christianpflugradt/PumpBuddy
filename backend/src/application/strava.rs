@@ -44,6 +44,7 @@ pub struct StravaSettings {
 pub struct StravaSharing {
     pub auto_share: bool,
     pub include_gym_name: bool,
+    pub share_exercises: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -52,6 +53,7 @@ pub struct StravaSettingsUpdate {
     pub client_secret: Option<String>,
     pub auto_share: Option<bool>,
     pub include_gym_name: Option<bool>,
+    pub share_exercises: Option<bool>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -99,6 +101,7 @@ fn view_of(
             sharing: StravaSharing {
                 auto_share: false,
                 include_gym_name: true,
+                share_exercises: false,
             },
         };
     };
@@ -125,6 +128,7 @@ fn view_of(
         sharing: StravaSharing {
             auto_share: record.auto_share,
             include_gym_name: record.include_gym_name,
+            share_exercises: record.share_exercises,
         },
     }
 }
@@ -196,6 +200,7 @@ pub async fn update_settings(
                 athlete_name: None,
                 auto_share: update.auto_share.unwrap_or(false),
                 include_gym_name: update.include_gym_name.unwrap_or(true),
+                share_exercises: update.share_exercises.unwrap_or(false),
             }
         }
         Some(mut record) => {
@@ -218,6 +223,7 @@ pub async fn update_settings(
             }
             record.auto_share = update.auto_share.unwrap_or(record.auto_share);
             record.include_gym_name = update.include_gym_name.unwrap_or(record.include_gym_name);
+            record.share_exercises = update.share_exercises.unwrap_or(record.share_exercises);
             record
         }
     };

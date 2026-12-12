@@ -1,0 +1,5 @@
+id: DEC-1024
+name: Strava exercise types are mapped per exercise and variant, computed by default and stored only when chosen
+context: Strava accepts structured strength sets only with an exercise type from a fixed catalog of upper snake case keys, and a PumpBuddy workout names an exercise, a variant of it, or only the exercise in free mode (REQ-0207).
+decision: Keep the catalog as a static file, map each exercise and each variant to one catalog key, let a variant inherit the effective type of its exercise, compute automatic types from the names on every read and store only the manual mappings in a table of the Strava integration (DEC-1016).
+rationale: Free-mode workouts have no variant, so the exercise needs a type of its own, and a variant that names something more specific can override it. A computed automatic type follows a rename and never goes stale, while a stored copy would need a migration whenever the matching improves. The catalog changes rarely and is published by Strava, so a file in the repository is simpler than a table. Hand-written display names for 656 keys were rejected as unmaintainable, so labels are derived from the keys.

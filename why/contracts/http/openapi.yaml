@@ -272,6 +272,181 @@ paths:
           $ref: '#/components/responses/InternalServerError'
         '503':
           $ref: '#/components/responses/StravaNotEnabled'
+  /api/strava/exercise-types:
+    get:
+      summary: List the Strava exercise types
+      description: |
+        The fixed catalog of Strava exercise types in catalog order. The label of a key is its
+        words in title case.
+      operationId: listStravaExerciseTypes
+      responses:
+        '200':
+          description: The Strava exercise type catalog
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StravaExerciseType'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/StravaNotEnabled'
+  /api/strava/exercise-mappings:
+    get:
+      summary: List every exercise and variant with its Strava exercise type
+      description: |
+        Every exercise of the user with its variants. The automatic type is computed from the name
+        on every read; only manual mappings are stored. A variant without a manual or automatic
+        type inherits the effective type of its exercise.
+      operationId: listStravaExerciseMappings
+      responses:
+        '200':
+          description: The exercises with their Strava exercise types
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StravaExerciseMapping'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/StravaNotEnabled'
+  /api/strava/exercise-mappings/exercises/{exerciseId}:
+    parameters:
+      - name: exerciseId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      summary: Set the manual Strava exercise type of an exercise
+      operationId: putStravaExerciseMapping
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StravaExerciseMappingRequest'
+      responses:
+        '200':
+          description: The exercise with its variants and their Strava exercise types
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StravaExerciseMapping'
+        '400':
+          description: The exercise type is not in the catalog
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: The exercise does not exist for the user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/StravaNotEnabled'
+    delete:
+      summary: Remove the manual Strava exercise type of an exercise
+      description: Deleting a missing mapping succeeds.
+      operationId: deleteStravaExerciseMapping
+      responses:
+        '200':
+          description: The exercise with its variants and their Strava exercise types
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StravaExerciseMapping'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: The exercise does not exist for the user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/StravaNotEnabled'
+  /api/strava/exercise-mappings/variants/{variantId}:
+    parameters:
+      - name: variantId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      summary: Set the manual Strava exercise type of an exercise variant
+      operationId: putStravaVariantMapping
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StravaExerciseMappingRequest'
+      responses:
+        '200':
+          description: The variant with its Strava exercise type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StravaExerciseMappingVariant'
+        '400':
+          description: The exercise type is not in the catalog
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: The variant does not exist for the user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/StravaNotEnabled'
+    delete:
+      summary: Remove the manual Strava exercise type of an exercise variant
+      description: Deleting a missing mapping succeeds.
+      operationId: deleteStravaVariantMapping
+      responses:
+        '200':
+          description: The variant with its Strava exercise type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StravaExerciseMappingVariant'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: The variant does not exist for the user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/StravaNotEnabled'
   /api/gyms:
     get:
       summary: List available gyms
@@ -2113,11 +2288,15 @@ components:
       required:
         - auto_share
         - include_gym_name
+        - share_exercises
       properties:
         auto_share:
           type: boolean
         include_gym_name:
           type: boolean
+        share_exercises:
+          type: boolean
+          description: Send the exercises as structured sets with the Strava upload.
     StravaSettingsUpdateRequest:
       type: object
       properties:
@@ -2132,6 +2311,8 @@ components:
           type: boolean
         include_gym_name:
           type: boolean
+        share_exercises:
+          type: boolean
     StravaAuthorizationResponse:
       type: object
       required:
@@ -2139,6 +2320,75 @@ components:
       properties:
         authorize_url:
           type: string
+    StravaExerciseType:
+      type: object
+      required: [key, label]
+      properties:
+        key:
+          type: string
+          pattern: '^[A-Z0-9_]+$'
+        label:
+          type: string
+    StravaExerciseMappingRequest:
+      type: object
+      additionalProperties: false
+      required: [exercise_type]
+      properties:
+        exercise_type:
+          type: string
+          description: A key of the Strava exercise type catalog.
+    StravaExerciseMappingVariant:
+      type: object
+      required: [id, name, status, source]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        status:
+          type: string
+          enum: [new, active, inactive]
+        manual_type:
+          type: string
+        automatic_type:
+          type: string
+        effective_type:
+          type: string
+        source:
+          type: string
+          description: |
+            MANUAL is a stored mapping. AUTOMATIC is derived from the name. INHERITED (variants
+            only) is the effective type of the exercise. NONE means no type.
+          enum: [MANUAL, AUTOMATIC, INHERITED, NONE]
+    StravaExerciseMapping:
+      type: object
+      required: [id, name, status, source, variants]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        status:
+          type: string
+          enum: [new, active, inactive]
+        manual_type:
+          type: string
+        automatic_type:
+          type: string
+        effective_type:
+          type: string
+        source:
+          type: string
+          description: |
+            MANUAL is a stored mapping. AUTOMATIC is derived from the name. INHERITED (variants
+            only) is the effective type of the exercise. NONE means no type.
+          enum: [MANUAL, AUTOMATIC, INHERITED, NONE]
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/StravaExerciseMappingVariant'
     ShareWorkoutOnStravaRequest:
       type: object
       required:

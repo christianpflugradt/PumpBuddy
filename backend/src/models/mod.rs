@@ -805,6 +805,38 @@ pub mod strava_sharing_options {
 }
 pub use strava_sharing_options::StravaSharingOptions;
 
+pub mod strava_exercise_type {
+    include!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/target/generated/openapi/rust/src/models/strava_exercise_type.rs"
+    ));
+}
+pub use strava_exercise_type::StravaExerciseType;
+
+pub mod strava_exercise_mapping_request {
+    include!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/target/generated/openapi/rust/src/models/strava_exercise_mapping_request.rs"
+    ));
+}
+pub use strava_exercise_mapping_request::StravaExerciseMappingRequest;
+
+pub mod strava_exercise_mapping_variant {
+    include!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/target/generated/openapi/rust/src/models/strava_exercise_mapping_variant.rs"
+    ));
+}
+pub use strava_exercise_mapping_variant::StravaExerciseMappingVariant;
+
+pub mod strava_exercise_mapping {
+    include!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/target/generated/openapi/rust/src/models/strava_exercise_mapping.rs"
+    ));
+}
+pub use strava_exercise_mapping::StravaExerciseMapping;
+
 pub mod share_workout_on_strava_request {
     include!(concat!(
         env!("CARGO_MANIFEST_DIR"),

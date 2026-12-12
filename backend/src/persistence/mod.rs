@@ -19,6 +19,7 @@ mod load_profiles;
 mod logging;
 mod migrations;
 mod strava;
+mod strava_exercise_mappings;
 mod strava_shares;
 mod suggestions;
 #[cfg(test)]
@@ -113,6 +114,9 @@ pub use auth::{
 };
 pub use migrations::{AppliedMigration, MIGRATOR, migrate};
 pub use strava::{StravaConnectionRecord, StravaRepository, StravaTokenUpdate};
+pub use strava_exercise_mappings::{
+    StravaExerciseMappingRecord, StravaExerciseMappingRepository, StravaVariantMappingRecord,
+};
 pub use strava_shares::{
     StravaShareClaim, StravaShareRecord, StravaShareRepository, StravaShareSource,
     StravaShareSourceExercise, StravaShareSourceSet, StravaShareStatus,

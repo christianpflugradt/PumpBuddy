@@ -1,0 +1,7 @@
+id: REQ-1145
+name: The Strava exercise types come from a static catalog with derived labels
+description: The backend must ship the Strava exercise type catalog as a file of upper snake case keys in page order, offer it behind the session as a list of key and label in that order, and derive the label of a key from its words in title case, for example "EZ_BAR_PREACHER_CURL" as "Ez Bar Preacher Curl", without hand-written display names.
+rationale: Strava accepts only these keys for structured sets, and a derived label needs no upkeep when the catalog grows.
+area: workout
+decisions:
+- DEC-1024

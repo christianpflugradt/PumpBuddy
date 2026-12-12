@@ -1,0 +1,7 @@
+id: REQ-1148
+name: Strava exercise mapping endpoints
+description: The contract must define, behind the session and answering 503 while Strava is disabled, reading the catalog, listing every exercise of the user with its variants, the manual, automatic and effective type and the source, setting a manual mapping per exercise and per variant with a catalog key, answering 400 for an unknown key and 404 for an unknown or foreign ID, and removing a manual mapping, which succeeds when none exists.
+rationale: The mapping screen and the upload build on one definition, only manual mappings are stored, and a missing mapping is not an error because the outcome is the same.
+area: contract
+decisions:
+- DEC-1024

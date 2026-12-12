@@ -310,7 +310,11 @@ export type StravaSettings = {
   has_client_secret: boolean
   connected: boolean
   athlete_name?: string
-  sharing: { auto_share: boolean; include_gym_name: boolean }
+  sharing: {
+    auto_share: boolean
+    include_gym_name: boolean
+    share_exercises: boolean
+  }
   callback_domain: string
 }
 
@@ -319,6 +323,7 @@ export type StravaSettingsUpdate = {
   client_secret?: string
   auto_share?: boolean
   include_gym_name?: boolean
+  share_exercises?: boolean
 }
 
 export type WorkoutProgressStatus = 'AVAILABLE' | 'NOT_ENOUGH_DATA'

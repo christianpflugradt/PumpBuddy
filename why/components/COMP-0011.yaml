@@ -5,6 +5,7 @@ scope:
 - Perform the Strava OAuth calls (code exchange, token refresh, deauthorization) over HTTPS and build the authorize URL.
 - Encrypt and decrypt the stored Strava values with AES-256-GCM, bound to the user and the column.
 - Create the manual activity of a shared workout and build its English description.
+- Hold the Strava exercise type catalog and resolve the automatic and effective type of an exercise or variant from its name.
 - Provide the runtime that application services reach through a trait, so tests substitute a fake client.
 out_of_scope:
 - description: Orchestration of settings, connection state and the token provider.
@@ -21,6 +22,8 @@ files:
 - backend/src/strava/client.rs
 - backend/src/strava/crypto.rs
 - backend/src/strava/description.rs
+- backend/src/strava/exercise_types.rs
+- backend/src/strava/exercise_types.txt
 - backend/src/strava/mod.rs
 depends_on: []
 requirements:
@@ -34,3 +37,6 @@ requirements:
 - REQ-1142
 - REQ-1143
 - REQ-1144
+- REQ-1145
+- REQ-1146
+- REQ-1147

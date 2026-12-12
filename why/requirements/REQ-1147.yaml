@@ -1,0 +1,7 @@
+id: REQ-1147
+name: The effective Strava exercise type prefers manual over automatic over inherited
+description: The effective type of an exercise must be its manual mapping, else its automatic type, else none, and that of a variant its manual mapping, else its automatic type, else the effective type of its exercise, else none, with the source reported as MANUAL, AUTOMATIC, INHERITED (variants only) or NONE; automatic types must be computed on every read and never stored.
+rationale: A mapping the user chose always wins, free-mode workouts without a variant still resolve through the exercise, and a rename updates the automatic type because nothing derived is stored.
+area: workout
+decisions:
+- DEC-1024

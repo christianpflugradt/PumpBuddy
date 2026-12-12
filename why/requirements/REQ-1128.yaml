@@ -1,6 +1,6 @@
 id: REQ-1128
 name: Strava HTTP endpoints
-description: The contract must define reading, updating and deleting the Strava settings and starting the authorization behind the session, and a public callback route that redirects to the settings; the settings read model must carry the client ID, whether a secret is stored, the connection state, the athlete name, the sharing options and the callback domain, and no secret.
+description: The contract must define reading, updating and deleting the Strava settings and starting the authorization behind the session, and a public callback route that redirects to the settings; the settings read model must carry the client ID, whether a secret is stored, the connection state, the athlete name, the sharing options (auto-share, gym name and sending the exercises as structured sets) and the callback domain, and no secret.
 rationale: Renderer and backend change together, and the callback is the one deliberate exception to protected routes.
 area: contract
 decisions:

@@ -1,6 +1,7 @@
 mod client;
 mod crypto;
 mod description;
+mod exercise_types;
 
 pub use client::{
     ActivityError, Athlete, BoxFuture, ClientCredentials, HttpStravaClient, NewActivity,
@@ -9,6 +10,11 @@ pub use client::{
 pub use crypto::{CryptoError, StravaCipher};
 pub use description::{
     ExerciseDigest, SetDigest, SetSide, WorkoutDigest, activity_name, describe_workout,
+};
+pub use exercise_types::{
+    ResolvedType, TypeSource, automatic_exercise_type, is_catalog_key, keys as exercise_type_keys,
+    label as exercise_type_label, normalize as normalize_exercise_name, resolve_exercise,
+    resolve_variant,
 };
 
 /// Everything the application layer needs to talk to Strava. Built from the

@@ -13,7 +13,8 @@ macro_rules! record_columns {
         athlete_id,
         athlete_name,
         auto_share,
-        include_gym_name"
+        include_gym_name,
+        share_exercises"
     };
 }
 
@@ -31,6 +32,7 @@ pub struct StravaConnectionRecord {
     pub athlete_name: Option<String>,
     pub auto_share: bool,
     pub include_gym_name: bool,
+    pub share_exercises: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -54,6 +56,7 @@ fn record_from_row(row: &PgRow) -> StravaConnectionRecord {
         athlete_name: row.get("athlete_name"),
         auto_share: row.get("auto_share"),
         include_gym_name: row.get("include_gym_name"),
+        share_exercises: row.get("share_exercises"),
     }
 }
 
@@ -123,11 +126,12 @@ impl StravaRepository for DomainRepository {
         sqlx::query(
             "INSERT INTO strava_connections (
                 user_id, client_id, client_secret_enc, access_token_enc, refresh_token_enc,
-                access_token_expires_at, athlete_id, athlete_name, auto_share, include_gym_name
+                access_token_expires_at, athlete_id, athlete_name, auto_share, include_gym_name,
+                share_exercises
              )
              VALUES (
                 $1::uuid, $2, $3, $4, $5,
-                to_timestamp($6::bigint::double precision), $7, $8, $9, $10
+                to_timestamp($6::bigint::double precision), $7, $8, $9, $10, $11
              )
              ON CONFLICT (user_id) DO UPDATE SET
                 client_id = EXCLUDED.client_id,
@@ -139,6 +143,7 @@ impl StravaRepository for DomainRepository {
                 athlete_name = EXCLUDED.athlete_name,
                 auto_share = EXCLUDED.auto_share,
                 include_gym_name = EXCLUDED.include_gym_name,
+                share_exercises = EXCLUDED.share_exercises,
                 oauth_state_hash = NULL,
                 oauth_state_expires_at = NULL",
         )
@@ -152,6 +157,7 @@ impl StravaRepository for DomainRepository {
         .bind(&record.athlete_name)
         .bind(record.auto_share)
         .bind(record.include_gym_name)
+        .bind(record.share_exercises)
         .execute(&self.pool)
         .await?;
         Ok(())

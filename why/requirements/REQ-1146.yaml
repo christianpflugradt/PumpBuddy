@@ -1,0 +1,7 @@
+id: REQ-1146
+name: A Strava exercise type is found automatically from the name
+description: The name must be normalized by uppercasing it, replacing every run of characters other than A-Z and 0-9 with one underscore and trimming underscores at both ends, and the automatic type must be the first catalog key among the normalized name, the normalized name with a trailing S removed or an S added, and for an exercise only the normalized name followed by "_GENERIC", and none when no candidate is in the catalog.
+rationale: Most names of exercises that people enter match a key after a mechanical normalization, so they need no manual mapping. The generic key applies to an exercise only, because a variant is more specific than the generic exercise.
+area: workout
+decisions:
+- DEC-1024

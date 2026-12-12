@@ -8,6 +8,7 @@ mod ready;
 mod router;
 mod session;
 mod strava;
+mod strava_exercise_mappings;
 
 use crate::persistence::DomainRepository;
 

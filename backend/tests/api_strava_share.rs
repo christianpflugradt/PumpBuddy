@@ -170,6 +170,7 @@ async fn connect(pool: &PgPool, auto_share: bool, include_gym_name: bool) {
             athlete_name: Some("Ada Lovelace".to_owned()),
             auto_share,
             include_gym_name,
+            share_exercises: false,
         })
         .await
         .expect("connection should save");

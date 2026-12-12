@@ -64,6 +64,7 @@ pub(crate) async fn put_strava_settings(
             client_secret: payload.client_secret,
             auto_share: payload.auto_share,
             include_gym_name: payload.include_gym_name,
+            share_exercises: payload.share_exercises,
         },
     )
     .await
@@ -214,6 +215,7 @@ fn settings_response(settings: StravaSettings, callback_domain: String) -> Strav
         sharing: Box::new(StravaSharingOptions {
             auto_share: settings.sharing.auto_share,
             include_gym_name: settings.sharing.include_gym_name,
+            share_exercises: settings.sharing.share_exercises,
         }),
         callback_domain,
     }

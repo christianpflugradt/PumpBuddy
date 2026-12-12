@@ -28,6 +28,10 @@ use super::strava::{
     delete_strava_settings, get_strava_settings, post_strava_authorization, put_strava_settings,
     share_workout_on_strava, strava_callback,
 };
+use super::strava_exercise_mappings::{
+    delete_strava_exercise_mapping, delete_strava_variant_mapping, get_strava_exercise_mappings,
+    get_strava_exercise_types, put_strava_exercise_mapping, put_strava_variant_mapping,
+};
 use crate::strava::StravaRuntime;
 
 pub fn app_router(app_state: AppState) -> Router {
@@ -44,6 +48,19 @@ pub fn app_router_with_strava(app_state: AppState, strava: StravaRuntime) -> Rou
                 .delete(delete_strava_settings),
         )
         .route("/strava/authorization", post(post_strava_authorization))
+        .route("/strava/exercise-types", get(get_strava_exercise_types))
+        .route(
+            "/strava/exercise-mappings",
+            get(get_strava_exercise_mappings),
+        )
+        .route(
+            "/strava/exercise-mappings/exercises/{exercise_id}",
+            put(put_strava_exercise_mapping).delete(delete_strava_exercise_mapping),
+        )
+        .route(
+            "/strava/exercise-mappings/variants/{variant_id}",
+            put(put_strava_variant_mapping).delete(delete_strava_variant_mapping),
+        )
         .route("/gyms", get(list_gyms).post(create_gym))
         .route(
             "/gyms/{gym_id}",

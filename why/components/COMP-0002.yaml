@@ -9,6 +9,7 @@ scope:
 - Expose build metadata and structured operation logging.
 - Orchestrate the Strava settings, the authorization state, the connection and the token provider.
 - Share completed workouts on Strava by claiming one idempotent share per workout, posting it and recording the result, apart from the completion.
+- Validate and resolve the Strava exercise mappings of exercises and variants and store the manual ones.
 out_of_scope:
 - description: HTTP routing and wire models.
   owner: COMP-0001
@@ -27,6 +28,7 @@ files:
 - backend/src/application/gyms.rs
 - backend/src/application/load_profiles.rs
 - backend/src/application/strava.rs
+- backend/src/application/strava_exercise_mappings.rs
 - backend/src/application/strava_share.rs
 - backend/src/application/logging.rs
 - backend/src/application/mod.rs
@@ -206,3 +208,4 @@ requirements:
 - REQ-1132
 - REQ-1134
 - REQ-1135
+- REQ-1148

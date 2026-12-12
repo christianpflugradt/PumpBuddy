@@ -8,7 +8,11 @@ const settingsBody = {
   client_id: '12345',
   has_client_secret: true,
   connected: false,
-  sharing: { auto_share: false, include_gym_name: true },
+  sharing: {
+    auto_share: false,
+    include_gym_name: true,
+    share_exercises: false,
+  },
   callback_domain: 'pump.example',
 }
 
