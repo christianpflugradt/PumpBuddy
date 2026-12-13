@@ -19,7 +19,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
     "jsdom": "31.1.0",
     "sass": "1.109.0",
