@@ -26,7 +26,7 @@ ripgrep = "16.0.0"
 "cargo:cargo-audit" = "0.23.0"
 "pipx:pip-audit" = "2.10.1"
 uv = "0.13.13"
-"cargo:cargo-llvm-cov" = "0.9.3"
+"cargo:cargo-llvm-cov" = "0.9.4"
 "aqua:boyter/scc" = "4.1.0"
 
 [tasks.format]
