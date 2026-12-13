@@ -1,5 +1,5 @@
 id = "renderer-ui-smoke"
-version = "1.2"
+version = "1.3"
 name = "Renderer UI smoke tests"
 description = "The browser smoke tests of the renderer pass"
 run_at = ["pre-push", "check"]
