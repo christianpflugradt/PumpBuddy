@@ -2,10 +2,10 @@
 # @verifies REQ-1141
 set -eu
 
-ROOT_DIR="$(cd "$(dirname "$0")/../../.." && pwd)"
+ROOT_DIR="$(cd "$(dirname "$0")/../../../.." && pwd)"
 cd "$ROOT_DIR"
 
-rule_dir=".please/checks/no-unused-parameters"
+rule_dir=".please/rules/checks/no-unused-parameters"
 scan() {
   ast-grep scan --rule "${rule_dir}/parameter.yml" --error "$@"
 }

@@ -7,5 +7,5 @@ area: engineering
 decisions:
 - DEC-0101
 - DEC-1001
-test_exemption: Verified by the api-contract rule (.please/checks/api-contract/check.sh), which fails a push that changes
+test_exemption: Verified by the api-contract rule (.please/rules/checks/api-contract/check.sh), which fails a push that changes
   backend/src/api without the contract or the contract alone without a stated reason.
