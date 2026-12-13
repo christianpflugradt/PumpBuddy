@@ -1,7 +1,7 @@
 id: REQ-1133
 name: The Strava description summarizes the workout
-description: The English description must be plain text of three parts separated by a blank line, a summary line with the number of processed exercises and of their sets (one set per set index, singular forms for one), one line per processed exercise in plan order and the footer "Proudly presented by PumpBuddy", it must omit and not count skipped exercises and exercises without sets, and a workout without a processed exercise must have only the footer.
-rationale: The feed shows the size of the workout at a glance, the activity stays readable, and it never lists what the user skipped.
+description: The English description of a manual activity must be plain text of three parts separated by a blank line, a summary line with the number of processed exercises and of their sets (one set per set index, singular forms for one), one line per processed exercise in plan order and the footer "Tracked with PumpBuddy" followed on its own line by the URL https://github.com/christianpflugradt/PumpBuddy, it must omit and not count skipped exercises and exercises without sets, and a workout without a processed exercise must have only the footer.
+rationale: The feed shows the size of the workout at a glance (an upload leaves it to Strava, REQ-1154), the activity stays readable, and it never lists what the user skipped.
 area: workout
 decisions:
 - DEC-1021

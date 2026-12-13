@@ -11,6 +11,7 @@ pub use client::{
 pub use crypto::{CryptoError, StravaCipher};
 pub use description::{
     ExerciseDigest, SetDigest, SetSide, WorkoutDigest, activity_name, describe_workout,
+    upload_description,
 };
 pub use exercise_types::{
     ResolvedType, TypeSource, automatic_exercise_type, is_catalog_key, keys as exercise_type_keys,

@@ -365,7 +365,7 @@ async fn sharing_posts_one_weight_training_activity_and_answers_a_second_share_w
         posted[0].description,
         "1 exercise · 1 set\n\n\
          Deadlift: 20 kg × 10\n\n\
-         Proudly presented by PumpBuddy"
+         Tracked with PumpBuddy\nhttps://github.com/christianpflugradt/PumpBuddy"
     );
 
     let (status, body) = call(
@@ -927,9 +927,7 @@ async fn sharing_with_exercises_uploads_the_sets_instead_of_posting_an_activity(
     assert_eq!(uploads[0].external_id, format!("pumpbuddy-{workout_id}"));
     assert_eq!(
         uploads[0].description,
-        "1 exercise · 1 set\n\n\
-         Deadlift: 20 kg × 10\n\n\
-         Proudly presented by PumpBuddy"
+        "Tracked with PumpBuddy\nhttps://github.com/christianpflugradt/PumpBuddy"
     );
     let file: Value = serde_json::from_str(&uploads[0].file).expect("file is JSON");
     assert_eq!(file["version"], json!("1.0"));

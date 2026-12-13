@@ -6,7 +6,7 @@ use crate::strava::{
     ActivityError, BoxFuture, ExerciseDigest, NewActivity, NewUpload, SetDigest, SetSide,
     StravaRuntime, UploadExerciseInput, UploadProgress, UploadSetInput, UploadWorkoutInput,
     WorkoutDigest, activity_name, build_upload_file, describe_workout, resolve_exercise,
-    resolve_variant,
+    resolve_variant, upload_description,
 };
 
 use super::strava::{
@@ -532,7 +532,7 @@ fn upload_payload_of(
     Ok(match build_upload_file(&workout) {
         Ok(file) => SharePayload::Upload(NewUpload {
             name: name_of(source, include_gym_name),
-            description: describe_workout(&digest_of(source)),
+            description: upload_description(),
             external_id: format!("pumpbuddy-{workout_id}"),
             file,
         }),

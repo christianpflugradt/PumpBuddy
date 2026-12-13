@@ -36,7 +36,7 @@ pub enum SetSide {
 
 const NO_VALUE: &str = "—";
 const GROUP_SEPARATOR: &str = " · ";
-const FOOTER: &str = "Proudly presented by PumpBuddy";
+const FOOTER: &str = "Tracked with PumpBuddy\nhttps://github.com/christianpflugradt/PumpBuddy";
 
 /// The name of the activity: the plan name, followed by ` @ <gym>` when
 /// `include_gym_name` is on and the workout has a gym.
@@ -49,6 +49,12 @@ pub fn activity_name(plan_name: &str, gym_name: Option<&str>, include_gym_name: 
             || plan_name.to_owned(),
             |gym| format!("{plan_name} @ {gym}"),
         )
+}
+
+/// The description of an upload: Strava shows the sets itself, so only the footer remains.
+#[must_use]
+pub fn upload_description() -> String {
+    FOOTER.to_owned()
 }
 
 /// Builds the English description: a summary line, one line per processed exercise and

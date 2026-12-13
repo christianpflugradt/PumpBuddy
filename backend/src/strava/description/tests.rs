@@ -93,7 +93,7 @@ fn starts_with_a_summary_lists_one_line_per_exercise_and_ends_with_the_footer() 
         "2 exercises · 3 sets\n\n\
          Bench Press: 80 kg × 8 · 82.5 kg × 7\n\
          Pull-up: 10 reps\n\n\
-         Proudly presented by PumpBuddy"
+         Tracked with PumpBuddy\nhttps://github.com/christianpflugradt/PumpBuddy"
     );
 }
 
@@ -136,17 +136,29 @@ fn omits_and_does_not_count_skipped_exercises_and_exercises_without_sets() {
             exercise("Curl", Vec::new()),
             exercise("Row", vec![set(1, 10, Some(60.0))]),
         ]),
-        "1 exercise · 1 set\n\nRow: 60 kg × 10\n\nProudly presented by PumpBuddy"
+        "1 exercise · 1 set\n\nRow: 60 kg × 10\n\nTracked with PumpBuddy\nhttps://github.com/christianpflugradt/PumpBuddy"
     );
 }
 
 // @verifies REQ-1133
 #[test]
 fn a_workout_without_a_processed_exercise_has_only_the_footer() {
-    assert_eq!(describe(Vec::new()), "Proudly presented by PumpBuddy");
+    assert_eq!(
+        describe(Vec::new()),
+        "Tracked with PumpBuddy\nhttps://github.com/christianpflugradt/PumpBuddy"
+    );
     assert_eq!(
         describe(vec![exercise("Curl", Vec::new())]),
-        "Proudly presented by PumpBuddy"
+        "Tracked with PumpBuddy\nhttps://github.com/christianpflugradt/PumpBuddy"
+    );
+}
+
+// @verifies REQ-1154
+#[test]
+fn the_description_of_an_upload_is_only_the_footer() {
+    assert_eq!(
+        upload_description(),
+        "Tracked with PumpBuddy\nhttps://github.com/christianpflugradt/PumpBuddy"
     );
 }
 
@@ -440,6 +452,6 @@ fn describes_the_leg_day_of_the_seed() {
          Standing Machine Calf Raise: 80 kg × 15, 13 · 75 kg × 13\n\
          Pallof Press: L 25 kg × 12, 11 · 20 kg × 10 | R 20 kg × 12, 11, 9\n\
          Plank: 2:07, 1:57, 1:47\n\n\
-         Proudly presented by PumpBuddy"
+         Tracked with PumpBuddy\nhttps://github.com/christianpflugradt/PumpBuddy"
     );
 }
