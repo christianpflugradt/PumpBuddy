@@ -143,6 +143,11 @@ describe('pb-exercise-screen', () => {
     document.body.append(el)
 
     const state = createState()
+    state.plan.exercises.push({
+      ...state.plan.exercises[0]!,
+      trainingPlanExerciseId: 'ex-2',
+      name: 'Step Ups',
+    })
     state.workoutSave.isSaving = true
 
     el.state = state
@@ -150,8 +155,45 @@ describe('pb-exercise-screen', () => {
     const button = el.querySelector(
       '[data-ui-action="next-set"]',
     ) as HTMLButtonElement
+    const nextButton = el.querySelector<HTMLButtonElement>(
+      '[data-ui-action="next-exercise"]',
+    )
 
     expect(button.disabled).toBe(true)
+    expect(nextButton?.disabled).toBe(true)
+    expect(nextButton?.textContent?.trim()).toBe('Saving...')
+  })
+
+  it('labels exercise navigation Back and Next and ends with Finish Workout', () => {
+    const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
+      state: ExerciseScreenState
+    }
+
+    document.body.append(el)
+    const state = createState()
+    state.plan.exercises.push({
+      ...state.plan.exercises[0]!,
+      trainingPlanExerciseId: 'ex-2',
+      name: 'Step Ups',
+    })
+    el.state = state
+
+    const previousButton = el.querySelector(
+      '[data-ui-action="previous-exercise"]',
+    )
+    const nextButton = el.querySelector('[data-ui-action="next-exercise"]')
+
+    expect(previousButton?.textContent?.trim()).toBe('Back')
+    expect(nextButton?.textContent?.trim()).toBe('Next')
+
+    el.state = { ...state, exerciseIndex: 1 }
+
+    expect(el.querySelector('[data-ui-action="next-exercise"]')).toBeNull()
+    expect(
+      el
+        .querySelector('[data-ui-action="finish-workout"]')
+        ?.textContent?.trim(),
+    ).toBe('Finish Workout')
   })
 
   // @verifies REQ-0720

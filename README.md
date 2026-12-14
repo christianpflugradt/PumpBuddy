@@ -18,6 +18,9 @@ PumpBuddy helps one user:
 
 PumpBuddy is intentionally a personal tool, not a social platform.
 
+During a workout, use **Back** and **Next** below the exercise to move between
+exercises. On the last exercise, **Finish Workout** takes the place of **Next**.
+
 ## Architecture Overview
 
 PumpBuddy uses a simple three-part service architecture:

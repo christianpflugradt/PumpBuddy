@@ -1354,7 +1354,7 @@ class PbExerciseScreenElement extends HTMLElement {
               data-ui-action="previous-exercise"
               ?disabled=${previousExerciseDisabled}
             >
-              Previous
+              Back
             </button>
             ${
               isLastStep
