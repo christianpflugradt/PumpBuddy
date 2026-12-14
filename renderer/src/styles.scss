@@ -3871,14 +3871,48 @@ pb-configurator-exercise-editor-screen .configurator-exercise-variants .configur
   gap: 0.9rem;
 }
 
+.exercise-step > pb-confirm-dialog:empty {
+  display: none;
+}
+
 .exercise-step-header {
   display: grid;
-  gap: 0.2rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.2rem 0.75rem;
   align-items: start;
+}
+
+.exercise-step-header > :not(.exercise-postpone-button) {
+  grid-column: 1;
+}
+
+.exercise-postpone-button {
+  grid-area: 1 / 2 / span 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-strong);
+  cursor: pointer;
+}
+
+.exercise-postpone-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.exercise-postpone-button svg {
+  width: 24px;
+  height: 24px;
 }
 
 .exercise-name {
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: clamp(1.4rem, 4.3vw, 1.5rem);
   font-weight: 720;
   line-height: 1.1;

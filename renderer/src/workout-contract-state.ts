@@ -573,17 +573,25 @@ export const applyActiveWorkoutResponse = (
       (exercise) => [exercise.position, exercise] as const,
     ),
   )
+  const planExercisesById = new Map(
+    workoutPlan.exercises.map(
+      (exercise) => [exercise.trainingPlanExerciseId, exercise] as const,
+    ),
+  )
 
   return {
     id: response.workout.training_plan_id,
     name: response.workout.training_plan_name,
-    exercises: workoutPlan.exercises.map((exercise, index) => {
+    exercises: workoutPlan.exercises.map((exerciseAtPosition, index) => {
       const persistedExercise = exercisesByPosition.get(index + 1)
 
       if (!persistedExercise) {
-        return exercise
+        return exerciseAtPosition
       }
 
+      const exercise =
+        planExercisesById.get(persistedExercise.training_plan_exercise_id) ??
+        exerciseAtPosition
       const selection = resolvePersistedExerciseSelection(
         exercise,
         persistedExercise,

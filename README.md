@@ -20,6 +20,8 @@ PumpBuddy is intentionally a personal tool, not a social platform.
 
 During a workout, use **Back** and **Next** below the exercise to move between
 exercises. On the last exercise, **Finish Workout** takes the place of **Next**.
+If equipment is busy, use **Postpone exercise** in the header and confirm with
+**Move** to place an untouched exercise after the next one.
 
 ## Architecture Overview
 

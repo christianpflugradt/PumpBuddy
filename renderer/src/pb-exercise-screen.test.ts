@@ -79,6 +79,65 @@ describe('pb-exercise-screen', () => {
     expect(text).toContain('Bench Press')
   })
 
+  // @verifies REQ-1164
+  // @verifies REQ-0742
+  it.each([
+    ['eligible', false],
+    ['saving', true],
+    ['read mode', true],
+    ['running timer', true],
+    ['recorded set', true],
+    ['skip marker', true],
+    ['last exercise', true],
+  ])('renders the postpone button for %s', (scenario, disabled) => {
+    const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
+      state: ExerciseScreenState
+    }
+    document.body.append(el)
+    const state = createState()
+    state.activeWorkout.id = 'workout-1'
+    const exercise = requireFixtureValue(state.plan.exercises[0])
+    state.plan.exercises.push({
+      ...exercise,
+      trainingPlanExerciseId: 'ex-2',
+      name: 'Squat',
+    })
+    switch (scenario) {
+      case 'saving':
+        state.workoutSave.isSaving = true
+        break
+      case 'read mode':
+        exercise.isReadOnly = true
+        break
+      case 'running timer':
+        exercise.repetitionKind = 'SECS'
+        exercise.isSecsTimerRunning = true
+        break
+      case 'recorded set':
+        exercise.completedSets = [{ setIndex: 1, loadValue: 50, reps: 10 }]
+        break
+      case 'skip marker':
+        exercise.skippedAt = '2026-04-03T10:00:00.000Z'
+        break
+      case 'last exercise':
+        state.exerciseIndex = 1
+        break
+      default:
+        break
+    }
+    el.state = state
+
+    const postpone = requireFixtureValue(
+      el.querySelector<HTMLButtonElement>(
+        '.exercise-step-header button[aria-label="Postpone exercise"]',
+      ),
+    )
+    expect(postpone.textContent?.trim()).toBe('')
+    expect(postpone.querySelector('svg[aria-hidden="true"]')).toBeTruthy()
+    expect(postpone.disabled).toBe(disabled)
+    el.remove()
+  })
+
   // @verifies REQ-0738
   it('only shows the workout-wide elapsed timer after a set completes and updates it', () => {
     vi.useFakeTimers()

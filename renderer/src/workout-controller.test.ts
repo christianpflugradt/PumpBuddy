@@ -62,6 +62,7 @@ const createOrchestratorSpies = () => ({
   persistDeleteLatestSet: vi.fn(async () => {}),
   persistNextExerciseTransition: vi.fn(async () => true),
   persistPreviousExerciseTransition: vi.fn(async () => true),
+  persistPostponeExercise: vi.fn(async () => {}),
   persistSkipTransition: vi.fn(async () => false),
   selectFallbackOption: vi.fn(() => {}),
   persistFallbackSelection: vi.fn(async () => {}),
@@ -79,6 +80,9 @@ vi.mock('./workflow-orchestrator', async () => {
       orchestratorSpies = {
         ...createOrchestratorSpies(),
         bootstrapStartScreen: vi.fn(actualOrchestrator.bootstrapStartScreen),
+        persistPostponeExercise: vi.fn(
+          actualOrchestrator.persistPostponeExercise,
+        ),
       }
       return orchestratorSpies
     }),
@@ -3616,6 +3620,113 @@ describe('workout-controller (createApp)', () => {
     expect(app.state?.workoutPlan?.exercises[0]?.activeSetInput.loadValue).toBe(
       '55',
     )
+  })
+
+  // @verifies REQ-1164
+  // @verifies REQ-0742
+  // @verifies REQ-1162
+  it('confirms postponing, shows save errors, and restores the persisted order on resume', async () => {
+    registerPbAppRoot()
+    const app = document.createElement('pb-app-root') as HTMLElement & {
+      state?: AppState
+    }
+    document.body.append(app)
+    const initial = createSecsModeActiveWorkout(1)
+    const first = requireFixtureValue(initial.workout.exercises[0])
+    const second = requireFixtureValue(initial.workout.exercises[1])
+    first.completed_sets = []
+    const postponed: ActiveWorkoutResponse = {
+      workout: {
+        ...initial.workout,
+        exercises: [
+          { ...second, position: 1 },
+          { ...first, position: 2 },
+        ],
+      },
+    }
+    const postpone = vi
+      .fn()
+      .mockRejectedValueOnce(new RequestError(409, null))
+      .mockImplementationOnce(() => {
+        loadActiveWorkoutMock.mockResolvedValue(postponed)
+        return Promise.resolve(postponed)
+      })
+    const api = createActiveWorkoutApiFixture({
+      postponeActiveWorkoutExercise: postpone,
+    })
+    const fetchJson = vi.fn(
+      async () => secsTrainingPlanOptions,
+    ) as unknown as FetchJson
+    loadActiveWorkoutMock.mockResolvedValue(initial)
+    createApp(app, fetchJson, api, () => 'now')
+    await flush()
+
+    const button = (action: string) =>
+      requireFixtureValue(
+        app.querySelector<HTMLButtonElement>(`[data-ui-action="${action}"]`),
+      )
+    const dialogMessage = () =>
+      app.querySelector('pb-confirm-dialog .confirm-dialog-message')
+
+    getFixtureExercise(app).isSecsTimerRunning = true
+    dispatchAction(app, 'postpone-exercise')
+    expect(dialogMessage()).toBeNull()
+    expect(postpone).not.toHaveBeenCalled()
+    getFixtureExercise(app).isSecsTimerRunning = false
+
+    button('postpone-exercise').focus()
+    button('postpone-exercise').click()
+    expect(dialogMessage()?.textContent).toBe(
+      'Move this exercise after the next one?',
+    )
+    expect(button('confirm-dialog-confirm').textContent?.trim()).toBe('Move')
+    expect(button('confirm-dialog-dismiss').textContent?.trim()).toBe('Cancel')
+    button('confirm-dialog-dismiss').click()
+    expect(document.activeElement).toBe(button('postpone-exercise'))
+    button('postpone-exercise').click()
+    button('confirm-dialog-dismiss').dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+      }),
+    )
+    expect(dialogMessage()).toBeNull()
+    expect(getFixtureExercise(app).name).toBe('Split Squat')
+    expect(postpone).not.toHaveBeenCalled()
+
+    button('postpone-exercise').click()
+    button('confirm-dialog-confirm').click()
+    expect(button('postpone-exercise').disabled).toBe(true)
+    await flush()
+    expect(app.querySelector('.save-error')?.textContent).toContain(
+      'Connection issue',
+    )
+    expect(getFixtureExercise(app).name).toBe('Split Squat')
+
+    button('postpone-exercise').click()
+    button('confirm-dialog-confirm').click()
+    await flush()
+    expect(postpone).toHaveBeenLastCalledWith('active-1', {
+      current_exercise_position: 1,
+    })
+
+    const expectPostponedOrder = () => {
+      expect(app.querySelector('.exercise-name')?.textContent).toBe(
+        'Hollow Hold',
+      )
+      expect(app.querySelector('.plan-label')?.textContent).toContain('1/2')
+      expect(
+        getFixtureExercise(app).fallbackOptions.map(({ id }) => id),
+      ).toEqual(['opt-secs-stationless'])
+      expect(getFixtureExercise(app, 1).name).toBe('Split Squat')
+      expect(
+        getFixtureExercise(app, 1).fallbackOptions.map(({ id }) => id),
+      ).toEqual(['opt-secs-unilateral'])
+    }
+    expectPostponedOrder()
+    await orchestratorSpies.bootstrapStartScreen()
+    expectPostponedOrder()
+    app.remove()
   })
 
   // @verifies REQ-0742

@@ -29,6 +29,7 @@ import type {
   GymSummary,
   LoadProfileSummary,
   ReopenActiveWorkoutExerciseRequest,
+  PostponeActiveWorkoutExerciseRequest,
   SelectActiveWorkoutExerciseOptionRequest,
   ShareWorkoutOnStravaRequest,
   SkipActiveWorkoutExerciseRequest,
@@ -93,6 +94,7 @@ import {
   serializeConfiguratorExerciseVariantCreateRequest,
   serializeConfiguratorExerciseVariantUpdateRequest,
   serializeReopenActiveWorkoutExerciseRequest,
+  serializePostponeActiveWorkoutExerciseRequest,
   serializeSelectActiveWorkoutExerciseOptionRequest,
   serializeShareWorkoutOnStravaRequest,
   serializeSkipActiveWorkoutExerciseRequest,
@@ -133,6 +135,10 @@ export type ActiveWorkoutApi = {
   reopenActiveWorkoutExercise: (
     workoutId: string,
     payload: ReopenActiveWorkoutExerciseRequest,
+  ) => Promise<ActiveWorkoutResponse>
+  postponeActiveWorkoutExercise: (
+    workoutId: string,
+    payload: PostponeActiveWorkoutExerciseRequest,
   ) => Promise<ActiveWorkoutResponse>
   cancelActiveWorkout: (workoutId: string) => Promise<void>
   completeActiveWorkout: (
@@ -600,6 +606,14 @@ export const createActiveWorkoutApi = (
           `/api/active-workout/${workoutId}/reopen`,
           'POST',
           serializeReopenActiveWorkoutExerciseRequest(payload),
+        ),
+      ),
+    postponeActiveWorkoutExercise: async (workoutId, payload) =>
+      parseActiveWorkoutResponse(
+        await submitJson(
+          `/api/active-workout/${workoutId}/postpone`,
+          'POST',
+          serializePostponeActiveWorkoutExerciseRequest(payload),
         ),
       ),
     cancelActiveWorkout: async (workoutId) =>

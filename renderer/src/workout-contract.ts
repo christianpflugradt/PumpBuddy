@@ -649,6 +649,10 @@ export type ReopenActiveWorkoutExerciseRequest = {
   current_exercise_position: number
 }
 
+export type PostponeActiveWorkoutExerciseRequest = {
+  current_exercise_position: number
+}
+
 export type CompleteActiveWorkoutRequest = {
   completed_at: string
   utc_offset_minutes?: number

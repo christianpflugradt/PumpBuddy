@@ -198,6 +198,21 @@ export const withFallbackOptionSelectionReopened = (
   return nextPlan
 }
 
+export const canPostponeExercise = (
+  workoutPlan: WorkoutPlan,
+  exerciseIndex: number,
+): boolean => {
+  const exercise = workoutPlan.exercises[exerciseIndex]
+  return Boolean(
+    exercise &&
+      exerciseIndex < workoutPlan.exercises.length - 1 &&
+      !exercise.isReadOnly &&
+      !exercise.isSecsTimerRunning &&
+      exercise.completedSets.length === 0 &&
+      (exercise.skippedAt ?? null) === null,
+  )
+}
+
 export const canReopenPreviousExercise = (
   workoutPlan: WorkoutPlan,
   exerciseIndex: number,

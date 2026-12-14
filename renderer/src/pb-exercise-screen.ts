@@ -7,10 +7,13 @@ import { resolveCurrentSetPhase } from './current-set-phase'
 import { buildCompletedSetHistoryModel } from './completed-set-history'
 import { countCompletedExerciseLogicalSets } from './logical-set-count'
 import {
+  canPostponeExercise,
   canReopenFallbackOptionSelection,
   hasPendingUnilateralRightSide,
 } from './workout-state'
 import { dispatchUiAction, findClickedActionElement } from './ui-action-events'
+import './pb-confirm-dialog'
+import type { ConfirmDialogState } from './pb-confirm-dialog'
 
 export const pbExerciseScreenTag = 'pb-exercise-screen'
 
@@ -36,6 +39,7 @@ type UiAction =
   | 'next-set'
   | 'previous-exercise'
   | 'next-exercise'
+  | 'postpone-exercise'
   | 'finish-workout'
   | 'cancel-workout'
   | 'confirm-dialog-dismiss'
@@ -178,6 +182,19 @@ const pauseIconSvg = html`
   <svg class="secs-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
     <rect x="7" y="6.5" width="3.5" height="11" rx="1" fill="currentColor" />
     <rect x="13.5" y="6.5" width="3.5" height="11" rx="1" fill="currentColor" />
+  </svg>
+`
+
+const postponeIconSvg = html`
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path
+      d="M17 7.5a7.5 7.5 0 1 0-3.5 11.6M11 7.5v4l2.5 1.5m2 3h6m-2.5-2.5 2.5 2.5-2.5 2.5"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
   </svg>
 `
 
@@ -1111,6 +1128,10 @@ class PbExerciseScreenElement extends HTMLElement {
     const isFirstStep = exerciseIndex === 0
     const isReadMode = exerciseStep.isReadOnly
     const controlsDisabled = workoutSave.isSaving
+    const postponeDisabled =
+      controlsDisabled ||
+      activeWorkout.id === null ||
+      !canPostponeExercise(plan, exerciseIndex)
     const hasRunningSecsLockout =
       (exerciseStep.repetitionKind ?? 'REPS') === 'SECS' &&
       (exerciseStep.isSecsTimerRunning ?? false)
@@ -1246,6 +1267,15 @@ class PbExerciseScreenElement extends HTMLElement {
         <section class="screen-panel exercise-step" aria-live="polite" aria-label="Workout exercise step">
         <div class="exercise-step-header">
           <h2 class="exercise-name">${exerciseStep.name}</h2>
+          <button
+            type="button"
+            class="exercise-postpone-button"
+            data-ui-action="postpone-exercise"
+            aria-label="Postpone exercise"
+            ?disabled=${postponeDisabled}
+          >
+            ${postponeIconSvg}
+          </button>
           ${
             isConfiguredGymMode &&
             exerciseStep.isFallbackOptionConfirmed &&
@@ -1405,8 +1435,23 @@ class PbExerciseScreenElement extends HTMLElement {
             : ''
         }
 
+        <pb-confirm-dialog
+          .state=${
+            confirmDialog.message && confirmDialog.dismissActionLabel
+              ? ({
+                  accessibleName: 'Postpone exercise',
+                  message: confirmDialog.message,
+                  dismissAction: 'confirm-dialog-dismiss',
+                  dismissLabel: confirmDialog.dismissActionLabel,
+                  confirmAction: 'confirm-dialog-confirm',
+                  confirmLabel: confirmDialog.confirmActionLabel ?? 'Confirm',
+                  controlsDisabled,
+                } satisfies ConfirmDialogState)
+              : null
+          }
+        ></pb-confirm-dialog>
         ${
-          confirmDialog.message
+          confirmDialog.message && !confirmDialog.dismissActionLabel
             ? html`
               <div class="confirm-dialog-layer" role="presentation">
                 <div class="confirm-dialog-backdrop" role="presentation"></div>

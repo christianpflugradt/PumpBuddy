@@ -97,6 +97,21 @@ afterEach(() => {
 })
 
 describe('workout-api request building', () => {
+  it('posts the current position and parses the postponed workout', async () => {
+    const payload = activeWorkoutPayload()
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(payload))
+
+    const response = await createActiveWorkoutApi(
+      asFetch(fetchMock),
+    ).postponeActiveWorkoutExercise('aw-1', { current_exercise_position: 1 })
+
+    const call = callsOf(fetchMock)[0]
+    expect(call?.[0]).toBe('/api/active-workout/aw-1/postpone')
+    expect(call?.[1].method).toBe('POST')
+    expect(sentBody(call)).toEqual({ current_exercise_position: 1 })
+    expect(response.workout.id).toBe('aw-1')
+  })
+
   // @verifies REQ-1004
   it('authenticates through the session cookie only and never sets an authorization header', async () => {
     const fetchMock = vi

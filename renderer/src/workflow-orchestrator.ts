@@ -9,6 +9,7 @@ import { currentUtcOffsetMinutes } from './strava-share-controller'
 import type { StravaStartCheck } from './strava-start-check'
 import type { AppState, WorkoutMode, WorkoutPlan } from './workout-types'
 import {
+  canPostponeExercise,
   canReopenPreviousExercise,
   getNextViewState,
   hasPendingUnilateralRightSide,
@@ -59,6 +60,7 @@ export const createWorkflowOrchestrator = (dependencies: {
   persistActiveSet: () => Promise<void>
   persistNextExerciseTransition: () => Promise<boolean>
   persistPreviousExerciseTransition: () => Promise<boolean>
+  persistPostponeExercise: () => Promise<void>
   persistDeleteLatestSet: () => Promise<void>
   persistSkipTransition: (mode: 'next' | 'finish') => Promise<boolean>
   selectFallbackOption: (selectedOptionId: string | null) => void
@@ -871,6 +873,30 @@ export const createWorkflowOrchestrator = (dependencies: {
     )
   }
 
+  const persistPostponeExercise = async (): Promise<void> => {
+    const state = getState()
+    if (
+      state.viewState.screen !== 'exercise' ||
+      !state.workoutPlan ||
+      !state.activeWorkout.id ||
+      state.workoutSave.isSaving ||
+      !canPostponeExercise(state.workoutPlan, state.viewState.exerciseIndex)
+    ) {
+      return
+    }
+
+    const currentExercisePosition = state.viewState.exerciseIndex + 1
+    await persistCursorTransition(
+      state,
+      state.workoutPlan,
+      state.activeWorkout.id,
+      (workoutId) =>
+        activeWorkoutApi.postponeActiveWorkoutExercise(workoutId, {
+          current_exercise_position: currentExercisePosition,
+        }),
+    )
+  }
+
   const persistDeleteLatestSet = async (): Promise<void> => {
     const state = getState()
     if (
@@ -1080,6 +1106,7 @@ export const createWorkflowOrchestrator = (dependencies: {
     persistActiveSet,
     persistNextExerciseTransition,
     persistPreviousExerciseTransition,
+    persistPostponeExercise,
     persistDeleteLatestSet,
     persistSkipTransition,
     selectFallbackOption,

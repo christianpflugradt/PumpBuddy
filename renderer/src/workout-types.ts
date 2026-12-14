@@ -369,6 +369,7 @@ export type AppState = {
   confirmDialog: {
     message: string | null
     confirmActionLabel: string | null
+    dismissActionLabel?: string
     onConfirm: (() => void | Promise<void>) | null
   }
   configuratorDraft: {

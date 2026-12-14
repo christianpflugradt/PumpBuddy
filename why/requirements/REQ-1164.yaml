@@ -1,0 +1,11 @@
+id: REQ-1164
+name: Confirm postponing from the exercise header
+description: >-
+  The exercise header must provide an icon-only button named Postpone exercise to the right of the exercise name.
+  The icon must show a clock with a forward arrow. The button must be disabled while saving, in read mode,
+  while the exercise timer runs, after a set or skip
+  has been recorded, and on the last exercise. Activating it must ask "Move this exercise after the next one?"
+  with Move and Cancel actions. Cancel or dismiss must leave the workout unchanged. Move must save the
+  changed order and show the former next exercise at the same position, or show the usual save error on failure.
+rationale: The user can work around occupied equipment without moving an exercise by accident.
+area: workout

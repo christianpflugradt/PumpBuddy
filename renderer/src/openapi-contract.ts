@@ -75,6 +75,7 @@ import type { TrainingPlanExerciseVariantSummary as OpenApiTrainingPlanExerciseV
 import { TrainingPlanExerciseVariantsResponseFromJSON } from '../generated/openapi/typescript/models/TrainingPlanExerciseVariantsResponse.js'
 import { TrainingPlanSummaryFromJSON } from '../generated/openapi/typescript/models/TrainingPlanSummary.js'
 import { ReopenActiveWorkoutExerciseRequestToJSON } from '../generated/openapi/typescript/models/ReopenActiveWorkoutExerciseRequest.js'
+import { PostponeActiveWorkoutExerciseRequestToJSON } from '../generated/openapi/typescript/models/PostponeActiveWorkoutExerciseRequest.js'
 import { SelectActiveWorkoutExerciseOptionRequestToJSON } from '../generated/openapi/typescript/models/SelectActiveWorkoutExerciseOptionRequest.js'
 import { SkipActiveWorkoutExerciseRequestToJSON } from '../generated/openapi/typescript/models/SkipActiveWorkoutExerciseRequest.js'
 import { UpdateActiveWorkoutRequestToJSON } from '../generated/openapi/typescript/models/UpdateActiveWorkoutRequest.js'
@@ -116,6 +117,7 @@ import type {
   LoadProfileUpdateRequest,
   PlanExerciseOptionSummary,
   ReopenActiveWorkoutExerciseRequest,
+  PostponeActiveWorkoutExerciseRequest,
   SelectActiveWorkoutExerciseOptionRequest,
   SkipActiveWorkoutExerciseRequest,
   ShareWorkoutOnStravaRequest,
@@ -635,6 +637,13 @@ export const serializeReopenActiveWorkoutExerciseRequest = (
   payload: ReopenActiveWorkoutExerciseRequest,
 ): unknown =>
   ReopenActiveWorkoutExerciseRequestToJSON({
+    current_exercise_position: payload.current_exercise_position,
+  })
+
+export const serializePostponeActiveWorkoutExerciseRequest = (
+  payload: PostponeActiveWorkoutExerciseRequest,
+): unknown =>
+  PostponeActiveWorkoutExerciseRequestToJSON({
     current_exercise_position: payload.current_exercise_position,
   })
 

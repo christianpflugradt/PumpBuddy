@@ -27,6 +27,7 @@ describe('workflow-orchestrator', () => {
       deleteLatestActiveWorkoutSet: vi.fn(),
       skipActiveWorkoutExercise: vi.fn(),
       reopenActiveWorkoutExercise: vi.fn(),
+      postponeActiveWorkoutExercise: vi.fn(),
       cancelActiveWorkout: vi.fn(),
       completeActiveWorkout: vi.fn(),
       shareWorkoutOnStrava: vi.fn(),

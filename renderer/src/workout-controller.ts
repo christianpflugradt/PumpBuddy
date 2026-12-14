@@ -36,6 +36,7 @@ import { createStravaStartCheck } from './strava-start-check'
 import { shareOnStravaAction } from './strava-share-status'
 import {
   canReopenFallbackOptionSelection,
+  canPostponeExercise,
   canReopenPreviousExercise,
   createInitialStartScreenState,
   formatLoadInputValue,
@@ -510,12 +511,14 @@ export const createApp = (
     message: string,
     confirmActionLabel: string,
     onConfirm: () => void | Promise<void>,
+    dismissActionLabel?: string,
   ): void => {
     state = {
       ...state,
       confirmDialog: {
         message,
         confirmActionLabel,
+        ...(dismissActionLabel === undefined ? {} : { dismissActionLabel }),
         onConfirm,
       },
     }
@@ -1693,6 +1696,24 @@ export const createApp = (
           render()
           void onConfirm()
         }
+        return
+      case 'postpone-exercise':
+        if (
+          state.confirmDialog.message ||
+          state.viewState.screen !== 'exercise' ||
+          !state.workoutPlan ||
+          !state.activeWorkout.id ||
+          state.workoutSave.isSaving ||
+          !canPostponeExercise(state.workoutPlan, state.viewState.exerciseIndex)
+        ) {
+          return
+        }
+        openConfirmDialog(
+          'Move this exercise after the next one?',
+          'Move',
+          orchestrator.persistPostponeExercise,
+          'Cancel',
+        )
         return
       case 'next-set':
         if (
