@@ -15,7 +15,8 @@ use super::handlers::{
     get_training_plan, get_workout_detail, get_workout_exercises_performance, get_workout_progress,
     get_workout_summary, list_configurator_stations, list_exercise_variants, list_exercises,
     list_gyms, list_load_profiles, list_training_plan_exercise_variants, list_training_plans,
-    list_workouts, reconcile_configurator_exercise_variant_compatibilities,
+    list_workouts, postpone_active_workout_exercise,
+    reconcile_configurator_exercise_variant_compatibilities,
     reconcile_configurator_station_compatibilities, reopen_active_workout_exercise,
     save_training_plan, select_active_workout_exercise_option, skip_active_workout_exercise,
     update_active_workout, update_configurator_station, update_exercise, update_exercise_variant,
@@ -167,6 +168,10 @@ pub fn app_router_with_strava(app_state: AppState, strava: StravaRuntime) -> Rou
         .route(
             "/active-workout/{workout_id}/exercises/{exercise_position}/skip",
             post(skip_active_workout_exercise),
+        )
+        .route(
+            "/active-workout/{workout_id}/postpone",
+            post(postpone_active_workout_exercise),
         )
         .route(
             "/active-workout/{workout_id}/reopen",

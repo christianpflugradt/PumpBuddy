@@ -2080,6 +2080,58 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '500':
           $ref: '#/components/responses/InternalServerError'
+  /api/active-workout/{workoutId}/postpone:
+    post:
+      summary: Postpone the current active workout exercise
+      description: |
+        Postpones the untouched current exercise behind the next exercise by
+        swapping the positions of the two exercises. The cursor keeps its position
+        and therefore points at the former next exercise. Sets, markers and option
+        selections move with their exercise. The backend returns canonical
+        active-workout state for renderer hydration.
+      operationId: postponeActiveWorkoutExercise
+      parameters:
+        - name: workoutId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostponeActiveWorkoutExerciseRequest'
+      responses:
+        '200':
+          description: Active workout exercise postponed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActiveWorkoutResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '400':
+          description: Active workout postpone payload validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Active workout or exercise was not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Active workout postpone is invalid for the current workout state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /api/active-workout/{workoutId}/complete:
     post:
       summary: Complete an active workout
@@ -3434,6 +3486,16 @@ components:
           format: int32
           minimum: 1
           description: 1-based previous exercise position to reopen.
+    PostponeActiveWorkoutExerciseRequest:
+      type: object
+      required:
+        - current_exercise_position
+      properties:
+        current_exercise_position:
+          type: integer
+          format: int32
+          minimum: 1
+          description: 1-based position of the current exercise to postpone; must match the active workout current_exercise_position.
     CompleteActiveWorkoutRequest:
       type: object
       required:

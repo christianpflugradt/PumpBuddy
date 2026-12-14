@@ -135,6 +135,7 @@ async fn every_api_route_rejects_requests_without_a_session() {
         ("DELETE", "/api/active-workout/ID/exercises/1/sets/latest"),
         ("POST", "/api/active-workout/ID/exercises/1/skip"),
         ("POST", "/api/active-workout/ID/reopen"),
+        ("POST", "/api/active-workout/ID/postpone"),
         ("POST", "/api/active-workout/ID/complete"),
     ];
 

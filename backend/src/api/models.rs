@@ -1,7 +1,7 @@
 use crate::application::workouts::{
     ActiveWorkoutAdvanceCommand, ActiveWorkoutCompletionCommand,
-    ActiveWorkoutOptionSelectionCommand, ActiveWorkoutReopenCommand, ActiveWorkoutSkipCommand,
-    ActiveWorkoutStartCommand,
+    ActiveWorkoutOptionSelectionCommand, ActiveWorkoutPostponeCommand, ActiveWorkoutReopenCommand,
+    ActiveWorkoutSkipCommand, ActiveWorkoutStartCommand,
 };
 use crate::domain::{
     ActiveWorkout as DomainActiveWorkout, ActiveWorkoutExercise as DomainActiveWorkoutExercise,
@@ -88,6 +88,7 @@ pub use crate::models::load_profile_definition::LoadProfileDefinition as LoadPro
 pub use crate::models::load_profile_detail_response::LoadProfileDetailResponse;
 pub use crate::models::load_profile_summary::LoadProfileSummary as LoadProfileSummaryResponse;
 pub use crate::models::load_profile_update_request::LoadProfileUpdateRequest;
+pub use crate::models::postpone_active_workout_exercise_request::PostponeActiveWorkoutExerciseRequest;
 pub use crate::models::reopen_active_workout_exercise_request::ReopenActiveWorkoutExerciseRequest;
 pub use crate::models::select_active_workout_exercise_option_request::SelectActiveWorkoutExerciseOptionRequest;
 pub use crate::models::side_menu_middle_click_counts::SideMenuMiddleClickCounts as SideMenuMiddleClickCountsResponse;
@@ -596,6 +597,15 @@ impl SkipActiveWorkoutExerciseRequest {
 
         Ok(ActiveWorkoutSkipCommand {
             skipped_at: self.skipped_at.clone(),
+            current_exercise_position: self.current_exercise_position,
+        })
+    }
+}
+
+impl PostponeActiveWorkoutExerciseRequest {
+    pub fn validate_and_into_command(&self) -> Result<ActiveWorkoutPostponeCommand, ApiError> {
+        validate_confirmed_position(self.current_exercise_position, "current_exercise_position")?;
+        Ok(ActiveWorkoutPostponeCommand {
             current_exercise_position: self.current_exercise_position,
         })
     }

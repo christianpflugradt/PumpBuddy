@@ -365,6 +365,14 @@ pub mod create_workout_set_input {
 }
 pub use create_workout_set_input::CreateWorkoutSetInput;
 
+pub mod postpone_active_workout_exercise_request {
+    include!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/target/generated/openapi/rust/src/models/postpone_active_workout_exercise_request.rs"
+    ));
+}
+pub use postpone_active_workout_exercise_request::PostponeActiveWorkoutExerciseRequest;
+
 pub mod reopen_active_workout_exercise_request {
     include!(concat!(
         env!("CARGO_MANIFEST_DIR"),

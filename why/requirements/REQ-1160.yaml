@@ -1,0 +1,6 @@
+id: REQ-1160
+name: Postponing is limited to the untouched current exercise
+description: Postponing an exercise must be refused with a conflict unless the requested position is the current exercise,
+  the current exercise has neither recorded sets nor a skip marker, and a next exercise exists.
+rationale: A postponed exercise is one the user has not started, and the last exercise has nothing to be moved behind.
+area: workout

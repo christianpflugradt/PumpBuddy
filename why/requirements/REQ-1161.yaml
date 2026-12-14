@@ -1,0 +1,7 @@
+id: REQ-1161
+name: Postponing swaps the current and the next exercise
+description: Postponing must swap the positions of the current exercise and the next exercise, keep the current position
+  so that it points at the former next exercise, and keep the sets, markers and option selections of both exercises with
+  their exercise.
+rationale: The user does the exercise later without skipping it, and nothing recorded is lost.
+area: workout

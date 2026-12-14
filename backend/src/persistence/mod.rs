@@ -1,6 +1,7 @@
 use crate::domain::{
-    CompletedActiveWorkoutSet, ConfiguratorExerciseVariantCompatibilitySelection,
-    ConfiguratorStation, ConfiguratorStationCompatibilitySelection, ConfiguratorStationUpdate,
+    ActiveWorkoutExercise, CompletedActiveWorkoutSet,
+    ConfiguratorExerciseVariantCompatibilitySelection, ConfiguratorStation,
+    ConfiguratorStationCompatibilitySelection, ConfiguratorStationUpdate,
     ConfiguredGymTrainingPlanExerciseVariantOption, GymDetail, GymStationDetail, GymSummary,
     GymUpdate, LoadProfileDetail, LoadProfileSummary, LoadProfileUpdate, NewConfiguratorStation,
     NewGym, NewLoadProfile, NewWorkout, TrainingPlanDefinition, TrainingPlanDetail,
@@ -705,6 +706,14 @@ pub(crate) trait WorkoutRepository {
         &self,
         workout_id: &str,
         new_workout: &NewWorkout,
+        user_id: &str,
+    ) -> Result<(), PersistenceError>;
+
+    async fn swap_active_workout_exercise_positions_for_user(
+        &self,
+        workout_id: &str,
+        first: &ActiveWorkoutExercise,
+        second: &ActiveWorkoutExercise,
         user_id: &str,
     ) -> Result<(), PersistenceError>;
 
@@ -1419,6 +1428,19 @@ impl WorkoutRepository for DomainRepository {
             .await
     }
 
+    async fn swap_active_workout_exercise_positions_for_user(
+        &self,
+        workout_id: &str,
+        first: &ActiveWorkoutExercise,
+        second: &ActiveWorkoutExercise,
+        user_id: &str,
+    ) -> Result<(), PersistenceError> {
+        DomainRepository::swap_active_workout_exercise_positions_for_user(
+            self, workout_id, first, second, user_id,
+        )
+        .await
+    }
+
     async fn complete_active_workout_for_user(
         &self,
         workout_id: &str,
@@ -1991,6 +2013,19 @@ impl DomainRepository {
         user_id: &str,
     ) -> Result<(), PersistenceError> {
         active_workouts::update_active_workout(self, workout_id, new_workout, user_id).await
+    }
+
+    pub async fn swap_active_workout_exercise_positions_for_user(
+        &self,
+        workout_id: &str,
+        first: &ActiveWorkoutExercise,
+        second: &ActiveWorkoutExercise,
+        user_id: &str,
+    ) -> Result<(), PersistenceError> {
+        active_workouts::swap_active_workout_exercise_positions(
+            self, workout_id, first, second, user_id,
+        )
+        .await
     }
 
     pub async fn complete_active_workout_for_user(

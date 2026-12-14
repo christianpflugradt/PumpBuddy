@@ -1,0 +1,5 @@
+id: REQ-1162
+name: Postponing survives a resume
+description: The order of the exercises after a postpone must be stored and must be restored when the workout is resumed.
+rationale: Resume restores the exact persisted state.
+area: workout

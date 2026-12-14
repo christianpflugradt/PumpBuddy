@@ -131,6 +131,40 @@ async fn json_response(app: axum::Router, request: Request<Body>) -> (StatusCode
     (status, payload)
 }
 
+async fn authorized_json(
+    app: &axum::Router,
+    cookie: &str,
+    method: &str,
+    uri: &str,
+    payload: Option<Value>,
+) -> (StatusCode, Value) {
+    json_response(
+        app.clone(),
+        Request::builder()
+            .method(method)
+            .uri(uri)
+            .header("content-type", "application/json")
+            .header("cookie", cookie)
+            .body(payload.map_or_else(Body::empty, |value| Body::from(value.to_string())))
+            .expect("request should build"),
+    )
+    .await
+}
+
+fn exercise_names_in_order(body: &Value) -> Vec<String> {
+    body["workout"]["exercises"]
+        .as_array()
+        .expect("exercises should be an array")
+        .iter()
+        .map(|exercise| {
+            exercise["exercise_name"]
+                .as_str()
+                .expect("exercise_name should be a string")
+                .to_owned()
+        })
+        .collect()
+}
+
 async fn empty_response_status(app: axum::Router, request: Request<Body>) -> StatusCode {
     app.oneshot(request)
         .await
@@ -4088,4 +4122,250 @@ async fn configurator_exercise_variant_compatibility_routes_reconcile_complete_s
         unchanged["enabled_stations"],
         reconciled["enabled_stations"]
     );
+}
+
+async fn start_postpone_workout(
+    app: &axum::Router,
+    cookie: &str,
+    payload: Value,
+) -> (String, Value) {
+    let (status, body) =
+        authorized_json(app, cookie, "POST", "/api/active-workout", Some(payload)).await;
+    assert_eq!(status, StatusCode::CREATED);
+    let workout_id = body["workout"]["id"]
+        .as_str()
+        .expect("workout id should be present")
+        .to_owned();
+    (workout_id, body)
+}
+
+async fn postpone(
+    app: &axum::Router,
+    cookie: &str,
+    workout_id: &str,
+    position: i64,
+) -> (StatusCode, Value) {
+    authorized_json(
+        app,
+        cookie,
+        "POST",
+        &format!("/api/active-workout/{workout_id}/postpone"),
+        Some(json!({ "current_exercise_position": position })),
+    )
+    .await
+}
+
+// @verifies REQ-1161, REQ-1162
+#[tokio::test]
+async fn postponing_swaps_current_and_next_exercise_and_survives_a_resume() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let pool = db.pool.clone();
+    let app = app_router(AppState {
+        repository: DomainRepository::new(pool.clone()),
+    });
+    let cookie = make_auth_cookie(&pool).await;
+
+    for start_payload in [
+        create_active_workout_payload(),
+        create_configured_gym_active_workout_payload(),
+    ] {
+        let (workout_id, created) = start_postpone_workout(&app, &cookie, start_payload).await;
+        let original = exercise_names_in_order(&created);
+
+        let (status, postponed) = postpone(&app, &cookie, &workout_id, 1).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(postponed["workout"]["current_exercise_position"], 1);
+        let mut expected = original.clone();
+        expected.swap(0, 1);
+        assert_eq!(exercise_names_in_order(&postponed), expected);
+        assert_eq!(
+            exercise_for_position(&postponed, 2)["exercise_name"],
+            json!(original[0])
+        );
+
+        let (status, resumed) =
+            authorized_json(&app, &cookie, "GET", "/api/active-workout", None).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(exercise_names_in_order(&resumed), expected);
+        assert_eq!(resumed["workout"]["current_exercise_position"], 1);
+
+        let status = empty_response_status(
+            app.clone(),
+            Request::builder()
+                .method("DELETE")
+                .uri(format!("/api/active-workout/{workout_id}"))
+                .header("cookie", cookie.clone())
+                .body(Body::empty())
+                .expect("request should build"),
+        )
+        .await;
+        assert_eq!(status, StatusCode::NO_CONTENT);
+    }
+}
+
+// @verifies REQ-1161
+#[tokio::test]
+async fn postponed_exercise_keeps_its_data_and_can_be_postponed_repeatedly() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let pool = db.pool.clone();
+    let app = app_router(AppState {
+        repository: DomainRepository::new(pool.clone()),
+    });
+    let cookie = make_auth_cookie(&pool).await;
+    let (workout_id, created) = start_postpone_workout(
+        &app,
+        &cookie,
+        create_configured_gym_active_workout_payload(),
+    )
+    .await;
+    let original = exercise_names_in_order(&created);
+    let first_option =
+        exercise_for_position(&created, 1)["selected_training_plan_exercise_variant_id"].clone();
+
+    let (status, body) = postpone(&app, &cookie, &workout_id, 1).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        exercise_for_position(&body, 2)["selected_training_plan_exercise_variant_id"],
+        first_option
+    );
+
+    let (status, body) = postpone(&app, &cookie, &workout_id, 1).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(exercise_names_in_order(&body), original);
+}
+
+// @verifies REQ-1160
+#[tokio::test]
+async fn postponing_is_refused_with_conflict_for_progress_skip_and_last_exercise() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let pool = db.pool.clone();
+    let app = app_router(AppState {
+        repository: DomainRepository::new(pool.clone()),
+    });
+    let cookie = make_auth_cookie(&pool).await;
+    let (workout_id, created) =
+        start_postpone_workout(&app, &cookie, create_active_workout_payload()).await;
+    let last_position =
+        i64::try_from(exercise_names_in_order(&created).len()).expect("exercise count should fit");
+
+    let (status, _) = postpone(&app, &cookie, &workout_id, 2).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let (status, _) = postpone(&app, &cookie, &workout_id, last_position + 1).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let (status, _) = postpone(&app, &cookie, &workout_id, 0).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let (status, _) = postpone(&app, &cookie, "00000000-0000-0000-0000-0000000000ff", 1).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+
+    let (status, _) = authorized_json(
+        &app,
+        &cookie,
+        "POST",
+        &format!("/api/active-workout/{workout_id}/exercises/1/sets"),
+        Some(json!({ "set": { "load_value": 20.0, "repetition_value": 10 } })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, _) = postpone(&app, &cookie, &workout_id, 1).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+
+    let (status, _) = authorized_json(
+        &app,
+        &cookie,
+        "PUT",
+        &format!("/api/active-workout/{workout_id}"),
+        Some(json!({ "current_exercise_position": 2 })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+
+    for position in 2..last_position {
+        let (status, _) = authorized_json(
+            &app,
+            &cookie,
+            "POST",
+            &format!("/api/active-workout/{workout_id}/exercises/{position}/skip"),
+            Some(json!({
+                "skipped_at": "2026-02-01T09:11:00Z",
+                "current_exercise_position": position + 1
+            })),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+    }
+    let (status, _) = postpone(&app, &cookie, &workout_id, last_position).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+}
+
+// @verifies REQ-1163
+#[tokio::test]
+async fn completed_workout_stores_the_postponed_order() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let pool = db.pool.clone();
+    let app = app_router(AppState {
+        repository: DomainRepository::new(pool.clone()),
+    });
+    let cookie = make_auth_cookie(&pool).await;
+    let (workout_id, created) =
+        start_postpone_workout(&app, &cookie, create_active_workout_payload()).await;
+    let original = exercise_names_in_order(&created);
+    let count = i64::try_from(original.len()).expect("exercise count should fit");
+
+    let (status, _) = postpone(&app, &cookie, &workout_id, 1).await;
+    assert_eq!(status, StatusCode::OK);
+
+    for position in 1..=count {
+        let (status, _) = authorized_json(
+            &app,
+            &cookie,
+            "POST",
+            &format!("/api/active-workout/{workout_id}/exercises/{position}/sets"),
+            Some(json!({ "set": { "load_value": 20.0, "repetition_value": 10 } })),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        if position < count {
+            let (status, _) = authorized_json(
+                &app,
+                &cookie,
+                "PUT",
+                &format!("/api/active-workout/{workout_id}"),
+                Some(json!({ "current_exercise_position": position + 1 })),
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK);
+        }
+    }
+    let (status, _) = authorized_json(
+        &app,
+        &cookie,
+        "POST",
+        &format!("/api/active-workout/{workout_id}/complete"),
+        Some(complete_active_workout_payload()),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+
+    let (status, detail) = authorized_json(
+        &app,
+        &cookie,
+        "GET",
+        &format!("/api/workouts/{workout_id}"),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let mut expected = original;
+    expected.swap(0, 1);
+    let stored: Vec<String> = detail["exercises"]
+        .as_array()
+        .expect("detail exercises should be an array")
+        .iter()
+        .map(|exercise| exercise["exercise_name"].as_str().expect("name").to_owned())
+        .collect();
+    assert_eq!(stored, expected);
 }

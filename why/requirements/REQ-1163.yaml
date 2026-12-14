@@ -1,0 +1,6 @@
+id: REQ-1163
+name: Saved workouts keep the postponed order
+description: A completed workout must store its exercises in the order resulting from postponing, and its detail, history
+  and Strava share must show that order.
+rationale: The record shows what the user actually did, in the sequence they did it.
+area: workout

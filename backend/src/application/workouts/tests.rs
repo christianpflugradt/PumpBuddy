@@ -16,8 +16,8 @@ use super::{
     validate_command_cursor, validate_completion_ready, validate_configured_gym_profile_loads,
     validate_confirmable_exercise, validate_current_exercise_position, validate_exercise_position,
     validate_exercises_match_training_plan, validate_fallback_selection_lock,
-    validate_forward_navigation, validate_option_selectable_exercise, validate_set_draft,
-    validate_skip_cursor,
+    validate_forward_navigation, validate_option_selectable_exercise, validate_postpone,
+    validate_set_draft, validate_skip_cursor,
 };
 use crate::{
     domain::{
@@ -1408,6 +1408,13 @@ fn assert_validation<T: std::fmt::Debug>(
     }
 }
 
+fn assert_conflict<T: std::fmt::Debug>(result: Result<T, WorkoutValidationError>) {
+    match result.expect_err("postpone should be refused") {
+        WorkoutValidationError::Persistence(PersistenceError::Conflict(_)) => {}
+        other => panic!("unexpected error: {other:?}"),
+    }
+}
+
 fn plan_exercise(
     position: i32,
     completed_sets: Vec<CompletedActiveWorkoutSet>,
@@ -2310,3 +2317,46 @@ async fn finished_workout_creation_validates_the_plan_before_storing() {
 // Residual gap accepted for this item:
 // combinations where only one or two selection IDs are present are already validated by
 // API-layer invariant tests; duplicating them here would add low signal.
+
+// @verifies REQ-1160
+#[test]
+fn postpone_is_limited_to_the_untouched_current_exercise_that_is_not_last() {
+    let workout = three_exercise_workout(
+        1,
+        plan_exercise(1, vec![], None),
+        plan_exercise(2, vec![], None),
+    );
+    let (current, next) =
+        validate_postpone(&workout, 1).expect("untouched exercise can be postponed");
+    assert_eq!((current.position, next.position), (1, 2));
+
+    assert_validation(
+        validate_postpone(&workout, 2),
+        "Only the current exercise can be postponed",
+    );
+    assert_validation(
+        validate_postpone(&workout, 4),
+        "current_exercise_position must not exceed total_exercise_count",
+    );
+
+    let with_sets = three_exercise_workout(
+        1,
+        plan_exercise(1, vec![bilateral_set(1)], None),
+        plan_exercise(2, vec![], None),
+    );
+    assert_conflict(validate_postpone(&with_sets, 1));
+
+    let skipped = three_exercise_workout(
+        1,
+        plan_exercise(1, vec![], Some("2026-02-10T09:05:00Z")),
+        plan_exercise(2, vec![], None),
+    );
+    assert_conflict(validate_postpone(&skipped, 1));
+
+    let last = three_exercise_workout(
+        3,
+        plan_exercise(1, vec![], None),
+        plan_exercise(2, vec![], None),
+    );
+    assert_conflict(validate_postpone(&last, 3));
+}

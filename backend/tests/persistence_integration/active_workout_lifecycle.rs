@@ -1452,3 +1452,59 @@ async fn active_workout_persistence_keeps_unilateral_sides_distinct_and_bilatera
     assert_eq!(resumed_bilateral.completed_sets.len(), 1);
     assert_eq!(resumed_bilateral.completed_sets[0].set_side, "BILATERAL");
 }
+
+// @verifies REQ-1161, REQ-1162
+#[tokio::test]
+async fn swapping_active_workout_exercise_positions_persists_and_rejects_unknown_workout() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let repository = DomainRepository::new(db.pool.clone());
+
+    let created = repository
+        .create_active_workout(&active_workout_fixture())
+        .await
+        .expect("active workout create should succeed");
+    let first = created.exercises[0].clone();
+    let second = created.exercises[1].clone();
+
+    repository
+        .swap_active_workout_exercise_positions_for_user(
+            &created.id,
+            &first,
+            &second,
+            DEV_USER_ID,
+        )
+        .await
+        .expect("swap should succeed");
+
+    let swapped = repository
+        .fetch_active_workout(&created.id)
+        .await
+        .expect("fetch should succeed")
+        .expect("active workout should exist");
+    assert_eq!(swapped.current_exercise_position, 1);
+    assert_eq!(
+        swapped.exercises[0].training_plan_exercise_id,
+        second.training_plan_exercise_id
+    );
+    assert_eq!(swapped.exercises[0].position, 1);
+    assert_eq!(
+        swapped.exercises[1].training_plan_exercise_id,
+        first.training_plan_exercise_id
+    );
+    assert_eq!(swapped.exercises[1].position, 2);
+
+    let unknown = repository
+        .swap_active_workout_exercise_positions_for_user(
+            "00000000-0000-0000-0000-0000000000ff",
+            &first,
+            &second,
+            DEV_USER_ID,
+        )
+        .await;
+    assert!(matches!(
+        unknown,
+        Err(pumpbuddy_backend::persistence::PersistenceError::NotFound(_))
+    ));
+}
+

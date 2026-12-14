@@ -18,6 +18,7 @@ use crate::application::workouts::{
     fetch_workout_history as fetch_workout_history_service,
     fetch_workout_progress as fetch_workout_progress_service,
     fetch_workout_summary as fetch_workout_summary_service,
+    postpone_active_workout_exercise as postpone_active_workout_exercise_service,
     reopen_active_workout_exercise as reopen_active_workout_exercise_service,
     select_active_workout_exercise_option as select_active_workout_exercise_option_service,
     skip_active_workout_exercise as skip_active_workout_exercise_service,
@@ -29,7 +30,7 @@ use crate::api::error::{ErrorDetails, MissingExerciseDetail};
 use crate::api::models::validate_utc_offset;
 use crate::api::models::{
     ActiveWorkoutResponse, ConfirmActiveWorkoutSetRequest, CreateActiveWorkoutRequest,
-    CreateWorkoutRequest, ReopenActiveWorkoutExerciseRequest,
+    CreateWorkoutRequest, PostponeActiveWorkoutExerciseRequest, ReopenActiveWorkoutExerciseRequest,
     SelectActiveWorkoutExerciseOptionRequest, SkipActiveWorkoutExerciseRequest,
     UpdateActiveWorkoutRequest, WorkoutDetailResponse, WorkoutExercisesPerformanceResponse,
     WorkoutHistoryListResponse, WorkoutProgressResponse, WorkoutSummaryResponse,
@@ -317,6 +318,23 @@ pub(crate) async fn reopen_active_workout_exercise(
 
     let updated =
         reopen_active_workout_exercise_service(&state.repository, &workout_id, command, &session)
+            .await
+            .map_err(map_workout_validation_error)?;
+
+    Ok(Json(active_workout_response(updated)?))
+}
+
+pub(crate) async fn postpone_active_workout_exercise(
+    State(state): State<AppState>,
+    Extension(session): Extension<AuthenticatedSession>,
+    Path(workout_id): Path<String>,
+    Json(payload): Json<PostponeActiveWorkoutExerciseRequest>,
+) -> Result<Json<ActiveWorkoutResponse>, ApiError> {
+    let command = payload.validate_and_into_command()?;
+    let session = session_user_id(&session);
+
+    let updated =
+        postpone_active_workout_exercise_service(&state.repository, &workout_id, command, &session)
             .await
             .map_err(map_workout_validation_error)?;
 

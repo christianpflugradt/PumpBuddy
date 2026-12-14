@@ -66,6 +66,11 @@ pub struct ActiveWorkoutReopenCommand {
     pub current_exercise_position: i32,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ActiveWorkoutPostponeCommand {
+    pub current_exercise_position: i32,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ActiveWorkoutCompletionCommand {
     pub completed_at: String,
@@ -536,6 +541,24 @@ pub(crate) async fn reopen_active_workout_exercise(
 
     repository
         .update_active_workout_for_user(workout_id, &command_workout, user_id)
+        .await
+        .map_err(WorkoutValidationError::Persistence)?;
+    fetch_active_workout_for_command(repository, workout_id, user_id).await
+}
+
+pub(crate) async fn postpone_active_workout_exercise(
+    repository: &(impl TrainingPlanRepository + StationLoadRepository + WorkoutRepository + ?Sized),
+    workout_id: &str,
+    command: ActiveWorkoutPostponeCommand,
+    user_id: &str,
+) -> Result<ActiveWorkout, WorkoutValidationError> {
+    validate_exercise_position(command.current_exercise_position)?;
+
+    let active_workout = fetch_active_workout_for_command(repository, workout_id, user_id).await?;
+    let (current, next) = validate_postpone(&active_workout, command.current_exercise_position)?;
+
+    repository
+        .swap_active_workout_exercise_positions_for_user(workout_id, current, next, user_id)
         .await
         .map_err(WorkoutValidationError::Persistence)?;
     fetch_active_workout_for_command(repository, workout_id, user_id).await
@@ -1258,6 +1281,31 @@ fn validate_backward_reopen(
     }
 
     Ok(())
+}
+
+fn validate_postpone(
+    active_workout: &ActiveWorkout,
+    requested_position: i32,
+) -> Result<(&ActiveWorkoutExercise, &ActiveWorkoutExercise), WorkoutValidationError> {
+    validate_command_cursor(active_workout, requested_position)?;
+    validate_current_exercise_position(active_workout, requested_position, "be postponed")?;
+
+    let current = active_workout_exercise_at_position(active_workout, requested_position)?;
+    if !current.completed_sets.is_empty() || current.skipped_at.is_some() {
+        return Err(WorkoutValidationError::Persistence(
+            PersistenceError::Conflict(
+                "Current exercise must not have progress before it is postponed".to_owned(),
+            ),
+        ));
+    }
+    if requested_position >= active_workout.total_exercise_count {
+        return Err(WorkoutValidationError::Persistence(
+            PersistenceError::Conflict("The last exercise cannot be postponed".to_owned()),
+        ));
+    }
+
+    let next = active_workout_exercise_at_position(active_workout, requested_position + 1)?;
+    Ok((current, next))
 }
 
 fn validate_completion_ready(active_workout: &ActiveWorkout) -> Result<(), WorkoutValidationError> {

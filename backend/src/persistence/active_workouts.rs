@@ -4,13 +4,14 @@ use super::{
     RepsProgressionHistorySample, logging, workouts,
 };
 use crate::domain::{
-    CompletedActiveWorkoutSet, NewWorkout, NewWorkoutExercise, NewWorkoutSet,
-    normalize_repetition_kind,
+    ActiveWorkoutExercise, CompletedActiveWorkoutSet, NewWorkout, NewWorkoutExercise,
+    NewWorkoutSet, normalize_repetition_kind,
 };
 use sqlx::Row;
 use std::collections::HashMap;
 use workouts::{ExerciseWriteValues, insert_workout_exercise};
 
+const SWAP_PARKING_OFFSET: i32 = 1_000_000;
 const ACTIVE_WORKOUT_CONFLICT_MESSAGE: &str = "An active workout already exists";
 const ACTIVE_WORKOUT_UNIQUE_INDEX: &str = "workouts_single_active_per_user_unique";
 
@@ -213,6 +214,84 @@ pub(super) async fn complete_active_workout(
     merge_active_workout_progress(repository, workout_id, new_workout, user_id).await
 }
 
+pub(super) async fn swap_active_workout_exercise_positions(
+    repository: &DomainRepository,
+    workout_id: &str,
+    first: &ActiveWorkoutExercise,
+    second: &ActiveWorkoutExercise,
+    user_id: &str,
+) -> Result<(), PersistenceError> {
+    const OPERATION: &str = "swap_active_workout_exercise_positions";
+    let mut tx = logging::begin_transaction(&repository.pool, OPERATION, "active_workout").await?;
+
+    let locked = sqlx::query(
+        "UPDATE workouts
+         SET current_exercise_position = current_exercise_position
+         WHERE id = $1::uuid
+           AND completed_at IS NULL
+           AND user_id = $2::uuid",
+    )
+    .bind(workout_id)
+    .bind(user_id)
+    .execute(&mut *tx)
+    .await?;
+    if locked.rows_affected() == 0 {
+        logging::rollback_transaction(tx, OPERATION, "active_workout").await;
+        return Err(PersistenceError::NotFound(
+            "Active workout not found".to_owned(),
+        ));
+    }
+
+    // The unique (workout_id, position) constraint is checked per row, so both rows
+    // leave their positions before either takes the other's.
+    sqlx::query(
+        "UPDATE workout_exercises
+         SET position = position + $3
+         WHERE workout_id = $1::uuid
+           AND user_id = $2::uuid
+           AND training_plan_exercise_id IN ($4::uuid, $5::uuid)",
+    )
+    .bind(workout_id)
+    .bind(user_id)
+    .bind(SWAP_PARKING_OFFSET)
+    .bind(&first.training_plan_exercise_id)
+    .bind(&second.training_plan_exercise_id)
+    .execute(&mut *tx)
+    .await?;
+
+    for (exercise, position) in [(first, second.position), (second, first.position)] {
+        let moved = sqlx::query(
+            "UPDATE workout_exercises
+             SET position = $4
+             WHERE workout_id = $1::uuid
+               AND user_id = $2::uuid
+               AND training_plan_exercise_id = $3::uuid",
+        )
+        .bind(workout_id)
+        .bind(user_id)
+        .bind(&exercise.training_plan_exercise_id)
+        .bind(position)
+        .execute(&mut *tx)
+        .await?;
+
+        if moved.rows_affected() == 0 {
+            sqlx::query(
+                "INSERT INTO workout_exercises (workout_id, training_plan_exercise_id, user_id, position)
+                 VALUES ($1::uuid, $2::uuid, $3::uuid, $4)",
+            )
+            .bind(workout_id)
+            .bind(&exercise.training_plan_exercise_id)
+            .bind(user_id)
+            .bind(position)
+            .execute(&mut *tx)
+            .await?;
+        }
+    }
+
+    logging::commit_transaction(tx, OPERATION, "active_workout").await?;
+    Ok(())
+}
+
 pub(super) async fn cancel_active_workout(
     repository: &DomainRepository,
     workout_id: &str,
@@ -340,7 +419,7 @@ pub(super) async fn fetch_active_workout(
     let exercise_rows = sqlx::query(
         "SELECT
             tpe.id::text AS training_plan_exercise_id,
-            tpe.position,
+            COALESCE(we.position, tpe.position) AS position,
             e.id::text AS exercise_id,
             e.name AS exercise_name,
             we.id::text AS workout_exercise_id,
@@ -384,7 +463,7 @@ pub(super) async fn fetch_active_workout(
             FROM workouts
             WHERE id = $2::uuid
          )
-         ORDER BY tpe.position ASC",
+         ORDER BY COALESCE(we.position, tpe.position) ASC",
     )
     .bind(workout_id)
     .bind(workout_id)
