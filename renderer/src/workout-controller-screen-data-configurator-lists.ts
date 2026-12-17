@@ -79,12 +79,12 @@ const loadConfiguratorOverviewScreen = async (
   context: ScreenDataContext,
   tokens: RequestTokens,
 ): Promise<void> => {
-  const isStale = tokens.issue()
   const state = context.getState()
   const current = state.configuratorOverviewScreen
   if (current?.isLoading) {
     return
   }
+  const isStale = tokens.issue()
 
   commitScreenState(context, {
     ...state,
@@ -125,12 +125,12 @@ const loadConfiguratorLoadProfilesScreen = (
   context: ScreenDataContext,
   tokens: RequestTokens,
 ): Promise<void> => {
-  const isStale = tokens.issue()
   const state = context.getState()
   const current = state.configuratorLoadProfilesScreen
   if (current?.isLoading) {
     return Promise.resolve()
   }
+  const isStale = tokens.issue()
 
   commitScreenState(context, {
     ...state,
@@ -174,12 +174,12 @@ const loadConfiguratorGymsScreen = (
   context: ScreenDataContext,
   tokens: RequestTokens,
 ): Promise<void> => {
-  const isStale = tokens.issue()
   const state = context.getState()
   const current = state.configuratorGymsScreen
   if (current?.isLoading) {
     return Promise.resolve()
   }
+  const isStale = tokens.issue()
 
   commitScreenState(context, {
     ...state,
@@ -222,12 +222,12 @@ const loadConfiguratorExercisesScreen = (
   context: ScreenDataContext,
   tokens: RequestTokens,
 ): Promise<void> => {
-  const isStale = tokens.issue()
   const state = context.getState()
   const current = state.configuratorExercisesScreen
   if (current?.isLoading) {
     return Promise.resolve()
   }
+  const isStale = tokens.issue()
 
   commitScreenState(context, {
     ...state,

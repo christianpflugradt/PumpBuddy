@@ -399,3 +399,57 @@ describe('workout-controller-screen-data plan browsing', () => {
     )
   })
 })
+
+describe('workout-controller-screen-data repeated configurator loads', () => {
+  it.each([
+    [
+      'loadConfiguratorLoadProfilesScreenData',
+      'configuratorLoadProfilesScreen',
+    ],
+    ['loadConfiguratorGymsScreenData', 'configuratorGymsScreen'],
+    ['loadConfiguratorExercisesScreenData', 'configuratorExercisesScreen'],
+  ] as const)(
+    'keeps the running list load when %s is called again before it resolves',
+    async (loader, screen) => {
+      const { controller, fetchJson, getState } = setup()
+      const response = createDeferred<unknown[]>()
+      fetchJson.mockReturnValue(response.promise)
+
+      const first = controller[loader]()
+      const second = controller[loader]()
+      response.resolve([])
+      await Promise.all([first, second])
+
+      expect(fetchJson).toHaveBeenCalledTimes(1)
+      expect(getState()[screen]).toMatchObject({
+        isLoading: false,
+        errorMessage: null,
+        hasLoaded: true,
+      })
+    },
+  )
+
+  it('keeps the running overview load when it is called again before it resolves', async () => {
+    const { controller, fetchJson, getState } = setup()
+    const response = createDeferred<unknown[]>()
+    fetchJson.mockReturnValue(response.promise)
+
+    const first = controller.loadConfiguratorOverviewScreenData()
+    const second = controller.loadConfiguratorOverviewScreenData()
+    response.resolve([])
+    await Promise.all([first, second])
+
+    expect(getState().configuratorOverviewScreen).toEqual({
+      counts: {
+        loadProfiles: 0,
+        gyms: 0,
+        stations: 0,
+        exercises: 0,
+        exerciseVariants: 0,
+        trainingPlans: 0,
+      },
+      isLoading: false,
+      errorMessage: null,
+    })
+  })
+})
