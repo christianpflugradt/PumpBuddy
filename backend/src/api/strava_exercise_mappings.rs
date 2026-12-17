@@ -12,8 +12,8 @@ use crate::{
     },
     models::{
         StravaExerciseMapping, StravaExerciseMappingRequest, StravaExerciseMappingVariant,
-        StravaExerciseType, StravaUnmappedEntry, strava_exercise_mapping,
-        strava_exercise_mapping_variant, strava_unmapped_entry,
+        StravaExerciseType, StravaMappingSource, StravaMappingStatus, StravaUnmappedEntry,
+        strava_unmapped_entry,
     },
     strava::{StravaRuntime, TypeSource},
 };
@@ -148,19 +148,20 @@ pub(crate) async fn delete_strava_variant_mapping(
     Ok(Json(variant_response(view)))
 }
 
-fn exercise_status(status: &str) -> strava_exercise_mapping::Status {
+fn mapping_status(status: &str) -> StravaMappingStatus {
     match status {
-        "active" => strava_exercise_mapping::Status::Active,
-        "inactive" => strava_exercise_mapping::Status::Inactive,
-        _ => strava_exercise_mapping::Status::New,
+        "active" => StravaMappingStatus::Active,
+        "inactive" => StravaMappingStatus::Inactive,
+        _ => StravaMappingStatus::New,
     }
 }
 
-fn variant_status(status: &str) -> strava_exercise_mapping_variant::Status {
-    match status {
-        "active" => strava_exercise_mapping_variant::Status::Active,
-        "inactive" => strava_exercise_mapping_variant::Status::Inactive,
-        _ => strava_exercise_mapping_variant::Status::New,
+fn mapping_source(source: TypeSource) -> StravaMappingSource {
+    match source {
+        TypeSource::Manual => StravaMappingSource::Manual,
+        TypeSource::Automatic => StravaMappingSource::Automatic,
+        TypeSource::Inherited => StravaMappingSource::Inherited,
+        TypeSource::None => StravaMappingSource::None,
     }
 }
 
@@ -173,17 +174,12 @@ fn exercise_response(view: ExerciseMappingView) -> StravaExerciseMapping {
     } = view.mapping;
     StravaExerciseMapping {
         id: view.id,
-        status: exercise_status(&view.status),
+        status: mapping_status(&view.status),
         name: view.name,
         manual_type,
         automatic_type,
         effective_type,
-        source: match source {
-            TypeSource::Manual => strava_exercise_mapping::Source::Manual,
-            TypeSource::Automatic => strava_exercise_mapping::Source::Automatic,
-            TypeSource::Inherited => strava_exercise_mapping::Source::Inherited,
-            TypeSource::None => strava_exercise_mapping::Source::None,
-        },
+        source: mapping_source(source),
         variants: view.variants.into_iter().map(variant_response).collect(),
     }
 }
@@ -197,17 +193,12 @@ fn variant_response(view: VariantMappingView) -> StravaExerciseMappingVariant {
     } = view.mapping;
     StravaExerciseMappingVariant {
         id: view.id,
-        status: variant_status(&view.status),
+        status: mapping_status(&view.status),
         name: view.name,
         manual_type,
         automatic_type,
         effective_type,
-        source: match source {
-            TypeSource::Manual => strava_exercise_mapping_variant::Source::Manual,
-            TypeSource::Automatic => strava_exercise_mapping_variant::Source::Automatic,
-            TypeSource::Inherited => strava_exercise_mapping_variant::Source::Inherited,
-            TypeSource::None => strava_exercise_mapping_variant::Source::None,
-        },
+        source: mapping_source(source),
     }
 }
 

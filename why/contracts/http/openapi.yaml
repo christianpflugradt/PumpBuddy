@@ -2436,6 +2436,15 @@ components:
         exercise_type:
           type: string
           description: A key of the Strava exercise type catalog.
+    StravaMappingStatus:
+      type: string
+      enum: [new, active, inactive]
+    StravaMappingSource:
+      type: string
+      description: |
+        MANUAL is a stored mapping. AUTOMATIC is derived from the name. INHERITED (variants
+        only) is the effective type of the exercise. NONE means no type.
+      enum: [MANUAL, AUTOMATIC, INHERITED, NONE]
     StravaExerciseMappingVariant:
       type: object
       required: [id, name, status, source]
@@ -2446,8 +2455,7 @@ components:
         name:
           type: string
         status:
-          type: string
-          enum: [new, active, inactive]
+          $ref: '#/components/schemas/StravaMappingStatus'
         manual_type:
           type: string
         automatic_type:
@@ -2456,10 +2464,7 @@ components:
           type: string
         source:
           type: string
-          description: |
-            MANUAL is a stored mapping. AUTOMATIC is derived from the name. INHERITED (variants
-            only) is the effective type of the exercise. NONE means no type.
-          enum: [MANUAL, AUTOMATIC, INHERITED, NONE]
+          $ref: '#/components/schemas/StravaMappingSource'
     StravaExerciseMapping:
       type: object
       required: [id, name, status, source, variants]
@@ -2470,8 +2475,7 @@ components:
         name:
           type: string
         status:
-          type: string
-          enum: [new, active, inactive]
+          $ref: '#/components/schemas/StravaMappingStatus'
         manual_type:
           type: string
         automatic_type:
@@ -2480,10 +2484,7 @@ components:
           type: string
         source:
           type: string
-          description: |
-            MANUAL is a stored mapping. AUTOMATIC is derived from the name. INHERITED (variants
-            only) is the effective type of the exercise. NONE means no type.
-          enum: [MANUAL, AUTOMATIC, INHERITED, NONE]
+          $ref: '#/components/schemas/StravaMappingSource'
         variants:
           type: array
           items:

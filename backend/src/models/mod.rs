@@ -829,6 +829,22 @@ pub mod strava_exercise_mapping_request {
 }
 pub use strava_exercise_mapping_request::StravaExerciseMappingRequest;
 
+pub mod strava_mapping_source {
+    include!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/target/generated/openapi/rust/src/models/strava_mapping_source.rs"
+    ));
+}
+pub use strava_mapping_source::StravaMappingSource;
+
+pub mod strava_mapping_status {
+    include!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/target/generated/openapi/rust/src/models/strava_mapping_status.rs"
+    ));
+}
+pub use strava_mapping_status::StravaMappingStatus;
+
 pub mod strava_exercise_mapping_variant {
     include!(concat!(
         env!("CARGO_MANIFEST_DIR"),
