@@ -20,6 +20,19 @@ export type ConfiguratorOverviewScreenState = {
   errorMessage: string | null
 }
 
+const renderOverviewStatus = (
+  errorMessage: string | null,
+  isLoading: boolean,
+): string => {
+  if (errorMessage) {
+    return `<p class="start-error" role="alert">${errorMessage}</p>`
+  }
+  if (isLoading) {
+    return '<p class="start-status" role="status">Loading configurator overview...</p>'
+  }
+  return ''
+}
+
 const inventoryRows = (
   counts: ConfiguratorOverviewScreenState['counts'],
 ): Array<{
@@ -66,13 +79,13 @@ class PbConfiguratorOverviewScreenElement extends HTMLElement {
     errorMessage: null,
   }
 
+  get state(): ConfiguratorOverviewScreenState {
+    return this.#state
+  }
+
   set state(value: ConfiguratorOverviewScreenState) {
     this.#state = value
     this.#render()
-  }
-
-  get state(): ConfiguratorOverviewScreenState {
-    return this.#state
   }
 
   connectedCallback(): void {
@@ -112,11 +125,7 @@ class PbConfiguratorOverviewScreenElement extends HTMLElement {
 
   #render(): void {
     const { counts, isLoading, errorMessage } = this.#state
-    const status = errorMessage
-      ? `<p class="start-error" role="alert">${errorMessage}</p>`
-      : isLoading
-        ? '<p class="start-status" role="status">Loading configurator overview...</p>'
-        : ''
+    const status = renderOverviewStatus(errorMessage, isLoading)
     const rows = inventoryRows(counts)
       .map(
         ({ label, count, action }) =>

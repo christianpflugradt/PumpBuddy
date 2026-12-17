@@ -154,14 +154,12 @@ const resolveMode = (value: string | null): SideMenuMode =>
 const resolveAction = (
   entry: SideMenuEntry,
   activeScreen: SideMenuScreen,
-): SideMenuAction | null =>
-  entry.action === null
-    ? null
-    : entry.action === 'logout'
-      ? 'logout'
-      : entry.screen === activeScreen
-        ? 'close-side-menu'
-        : entry.action
+): SideMenuAction | null => {
+  if (entry.action === null || entry.action === 'logout') {
+    return entry.action
+  }
+  return entry.screen === activeScreen ? 'close-side-menu' : entry.action
+}
 
 const renderEntry = (
   entry: SideMenuEntry,

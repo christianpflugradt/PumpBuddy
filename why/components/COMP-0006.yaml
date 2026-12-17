@@ -19,10 +19,14 @@ files:
 - renderer/src/main.ts
 - renderer/src/pb-about-screen.ts
 - renderer/src/pb-app-root.ts
+- renderer/src/pb-app-root-configurator-screens.ts
+- renderer/src/pb-app-root-library-screens.ts
+- renderer/src/pb-app-root-screen-factory.ts
 - renderer/src/pb-confirm-dialog.ts
 - renderer/src/pb-create-button.ts
 - renderer/src/pb-login.ts
 - renderer/src/pb-settings-screen.ts
+- renderer/src/pb-settings-screen-fields.ts
 - renderer/src/pb-strava-mapping-screen.ts
 - renderer/src/pb-strava-settings.ts
 - renderer/src/pb-side-menu.ts

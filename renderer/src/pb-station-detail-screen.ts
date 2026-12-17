@@ -123,13 +123,13 @@ class PbStationDetailScreenElement extends HTMLElement {
     this.removeEventListener('click', this.#onClick)
   }
 
+  get state(): StationDetailScreenState {
+    return this.#state
+  }
+
   set state(value: StationDetailScreenState) {
     this.#state = value
     this.#render()
-  }
-
-  get state(): StationDetailScreenState {
-    return this.#state
   }
 
   readonly #onClick = (event: Event): void => {

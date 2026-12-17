@@ -9,6 +9,10 @@ import { formatConfiguratorLifecycleStatus } from './pb-configurator-status'
 import { dispatchUiAction } from './ui-action-events'
 import { escapeHtml } from './escape-html'
 import { normalizeName } from './format-text'
+import {
+  renderStationCompatibilityPicker,
+  renderStationCompatibilitySummary,
+} from './pb-configurator-station-compatibility'
 import './pb-configurator-header'
 import './pb-confirm-dialog'
 
@@ -22,6 +26,25 @@ export type ConfiguratorStationEditorScreenState = {
   compatibility?: ConfiguratorStationCompatibilityResponse | null
   isCompatibilityLoading?: boolean
   compatibilityError?: string | null
+}
+type ConfirmDialogElement = HTMLElement & {
+  state: import('./pb-confirm-dialog').ConfirmDialogState
+}
+const renameWarningDialogState = {
+  accessibleName: 'Historical rename warning',
+  message:
+    'Renaming an active or inactive Station can affect how historical workouts are understood. Save this name change?',
+  dismissAction: 'dismiss-historical-rename-warning',
+  dismissLabel: 'Keep Editing',
+  confirmAction: 'save-configurator-station',
+  confirmLabel: 'Save Name',
+}
+const renderLoadProfileOption = (
+  profile: LoadProfileSummary,
+  selectedId: string,
+): string => {
+  const isSelected = profile.id === selectedId
+  return `<button type="button" class="configurator-load-profile-picker-option${isSelected ? ' configurator-load-profile-picker-option--selected' : ''}" data-ui-action="choose-load-profile" data-profile-id="${escapeHtml(profile.id)}" role="option" aria-selected="${isSelected ? 'true' : 'false'}"><span>${escapeHtml(profile.name)}</span><small>${formatConfiguratorLifecycleStatus(profile.status)}</small></button>`
 }
 class PbConfiguratorStationEditorScreenElement extends HTMLElement {
   #state: ConfiguratorStationEditorScreenState = {
@@ -66,6 +89,9 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
     this.#textInput.disconnect()
     this.removeEventListener('keydown', this.#onKeyDown)
   }
+  get state(): ConfiguratorStationEditorScreenState {
+    return this.#state
+  }
   set state(value: ConfiguratorStationEditorScreenState) {
     this.#state = value
     const key = value.station
@@ -76,16 +102,7 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
     } else {
       this.#loadedKey = key
       this.#nameDraft = value.station?.name ?? ''
-      const currentProfileId = value.station?.load_profile.id
-      this.#loadProfileIdDraft =
-        currentProfileId &&
-        this.#availableProfiles().some(
-          (profile) => profile.id === currentProfileId,
-        )
-          ? currentProfileId
-          : value.station
-            ? ''
-            : (this.#availableProfiles()[0]?.id ?? '')
+      this.#loadProfileIdDraft = this.#initialLoadProfileDraft(value)
       this.#initialLoadProfileId = this.#loadProfileIdDraft
       this.#submitError = null
       this.#isSaving = false
@@ -103,6 +120,23 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
     this.#render()
   }
 
+  #initialLoadProfileDraft(
+    value: ConfiguratorStationEditorScreenState,
+  ): string {
+    const currentProfileId = value.station?.load_profile.id
+    if (
+      currentProfileId &&
+      this.#availableProfiles().some(
+        (profile) => profile.id === currentProfileId,
+      )
+    ) {
+      return currentProfileId
+    }
+    if (value.station) {
+      return ''
+    }
+    return this.#availableProfiles()[0]?.id ?? ''
+  }
   #adoptLateLoadProfile(value: ConfiguratorStationEditorScreenState): void {
     const profileId = value.station?.load_profile.id
     if (
@@ -114,9 +148,6 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
       this.#loadProfileIdDraft = profileId
       this.#initialLoadProfileId = profileId
     }
-  }
-  get state(): ConfiguratorStationEditorScreenState {
-    return this.#state
   }
   #isHistorical(): boolean {
     return (
@@ -261,184 +292,188 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
     if (!(actionTarget && action)) {
       return
     }
-    if (action === 'navigate-back-from-configurator-station-detail') {
-      dispatchUiAction(this, action)
-      return
-    }
-    if (action === 'open-configurator-station-compatibility-picker') {
-      this.#openCompatibilityPicker(actionTarget)
-      return
-    }
-    if (action === 'dismiss-configurator-station-compatibility-picker') {
-      this.#dismissCompatibilityPicker()
-      return
-    }
-    if (action === 'toggle-configurator-station-compatibility') {
-      if (this.#isCompatibilitySaving) {
+    switch (action) {
+      case 'navigate-back-from-configurator-station-detail':
+        dispatchUiAction(this, action)
         return
-      }
-      const variantId =
-        target.closest<HTMLElement>('[data-variant-id]')?.dataset.variantId
-      if (
-        !(
-          variantId &&
-          (this.#state.compatibility?.eligible_variants ?? []).some(
-            (variant) => variant.variant_id === variantId,
-          )
+      case 'open-configurator-station-compatibility-picker':
+        this.#openCompatibilityPicker(actionTarget)
+        return
+      case 'dismiss-configurator-station-compatibility-picker':
+        this.#dismissCompatibilityPicker()
+        return
+      case 'toggle-configurator-station-compatibility':
+        this.#toggleCompatibility(target)
+        return
+      case 'save-configurator-station-compatibilities':
+        this.#saveCompatibilities()
+        return
+      case 'dismiss-historical-rename-warning':
+        this.#renameWarningOpen = false
+        this.#render()
+        return
+      case 'open-load-profile-picker':
+        this.#openLoadProfilePicker(actionTarget)
+        return
+      case 'dismiss-load-profile-picker':
+        this.#dismissLoadProfilePicker()
+        return
+      case 'choose-load-profile':
+        this.#chooseLoadProfile(target)
+        return
+      case 'save-configurator-station':
+        this.#save()
+        return
+      case 'delete-configurator-station':
+        this.#delete()
+        return
+    }
+  }
+  #toggleCompatibility(target: Element): void {
+    if (this.#isCompatibilitySaving) {
+      return
+    }
+    const variantId =
+      target.closest<HTMLElement>('[data-variant-id]')?.dataset.variantId
+    if (
+      !(
+        variantId &&
+        (this.#state.compatibility?.eligible_variants ?? []).some(
+          (variant) => variant.variant_id === variantId,
         )
-      ) {
-        return
-      }
-      if (this.#compatibilitySelectionDraft.has(variantId)) {
-        this.#compatibilitySelectionDraft.delete(variantId)
-      } else {
-        this.#compatibilitySelectionDraft.add(variantId)
-      }
-      this.#compatibilitySubmitError = null
-      this.#emitDraftState()
-      this.#rerenderCompatibilityPickerPreservingScroll(
-        `[data-variant-id="${CSS.escape(variantId)}"]`,
       )
+    ) {
       return
     }
-    if (action === 'save-configurator-station-compatibilities') {
-      const stationId = this.#state.station?.id
-      if (!stationId || this.#isCompatibilitySaving) {
-        return
-      }
-      this.#isCompatibilitySaving = true
-      this.#compatibilitySubmitError = null
-      this.#render()
-      this.#modalFocus.focusInitial('[data-field="compatibility-search"]')
-      dispatchUiAction(
-        this,
-        action,
-        {
-          gymId: this.#state.gymId,
-          stationId,
-          exerciseVariantIds: [...this.#compatibilitySelectionDraft],
-        },
-        (result) => {
-          this.#isCompatibilitySaving = false
-          if (result.ok) {
-            this.#dismissCompatibilityPicker()
-          } else {
-            this.#compatibilitySubmitError =
-              result.errorMessage ??
-              'Unable to save compatible Exercise Variants right now.'
-            this.#render()
-            this.#modalFocus.focusInitial('[data-field="compatibility-search"]')
-          }
-        },
+    if (this.#compatibilitySelectionDraft.has(variantId)) {
+      this.#compatibilitySelectionDraft.delete(variantId)
+    } else {
+      this.#compatibilitySelectionDraft.add(variantId)
+    }
+    this.#compatibilitySubmitError = null
+    this.#emitDraftState()
+    this.#rerenderCompatibilityPickerPreservingScroll(
+      `[data-variant-id="${CSS.escape(variantId)}"]`,
+    )
+  }
+  #saveCompatibilities(): void {
+    const stationId = this.#state.station?.id
+    if (!stationId || this.#isCompatibilitySaving) {
+      return
+    }
+    this.#isCompatibilitySaving = true
+    this.#compatibilitySubmitError = null
+    this.#render()
+    this.#modalFocus.focusInitial('[data-field="compatibility-search"]')
+    dispatchUiAction(
+      this,
+      'save-configurator-station-compatibilities',
+      {
+        gymId: this.#state.gymId,
+        stationId,
+        exerciseVariantIds: [...this.#compatibilitySelectionDraft],
+      },
+      (result) => {
+        this.#isCompatibilitySaving = false
+        if (result.ok) {
+          this.#dismissCompatibilityPicker()
+        } else {
+          this.#compatibilitySubmitError =
+            result.errorMessage ??
+            'Unable to save compatible Exercise Variants right now.'
+          this.#render()
+          this.#modalFocus.focusInitial('[data-field="compatibility-search"]')
+        }
+      },
+    )
+  }
+  #chooseLoadProfile(target: Element): void {
+    const profileId =
+      target.closest<HTMLElement>('[data-profile-id]')?.dataset.profileId
+    if (
+      !(
+        profileId &&
+        this.#availableProfiles().some((profile) => profile.id === profileId)
       )
+    ) {
       return
     }
-    if (action === 'dismiss-historical-rename-warning') {
-      this.#renameWarningOpen = false
-      this.#render()
-      return
+    this.#loadProfileIdDraft = profileId
+    this.#touched = true
+    this.#submitError = null
+    this.#loadProfilePickerOpen = false
+    this.#emitDraftState()
+    this.#render()
+    this.#modalFocus.close()
+  }
+  #saveRequest(): { name: string; load_profile_id?: string } {
+    const name = this.#nameDraft.trim()
+    if (this.#state.station && this.#isHistorical()) {
+      return { name }
     }
-    if (action === 'open-load-profile-picker') {
-      this.#openLoadProfilePicker(actionTarget)
-      return
-    }
-    if (action === 'dismiss-load-profile-picker') {
-      this.#dismissLoadProfilePicker()
-      return
-    }
-    if (action === 'choose-load-profile') {
-      const profileId =
-        target.closest<HTMLElement>('[data-profile-id]')?.dataset.profileId
-      if (
-        !(
-          profileId &&
-          this.#availableProfiles().some((profile) => profile.id === profileId)
-        )
-      ) {
-        return
-      }
-      this.#loadProfileIdDraft = profileId
+    return { name, load_profile_id: this.#loadProfileIdDraft }
+  }
+  #save(): void {
+    const nameError = this.#nameError()
+    const loadProfileError = this.#isHistorical()
+      ? null
+      : this.#loadProfileError()
+    if (nameError || loadProfileError) {
       this.#touched = true
-      this.#submitError = null
-      this.#loadProfilePickerOpen = false
-      this.#emitDraftState()
+      this.#submitError = nameError ?? loadProfileError
       this.#render()
-      this.#modalFocus.close()
       return
     }
-    if (action === 'save-configurator-station') {
-      const nameError = this.#nameError()
-      const loadProfileError = this.#isHistorical()
-        ? null
-        : this.#loadProfileError()
-      if (nameError || loadProfileError) {
-        this.#touched = true
-        this.#submitError = nameError ?? loadProfileError
-        this.#render()
-        return
-      }
-      if (
-        this.#isHistorical() &&
-        this.#hasChanges() &&
-        !this.#renameWarningOpen
-      ) {
-        this.#renameWarningOpen = true
-        this.#render()
-        return
-      }
-      if (this.#isSaving || this.#isDeleting) {
-        return
-      }
-      const request = this.#state.station
-        ? this.#isHistorical()
-          ? { name: this.#nameDraft.trim() }
-          : {
-              name: this.#nameDraft.trim(),
-              load_profile_id: this.#loadProfileIdDraft,
-            }
-        : {
-            name: this.#nameDraft.trim(),
-            load_profile_id: this.#loadProfileIdDraft,
-          }
-      this.#isSaving = true
-      this.#renameWarningOpen = false
-      this.#submitError = null
+    if (
+      this.#isHistorical() &&
+      this.#hasChanges() &&
+      !this.#renameWarningOpen
+    ) {
+      this.#renameWarningOpen = true
       this.#render()
-      dispatchUiAction(
-        this,
-        action,
-        {
-          gymId: this.#state.gymId,
-          stationId: this.#state.station?.id ?? null,
-          request,
-        },
-        (result) => {
-          this.#isSaving = false
-          this.#submitError = result.ok ? null : (result.errorMessage ?? null)
-          this.#render()
-        },
-      )
       return
     }
-    if (action === 'delete-configurator-station') {
-      const station = this.#state.station
-      if (station?.status !== 'new' || this.#isSaving || this.#isDeleting) {
-        return
-      }
-      this.#isDeleting = true
-      this.#submitError = null
-      this.#render()
-      dispatchUiAction(
-        this,
-        action,
-        { gymId: this.#state.gymId, stationId: station.id },
-        (result) => {
-          this.#isDeleting = false
-          this.#submitError = result.ok ? null : (result.errorMessage ?? null)
-          this.#render()
-        },
-      )
+    if (this.#isSaving || this.#isDeleting) {
+      return
     }
+    const request = this.#saveRequest()
+    this.#isSaving = true
+    this.#renameWarningOpen = false
+    this.#submitError = null
+    this.#render()
+    dispatchUiAction(
+      this,
+      'save-configurator-station',
+      {
+        gymId: this.#state.gymId,
+        stationId: this.#state.station?.id ?? null,
+        request,
+      },
+      (result) => {
+        this.#isSaving = false
+        this.#submitError = result.ok ? null : (result.errorMessage ?? null)
+        this.#render()
+      },
+    )
+  }
+  #delete(): void {
+    const station = this.#state.station
+    if (station?.status !== 'new' || this.#isSaving || this.#isDeleting) {
+      return
+    }
+    this.#isDeleting = true
+    this.#submitError = null
+    this.#render()
+    dispatchUiAction(
+      this,
+      'delete-configurator-station',
+      { gymId: this.#state.gymId, stationId: station.id },
+      (result) => {
+        this.#isDeleting = false
+        this.#submitError = result.ok ? null : (result.errorMessage ?? null)
+        this.#render()
+      },
+    )
   }
   #renderLoadProfilePicker(profiles: LoadProfileSummary[]): string {
     if (!this.#loadProfilePickerOpen) {
@@ -448,92 +483,104 @@ class PbConfiguratorStationEditorScreenElement extends HTMLElement {
     const matches = profiles.filter((profile) =>
       profile.name.toLocaleLowerCase('en-US').includes(query),
     )
-    return `<div class="secs-picker-layer" role="presentation"><button type="button" class="secs-picker-backdrop" data-ui-action="dismiss-load-profile-picker" aria-label="Close Load Profile picker"></button><section class="secs-picker-sheet configurator-load-profile-picker" role="dialog" aria-modal="true" aria-labelledby="configurator-load-profile-picker-title"><header class="configurator-load-profile-picker-header"><h2 id="configurator-load-profile-picker-title" class="secs-picker-title">Choose Load Profile</h2><input class="configurator-control" data-field="load-profile-search" type="search" value="${escapeHtml(this.#loadProfileSearch)}" placeholder="Search Load Profiles" aria-label="Search Load Profiles" autocomplete="off" /></header><div class="configurator-load-profile-picker-options" role="listbox" aria-label="Available Load Profiles">${matches.length === 0 ? '<p class="start-copy">No matching Load Profiles.</p>' : matches.map((profile) => `<button type="button" class="configurator-load-profile-picker-option${profile.id === this.#loadProfileIdDraft ? ' configurator-load-profile-picker-option--selected' : ''}" data-ui-action="choose-load-profile" data-profile-id="${escapeHtml(profile.id)}" role="option" aria-selected="${profile.id === this.#loadProfileIdDraft ? 'true' : 'false'}"><span>${escapeHtml(profile.name)}</span><small>${formatConfiguratorLifecycleStatus(profile.status)}</small></button>`).join('')}</div></section></div>`
+    const options =
+      matches.length === 0
+        ? '<p class="start-copy">No matching Load Profiles.</p>'
+        : matches
+            .map((profile) =>
+              renderLoadProfileOption(profile, this.#loadProfileIdDraft),
+            )
+            .join('')
+    return `<div class="secs-picker-layer" role="presentation"><button type="button" class="secs-picker-backdrop" data-ui-action="dismiss-load-profile-picker" aria-label="Close Load Profile picker"></button><section class="secs-picker-sheet configurator-load-profile-picker" role="dialog" aria-modal="true" aria-labelledby="configurator-load-profile-picker-title"><header class="configurator-load-profile-picker-header"><h2 id="configurator-load-profile-picker-title" class="secs-picker-title">Choose Load Profile</h2><input class="configurator-control" data-field="load-profile-search" type="search" value="${escapeHtml(this.#loadProfileSearch)}" placeholder="Search Load Profiles" aria-label="Search Load Profiles" autocomplete="off" /></header><div class="configurator-load-profile-picker-options" role="listbox" aria-label="Available Load Profiles">${options}</div></section></div>`
   }
   #renderCompatibilitySummary(): string {
-    const station = this.#state.station
-    if (!station) {
+    if (!this.#state.station) {
       return ''
     }
-    if (this.#state.isCompatibilityLoading) {
-      return `<section class="configurator-station-compatibility" aria-labelledby="compatible-exercise-variants-title"><div class="configurator-station-compatibility-header"><h2 id="compatible-exercise-variants-title">Compatible Exercise Variants</h2></div><p class="start-copy" role="status">Loading compatible Exercise Variants…</p></section>`
-    }
-    if (this.#state.compatibilityError) {
-      return `<section class="configurator-station-compatibility" aria-labelledby="compatible-exercise-variants-title"><div class="configurator-station-compatibility-header"><h2 id="compatible-exercise-variants-title">Compatible Exercise Variants</h2></div><p class="start-error" role="alert">${escapeHtml(this.#state.compatibilityError)}</p></section>`
-    }
-    const variants = this.#state.compatibility?.enabled_variants ?? []
-    const edit = `<button type="button" class="configurator-action-secondary configurator-station-compatibility-edit" data-ui-action="open-configurator-station-compatibility-picker">Edit</button>`
-    const content =
-      variants.length === 0
-        ? `<p class="start-copy">No compatible Exercise Variants are enabled.</p>`
-        : `<ul class="configurator-station-compatibility-list">${variants.map((variant) => `<li><span>${escapeHtml(variant.exercise_name)}</span><small>${escapeHtml(variant.variant_name)}</small></li>`).join('')}</ul>`
-    return `<section class="configurator-station-compatibility" aria-labelledby="compatible-exercise-variants-title"><div class="configurator-station-compatibility-header"><div><h2 id="compatible-exercise-variants-title">Compatible Exercise Variants</h2><p>${variants.length} enabled</p></div>${edit}</div>${content}</section>`
+    return renderStationCompatibilitySummary({
+      isLoading: this.#state.isCompatibilityLoading,
+      error: this.#state.compatibilityError,
+      compatibility: this.#state.compatibility,
+    })
   }
   #renderCompatibilityPicker(): string {
     if (!this.#compatibilityPickerOpen) {
       return ''
     }
-    const variants = this.#state.compatibility?.eligible_variants ?? []
-    const query = this.#compatibilitySearch.trim().toLocaleLowerCase('en-US')
-    const matches = variants.filter((variant) =>
-      `${variant.exercise_name} ${variant.variant_name}`
-        .toLocaleLowerCase('en-US')
-        .includes(query),
-    )
-    return `<div class="secs-picker-layer" role="presentation"><button type="button" class="secs-picker-backdrop" data-ui-action="dismiss-configurator-station-compatibility-picker" aria-label="Cancel compatible Exercise Variant selection"></button><section class="secs-picker-sheet configurator-station-compatibility-picker" role="dialog" aria-modal="true" aria-labelledby="configurator-station-compatibility-picker-title"><header class="configurator-load-profile-picker-header"><div><h2 id="configurator-station-compatibility-picker-title" class="secs-picker-title">Compatible Exercise Variants</h2><p class="configurator-station-compatibility-picker-count">${this.#compatibilitySelectionDraft.size} selected</p></div><input class="configurator-control" data-field="compatibility-search" type="search" value="${escapeHtml(this.#compatibilitySearch)}" placeholder="Search Exercise Variants" aria-label="Search Exercise Variants" autocomplete="off" /></header><div class="configurator-station-compatibility-picker-options" role="group" aria-label="Eligible Exercise Variants">${
-      matches.length === 0
-        ? '<p class="start-copy">No matching Exercise Variants.</p>'
-        : matches
-            .map((variant) => {
-              const selected = this.#compatibilitySelectionDraft.has(
-                variant.variant_id,
-              )
-              return `<button type="button" class="configurator-station-compatibility-picker-option${selected ? ' configurator-station-compatibility-picker-option--selected' : ''}" data-ui-action="toggle-configurator-station-compatibility" data-variant-id="${escapeHtml(variant.variant_id)}" role="checkbox" aria-checked="${selected}"><span><strong>${escapeHtml(variant.exercise_name)}</strong><small>${escapeHtml(variant.variant_name)}</small></span><span aria-hidden="true">${selected ? '✓' : ''}</span></button>`
-            })
-            .join('')
-    }</div>${this.#compatibilitySubmitError ? `<p class="start-error" role="alert">${escapeHtml(this.#compatibilitySubmitError)}</p>` : ''}<div class="configurator-station-compatibility-picker-actions"><button type="button" class="configurator-action-dismiss" data-ui-action="dismiss-configurator-station-compatibility-picker" ${this.#isCompatibilitySaving ? 'disabled' : ''}>Cancel</button><button type="button" class="configurator-action-primary" data-ui-action="save-configurator-station-compatibilities" ${this.#isCompatibilitySaving ? 'disabled' : ''}>${this.#isCompatibilitySaving ? 'Saving...' : 'Save'}</button></div></section></div>`
+    return renderStationCompatibilityPicker({
+      compatibility: this.#state.compatibility,
+      search: this.#compatibilitySearch,
+      selected: this.#compatibilitySelectionDraft,
+      error: this.#compatibilitySubmitError,
+      isSaving: this.#isCompatibilitySaving,
+    })
   }
-  #render(): void {
-    const station = this.#state.station
-    const historical = this.#isHistorical()
-    const profiles = this.#availableProfiles()
+  #controlDisabled(): string {
+    return this.#isSaving || this.#isDeleting ? 'disabled' : ''
+  }
+  #renderNameField(): string {
     const nameError = this.#nameError()
-    const loadProfileError = historical ? null : this.#loadProfileError()
-    const disabled =
-      this.#isSaving ||
-      this.#isDeleting ||
-      Boolean(nameError) ||
-      Boolean(loadProfileError) ||
-      (Boolean(station) && !this.#hasChanges())
-    const metadata =
-      station && historical
-        ? `<dl class="configurator-metadata"><div><dt>Gym</dt><dd>${escapeHtml(this.#state.gymName ?? this.#state.gymId)}</dd></div><div><dt>Load Profile</dt><dd>${escapeHtml(station.load_profile.name)}</dd></div><div><dt>Status</dt><dd>${formatConfiguratorLifecycleStatus(station.status)}</dd></div></dl>`
-        : ''
+    const showError = Boolean(nameError) && this.#touched
+    return `<label class="configurator-field" for="configurator-station-name"><span class="configurator-field-label">Name</span><input id="configurator-station-name" class="configurator-control" data-field="name" value="${escapeHtml(this.#nameDraft)}" required aria-required="true" aria-invalid="${nameError ? 'true' : 'false'}"${showError ? ' aria-describedby="configurator-station-name-error"' : ''} ${this.#controlDisabled()} />${showError ? `<span id="configurator-station-name-error" class="configurator-field-error">${escapeHtml(nameError ?? '')}</span>` : ''}</label>`
+  }
+  #renderLoadProfileField(profiles: LoadProfileSummary[]): string {
+    if (this.#isHistorical()) {
+      return ''
+    }
+    const loadProfileError = this.#loadProfileError()
+    const showError = Boolean(loadProfileError) && this.#touched
     const selectedProfile = profiles.find(
       (profile) => profile.id === this.#loadProfileIdDraft,
     )
-    const profileField = historical
-      ? ''
-      : `<div class="configurator-field"><span id="configurator-station-load-profile-label" class="configurator-field-label">Load Profile</span><button id="configurator-station-load-profile" type="button" class="configurator-control configurator-load-profile-picker-trigger" data-ui-action="open-load-profile-picker" aria-labelledby="configurator-station-load-profile-label" aria-required="true" aria-invalid="${loadProfileError ? 'true' : 'false'}"${loadProfileError && this.#touched ? ' aria-describedby="configurator-station-load-profile-error"' : ''} aria-haspopup="dialog" aria-expanded="${this.#loadProfilePickerOpen ? 'true' : 'false'}" ${this.#isSaving || this.#isDeleting ? 'disabled' : ''}>${escapeHtml(selectedProfile?.name ?? 'Choose a Load Profile')}</button>${loadProfileError && this.#touched ? `<span id="configurator-station-load-profile-error" class="configurator-field-error">${escapeHtml(loadProfileError)}</span>` : ''}</div>`
+    return `<div class="configurator-field"><span id="configurator-station-load-profile-label" class="configurator-field-label">Load Profile</span><button id="configurator-station-load-profile" type="button" class="configurator-control configurator-load-profile-picker-trigger" data-ui-action="open-load-profile-picker" aria-labelledby="configurator-station-load-profile-label" aria-required="true" aria-invalid="${loadProfileError ? 'true' : 'false'}"${showError ? ' aria-describedby="configurator-station-load-profile-error"' : ''} aria-haspopup="dialog" aria-expanded="${this.#loadProfilePickerOpen ? 'true' : 'false'}" ${this.#controlDisabled()}>${escapeHtml(selectedProfile?.name ?? 'Choose a Load Profile')}</button>${showError ? `<span id="configurator-station-load-profile-error" class="configurator-field-error">${escapeHtml(loadProfileError ?? '')}</span>` : ''}</div>`
+  }
+  #renderHistoricalMetadata(): string {
+    const station = this.#state.station
+    if (!(station && this.#isHistorical())) {
+      return ''
+    }
+    return `<dl class="configurator-metadata"><div><dt>Gym</dt><dd>${escapeHtml(this.#state.gymName ?? this.#state.gymId)}</dd></div><div><dt>Load Profile</dt><dd>${escapeHtml(station.load_profile.name)}</dd></div><div><dt>Status</dt><dd>${formatConfiguratorLifecycleStatus(station.status)}</dd></div></dl>`
+  }
+  #isSaveDisabled(): boolean {
+    const loadProfileError = this.#isHistorical()
+      ? null
+      : this.#loadProfileError()
+    return (
+      this.#isSaving ||
+      this.#isDeleting ||
+      Boolean(this.#nameError()) ||
+      Boolean(loadProfileError) ||
+      (Boolean(this.#state.station) && !this.#hasChanges())
+    )
+  }
+  #saveLabel(): string {
+    if (this.#isSaving) {
+      return 'Saving...'
+    }
+    if (!this.#state.station) {
+      return 'Create Station'
+    }
+    return this.#isHistorical() ? 'Save Name' : 'Save Changes'
+  }
+  #renderActions(): string {
+    const deleteButton =
+      this.#state.station?.status === 'new'
+        ? `<button type="button" class="configurator-action-danger" data-ui-action="delete-configurator-station" ${this.#isDeleting ? 'disabled' : ''}>${this.#isDeleting ? 'Deleting...' : 'Delete Draft'}</button>`
+        : ''
+    return `<div class="configurator-editor-actions"><button type="button" class="configurator-action-primary" data-ui-action="save-configurator-station" ${this.#isSaveDisabled() ? 'disabled' : ''}>${this.#saveLabel()}</button>${deleteButton}</div>`
+  }
+  #render(): void {
+    const profiles = this.#availableProfiles()
+    const submitError = this.#submitError
+      ? `<p class="start-error" role="alert">${escapeHtml(this.#submitError)}</p>`
+      : ''
     const warning = this.#renameWarningOpen
       ? '<pb-confirm-dialog></pb-confirm-dialog>'
       : ''
-    this.innerHTML = `<div class="app-screen-shell"><button type="button" class="side-menu-toggle detail-back-button" data-ui-action="navigate-back-from-configurator-station-detail" aria-label="Back"><span aria-hidden="true">←</span></button><section class="screen-panel configurator-gym-editor-screen" aria-label="Station editor"><pb-configurator-header title="${station ? 'Station' : 'New Station'}" banner></pb-configurator-header><div class="configurator-editor-card"><label class="configurator-field" for="configurator-station-name"><span class="configurator-field-label">Name</span><input id="configurator-station-name" class="configurator-control" data-field="name" value="${escapeHtml(this.#nameDraft)}" required aria-required="true" aria-invalid="${nameError ? 'true' : 'false'}"${nameError && this.#touched ? ' aria-describedby="configurator-station-name-error"' : ''} ${this.#isSaving || this.#isDeleting ? 'disabled' : ''} />${nameError && this.#touched ? `<span id="configurator-station-name-error" class="configurator-field-error">${escapeHtml(nameError)}</span>` : ''}</label>${profileField}${metadata}${this.#renderCompatibilitySummary()}${this.#submitError ? `<p class="start-error" role="alert">${escapeHtml(this.#submitError)}</p>` : ''}<div class="configurator-editor-actions"><button type="button" class="configurator-action-primary" data-ui-action="save-configurator-station" ${disabled ? 'disabled' : ''}>${this.#isSaving ? 'Saving...' : station ? (historical ? 'Save Name' : 'Save Changes') : 'Create Station'}</button>${station?.status === 'new' ? `<button type="button" class="configurator-action-danger" data-ui-action="delete-configurator-station" ${this.#isDeleting ? 'disabled' : ''}>${this.#isDeleting ? 'Deleting...' : 'Delete Draft'}</button>` : ''}</div></div></section>${warning}${this.#renderLoadProfilePicker(profiles)}${this.#renderCompatibilityPicker()}</div>`
-    const dialog = this.querySelector<HTMLElement>('pb-confirm-dialog') as
-      | (HTMLElement & {
-          state: import('./pb-confirm-dialog').ConfirmDialogState
-        })
-      | null
+    this.innerHTML = `<div class="app-screen-shell"><button type="button" class="side-menu-toggle detail-back-button" data-ui-action="navigate-back-from-configurator-station-detail" aria-label="Back"><span aria-hidden="true">←</span></button><section class="screen-panel configurator-gym-editor-screen" aria-label="Station editor"><pb-configurator-header title="${this.#state.station ? 'Station' : 'New Station'}" banner></pb-configurator-header><div class="configurator-editor-card">${this.#renderNameField()}${this.#renderLoadProfileField(profiles)}${this.#renderHistoricalMetadata()}${this.#renderCompatibilitySummary()}${submitError}${this.#renderActions()}</div></section>${warning}${this.#renderLoadProfilePicker(profiles)}${this.#renderCompatibilityPicker()}</div>`
+    const dialog = this.querySelector<ConfirmDialogElement>('pb-confirm-dialog')
     if (dialog) {
-      dialog.state = {
-        accessibleName: 'Historical rename warning',
-        message:
-          'Renaming an active or inactive Station can affect how historical workouts are understood. Save this name change?',
-        dismissAction: 'dismiss-historical-rename-warning',
-        dismissLabel: 'Keep Editing',
-        confirmAction: 'save-configurator-station',
-        confirmLabel: 'Save Name',
-      }
+      dialog.state = renameWarningDialogState
     }
   }
 }

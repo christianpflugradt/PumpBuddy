@@ -34,13 +34,13 @@ class PbLoginElement extends HTMLElement {
     this.#render()
   }
 
+  get state(): LoginState {
+    return this.#state
+  }
+
   set state(value: LoginState) {
     this.#state = value
     this.#render()
-  }
-
-  get state(): LoginState {
-    return this.#state
   }
 
   #query(selector: string): Element | null {

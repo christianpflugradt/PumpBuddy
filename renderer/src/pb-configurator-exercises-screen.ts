@@ -41,12 +41,12 @@ class PbConfiguratorExercisesScreenElement extends HTMLElement {
     this.removeEventListener('click', this.#onClick)
     this.removeEventListener('input', this.#onInput)
   }
+  get state(): ConfiguratorExercisesScreenState {
+    return this.#state
+  }
   set state(value: ConfiguratorExercisesScreenState) {
     this.#state = value
     this.#render()
-  }
-  get state(): ConfiguratorExercisesScreenState {
-    return this.#state
   }
 
   readonly #onClick = (event: Event): void => {
@@ -105,13 +105,18 @@ class PbConfiguratorExercisesScreenElement extends HTMLElement {
     const exercise = this.#state.selectedExercise
     return `<section class="configurator-placeholder-card" aria-label="${escapeHtml(isCreate ? 'New exercise' : (exercise?.name ?? 'Exercise detail'))}"><p class="configurator-placeholder-eyebrow">${isCreate ? 'Draft Flow' : formatConfiguratorLifecycleStatus(exercise?.status ?? 'new')}</p><p class="configurator-placeholder-title">${escapeHtml(isCreate ? 'New Exercise' : (exercise?.name ?? 'Exercise'))}</p><p class="configurator-placeholder-copy">This route is ready for the Exercise editor and its nested Variants. Variant management remains inside this Exercise flow.</p></section>`
   }
+  #title(): string {
+    if (this.#state.mode === 'list') {
+      return 'Exercises'
+    }
+    if (this.#state.mode === 'create') {
+      return 'New Exercise'
+    }
+    return this.#state.selectedExercise?.name ?? 'Exercise'
+  }
   #render(): void {
     const isList = this.#state.mode === 'list'
-    const title = isList
-      ? 'Exercises'
-      : this.#state.mode === 'create'
-        ? 'New Exercise'
-        : (this.#state.selectedExercise?.name ?? 'Exercise')
+    const title = this.#title()
     this.innerHTML = `<div class="app-screen-shell"><pb-side-menu mode="configurator" active-screen="configurator-exercises" menu-id="configurator-exercises-side-menu"></pb-side-menu><section class="screen-panel configurator-exercises-screen" aria-label="Configurator exercises screen"><pb-configurator-header title="${escapeHtml(title)}" context="${isList ? 'Manage the canonical movements and their variants.' : 'Stay in configurator mode while opening Exercise destinations.'}" banner></pb-configurator-header>${isList ? `<pb-create-button action="start-configurator-exercise-create" label="New Exercise"></pb-create-button><label class="configurator-list-search" aria-label="Search exercises"><input class="configurator-list-search-input" type="search" data-role="exercise-search" value="${escapeHtml(this.#searchQuery)}" placeholder="Search exercises..." autocomplete="off" /></label>` : '<button type="button" class="configurator-exercise-back-button" data-ui-action="navigate-back-from-configurator-exercise-detail">‹ Back to Exercises</button>'}${isList ? this.#renderListBody() : this.#renderDestination()}</section></div>`
   }
 }

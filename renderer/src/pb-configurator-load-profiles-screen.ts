@@ -59,13 +59,13 @@ class PbConfiguratorLoadProfilesScreenElement extends HTMLElement {
     this.removeEventListener('input', this.#onInput)
   }
 
+  get state(): ConfiguratorLoadProfilesScreenState {
+    return this.#state
+  }
+
   set state(value: ConfiguratorLoadProfilesScreenState) {
     this.#state = value
     this.#render()
-  }
-
-  get state(): ConfiguratorLoadProfilesScreenState {
-    return this.#state
   }
 
   readonly #onClick = (event: Event): void => {
@@ -203,14 +203,19 @@ class PbConfiguratorLoadProfilesScreenElement extends HTMLElement {
     `
   }
 
+  #title(): string {
+    if (this.#state.mode === 'create') {
+      return 'New Load Profile'
+    }
+    if (this.#state.mode === 'detail') {
+      return this.#state.selectedLoadProfile?.name ?? 'Load Profile'
+    }
+    return 'Load Profiles'
+  }
+
   #render(): void {
     const isList = this.#state.mode === 'list'
-    const title =
-      this.#state.mode === 'create'
-        ? 'New Load Profile'
-        : this.#state.mode === 'detail'
-          ? (this.#state.selectedLoadProfile?.name ?? 'Load Profile')
-          : 'Load Profiles'
+    const title = this.#title()
 
     this.innerHTML = `
       <div class="app-screen-shell">

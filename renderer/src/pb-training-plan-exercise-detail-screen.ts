@@ -29,6 +29,12 @@ type UiAction =
   | 'open-training-plan-exercise-variant-detail'
   | 'open-training-plan-exercise-station-detail'
 
+const ORDINAL_SUFFIXES: Partial<Record<number, string>> = {
+  1: 'st',
+  2: 'nd',
+  3: 'rd',
+}
+
 const formatOrdinal = (value: number): string => {
   const position = Math.max(1, Math.floor(value))
   const teenRemainder = position % 100
@@ -36,14 +42,7 @@ const formatOrdinal = (value: number): string => {
     return `${formatWholeNumber(position)}th`
   }
 
-  const suffix =
-    position % 10 === 1
-      ? 'st'
-      : position % 10 === 2
-        ? 'nd'
-        : position % 10 === 3
-          ? 'rd'
-          : 'th'
+  const suffix = ORDINAL_SUFFIXES[position % 10] ?? 'th'
   return `${formatWholeNumber(position)}${suffix}`
 }
 
@@ -171,13 +170,13 @@ class PbTrainingPlanExerciseDetailScreenElement extends HTMLElement {
     this.removeEventListener('click', this.#onClick)
   }
 
+  get state(): TrainingPlanExerciseDetailScreenState {
+    return this.#state
+  }
+
   set state(value: TrainingPlanExerciseDetailScreenState) {
     this.#state = value
     this.#render()
-  }
-
-  get state(): TrainingPlanExerciseDetailScreenState {
-    return this.#state
   }
 
   readonly #onClick = (event: Event): void => {

@@ -127,14 +127,14 @@ class PbGymDetailScreenElement extends HTMLElement {
     this.#syncOutsideClickListener()
   }
 
+  get state(): GymDetailScreenState {
+    return this.#state
+  }
+
   set state(value: GymDetailScreenState) {
     this.#state = value
     this.#render()
     this.#syncOutsideClickListener()
-  }
-
-  get state(): GymDetailScreenState {
-    return this.#state
   }
 
   #syncOutsideClickListener(): void {

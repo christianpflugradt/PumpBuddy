@@ -23,6 +23,49 @@ export type ConfiguratorGymEditorScreenState = {
   errorMessage: string | null
 }
 
+type ConfirmDialogElement = HTMLElement & {
+  state: import('./pb-confirm-dialog').ConfirmDialogState
+}
+
+const draftKey = (value: ConfiguratorGymEditorScreenState): string => {
+  if (value.mode === 'create') {
+    return 'create'
+  }
+  return value.detail ? `edit:${value.detail.id}` : 'edit:loading'
+}
+
+const pluralize = (count: number, singular: string, plural: string): string =>
+  count === 1 ? `1 ${singular}` : `${count} ${plural}`
+
+const renderStationRow = (station: ConfiguratorStation): string =>
+  `<li><button type="button" class="configurator-gym-station-row" data-ui-action="open-configurator-station-detail" data-station-id="${escapeHtml(station.id)}" aria-label="Open ${escapeHtml(station.name)} station"><span><strong>${escapeHtml(station.name)}</strong><small>${escapeHtml(station.load_profile.name)}</small></span><pb-configurator-status value="${escapeHtml(station.status)}"></pb-configurator-status></button></li>`
+
+const renderStationList = (stations: ConfiguratorStation[]): string =>
+  stations.length === 0
+    ? '<p class="start-copy">No stations yet.</p>'
+    : `<ul class="configurator-gym-station-list">${stations.map(renderStationRow).join('')}</ul>`
+
+const renameWarningDialogState = {
+  accessibleName: 'Historical rename warning',
+  message:
+    'Renaming an active or inactive Gym can affect how historical workouts are understood. Save this name change?',
+  dismissAction: 'dismiss-historical-rename-warning',
+  dismissLabel: 'Keep Editing',
+  confirmAction: 'save-gym',
+  confirmLabel: 'Save Name',
+}
+
+const deleteWarningDialogState = (stationCount: number) => ({
+  accessibleName: 'Delete draft gym?',
+  title: 'Delete draft gym?',
+  message: `This will also delete ${stationCount} ${stationCount === 1 ? 'station' : 'stations'}.`,
+  dismissAction: 'dismiss-delete-gym-warning',
+  dismissLabel: 'Cancel',
+  confirmAction: 'delete-gym',
+  confirmLabel: 'Delete',
+  intent: 'destructive' as const,
+})
+
 class PbConfiguratorGymEditorScreenElement extends HTMLElement {
   #state: ConfiguratorGymEditorScreenState = {
     mode: 'create',
@@ -54,14 +97,12 @@ class PbConfiguratorGymEditorScreenElement extends HTMLElement {
     this.removeEventListener('click', this.#onClick)
     this.#textInput.disconnect()
   }
+  get state(): ConfiguratorGymEditorScreenState {
+    return this.#state
+  }
   set state(value: ConfiguratorGymEditorScreenState) {
     this.#state = value
-    const key =
-      value.mode === 'create'
-        ? 'create'
-        : value.detail
-          ? `edit:${value.detail.id}`
-          : 'edit:loading'
+    const key = draftKey(value)
     if (key !== this.#loadedKey && (value.mode === 'create' || value.detail)) {
       this.#loadedKey = key
       this.#nameDraft = value.detail?.name ?? ''
@@ -73,9 +114,6 @@ class PbConfiguratorGymEditorScreenElement extends HTMLElement {
       this.#touched = false
     }
     this.#render()
-  }
-  get state(): ConfiguratorGymEditorScreenState {
-    return this.#state
   }
 
   #nameError(): string | null {
@@ -156,157 +194,173 @@ class PbConfiguratorGymEditorScreenElement extends HTMLElement {
     }
     const action =
       target.closest<HTMLElement>('[data-ui-action]')?.dataset.uiAction
-    if (!action) {
-      return
-    }
-    if (action === 'navigate-back-from-configurator-gym-detail') {
-      dispatchUiAction(this, action)
-      return
-    }
-    if (action === 'start-configurator-station-create') {
-      const gymId = this.#state.detail?.id
-      if (gymId) {
-        dispatchUiAction(this, action, { gymId })
-      }
-      return
-    }
-    if (action === 'open-configurator-station-detail') {
-      const gymId = this.#state.detail?.id
-      const stationId = target
-        .closest<HTMLElement>('[data-station-id]')
-        ?.dataset.stationId?.trim()
-      if (gymId && stationId) {
-        dispatchUiAction(this, action, { gymId, stationId })
-      }
-      return
-    }
-    if (action === 'dismiss-historical-rename-warning') {
-      this.#renameWarningOpen = false
-      this.#render()
-      return
-    }
-    if (action === 'dismiss-delete-gym-warning') {
-      this.#deleteWarningOpen = false
-      this.#render()
-      return
-    }
-    if (action === 'save-gym') {
-      const error = this.#nameError()
-      if (error) {
-        this.#touched = true
-        this.#submitError = error
+    switch (action) {
+      case 'navigate-back-from-configurator-gym-detail':
+        dispatchUiAction(this, action)
+        return
+      case 'start-configurator-station-create':
+        this.#startStationCreate()
+        return
+      case 'open-configurator-station-detail':
+        this.#openStationDetail(target)
+        return
+      case 'dismiss-historical-rename-warning':
+        this.#renameWarningOpen = false
         this.#render()
         return
-      }
-      if (
-        this.#isHistorical() &&
-        this.#hasChanges() &&
-        !this.#renameWarningOpen
-      ) {
-        this.#renameWarningOpen = true
+      case 'dismiss-delete-gym-warning':
+        this.#deleteWarningOpen = false
         this.#render()
         return
-      }
-      if (this.#isSaving || this.#isDeleting) {
+      case 'save-gym':
+        this.#save()
         return
-      }
-      this.#isSaving = true
-      this.#renameWarningOpen = false
-      this.#submitError = null
-      this.#render()
-      dispatchUiAction(
-        this,
-        'save-configurator-gym',
-        {
-          mode: this.#state.mode,
-          gymId: this.#state.detail?.id ?? null,
-          request: { name: this.#nameDraft.trim() },
-        },
-        (result) => {
-          this.#isSaving = false
-          this.#submitError = result.ok ? null : (result.errorMessage ?? null)
-          this.#render()
-        },
-      )
-      return
+      case 'delete-gym':
+        this.#delete()
+        return
     }
-    if (action === 'delete-gym') {
-      const gymId = this.#state.detail?.id
-      if (!gymId || this.#isSaving || this.#isDeleting) {
-        return
-      }
-      if ((this.#state.stations ?? []).length > 0 && !this.#deleteWarningOpen) {
-        this.#deleteWarningOpen = true
-        this.#render()
-        return
-      }
-      this.#isDeleting = true
-      this.#submitError = null
-      this.#render()
-      dispatchUiAction(this, 'delete-configurator-gym', { gymId }, (result) => {
-        this.#isDeleting = false
-        this.#submitError = result.ok ? null : (result.errorMessage ?? null)
-        this.#render()
+  }
+  #startStationCreate(): void {
+    const gymId = this.#state.detail?.id
+    if (gymId) {
+      dispatchUiAction(this, 'start-configurator-station-create', { gymId })
+    }
+  }
+  #openStationDetail(target: Element): void {
+    const gymId = this.#state.detail?.id
+    const stationId = target
+      .closest<HTMLElement>('[data-station-id]')
+      ?.dataset.stationId?.trim()
+    if (gymId && stationId) {
+      dispatchUiAction(this, 'open-configurator-station-detail', {
+        gymId,
+        stationId,
       })
     }
   }
-  #render(): void {
-    const detail = this.#state.detail
+  #save(): void {
     const error = this.#nameError()
+    if (error) {
+      this.#touched = true
+      this.#submitError = error
+      this.#render()
+      return
+    }
+    if (
+      this.#isHistorical() &&
+      this.#hasChanges() &&
+      !this.#renameWarningOpen
+    ) {
+      this.#renameWarningOpen = true
+      this.#render()
+      return
+    }
+    if (this.#isSaving || this.#isDeleting) {
+      return
+    }
+    this.#isSaving = true
+    this.#renameWarningOpen = false
+    this.#submitError = null
+    this.#render()
+    dispatchUiAction(
+      this,
+      'save-configurator-gym',
+      {
+        mode: this.#state.mode,
+        gymId: this.#state.detail?.id ?? null,
+        request: { name: this.#nameDraft.trim() },
+      },
+      (result) => {
+        this.#isSaving = false
+        this.#submitError = result.ok ? null : (result.errorMessage ?? null)
+        this.#render()
+      },
+    )
+  }
+  #delete(): void {
+    const gymId = this.#state.detail?.id
+    if (!gymId || this.#isSaving || this.#isDeleting) {
+      return
+    }
+    if ((this.#state.stations ?? []).length > 0 && !this.#deleteWarningOpen) {
+      this.#deleteWarningOpen = true
+      this.#render()
+      return
+    }
+    this.#isDeleting = true
+    this.#submitError = null
+    this.#render()
+    dispatchUiAction(this, 'delete-configurator-gym', { gymId }, (result) => {
+      this.#isDeleting = false
+      this.#submitError = result.ok ? null : (result.errorMessage ?? null)
+      this.#render()
+    })
+  }
+  #renderNameField(error: string | null): string {
+    const showError = Boolean(error) && this.#touched
+    return `<label class="configurator-field" for="configurator-gym-name"><span class="configurator-field-label">Name</span><input id="configurator-gym-name" class="configurator-control" data-field="name" value="${escapeHtml(this.#nameDraft)}" required aria-required="true" aria-invalid="${error ? 'true' : 'false'}"${showError ? ' aria-describedby="configurator-gym-name-error"' : ''} ${this.#isSaving || this.#isDeleting ? 'disabled' : ''} />${showError ? `<span id="configurator-gym-name-error" class="configurator-field-error">${escapeHtml(error ?? '')}</span>` : ''}</label>`
+  }
+  #renderMetadata(detail: GymDetailResponse): string {
+    const stationCount = (this.#state.stations ?? []).length
+    return `<dl class="configurator-metadata"><div><dt>Status</dt><dd>${formatConfiguratorLifecycleStatus(detail.status)}</dd></div><div><dt>Stations</dt><dd>${pluralize(stationCount, 'station', 'stations')}</dd></div></dl>`
+  }
+  #saveLabel(isCreate: boolean): string {
+    if (this.#isSaving) {
+      return 'Saving...'
+    }
+    return isCreate ? 'Create Gym' : 'Save Name'
+  }
+  #renderActions(error: string | null): string {
     const isCreate = this.#state.mode === 'create'
-    const canDelete = !isCreate && detail?.status === 'new'
+    const canDelete = !isCreate && this.#state.detail?.status === 'new'
     const disabled =
       this.#isSaving ||
       this.#isDeleting ||
       Boolean(error) ||
       !(isCreate || this.#hasChanges())
-    const form = this.#state.isLoading
-      ? '<p class="start-status" role="status">Loading gym detail...</p>'
-      : this.#state.errorMessage
-        ? `<p class="start-error" role="alert">${escapeHtml(this.#state.errorMessage)}</p>`
-        : isCreate || detail
-          ? `
-      <div class="configurator-editor-card"><label class="configurator-field" for="configurator-gym-name"><span class="configurator-field-label">Name</span><input id="configurator-gym-name" class="configurator-control" data-field="name" value="${escapeHtml(this.#nameDraft)}" required aria-required="true" aria-invalid="${error ? 'true' : 'false'}"${error && this.#touched ? ' aria-describedby="configurator-gym-name-error"' : ''} ${this.#isSaving || this.#isDeleting ? 'disabled' : ''} />${error && this.#touched ? `<span id="configurator-gym-name-error" class="configurator-field-error">${escapeHtml(error)}</span>` : ''}</label>
-      ${detail ? `<dl class="configurator-metadata"><div><dt>Status</dt><dd>${formatConfiguratorLifecycleStatus(detail.status)}</dd></div><div><dt>Stations</dt><dd>${(this.#state.stations ?? []).length === 1 ? '1 station' : `${(this.#state.stations ?? []).length} stations`}</dd></div></dl>` : ''}
+    const deleteButton = canDelete
+      ? `<button type="button" class="configurator-action-danger" data-ui-action="delete-gym" ${this.#isDeleting ? 'disabled' : ''}>${this.#isDeleting ? 'Deleting...' : 'Delete Draft'}</button>`
+      : ''
+    return `<div class="configurator-editor-actions"><button type="button" class="configurator-action-primary" data-ui-action="save-gym" ${disabled ? 'disabled' : ''}>${this.#saveLabel(isCreate)}</button>${deleteButton}</div>`
+  }
+  #renderEditorCard(): string {
+    const detail = this.#state.detail
+    const error = this.#nameError()
+    return `
+      <div class="configurator-editor-card">${this.#renderNameField(error)}
+      ${detail ? this.#renderMetadata(detail) : ''}
       ${this.#submitError ? `<p class="start-error" role="alert">${escapeHtml(this.#submitError)}</p>` : ''}
-      <div class="configurator-editor-actions"><button type="button" class="configurator-action-primary" data-ui-action="save-gym" ${disabled ? 'disabled' : ''}>${this.#isSaving ? 'Saving...' : isCreate ? 'Create Gym' : 'Save Name'}</button>${canDelete ? `<button type="button" class="configurator-action-danger" data-ui-action="delete-gym" ${this.#isDeleting ? 'disabled' : ''}>${this.#isDeleting ? 'Deleting...' : 'Delete Draft'}</button>` : ''}</div></div>`
-          : '<p class="start-error" role="alert">Unable to find that Gym right now.</p>'
-    const stations = this.#state.stations ?? []
-    const stationSection =
-      !isCreate && detail
-        ? `<section class="configurator-gym-stations" aria-label="Stations"><div class="configurator-gym-stations-header"><h2>Stations</h2><button type="button" class="configurator-action-nested-add" data-ui-action="start-configurator-station-create">+ New Station</button></div>${stations.length === 0 ? '<p class="start-copy">No stations yet.</p>' : `<ul class="configurator-gym-station-list">${stations.map((station) => `<li><button type="button" class="configurator-gym-station-row" data-ui-action="open-configurator-station-detail" data-station-id="${escapeHtml(station.id)}" aria-label="Open ${escapeHtml(station.name)} station"><span><strong>${escapeHtml(station.name)}</strong><small>${escapeHtml(station.load_profile.name)}</small></span><pb-configurator-status value="${escapeHtml(station.status)}"></pb-configurator-status></button></li>`).join('')}</ul>`}</section>`
-        : ''
+      ${this.#renderActions(error)}</div>`
+  }
+  #renderForm(): string {
+    if (this.#state.isLoading) {
+      return '<p class="start-status" role="status">Loading gym detail...</p>'
+    }
+    if (this.#state.errorMessage) {
+      return `<p class="start-error" role="alert">${escapeHtml(this.#state.errorMessage)}</p>`
+    }
+    if (this.#state.mode === 'create' || this.#state.detail) {
+      return this.#renderEditorCard()
+    }
+    return '<p class="start-error" role="alert">Unable to find that Gym right now.</p>'
+  }
+  #renderStationSection(): string {
+    if (this.#state.mode === 'create' || !this.#state.detail) {
+      return ''
+    }
+    return `<section class="configurator-gym-stations" aria-label="Stations"><div class="configurator-gym-stations-header"><h2>Stations</h2><button type="button" class="configurator-action-nested-add" data-ui-action="start-configurator-station-create">+ New Station</button></div>${renderStationList(this.#state.stations ?? [])}</section>`
+  }
+  #render(): void {
     const warning =
       this.#renameWarningOpen || this.#deleteWarningOpen
         ? '<pb-confirm-dialog></pb-confirm-dialog>'
         : ''
-    this.innerHTML = `<div class="app-screen-shell"><button type="button" class="side-menu-toggle detail-back-button" data-ui-action="navigate-back-from-configurator-gym-detail" aria-label="Back"><span aria-hidden="true">←</span></button><section class="screen-panel configurator-gym-editor-screen" aria-label="Gym editor"><pb-configurator-header title="Gym" banner></pb-configurator-header>${form}${stationSection}</section>${warning}</div>`
-    const dialog = this.querySelector<HTMLElement>('pb-confirm-dialog') as
-      | (HTMLElement & {
-          state: import('./pb-confirm-dialog').ConfirmDialogState
-        })
-      | null
+    this.innerHTML = `<div class="app-screen-shell"><button type="button" class="side-menu-toggle detail-back-button" data-ui-action="navigate-back-from-configurator-gym-detail" aria-label="Back"><span aria-hidden="true">←</span></button><section class="screen-panel configurator-gym-editor-screen" aria-label="Gym editor"><pb-configurator-header title="Gym" banner></pb-configurator-header>${this.#renderForm()}${this.#renderStationSection()}</section>${warning}</div>`
+    const dialog = this.querySelector<ConfirmDialogElement>('pb-confirm-dialog')
     if (dialog) {
       dialog.state = this.#renameWarningOpen
-        ? {
-            accessibleName: 'Historical rename warning',
-            message:
-              'Renaming an active or inactive Gym can affect how historical workouts are understood. Save this name change?',
-            dismissAction: 'dismiss-historical-rename-warning',
-            dismissLabel: 'Keep Editing',
-            confirmAction: 'save-gym',
-            confirmLabel: 'Save Name',
-          }
-        : {
-            accessibleName: 'Delete draft gym?',
-            title: 'Delete draft gym?',
-            message: `This will also delete ${stations.length} ${stations.length === 1 ? 'station' : 'stations'}.`,
-            dismissAction: 'dismiss-delete-gym-warning',
-            dismissLabel: 'Cancel',
-            confirmAction: 'delete-gym',
-            confirmLabel: 'Delete',
-            intent: 'destructive',
-          }
+        ? renameWarningDialogState
+        : deleteWarningDialogState((this.#state.stations ?? []).length)
     }
   }
 }

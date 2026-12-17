@@ -212,14 +212,14 @@ class PbExercisesScreenElement extends HTMLElement {
     this.removeEventListener('input', this.#onInput)
   }
 
+  get state(): ExercisesScreenState {
+    return this.#state
+  }
+
   set state(value: ExercisesScreenState) {
     this.#state = value
     this.#render()
     this.#restoreScrollPosition()
-  }
-
-  get state(): ExercisesScreenState {
-    return this.#state
   }
 
   #restoreScrollPosition(): void {
@@ -311,6 +311,15 @@ class PbExercisesScreenElement extends HTMLElement {
     this.#refreshFilterResults()
   }
 
+  #renderStatus(): string {
+    if (this.#state.isLoading) {
+      return '<p class="start-copy" role="status" aria-live="polite">Loading exercises performance...</p>'
+    }
+    return this.#state.errorMessage
+      ? `<p class="start-copy" role="alert">${escapeHtml(this.#state.errorMessage)}</p>`
+      : ''
+  }
+
   #renderGroups(): string {
     const filteredGroups = applyVariantNameFilter(
       this.#state.groups,
@@ -395,13 +404,7 @@ class PbExercisesScreenElement extends HTMLElement {
             </div>
           </div>
           <div data-ui-slot="filtered-groups">${this.#renderGroups()}</div>
-          ${
-            this.#state.isLoading
-              ? '<p class="start-copy" role="status" aria-live="polite">Loading exercises performance...</p>'
-              : this.#state.errorMessage
-                ? `<p class="start-copy" role="alert">${escapeHtml(this.#state.errorMessage)}</p>`
-                : ''
-          }
+          ${this.#renderStatus()}
         </section>
       </div>
     `

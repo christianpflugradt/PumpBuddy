@@ -35,13 +35,13 @@ class PbAboutScreenElement extends HTMLElement {
     this.removeEventListener('click', this.#onClick)
   }
 
+  get state(): AboutScreenState {
+    return this.#state
+  }
+
   set state(value: AboutScreenState) {
     this.#state = value
     this.#render()
-  }
-
-  get state(): AboutScreenState {
-    return this.#state
   }
 
   readonly #onClick = (event: Event): void => {

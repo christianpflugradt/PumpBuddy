@@ -468,188 +468,212 @@ export const loadWorkoutDetail = async (
     await fetchJson<unknown>(`/api/workouts/${encodeURIComponent(workoutId)}`),
   )
 
-export const createActiveWorkoutApi = (
-  fetchImpl: typeof fetch = fetch,
-): ActiveWorkoutApi => {
-  const submitJson = async (
-    input: string,
-    method: string,
-    payload: unknown,
-  ): Promise<unknown> => {
-    const response = await fetchImpl(input, {
-      method,
-      headers: {
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify(payload),
-      credentials: 'same-origin',
-    })
-
-    if (!response.ok) {
-      if (response.status === 401) {
-        dispatchUnauthorized()
-      }
-      throw new RequestError(
-        response.status,
-        await parseErrorResponse(response),
-      )
-    }
-
-    return await response.json()
-  }
-
-  const submitWithoutBody = async (
-    input: string,
-    method: string,
-  ): Promise<void> => {
-    const response = await fetchImpl(input, {
-      method,
-      credentials: 'same-origin',
-    })
-
-    if (!response.ok) {
-      if (response.status === 401) {
-        dispatchUnauthorized()
-      }
-      throw new RequestError(
-        response.status,
-        await parseErrorResponse(response),
-      )
-    }
-  }
-
-  const submitWithoutBodyJson = async (
-    input: string,
-    method: string,
-  ): Promise<unknown> => {
-    const response = await fetchImpl(input, {
-      method,
-      credentials: 'same-origin',
-    })
-
-    if (!response.ok) {
-      if (response.status === 401) {
-        dispatchUnauthorized()
-      }
-      throw new RequestError(
-        response.status,
-        await parseErrorResponse(response),
-      )
-    }
-
-    return await response.json()
-  }
-
-  return {
-    createWorkout: async (payload) =>
-      parseWorkoutSummary(
-        await submitJson(
-          '/api/workouts',
-          'POST',
-          serializeCreateWorkoutRequest(payload),
-        ),
-      ),
-    createActiveWorkout: async (payload) =>
-      parseActiveWorkoutResponse(
-        await submitJson(
-          '/api/active-workout',
-          'POST',
-          serializeCreateActiveWorkoutRequest(payload),
-        ),
-      ),
-    updateActiveWorkout: async (workoutId, payload) =>
-      parseActiveWorkoutResponse(
-        await submitJson(
-          `/api/active-workout/${workoutId}`,
-          'PUT',
-          serializeUpdateActiveWorkoutRequest(payload),
-        ),
-      ),
-    selectActiveWorkoutExerciseOption: async (
-      workoutId,
-      exercisePosition,
-      payload,
-    ) =>
-      parseActiveWorkoutResponse(
-        await submitJson(
-          `/api/active-workout/${workoutId}/exercises/${exercisePosition}/option`,
-          'POST',
-          serializeSelectActiveWorkoutExerciseOptionRequest(payload),
-        ),
-      ),
-    confirmActiveWorkoutSet: async (workoutId, exercisePosition, payload) =>
-      parseActiveWorkoutResponse(
-        await submitJson(
-          `/api/active-workout/${workoutId}/exercises/${exercisePosition}/sets`,
-          'POST',
-          serializeConfirmActiveWorkoutSetRequest(payload),
-        ),
-      ),
-    deleteLatestActiveWorkoutSet: async (workoutId, exercisePosition) =>
-      parseActiveWorkoutResponse(
-        await submitWithoutBodyJson(
-          `/api/active-workout/${workoutId}/exercises/${exercisePosition}/sets/latest`,
-          'DELETE',
-        ),
-      ),
-    skipActiveWorkoutExercise: async (workoutId, exercisePosition, payload) =>
-      parseActiveWorkoutResponse(
-        await submitJson(
-          `/api/active-workout/${workoutId}/exercises/${exercisePosition}/skip`,
-          'POST',
-          serializeSkipActiveWorkoutExerciseRequest(payload),
-        ),
-      ),
-    reopenActiveWorkoutExercise: async (workoutId, payload) =>
-      parseActiveWorkoutResponse(
-        await submitJson(
-          `/api/active-workout/${workoutId}/reopen`,
-          'POST',
-          serializeReopenActiveWorkoutExerciseRequest(payload),
-        ),
-      ),
-    postponeActiveWorkoutExercise: async (workoutId, payload) =>
-      parseActiveWorkoutResponse(
-        await submitJson(
-          `/api/active-workout/${workoutId}/postpone`,
-          'POST',
-          serializePostponeActiveWorkoutExerciseRequest(payload),
-        ),
-      ),
-    cancelActiveWorkout: async (workoutId) =>
-      await submitWithoutBody(`/api/active-workout/${workoutId}`, 'DELETE'),
-    completeActiveWorkout: async (workoutId, payload) =>
-      parseWorkoutSummary(
-        await submitJson(
-          `/api/active-workout/${workoutId}/complete`,
-          'POST',
-          serializeCompleteActiveWorkoutRequest(payload),
-        ),
-      ),
-    shareWorkoutOnStrava: async (workoutId, payload) => {
-      const response = await fetchImpl(
-        `/api/workouts/${encodeURIComponent(workoutId)}/strava-share`,
-        {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(serializeShareWorkoutOnStravaRequest(payload)),
-          credentials: 'same-origin',
-        },
-      )
-      // 409 answers with the existing share instead of an error.
-      if (response.ok || response.status === 409) {
-        return parseStravaShare(await response.json())
-      }
-      if (response.status === 401) {
-        dispatchUnauthorized()
-      }
-      throw new RequestError(
-        response.status,
-        await parseErrorResponse(response),
-      )
+const submitJson = async (
+  fetchImpl: typeof fetch,
+  input: string,
+  method: string,
+  payload: unknown,
+): Promise<unknown> => {
+  const response = await fetchImpl(input, {
+    method,
+    headers: {
+      'content-type': 'application/json',
     },
+    body: JSON.stringify(payload),
+    credentials: 'same-origin',
+  })
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      dispatchUnauthorized()
+    }
+    throw new RequestError(response.status, await parseErrorResponse(response))
+  }
+
+  return await response.json()
+}
+
+const submitWithoutBody = async (
+  fetchImpl: typeof fetch,
+  input: string,
+  method: string,
+): Promise<void> => {
+  const response = await fetchImpl(input, {
+    method,
+    credentials: 'same-origin',
+  })
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      dispatchUnauthorized()
+    }
+    throw new RequestError(response.status, await parseErrorResponse(response))
   }
 }
+
+const submitWithoutBodyJson = async (
+  fetchImpl: typeof fetch,
+  input: string,
+  method: string,
+): Promise<unknown> => {
+  const response = await fetchImpl(input, {
+    method,
+    credentials: 'same-origin',
+  })
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      dispatchUnauthorized()
+    }
+    throw new RequestError(response.status, await parseErrorResponse(response))
+  }
+
+  return await response.json()
+}
+
+const shareWorkoutOnStrava = async (
+  fetchImpl: typeof fetch,
+  workoutId: string,
+  payload: ShareWorkoutOnStravaRequest,
+): Promise<StravaShare> => {
+  const response = await fetchImpl(
+    `/api/workouts/${encodeURIComponent(workoutId)}/strava-share`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(serializeShareWorkoutOnStravaRequest(payload)),
+      credentials: 'same-origin',
+    },
+  )
+  // 409 answers with the existing share instead of an error.
+  if (response.ok || response.status === 409) {
+    return parseStravaShare(await response.json())
+  }
+  if (response.status === 401) {
+    dispatchUnauthorized()
+  }
+  throw new RequestError(response.status, await parseErrorResponse(response))
+}
+
+const createActiveWorkoutExerciseApi = (
+  fetchImpl: typeof fetch,
+): Pick<
+  ActiveWorkoutApi,
+  | 'selectActiveWorkoutExerciseOption'
+  | 'confirmActiveWorkoutSet'
+  | 'deleteLatestActiveWorkoutSet'
+  | 'skipActiveWorkoutExercise'
+  | 'reopenActiveWorkoutExercise'
+  | 'postponeActiveWorkoutExercise'
+> => ({
+  selectActiveWorkoutExerciseOption: async (
+    workoutId,
+    exercisePosition,
+    payload,
+  ) =>
+    parseActiveWorkoutResponse(
+      await submitJson(
+        fetchImpl,
+        `/api/active-workout/${workoutId}/exercises/${exercisePosition}/option`,
+        'POST',
+        serializeSelectActiveWorkoutExerciseOptionRequest(payload),
+      ),
+    ),
+  confirmActiveWorkoutSet: async (workoutId, exercisePosition, payload) =>
+    parseActiveWorkoutResponse(
+      await submitJson(
+        fetchImpl,
+        `/api/active-workout/${workoutId}/exercises/${exercisePosition}/sets`,
+        'POST',
+        serializeConfirmActiveWorkoutSetRequest(payload),
+      ),
+    ),
+  deleteLatestActiveWorkoutSet: async (workoutId, exercisePosition) =>
+    parseActiveWorkoutResponse(
+      await submitWithoutBodyJson(
+        fetchImpl,
+        `/api/active-workout/${workoutId}/exercises/${exercisePosition}/sets/latest`,
+        'DELETE',
+      ),
+    ),
+  skipActiveWorkoutExercise: async (workoutId, exercisePosition, payload) =>
+    parseActiveWorkoutResponse(
+      await submitJson(
+        fetchImpl,
+        `/api/active-workout/${workoutId}/exercises/${exercisePosition}/skip`,
+        'POST',
+        serializeSkipActiveWorkoutExerciseRequest(payload),
+      ),
+    ),
+  reopenActiveWorkoutExercise: async (workoutId, payload) =>
+    parseActiveWorkoutResponse(
+      await submitJson(
+        fetchImpl,
+        `/api/active-workout/${workoutId}/reopen`,
+        'POST',
+        serializeReopenActiveWorkoutExerciseRequest(payload),
+      ),
+    ),
+  postponeActiveWorkoutExercise: async (workoutId, payload) =>
+    parseActiveWorkoutResponse(
+      await submitJson(
+        fetchImpl,
+        `/api/active-workout/${workoutId}/postpone`,
+        'POST',
+        serializePostponeActiveWorkoutExerciseRequest(payload),
+      ),
+    ),
+})
+
+export const createActiveWorkoutApi = (
+  fetchImpl: typeof fetch = fetch,
+): ActiveWorkoutApi => ({
+  createWorkout: async (payload) =>
+    parseWorkoutSummary(
+      await submitJson(
+        fetchImpl,
+        '/api/workouts',
+        'POST',
+        serializeCreateWorkoutRequest(payload),
+      ),
+    ),
+  createActiveWorkout: async (payload) =>
+    parseActiveWorkoutResponse(
+      await submitJson(
+        fetchImpl,
+        '/api/active-workout',
+        'POST',
+        serializeCreateActiveWorkoutRequest(payload),
+      ),
+    ),
+  updateActiveWorkout: async (workoutId, payload) =>
+    parseActiveWorkoutResponse(
+      await submitJson(
+        fetchImpl,
+        `/api/active-workout/${workoutId}`,
+        'PUT',
+        serializeUpdateActiveWorkoutRequest(payload),
+      ),
+    ),
+  ...createActiveWorkoutExerciseApi(fetchImpl),
+  cancelActiveWorkout: async (workoutId) =>
+    await submitWithoutBody(
+      fetchImpl,
+      `/api/active-workout/${workoutId}`,
+      'DELETE',
+    ),
+  completeActiveWorkout: async (workoutId, payload) =>
+    parseWorkoutSummary(
+      await submitJson(
+        fetchImpl,
+        `/api/active-workout/${workoutId}/complete`,
+        'POST',
+        serializeCompleteActiveWorkoutRequest(payload),
+      ),
+    ),
+  shareWorkoutOnStrava: (workoutId, payload) =>
+    shareWorkoutOnStrava(fetchImpl, workoutId, payload),
+})
 
 const submitLoadProfileRequest = async <T>(
   fetchImpl: typeof fetch,

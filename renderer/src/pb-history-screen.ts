@@ -155,6 +155,10 @@ class PbHistoryScreenElement extends HTMLElement {
     this.removeEventListener('click', this.#onClick)
   }
 
+  get state(): HistoryScreenState {
+    return this.#state
+  }
+
   set state(value: HistoryScreenState) {
     if (value.restoreWorkoutId !== this.#state.restoreWorkoutId) {
       this.#pendingRestoreWorkoutId = value.restoreWorkoutId
@@ -163,10 +167,6 @@ class PbHistoryScreenElement extends HTMLElement {
     this.#state = value
     this.#render()
     this.#attemptPendingRestore()
-  }
-
-  get state(): HistoryScreenState {
-    return this.#state
   }
 
   #attemptPendingRestore(): void {

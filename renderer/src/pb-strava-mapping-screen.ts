@@ -40,6 +40,10 @@ type Phase =
       types: StravaExerciseType[]
     }
 
+const errorMessageOf = (
+  result: { kind: string } | { kind: 'error'; errorMessage: string },
+): string | null => ('errorMessage' in result ? result.errorMessage : null)
+
 type Picker = {
   target: StravaMappingTarget
   name: string
@@ -98,12 +102,7 @@ class PbStravaMappingScreenElement extends HTMLElement {
     } else {
       this.#phase = {
         kind: 'error',
-        errorMessage:
-          mappings.kind === 'error'
-            ? mappings.errorMessage
-            : types.kind === 'error'
-              ? types.errorMessage
-              : '',
+        errorMessage: errorMessageOf(mappings) ?? errorMessageOf(types) ?? '',
       }
     }
     this.#render()

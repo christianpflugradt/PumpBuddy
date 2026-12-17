@@ -290,6 +290,17 @@ const heatMapCellVariant = (
   return { priority: 0, variant: 'gray' }
 }
 
+const heatMapCellLabel = (
+  day: Date,
+  hasWorkout: boolean,
+  isToday: boolean,
+): HeatMapCell['label'] => {
+  if (hasWorkout) {
+    return { kind: 'date', text: formatHeatMapDateLabel(day) }
+  }
+  return isToday ? { kind: 'today', text: 'Today' } : null
+}
+
 const buildHeatMapCells = (workouts: WorkoutProgressEntry[]): HeatMapCell[] => {
   const tonesByDate = new Map<
     string,
@@ -341,16 +352,10 @@ const buildHeatMapCells = (workouts: WorkoutProgressEntry[]): HeatMapCell[] => {
     const day = new Date(currentLocalDay)
     day.setDate(day.getDate() - offset)
     const tone = tonesByDate.get(toLocalDayKey(day))
-    const label =
-      tone === undefined
-        ? offset === 0
-          ? { kind: 'today' as const, text: 'Today' }
-          : null
-        : { kind: 'date' as const, text: formatHeatMapDateLabel(day) }
     cells.push({
       variant: tone?.variant ?? 'none',
       workoutId: tone?.workoutId ?? null,
-      label,
+      label: heatMapCellLabel(day, tone !== undefined, offset === 0),
     })
   }
 
@@ -406,6 +411,39 @@ type ConsistencySummary = {
   rating: 'Very consistent' | 'Mostly consistent' | 'Irregular'
 }
 
+// Gaps in days before the first training day, between training days and after the last one.
+const trainingDayGaps = (
+  trainingDays: number[],
+  windowStartDay: number,
+  windowEndDay: number,
+): number[] => {
+  const firstTrainingDay = trainingDays[0] ?? windowEndDay
+  const lastTrainingDay = trainingDays.at(-1) ?? windowEndDay
+  const betweenGaps = trainingDays
+    .slice(1)
+    .map((current, index) =>
+      Math.round((current - (trainingDays[index] ?? current)) / DAY_MS),
+    )
+  return [
+    Math.max(0, Math.round((firstTrainingDay - windowStartDay) / DAY_MS)),
+    ...betweenGaps,
+    Math.round((windowEndDay - lastTrainingDay) / DAY_MS),
+  ]
+}
+
+const longestTrainingDayStreak = (trainingDays: number[]): number => {
+  let longestStreak = trainingDays.length > 0 ? 1 : 0
+  let currentStreak = longestStreak
+  for (let index = 1; index < trainingDays.length; index += 1) {
+    const previous = trainingDays[index - 1] ?? 0
+    const current = trainingDays[index] ?? previous
+    currentStreak =
+      Math.round((current - previous) / DAY_MS) === 1 ? currentStreak + 1 : 1
+    longestStreak = Math.max(longestStreak, currentStreak)
+  }
+  return longestStreak
+}
+
 const computeConsistencySummary = (
   workouts: WorkoutProgressEntry[],
 ): ConsistencySummary => {
@@ -423,22 +461,8 @@ const computeConsistencySummary = (
     new Set(recentWindowWorkouts.map((entry) => entry.dayTimestamp)),
   ).sort((left, right) => left - right)
   const distinctTrainingDays = trainingDays.length
-  const workoutsPerDay = new Map<number, number>()
-  for (const workoutEntry of recentWindowWorkouts) {
-    workoutsPerDay.set(
-      workoutEntry.dayTimestamp,
-      (workoutsPerDay.get(workoutEntry.dayTimestamp) ?? 0) + 1,
-    )
-  }
-  const maxWorkoutsPerDay = Math.max(...workoutsPerDay.values())
-
-  if (maxWorkoutsPerDay > 1) {
-    return {
-      rating: 'Irregular',
-    }
-  }
-
-  if (distinctTrainingDays < 3) {
+  const hasMultipleWorkoutsOnOneDay = distinctTrainingDays < workoutCount
+  if (hasMultipleWorkoutsOnOneDay || distinctTrainingDays < 3) {
     return {
       rating: 'Irregular',
     }
@@ -448,18 +472,7 @@ const computeConsistencySummary = (
   const windowEndDay = toLocalDayTimestamp(windowEnd)
   const windowStartDay = windowEndDay - 29 * DAY_MS
 
-  const gaps: number[] = []
-  const firstTrainingDay = trainingDays[0] ?? windowEndDay
-  const lastTrainingDay = trainingDays.at(-1) ?? windowEndDay
-  gaps.push(
-    Math.max(0, Math.round((firstTrainingDay - windowStartDay) / DAY_MS)),
-  )
-  for (let index = 1; index < trainingDays.length; index += 1) {
-    const previous = trainingDays[index - 1] ?? firstTrainingDay
-    const current = trainingDays[index] ?? previous
-    gaps.push(Math.round((current - previous) / DAY_MS))
-  }
-  gaps.push(Math.round((windowEndDay - lastTrainingDay) / DAY_MS))
+  const gaps = trainingDayGaps(trainingDays, windowStartDay, windowEndDay)
 
   const meanGap =
     gaps.length > 0
@@ -479,22 +492,7 @@ const computeConsistencySummary = (
     }
   }
 
-  let maxConsecutiveTrainingDays = trainingDays.length > 0 ? 1 : 0
-  let currentStreak = trainingDays.length > 0 ? 1 : 0
-  for (let index = 1; index < trainingDays.length; index += 1) {
-    const previous = trainingDays[index - 1] ?? firstTrainingDay
-    const current = trainingDays[index] ?? previous
-    const gapDays = Math.round((current - previous) / DAY_MS)
-    if (gapDays === 1) {
-      currentStreak += 1
-      maxConsecutiveTrainingDays = Math.max(
-        maxConsecutiveTrainingDays,
-        currentStreak,
-      )
-    } else {
-      currentStreak = 1
-    }
-  }
+  const maxConsecutiveTrainingDays = longestTrainingDayStreak(trainingDays)
 
   const veryConsistent =
     workoutCount >= 6 &&
@@ -536,6 +534,15 @@ const consistencyCopy: Record<ConsistencySummary['rating'], string> = {
     'Your training pattern is still uneven in the last 30 days. A simple weekly plan can help you regain flow.',
 }
 
+const renderProgressStatus = (state: ProgressScreenState): string => {
+  if (state.isLoading) {
+    return '<p class="start-copy" role="status" aria-live="polite">Loading progress…</p>'
+  }
+  return state.errorMessage
+    ? `<p class="start-copy" role="alert">${escapeHtml(state.errorMessage)}</p>`
+    : ''
+}
+
 class PbProgressScreenElement extends HTMLElement {
   #launchingWorkoutId: string | null = null
   #launchTimeoutId: number | null = null
@@ -556,13 +563,13 @@ class PbProgressScreenElement extends HTMLElement {
     this.#cancelPendingHeatMapLaunch({ rerender: false })
   }
 
+  get state(): ProgressScreenState {
+    return this.#state
+  }
+
   set state(value: ProgressScreenState) {
     this.#state = value
     this.#render()
-  }
-
-  get state(): ProgressScreenState {
-    return this.#state
   }
 
   #emitUiActionWithPayload(
@@ -719,13 +726,7 @@ class PbProgressScreenElement extends HTMLElement {
             ${renderRecentActivity(this.#state.workouts)}
           </section>
 
-          ${
-            this.#state.isLoading
-              ? '<p class="start-copy" role="status" aria-live="polite">Loading progress…</p>'
-              : this.#state.errorMessage
-                ? `<p class="start-copy" role="alert">${escapeHtml(this.#state.errorMessage)}</p>`
-                : ''
-          }
+          ${renderProgressStatus(this.#state)}
         </section>
       </div>
     `

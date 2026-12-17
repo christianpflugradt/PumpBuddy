@@ -20,6 +20,10 @@ class PbConfirmDialogElement extends HTMLElement {
   #state: ConfirmDialogState | null = null
   #invoker: HTMLElement | null = null
 
+  get state(): ConfirmDialogState | null {
+    return this.#state
+  }
+
   set state(value: ConfirmDialogState | null) {
     if (value && !this.#state) {
       this.#invoker =
@@ -33,10 +37,6 @@ class PbConfirmDialogElement extends HTMLElement {
     if (!value && wasOpen) {
       this.#restoreFocus()
     }
-  }
-
-  get state(): ConfirmDialogState | null {
-    return this.#state
   }
 
   #render(): void {

@@ -12,11 +12,28 @@ const CONNECTED_MESSAGE = 'Strava connected.'
 const CONNECT_FAILED_MESSAGE =
   'Strava could not be connected. Check the client ID, the client secret and the callback domain, then try again.'
 
+const OUTCOME_MESSAGES = {
+  connected: CONNECTED_MESSAGE,
+  error: CONNECT_FAILED_MESSAGE,
+} as const
+
 type Phase =
   | { kind: 'loading' }
   | { kind: 'disabled' }
   | { kind: 'error'; errorMessage: string }
   | { kind: 'ready'; settings: StravaSettings }
+
+const phaseFromLoadResult = (
+  result: Awaited<ReturnType<StravaSettingsApi['load']>>,
+): Phase => {
+  if (result.kind === 'ready') {
+    return { kind: 'ready', settings: result.settings }
+  }
+  if (result.kind === 'disabled') {
+    return { kind: 'disabled' }
+  }
+  return { kind: 'error', errorMessage: result.errorMessage }
+}
 
 type UiAction =
   | 'enter-strava-credentials-edit'
@@ -64,12 +81,7 @@ class PbStravaSettingsElement extends HTMLElement {
     this.#phase = { kind: 'loading' }
     this.#render()
     const result = await this.api.load()
-    this.#phase =
-      result.kind === 'ready'
-        ? { kind: 'ready', settings: result.settings }
-        : result.kind === 'disabled'
-          ? { kind: 'disabled' }
-          : { kind: 'error', errorMessage: result.errorMessage }
+    this.#phase = phaseFromLoadResult(result)
     this.#render()
     if (result.kind === 'ready') {
       await this.#loadUnmappedCount()
@@ -472,12 +484,7 @@ class PbStravaSettingsElement extends HTMLElement {
 
   #render(): void {
     const outcome = rememberStravaOutcome()
-    const noticeText =
-      outcome === 'connected'
-        ? CONNECTED_MESSAGE
-        : outcome === 'error'
-          ? CONNECT_FAILED_MESSAGE
-          : null
+    const noticeText = outcome === null ? null : OUTCOME_MESSAGES[outcome]
     const notice = noticeText
       ? `<p class="settings-strava-notice" role="status">${escapeHtml(noticeText)}</p>`
       : ''

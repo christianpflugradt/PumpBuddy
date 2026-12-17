@@ -9,6 +9,12 @@ import {
 } from './exercise-performance-derivation'
 import { dispatchUiAction } from './ui-action-events'
 import { escapeHtml } from './escape-html'
+import {
+  normalizeStrengthProgressionData,
+  renderStrengthProgression,
+  renderStrengthProgressionSection,
+  type StrengthStationMode,
+} from './pb-exercise-variant-detail-screen-strength-progression'
 
 export const pbExerciseVariantDetailScreenTag =
   'pb-exercise-variant-detail-screen'
@@ -27,47 +33,6 @@ type ScoreTrendRenderable = {
   yTicks: number[]
   points: Array<{ x: number; y: number; tone: TrendHeroToneClass }>
   path: string
-}
-type StrengthMetricFamily = 'kg' | 'reps' | 'time'
-type StrengthStationMode = 'primary' | 'all'
-type StrengthPoint = {
-  timestampMs: number
-  value: number
-  stationId: string | null
-  stationLabel: string
-  isPrimaryStation: boolean
-}
-type StrengthMetricMode = {
-  id: string
-  label: string
-  family: StrengthMetricFamily
-  stationModes: StrengthStationMode[]
-  points: StrengthPoint[]
-}
-type StrengthProgressionData = {
-  metricModes: StrengthMetricMode[]
-}
-type StrengthChartRenderable = {
-  modeId: string
-  headline: string
-  family: StrengthMetricFamily
-  stationMode: StrengthStationMode
-  basisSessionCount: number
-  yTicks: number[]
-  yAxisLabel: string
-  segments: Array<{
-    stationLabel: string
-    points: Array<{ x: number; y: number }>
-  }>
-  xLabels: Array<{ text: string; x: number }>
-  hasData: boolean
-}
-type StrengthProgressionRenderable = {
-  metricModes: StrengthMetricMode[]
-  selectedStationMode: StrengthStationMode
-  supportsStationModeAll: boolean
-  basisSessionCount: number
-  charts: StrengthChartRenderable[]
 }
 type PersonalRecordsRenderable = {
   columns: string[]
@@ -118,8 +83,13 @@ const SCORE_TREND_AXIS_MIN = 0.7
 const SCORE_TREND_AXIS_MAX = 1.2
 const SCORE_TREND_MIN_COMPARABLE_SESSIONS = 3
 const SCORE_TREND_Y_TICKS = [SCORE_TREND_AXIS_MAX, 0.95, SCORE_TREND_AXIS_MIN]
-const STRENGTH_PRIMARY_STATION_ID = '__primary__'
-const STRENGTH_PRIMARY_STATION_LABEL = 'Primary station'
+
+const scoreTone = (score: number): TrendHeroToneClass => {
+  if (score < 0.95) {
+    return 'red'
+  }
+  return score <= 1.03 ? 'yellow' : 'green'
+}
 
 const renderScoreTrend = (
   row: WorkoutExercisesPerformanceRow | null,
@@ -181,15 +151,13 @@ const renderScoreTrend = (
       ((entry.score - SCORE_TREND_AXIS_MIN) /
         (SCORE_TREND_AXIS_MAX - SCORE_TREND_AXIS_MIN)) *
         innerHeight
-    const tone: TrendHeroToneClass =
-      entry.score < 0.95 ? 'red' : entry.score <= 1.03 ? 'yellow' : 'green'
     return {
+      tone: scoreTone(entry.score),
       x:
         entries.length === 1
           ? padLeft + innerWidth / 2
           : padLeft + (innerWidth * index) / (entries.length - 1),
       y,
-      tone,
     }
   })
   const path = points
@@ -250,479 +218,6 @@ const renderScoreTrendSection = (
           )
           .join('')}
       </svg>
-    </section>
-  `
-}
-
-const clampToLast12Months = (timestampMs: number, nowMs: number): boolean =>
-  timestampMs >= nowMs - 365 * 24 * 60 * 60 * 1000 &&
-  timestampMs <= nowMs + 24 * 60 * 60 * 1000
-
-const normalizeStrengthProgressionData = (
-  row: WorkoutExercisesPerformanceRow | null,
-): StrengthProgressionData => {
-  const raw = (row ?? {}) as unknown as {
-    strength_progression_12m?: {
-      metric_modes?: Array<{
-        id?: string
-        label?: string
-        family?: string
-        station_modes?: string[]
-        points?: Array<{
-          occurred_at?: string
-          value?: number
-          station_id?: string | null
-          station_label?: string | null
-          is_primary_station?: boolean
-        }>
-      }>
-    }
-  }
-  const nowMs = Date.now()
-  const sourceModes = raw.strength_progression_12m?.metric_modes ?? []
-  const metricModes: StrengthMetricMode[] = sourceModes
-    .map((mode, modeIndex): StrengthMetricMode | null => {
-      const family =
-        mode.family === 'kg' || mode.family === 'reps' || mode.family === 'time'
-          ? mode.family
-          : null
-      if (!family) {
-        return null
-      }
-
-      const stationModes = Array.from(
-        new Set(
-          (mode.station_modes ?? [])
-            .map((value) =>
-              value === 'all' ? 'all' : value === 'primary' ? 'primary' : null,
-            )
-            .filter((value): value is StrengthStationMode => value !== null),
-        ),
-      )
-      const normalizedStationModes: StrengthStationMode[] =
-        stationModes.length === 0 ? ['primary', 'all'] : stationModes
-
-      const points: StrengthPoint[] = (mode.points ?? [])
-        .map((point): StrengthPoint | null => {
-          const timestampMs =
-            typeof point.occurred_at === 'string'
-              ? Number(new Date(point.occurred_at).getTime())
-              : Number.NaN
-          if (
-            !(
-              Number.isFinite(timestampMs) &&
-              clampToLast12Months(timestampMs, nowMs)
-            )
-          ) {
-            return null
-          }
-
-          if (
-            typeof point.value !== 'number' ||
-            !Number.isFinite(point.value)
-          ) {
-            return null
-          }
-
-          const stationId =
-            point.station_id && point.station_id.trim().length > 0
-              ? point.station_id
-              : null
-          const stationLabel =
-            point.station_label && point.station_label.trim().length > 0
-              ? point.station_label
-              : stationId === null
-                ? STRENGTH_PRIMARY_STATION_LABEL
-                : 'Station'
-
-          return {
-            timestampMs,
-            value: point.value,
-            stationId,
-            stationLabel,
-            isPrimaryStation: point.is_primary_station === true,
-          }
-        })
-        .filter((point): point is StrengthPoint => point !== null)
-        .sort((left, right) => left.timestampMs - right.timestampMs)
-
-      return {
-        id:
-          mode.id && mode.id.length > 0
-            ? mode.id
-            : `${family}-${modeIndex + 1}`,
-        label:
-          mode.label && mode.label.length > 0
-            ? mode.label
-            : family === 'kg'
-              ? 'Load'
-              : family === 'reps'
-                ? 'Reps'
-                : 'Time',
-        family,
-        stationModes: normalizedStationModes,
-        points,
-      }
-    })
-    .filter((mode): mode is StrengthMetricMode => mode !== null)
-
-  if (metricModes.length > 0) {
-    return { metricModes }
-  }
-
-  return { metricModes: [] }
-}
-
-const formatStrengthValue = (
-  value: number,
-  family: StrengthMetricFamily,
-): string => {
-  if (family === 'kg') {
-    return `${Number.isInteger(value) ? value.toFixed(0) : value.toFixed(1)} kg`
-  }
-
-  if (family === 'reps') {
-    return `${Math.round(value)} reps`
-  }
-
-  const wholeSeconds = Math.max(0, Math.round(value))
-  const minutes = Math.floor(wholeSeconds / 60)
-  const seconds = wholeSeconds % 60
-  if (minutes >= 60) {
-    const hours = Math.floor(minutes / 60)
-    const remainingMinutes = minutes % 60
-    return `${hours}:${String(remainingMinutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
-  }
-  return `${minutes}:${String(seconds).padStart(2, '0')}`
-}
-
-const formatStrengthDateLabel = (timestampMs: number): string =>
-  new Intl.DateTimeFormat('en-US', { month: 'short', year: '2-digit' }).format(
-    timestampMs,
-  )
-
-const resolveTickStepCandidates = (
-  family: StrengthMetricFamily,
-): [number, ...number[]] => {
-  if (family === 'kg') {
-    return [2.5, 5, 10, 20, 25, 50]
-  }
-  if (family === 'reps') {
-    return [1, 2, 3, 5, 10, 15]
-  }
-  return [15, 30, 60, 120, 300, 600]
-}
-
-const resolveVerticalAxisTicks = (
-  values: number[],
-  family: StrengthMetricFamily,
-): { ticks: number[]; axisMin: number; axisMax: number } => {
-  const candidates = resolveTickStepCandidates(family)
-  if (values.length === 0) {
-    const step = candidates[0]
-    return {
-      ticks: [0, step, step * 2],
-      axisMin: 0,
-      axisMax: step * 2,
-    }
-  }
-
-  let min = Math.min(...values)
-  let max = Math.max(...values)
-  if (Math.abs(max - min) < Number.EPSILON) {
-    const step = candidates[0]
-    min -= step
-    max += step
-  }
-
-  for (const step of candidates) {
-    const axisMin = Math.floor(min / step) * step
-    const axisMax = Math.ceil(max / step) * step
-    const count = Math.round((axisMax - axisMin) / step) + 1
-    if (count >= 2 && count <= 5) {
-      return {
-        ticks: Array.from(
-          { length: count },
-          (_, index) => axisMin + index * step,
-        ),
-        axisMin,
-        axisMax,
-      }
-    }
-  }
-
-  const first = min
-  const middle = min + (max - min) / 2
-  const last = max
-  return { ticks: [first, middle, last], axisMin: first, axisMax: last }
-}
-
-const resolveStrengthTrendHeadline = (mode: StrengthMetricMode): string => {
-  if (mode.family === 'kg') {
-    return mode.id === 'estimated-1rm' ? 'Estimated 1RM Trend' : 'Load Trend'
-  }
-
-  if (mode.family === 'reps') {
-    return 'Rep Trend'
-  }
-
-  return 'Time Trend'
-}
-
-const renderStrengthProgression = (
-  data: StrengthProgressionData,
-  selectedStationMode: StrengthStationMode,
-): StrengthProgressionRenderable => {
-  const metricModes = data.metricModes
-  if (metricModes.length === 0) {
-    return {
-      metricModes: [],
-      selectedStationMode: 'primary',
-      supportsStationModeAll: false,
-      basisSessionCount: 0,
-      charts: [],
-    }
-  }
-
-  const hasOtherStationData = metricModes.some((mode) =>
-    mode.points.some((point) => !point.isPrimaryStation),
-  )
-  const supportsStationModeAll =
-    metricModes.some((mode) => mode.stationModes.includes('all')) &&
-    hasOtherStationData
-  const resolvedStationMode =
-    selectedStationMode === 'all' && supportsStationModeAll ? 'all' : 'primary'
-  const width = 640
-  const height = 244
-  const padTop = 14
-  const padRight = 12
-  const padBottom = 42
-  const padLeft = 76
-  const innerWidth = width - padLeft - padRight
-  const innerHeight = height - padTop - padBottom
-
-  const charts: StrengthChartRenderable[] = metricModes.map((mode) => {
-    const modeStationMode = mode.stationModes.includes(resolvedStationMode)
-      ? resolvedStationMode
-      : (mode.stationModes[0] ?? 'primary')
-    const pointsForStation =
-      modeStationMode === 'primary'
-        ? mode.points.filter((point) => point.isPrimaryStation)
-        : mode.points
-    const basisSessionCount = pointsForStation.length
-    const hasData = pointsForStation.length > 0
-    const allTimestamps = pointsForStation.map((point) => point.timestampMs)
-    const minTimestamp =
-      allTimestamps.length > 0
-        ? Math.min(...allTimestamps)
-        : Date.now() - 365 * 24 * 60 * 60 * 1000
-    const maxTimestamp =
-      allTimestamps.length > 0 ? Math.max(...allTimestamps) : Date.now()
-    const [domainStart, domainEnd] =
-      Math.abs(maxTimestamp - minTimestamp) < 1000
-        ? [
-            minTimestamp - 24 * 60 * 60 * 1000,
-            maxTimestamp + 24 * 60 * 60 * 1000,
-          ]
-        : [minTimestamp, maxTimestamp]
-    const yValues = pointsForStation.map((point) => point.value)
-    const yAxis = resolveVerticalAxisTicks(yValues, mode.family)
-    const yRange = Math.max(1e-9, yAxis.axisMax - yAxis.axisMin)
-    const xRange = Math.max(1, domainEnd - domainStart)
-
-    const pointToSvg = (point: StrengthPoint): { x: number; y: number } => ({
-      x: padLeft + ((point.timestampMs - domainStart) / xRange) * innerWidth,
-      y:
-        padTop +
-        innerHeight -
-        ((point.value - yAxis.axisMin) / yRange) * innerHeight,
-    })
-
-    const byStation = new Map<
-      string,
-      { stationLabel: string; points: StrengthPoint[] }
-    >()
-    for (const point of pointsForStation) {
-      const stationKey = point.stationId ?? STRENGTH_PRIMARY_STATION_ID
-      const station = byStation.get(stationKey)
-      if (station) {
-        station.points.push(point)
-      } else {
-        byStation.set(stationKey, {
-          stationLabel: point.stationLabel,
-          points: [point],
-        })
-      }
-    }
-
-    const segments = Array.from(byStation.values())
-      .map((station) => ({
-        stationLabel: station.stationLabel,
-        points: station.points
-          .sort((left, right) => left.timestampMs - right.timestampMs)
-          .map(pointToSvg),
-      }))
-      .filter((segment) => segment.points.length > 0)
-
-    const sortedUniqueTimestamps = Array.from(new Set(allTimestamps)).sort(
-      (left, right) => left - right,
-    )
-    const desiredHorizontalLabelCount = Math.min(
-      4,
-      Math.max(2, sortedUniqueTimestamps.length),
-    )
-    const xLabelIndexes = Array.from(
-      { length: desiredHorizontalLabelCount },
-      (_, index) =>
-        desiredHorizontalLabelCount === 1
-          ? 0
-          : Math.round(
-              (index * (sortedUniqueTimestamps.length - 1)) /
-                (desiredHorizontalLabelCount - 1),
-            ),
-    )
-    const xLabels = Array.from(new Set(xLabelIndexes))
-      .map(
-        (index) =>
-          sortedUniqueTimestamps[index] ??
-          sortedUniqueTimestamps[0] ??
-          Date.now(),
-      )
-      .map((timestampMs) => ({
-        text: formatStrengthDateLabel(timestampMs),
-        x: padLeft + ((timestampMs - domainStart) / xRange) * innerWidth,
-      }))
-
-    return {
-      modeId: mode.id,
-      headline: resolveStrengthTrendHeadline(mode),
-      family: mode.family,
-      stationMode: modeStationMode,
-      basisSessionCount,
-      yTicks: yAxis.ticks,
-      yAxisLabel:
-        mode.family === 'kg'
-          ? 'Load (kg)'
-          : mode.family === 'reps'
-            ? 'Reps'
-            : 'Time',
-      segments,
-      xLabels,
-      hasData,
-    }
-  })
-
-  return {
-    metricModes,
-    selectedStationMode: resolvedStationMode,
-    supportsStationModeAll,
-    basisSessionCount: charts[0]?.basisSessionCount ?? 0,
-    charts,
-  }
-}
-
-const renderStrengthProgressionSection = (
-  chart: StrengthProgressionRenderable,
-): string => {
-  if (chart.metricModes.length === 0) {
-    return `
-      <section class="progress-card progress-card--trend exercise-variant-strength-card exercise-variant-strength-card--gray" aria-label="Strength progression for last 12 months">
-        <h3 class="exercise-variant-strength-title">Strength Progression</h3>
-        <p class="exercise-variant-strength-subtitle">Last 12 months</p>
-        <p class="progress-empty-copy exercise-variant-strength-empty">Not enough strength data yet.</p>
-      </section>
-    `
-  }
-
-  const width = 640
-  const height = 244
-  const padTop = 14
-  const padRight = 12
-  const padBottom = 42
-  const padLeft = 76
-  const innerHeight = height - padTop - padBottom
-  const stationModeOptions: StrengthStationMode[] = ['primary', 'all']
-
-  return `
-    <section class="progress-card progress-card--trend exercise-variant-strength-card" aria-label="Strength progression for last 12 months">
-      <h3 class="exercise-variant-strength-title">Strength Progression</h3>
-      <p class="exercise-variant-strength-subtitle">Last 12 months</p>
-      <div class="exercise-variant-strength-controls">
-        <div class="exercise-variant-strength-station-toggle" role="group" aria-label="Strength station mode">
-          ${stationModeOptions
-            .map((mode) => {
-              const selected = chart.selectedStationMode === mode
-              const allowed = mode === 'primary' || chart.supportsStationModeAll
-              const label =
-                mode === 'primary' ? 'Primary station' : 'All stations'
-              return `<button type="button" class="exercise-variant-strength-station-button${selected ? ' is-selected' : ''}" data-strength-control="station-mode" data-strength-station-mode="${mode}"${allowed ? '' : ' disabled'}>${label}</button>`
-            })
-            .join('')}
-        </div>
-      </div>
-      <div class="exercise-variant-strength-panels">
-        ${chart.charts
-          .map((metricChart) => {
-            const yAxisMin = metricChart.yTicks[0] ?? 0
-            const yAxisMax = metricChart.yTicks.at(-1) ?? 1
-            const yAxisRange = Math.max(1e-9, yAxisMax - yAxisMin)
-
-            if (!metricChart.hasData) {
-              return `
-                <article class="exercise-variant-strength-panel">
-                  <h3 class="exercise-variant-strength-panel-title">${escapeHtml(metricChart.headline)}</h3>
-                  <p class="progress-empty-copy exercise-variant-strength-empty">Not enough strength data for this mode.</p>
-                </article>
-              `
-            }
-
-            return `
-              <article class="exercise-variant-strength-panel">
-                <h3 class="exercise-variant-strength-panel-title">${escapeHtml(metricChart.headline)}</h3>
-                <svg class="progress-trend-svg exercise-variant-strength-svg" viewBox="0 0 ${width} ${height}" aria-hidden="true" focusable="false">
-                  ${metricChart.yTicks
-                    .map((value) => {
-                      const y =
-                        padTop +
-                        innerHeight -
-                        ((value - yAxisMin) / yAxisRange) * innerHeight
-                      return `<line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" class="progress-trend-grid"></line><text x="8" y="${y}" class="progress-trend-axis-label exercise-variant-strength-axis-label" dominant-baseline="central">${escapeHtml(formatStrengthValue(value, metricChart.family))}</text>`
-                    })
-                    .join('')}
-                  ${metricChart.segments
-                    .map((segment, segmentIndex) => {
-                      const path = segment.points
-                        .map(
-                          (point, pointIndex) =>
-                            `${pointIndex === 0 ? 'M' : 'L'} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`,
-                        )
-                        .join(' ')
-                      const dots = segment.points
-                        .map(
-                          (point) =>
-                            `<circle cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="4.5" class="progress-trend-dot exercise-variant-strength-dot exercise-variant-strength-dot--${segmentIndex % 4}"></circle>`,
-                        )
-                        .join('')
-                      return `<path d="${path}" class="progress-trend-line exercise-variant-strength-line exercise-variant-strength-line--${segmentIndex % 4}"></path>${dots}`
-                    })
-                    .join('')}
-                </svg>
-                ${
-                  metricChart.stationMode === 'all' &&
-                  metricChart.segments.length > 1
-                    ? `<ul class="exercise-variant-strength-legend">${metricChart.segments
-                        .map(
-                          (segment, segmentIndex) =>
-                            `<li class="exercise-variant-strength-legend-item"><span class="exercise-variant-strength-legend-swatch exercise-variant-strength-legend-swatch--${segmentIndex % 4}" aria-hidden="true"></span>${escapeHtml(segment.stationLabel)}</li>`,
-                        )
-                        .join('')}</ul>`
-                    : ''
-                }
-              </article>
-            `
-          })
-          .join('')}
-      </div>
     </section>
   `
 }
@@ -932,6 +427,10 @@ class PbExerciseVariantDetailScreenElement extends HTMLElement {
     this.removeEventListener('click', this.#onClick)
   }
 
+  get state(): ExerciseVariantDetailScreenState {
+    return this.#state
+  }
+
   set state(value: ExerciseVariantDetailScreenState) {
     const variantChanged = this.#state.variantId !== value.variantId
     this.#state = value
@@ -939,10 +438,6 @@ class PbExerciseVariantDetailScreenElement extends HTMLElement {
       this.#selectedStrengthStationMode = 'primary'
     }
     this.#render()
-  }
-
-  get state(): ExerciseVariantDetailScreenState {
-    return this.#state
   }
 
   readonly #onClick = (event: Event): void => {

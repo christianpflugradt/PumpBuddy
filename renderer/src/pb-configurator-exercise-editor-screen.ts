@@ -22,6 +22,52 @@ export type ConfiguratorExerciseEditorScreenState = {
   variants: ConfiguratorExerciseVariant[]
 }
 
+type ConfirmDialogElement = HTMLElement & {
+  state: import('./pb-confirm-dialog').ConfirmDialogState
+}
+
+const draftKey = (value: ConfiguratorExerciseEditorScreenState): string => {
+  if (value.mode === 'create') {
+    return 'create'
+  }
+  return value.detail ? `edit:${value.detail.id}` : 'edit:loading'
+}
+
+const renderVariantCard = (variant: ConfiguratorExerciseVariant): string =>
+  `<button type="button" class="configurator-exercise-card configurator-exercise-card--${variant.status}" data-ui-action="open-configurator-exercise-variant-detail" data-variant-id="${escapeHtml(variant.id)}"><span class="configurator-exercise-card-topline"><span class="configurator-exercise-name">${escapeHtml(variant.name)}</span><pb-configurator-status value="${variant.status}"></pb-configurator-status></span><span class="configurator-exercise-card-metadata">${variant.requires_station ? 'Station required' : 'Stationless'} · ${variant.repetition_kind === 'REPS' ? 'Reps' : 'Seconds'}</span></button>`
+
+const renderVariantList = (variants: ConfiguratorExerciseVariant[]): string =>
+  variants.length > 0
+    ? `<div class="configurator-exercise-list">${variants.map(renderVariantCard).join('')}</div>`
+    : '<p class="start-copy">No Variants yet.</p>'
+
+const renderExerciseDetail = (
+  detail: ExerciseSummary,
+  variants: ConfiguratorExerciseVariant[],
+): string =>
+  `<dl class="configurator-metadata"><div><dt>Status</dt><dd>${formatConfiguratorLifecycleStatus(detail.status)}</dd></div><div><dt>Variants</dt><dd>${detail.variant_count === 1 ? '1 variant' : `${detail.variant_count} variants`}</dd></div></dl><section class="configurator-exercise-variants" aria-label="Variants"><div class="configurator-editor-actions"><button type="button" class="configurator-action-nested-add" data-ui-action="start-configurator-exercise-variant-create">+ New Variant</button></div>${renderVariantList(variants)}</section>`
+
+const renameWarningDialogState = {
+  accessibleName: 'Historical rename warning',
+  message:
+    'Renaming an active or inactive Exercise can affect how historical workouts are understood. Save this name change?',
+  dismissAction: 'dismiss-historical-rename-warning',
+  dismissLabel: 'Keep Editing',
+  confirmAction: 'save-configurator-exercise',
+  confirmLabel: 'Save Name',
+}
+
+const deleteWarningDialogState = (variantCount: number) => ({
+  accessibleName: 'Delete draft exercise?',
+  title: 'Delete draft exercise?',
+  message: `This will also delete ${variantCount} ${variantCount === 1 ? 'variant' : 'variants'}.`,
+  dismissAction: 'dismiss-delete-exercise-warning',
+  dismissLabel: 'Cancel',
+  confirmAction: 'delete-configurator-exercise',
+  confirmLabel: 'Delete',
+  intent: 'destructive' as const,
+})
+
 class PbConfiguratorExerciseEditorScreenElement extends HTMLElement {
   #state: ConfiguratorExerciseEditorScreenState = {
     mode: 'create',
@@ -55,14 +101,13 @@ class PbConfiguratorExerciseEditorScreenElement extends HTMLElement {
     this.#textInput.disconnect()
   }
 
+  get state(): ConfiguratorExerciseEditorScreenState {
+    return this.#state
+  }
+
   set state(value: ConfiguratorExerciseEditorScreenState) {
     this.#state = value
-    const key =
-      value.mode === 'create'
-        ? 'create'
-        : value.detail
-          ? `edit:${value.detail.id}`
-          : 'edit:loading'
+    const key = draftKey(value)
     if (key !== this.#loadedKey && (value.mode === 'create' || value.detail)) {
       this.#loadedKey = key
       this.#nameDraft = value.detail?.name ?? ''
@@ -74,10 +119,6 @@ class PbConfiguratorExerciseEditorScreenElement extends HTMLElement {
       this.#touched = false
     }
     this.#render()
-  }
-
-  get state(): ConfiguratorExerciseEditorScreenState {
-    return this.#state
   }
 
   #nameError(): string | null {
@@ -163,153 +204,177 @@ class PbConfiguratorExerciseEditorScreenElement extends HTMLElement {
     }
     const action =
       target.closest<HTMLElement>('[data-ui-action]')?.dataset.uiAction
-    if (!action) {
-      return
+    switch (action) {
+      case 'navigate-back-from-configurator-exercise-detail':
+        dispatchUiAction(this, action)
+        return
+      case 'start-configurator-exercise-variant-create':
+        this.#startVariantCreate()
+        return
+      case 'open-configurator-exercise-variant-detail':
+        this.#openVariantDetail(target)
+        return
+      case 'dismiss-historical-rename-warning':
+        this.#renameWarningOpen = false
+        this.#render()
+        return
+      case 'dismiss-delete-exercise-warning':
+        this.#deleteWarningOpen = false
+        this.#render()
+        return
+      case 'save-configurator-exercise':
+        this.#save()
+        return
+      case 'delete-configurator-exercise':
+        this.#delete()
+        return
     }
+  }
 
-    if (action === 'navigate-back-from-configurator-exercise-detail') {
-      dispatchUiAction(this, action)
-      return
-    }
-    if (action === 'start-configurator-exercise-variant-create') {
-      if (this.#state.detail) {
-        dispatchUiAction(this, action, { exerciseId: this.#state.detail.id })
-      }
-      return
-    }
-    if (action === 'open-configurator-exercise-variant-detail') {
-      const variantId =
-        target.closest<HTMLElement>('[data-variant-id]')?.dataset.variantId
-      if (this.#state.detail && variantId) {
-        dispatchUiAction(this, action, {
-          exerciseId: this.#state.detail.id,
-          variantId,
-        })
-      }
-      return
-    }
-    if (action === 'dismiss-historical-rename-warning') {
-      this.#renameWarningOpen = false
-      this.#render()
-      return
-    }
-    if (action === 'dismiss-delete-exercise-warning') {
-      this.#deleteWarningOpen = false
-      this.#render()
-      return
-    }
-    if (action === 'save-configurator-exercise') {
-      const error = this.#nameError()
-      if (error) {
-        this.#touched = true
-        this.#submitError = error
-        this.#render()
-        return
-      }
-      if (
-        this.#isHistorical() &&
-        this.#hasChanges() &&
-        !this.#renameWarningOpen
-      ) {
-        this.#renameWarningOpen = true
-        this.#render()
-        return
-      }
-      if (this.#isSaving || this.#isDeleting) {
-        return
-      }
-      this.#isSaving = true
-      this.#renameWarningOpen = false
-      this.#submitError = null
-      this.#render()
-      dispatchUiAction(
-        this,
-        action,
-        {
-          mode: this.#state.mode,
-          exerciseId: this.#state.detail?.id ?? null,
-          request: { name: this.#nameDraft.trim() },
-        },
-        (result) => {
-          this.#isSaving = false
-          this.#submitError = result.ok ? null : (result.errorMessage ?? null)
-          this.#render()
-        },
-      )
-      return
-    }
-    if (action === 'delete-configurator-exercise') {
-      const exercise = this.#state.detail
-      if (exercise?.status !== 'new' || this.#isSaving || this.#isDeleting) {
-        return
-      }
-      if ((this.#state.variants ?? []).length > 0 && !this.#deleteWarningOpen) {
-        this.#deleteWarningOpen = true
-        this.#render()
-        return
-      }
-      this.#isDeleting = true
-      this.#submitError = null
-      this.#render()
-      dispatchUiAction(this, action, { exerciseId: exercise.id }, (result) => {
-        this.#isDeleting = false
-        this.#submitError = result.ok ? null : (result.errorMessage ?? null)
-        this.#render()
+  #startVariantCreate(): void {
+    if (this.#state.detail) {
+      dispatchUiAction(this, 'start-configurator-exercise-variant-create', {
+        exerciseId: this.#state.detail.id,
       })
     }
   }
 
-  #render(): void {
-    const detail = this.#state.detail
-    const isCreate = this.#state.mode === 'create'
+  #openVariantDetail(target: Element): void {
+    const variantId =
+      target.closest<HTMLElement>('[data-variant-id]')?.dataset.variantId
+    if (this.#state.detail && variantId) {
+      dispatchUiAction(this, 'open-configurator-exercise-variant-detail', {
+        exerciseId: this.#state.detail.id,
+        variantId,
+      })
+    }
+  }
+
+  #save(): void {
     const error = this.#nameError()
+    if (error) {
+      this.#touched = true
+      this.#submitError = error
+      this.#render()
+      return
+    }
+    if (
+      this.#isHistorical() &&
+      this.#hasChanges() &&
+      !this.#renameWarningOpen
+    ) {
+      this.#renameWarningOpen = true
+      this.#render()
+      return
+    }
+    if (this.#isSaving || this.#isDeleting) {
+      return
+    }
+    this.#isSaving = true
+    this.#renameWarningOpen = false
+    this.#submitError = null
+    this.#render()
+    dispatchUiAction(
+      this,
+      'save-configurator-exercise',
+      {
+        mode: this.#state.mode,
+        exerciseId: this.#state.detail?.id ?? null,
+        request: { name: this.#nameDraft.trim() },
+      },
+      (result) => {
+        this.#isSaving = false
+        this.#submitError = result.ok ? null : (result.errorMessage ?? null)
+        this.#render()
+      },
+    )
+  }
+
+  #delete(): void {
+    const exercise = this.#state.detail
+    if (exercise?.status !== 'new' || this.#isSaving || this.#isDeleting) {
+      return
+    }
+    if ((this.#state.variants ?? []).length > 0 && !this.#deleteWarningOpen) {
+      this.#deleteWarningOpen = true
+      this.#render()
+      return
+    }
+    this.#isDeleting = true
+    this.#submitError = null
+    this.#render()
+    dispatchUiAction(
+      this,
+      'delete-configurator-exercise',
+      { exerciseId: exercise.id },
+      (result) => {
+        this.#isDeleting = false
+        this.#submitError = result.ok ? null : (result.errorMessage ?? null)
+        this.#render()
+      },
+    )
+  }
+
+  #renderNameField(error: string | null): string {
+    const showError = Boolean(error) && this.#touched
+    return `<label class="configurator-field" for="configurator-exercise-name"><span class="configurator-field-label">Name</span><input id="configurator-exercise-name" class="configurator-control" data-field="name" value="${escapeHtml(this.#nameDraft)}" required aria-required="true" aria-invalid="${error ? 'true' : 'false'}"${showError ? ' aria-describedby="configurator-exercise-name-error"' : ''} ${this.#isSaving || this.#isDeleting ? 'disabled' : ''} />${showError ? `<span id="configurator-exercise-name-error" class="configurator-field-error">${escapeHtml(error ?? '')}</span>` : ''}</label>`
+  }
+
+  #saveLabel(isCreate: boolean): string {
+    if (this.#isSaving) {
+      return 'Saving...'
+    }
+    return isCreate ? 'Create Exercise' : 'Save Name'
+  }
+
+  #renderActions(error: string | null): string {
+    const isCreate = this.#state.mode === 'create'
     const disabled =
       this.#isSaving ||
       this.#isDeleting ||
       Boolean(error) ||
       !(isCreate || this.#hasChanges())
-    const body = this.#state.isLoading
-      ? '<p class="start-status" role="status">Loading exercise detail...</p>'
-      : this.#state.errorMessage
-        ? `<p class="start-error" role="alert">${escapeHtml(this.#state.errorMessage)}</p>`
-        : isCreate || detail
-          ? (() => {
-              const variants = this.#state.variants ?? []
-              return `<div class="configurator-editor-card"><label class="configurator-field" for="configurator-exercise-name"><span class="configurator-field-label">Name</span><input id="configurator-exercise-name" class="configurator-control" data-field="name" value="${escapeHtml(this.#nameDraft)}" required aria-required="true" aria-invalid="${error ? 'true' : 'false'}"${error && this.#touched ? ' aria-describedby="configurator-exercise-name-error"' : ''} ${this.#isSaving || this.#isDeleting ? 'disabled' : ''} />${error && this.#touched ? `<span id="configurator-exercise-name-error" class="configurator-field-error">${escapeHtml(error)}</span>` : ''}</label>${detail ? `<dl class="configurator-metadata"><div><dt>Status</dt><dd>${formatConfiguratorLifecycleStatus(detail.status)}</dd></div><div><dt>Variants</dt><dd>${detail.variant_count === 1 ? '1 variant' : `${detail.variant_count} variants`}</dd></div></dl><section class="configurator-exercise-variants" aria-label="Variants"><div class="configurator-editor-actions"><button type="button" class="configurator-action-nested-add" data-ui-action="start-configurator-exercise-variant-create">+ New Variant</button></div>${variants.length > 0 ? `<div class="configurator-exercise-list">${variants.map((variant) => `<button type="button" class="configurator-exercise-card configurator-exercise-card--${variant.status}" data-ui-action="open-configurator-exercise-variant-detail" data-variant-id="${escapeHtml(variant.id)}"><span class="configurator-exercise-card-topline"><span class="configurator-exercise-name">${escapeHtml(variant.name)}</span><pb-configurator-status value="${variant.status}"></pb-configurator-status></span><span class="configurator-exercise-card-metadata">${variant.requires_station ? 'Station required' : 'Stationless'} · ${variant.repetition_kind === 'REPS' ? 'Reps' : 'Seconds'}</span></button>`).join('')}</div>` : '<p class="start-copy">No Variants yet.</p>'}</section>` : ''}${this.#submitError ? `<p class="start-error" role="alert">${escapeHtml(this.#submitError)}</p>` : ''}<div class="configurator-editor-actions"><button type="button" class="configurator-action-primary" data-ui-action="save-configurator-exercise" ${disabled ? 'disabled' : ''}>${this.#isSaving ? 'Saving...' : isCreate ? 'Create Exercise' : 'Save Name'}</button>${detail?.status === 'new' ? `<button type="button" class="configurator-action-danger" data-ui-action="delete-configurator-exercise" ${this.#isDeleting ? 'disabled' : ''}>${this.#isDeleting ? 'Deleting...' : 'Delete Draft'}</button>` : ''}</div></div>`
-            })()
-          : '<p class="start-error" role="alert">Unable to find that Exercise right now.</p>'
+    const deleteButton =
+      this.#state.detail?.status === 'new'
+        ? `<button type="button" class="configurator-action-danger" data-ui-action="delete-configurator-exercise" ${this.#isDeleting ? 'disabled' : ''}>${this.#isDeleting ? 'Deleting...' : 'Delete Draft'}</button>`
+        : ''
+    return `<div class="configurator-editor-actions"><button type="button" class="configurator-action-primary" data-ui-action="save-configurator-exercise" ${disabled ? 'disabled' : ''}>${this.#saveLabel(isCreate)}</button>${deleteButton}</div>`
+  }
+
+  #renderEditorCard(): string {
+    const detail = this.#state.detail
+    const error = this.#nameError()
+    const submitError = this.#submitError
+      ? `<p class="start-error" role="alert">${escapeHtml(this.#submitError)}</p>`
+      : ''
+    return `<div class="configurator-editor-card">${this.#renderNameField(error)}${detail ? renderExerciseDetail(detail, this.#state.variants ?? []) : ''}${submitError}${this.#renderActions(error)}</div>`
+  }
+
+  #renderBody(): string {
+    if (this.#state.isLoading) {
+      return '<p class="start-status" role="status">Loading exercise detail...</p>'
+    }
+    if (this.#state.errorMessage) {
+      return `<p class="start-error" role="alert">${escapeHtml(this.#state.errorMessage)}</p>`
+    }
+    if (this.#state.mode === 'create' || this.#state.detail) {
+      return this.#renderEditorCard()
+    }
+    return '<p class="start-error" role="alert">Unable to find that Exercise right now.</p>'
+  }
+
+  #render(): void {
+    const isCreate = this.#state.mode === 'create'
     const warning =
       this.#renameWarningOpen || this.#deleteWarningOpen
         ? '<pb-confirm-dialog></pb-confirm-dialog>'
         : ''
-    this.innerHTML = `<div class="app-screen-shell"><button type="button" class="side-menu-toggle detail-back-button" data-ui-action="navigate-back-from-configurator-exercise-detail" aria-label="Back"><span aria-hidden="true">←</span></button><section class="screen-panel configurator-gym-editor-screen" aria-label="Exercise editor"><pb-configurator-header title="${isCreate ? 'New Exercise' : 'Exercise'}" banner></pb-configurator-header>${body}</section>${warning}</div>`
-    const dialog = this.querySelector<HTMLElement>('pb-confirm-dialog') as
-      | (HTMLElement & {
-          state: import('./pb-confirm-dialog').ConfirmDialogState
-        })
-      | null
-    const variants = this.#state.variants ?? []
+    this.innerHTML = `<div class="app-screen-shell"><button type="button" class="side-menu-toggle detail-back-button" data-ui-action="navigate-back-from-configurator-exercise-detail" aria-label="Back"><span aria-hidden="true">←</span></button><section class="screen-panel configurator-gym-editor-screen" aria-label="Exercise editor"><pb-configurator-header title="${isCreate ? 'New Exercise' : 'Exercise'}" banner></pb-configurator-header>${this.#renderBody()}</section>${warning}</div>`
+    const dialog = this.querySelector<ConfirmDialogElement>('pb-confirm-dialog')
     if (dialog) {
       dialog.state = this.#renameWarningOpen
-        ? {
-            accessibleName: 'Historical rename warning',
-            message:
-              'Renaming an active or inactive Exercise can affect how historical workouts are understood. Save this name change?',
-            dismissAction: 'dismiss-historical-rename-warning',
-            dismissLabel: 'Keep Editing',
-            confirmAction: 'save-configurator-exercise',
-            confirmLabel: 'Save Name',
-          }
-        : {
-            accessibleName: 'Delete draft exercise?',
-            title: 'Delete draft exercise?',
-            message: `This will also delete ${variants.length} ${variants.length === 1 ? 'variant' : 'variants'}.`,
-            dismissAction: 'dismiss-delete-exercise-warning',
-            dismissLabel: 'Cancel',
-            confirmAction: 'delete-configurator-exercise',
-            confirmLabel: 'Delete',
-            intent: 'destructive',
-          }
+        ? renameWarningDialogState
+        : deleteWarningDialogState((this.#state.variants ?? []).length)
     }
   }
 }

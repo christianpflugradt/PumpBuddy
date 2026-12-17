@@ -159,6 +159,16 @@ const renderUnmappedExercisesModal = (
   `
 }
 
+const renderLocationCue = (
+  freeModeSelected: boolean,
+  selectedGym: { name: string } | null,
+): string => {
+  if (freeModeSelected) {
+    return 'Free Mode (No Gym)'
+  }
+  return selectedGym ? escapeHtml(selectedGym.name) : 'Not selected'
+}
+
 const renderStartPreview = (startScreen: StartScreenState): string => {
   const selectedPlan = findSelectedItem(
     startScreen.trainingPlans,
@@ -169,6 +179,7 @@ const renderStartPreview = (startScreen: StartScreenState): string => {
     startScreen.selectedGymId,
   )
   const freeModeSelected = startScreen.selectedWorkoutMode === 'free-mode'
+  const locationCue = renderLocationCue(freeModeSelected, selectedGym)
   const previewLine = selectedPlan
     ? `${selectedPlan.exercise_count} exercises lined up for ${escapeHtml(selectedPlan.name)}.`
     : 'Choose a plan to preview your workout structure.'
@@ -188,13 +199,7 @@ const renderStartPreview = (startScreen: StartScreenState): string => {
         </li>
         <li class="start-preview-cue">
           <span class="start-preview-cue-label">Location</span>
-          <span class="start-preview-cue-value">${
-            freeModeSelected
-              ? 'Free Mode (No Gym)'
-              : selectedGym
-                ? escapeHtml(selectedGym.name)
-                : 'Not selected'
-          }</span>
+          <span class="start-preview-cue-value">${locationCue}</span>
         </li>
       </ul>
     </section>

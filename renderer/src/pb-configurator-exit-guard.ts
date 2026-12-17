@@ -13,13 +13,13 @@ class PbConfiguratorExitGuardElement extends HTMLElement {
     this.#render()
   }
 
+  get state(): ConfiguratorExitGuardState {
+    return this.#state
+  }
+
   set state(value: ConfiguratorExitGuardState) {
     this.#state = value
     this.#render()
-  }
-
-  get state(): ConfiguratorExitGuardState {
-    return this.#state
   }
 
   #render(): void {

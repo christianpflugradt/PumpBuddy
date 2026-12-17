@@ -14,6 +14,7 @@ must_not:
 files:
 - renderer/src/exercise-performance-derivation.ts
 - renderer/src/pb-exercise-variant-detail-screen.ts
+- renderer/src/pb-exercise-variant-detail-screen-strength-progression.ts
 - renderer/src/pb-exercises-screen.ts
 - renderer/src/pb-gym-detail-screen.ts
 - renderer/src/pb-gyms-screen.ts

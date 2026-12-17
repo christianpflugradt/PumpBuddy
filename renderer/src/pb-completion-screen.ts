@@ -113,6 +113,10 @@ class PbCompletionScreenElement extends HTMLElement {
     this.removeEventListener('click', this.#onClick)
   }
 
+  get state(): CompletionScreenState | null {
+    return this.#state
+  }
+
   set state(value: CompletionScreenState | null) {
     this.#state = value
     this.#summary = value
@@ -122,10 +126,6 @@ class PbCompletionScreenElement extends HTMLElement {
     this.#prepared = null
     this.#render()
     this.#prepareShareImage()
-  }
-
-  get state(): CompletionScreenState | null {
-    return this.#state
   }
 
   readonly #onClick = (event: Event): void => {

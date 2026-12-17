@@ -80,6 +80,22 @@ export const canStartWorkout = (startScreen: StartScreenState): boolean =>
   startScreen.blockedStartModal === null &&
   startScreen.unmappedExercisesModal === null
 
+const findFallbackOption = (
+  fallbackOptions: ExerciseStep['fallbackOptions'],
+  selectedOptionSelection: string | null,
+): ExerciseStep['fallbackOptions'][number] | null => {
+  if (selectedOptionSelection === null) {
+    return fallbackOptions.length === 1 ? (fallbackOptions[0] ?? null) : null
+  }
+  return (
+    fallbackOptions.find(
+      (option) => optionSelectionKey(option) === selectedOptionSelection,
+    ) ??
+    fallbackOptions.find((option) => option.id === selectedOptionSelection) ??
+    null
+  )
+}
+
 export const withFallbackOptionSelected = (
   workoutPlan: WorkoutPlan,
   exerciseIndex: number,
@@ -96,18 +112,10 @@ export const withFallbackOptionSelected = (
     return nextPlan
   }
 
-  const selectedOption =
-    selectedOptionSelection === null
-      ? exercise.fallbackOptions.length === 1
-        ? exercise.fallbackOptions[0]
-        : null
-      : (exercise.fallbackOptions.find(
-          (option) => optionSelectionKey(option) === selectedOptionSelection,
-        ) ??
-        exercise.fallbackOptions.find(
-          (option) => option.id === selectedOptionSelection,
-        ) ??
-        null)
+  const selectedOption = findFallbackOption(
+    exercise.fallbackOptions,
+    selectedOptionSelection,
+  )
 
   if (!selectedOption) {
     return nextPlan
@@ -269,6 +277,23 @@ export const withExerciseMarkedSkipped = (
   return nextPlan
 }
 
+const snapLoadToStationProfile = (
+  exerciseStep: ExerciseStep,
+  mode: 'configured-gym' | 'free-mode',
+  parsedLoadValue: number,
+): number => {
+  if (mode !== 'configured-gym') {
+    return parsedLoadValue
+  }
+  return (
+    findRoundedCanonicalProfileLoad(
+      exerciseStep.selectedStationProfileLoadsKg,
+      parsedLoadValue,
+      LOAD_DISPLAY_ROUNDING_TOLERANCE + FLOAT_TOLERANCE,
+    ) ?? parsedLoadValue
+  )
+}
+
 export const normalizeExerciseActiveSet = (
   exerciseStep: ExerciseStep,
   mode: 'configured-gym' | 'free-mode',
@@ -284,13 +309,7 @@ export const normalizeExerciseActiveSet = (
   )
   const normalizedLoadValue = isStationlessSelectedOption
     ? null
-    : mode === 'configured-gym'
-      ? (findRoundedCanonicalProfileLoad(
-          exerciseStep.selectedStationProfileLoadsKg,
-          parsedLoadValue,
-          LOAD_DISPLAY_ROUNDING_TOLERANCE + FLOAT_TOLERANCE,
-        ) ?? parsedLoadValue)
-      : parsedLoadValue
+    : snapLoadToStationProfile(exerciseStep, mode, parsedLoadValue)
   const normalizedRepsValue = Math.max(
     exerciseStep.repetitionKind === 'SECS' ? 0 : MIN_REPS,
     parseNormalizedNumber(

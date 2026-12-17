@@ -68,13 +68,13 @@ class PbGymsScreenElement extends HTMLElement {
     this.removeEventListener('click', this.#onClick)
   }
 
+  get state(): GymsScreenState {
+    return this.#state
+  }
+
   set state(value: GymsScreenState) {
     this.#state = value
     this.#render()
-  }
-
-  get state(): GymsScreenState {
-    return this.#state
   }
 
   readonly #onClick = (event: Event): void => {

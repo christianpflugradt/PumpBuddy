@@ -30,6 +30,10 @@ files:
 - renderer/src/pb-configurator-training-plans-screen.ts
 - renderer/src/text-input-binding.ts
 - renderer/src/ui-action-events.ts
+- renderer/src/pb-configurator-exercise-variant-compatibility.ts
+- renderer/src/pb-configurator-station-compatibility.ts
+- renderer/src/pb-configurator-training-plan-editor-markup.ts
+- renderer/src/pb-configurator-training-plan-guidance.ts
 depends_on:
 - COMP-0006
 - COMP-0010

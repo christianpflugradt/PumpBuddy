@@ -110,6 +110,20 @@ const parseFixedListDraft = (
   return { values, invalidToken: null }
 }
 
+const optionalNumberText = (value: number | undefined): string =>
+  value === undefined ? '' : String(value)
+
+const draftKey = (value: ConfiguratorLoadProfileEditorScreenState): string => {
+  if (value.mode === 'create') {
+    return 'create'
+  }
+  return value.detail ? `edit:${value.detail.id}` : 'edit:loading'
+}
+
+type ConfirmDialogElement = HTMLElement & {
+  state: import('./pb-confirm-dialog').ConfirmDialogState
+}
+
 class PbConfiguratorLoadProfileEditorScreenElement extends HTMLElement {
   #state: ConfiguratorLoadProfileEditorScreenState = {
     mode: 'create',
@@ -150,14 +164,13 @@ class PbConfiguratorLoadProfileEditorScreenElement extends HTMLElement {
     this.removeEventListener('change', this.#onChange)
   }
 
+  get state(): ConfiguratorLoadProfileEditorScreenState {
+    return this.#state
+  }
+
   set state(value: ConfiguratorLoadProfileEditorScreenState) {
     this.#state = value
-    const nextKey =
-      value.mode === 'create'
-        ? 'create'
-        : value.detail
-          ? `edit:${value.detail.id}`
-          : 'edit:loading'
+    const nextKey = draftKey(value)
     if (
       nextKey !== this.#loadedKey &&
       (value.mode === 'create' || value.detail)
@@ -181,21 +194,13 @@ class PbConfiguratorLoadProfileEditorScreenElement extends HTMLElement {
         this.#weightUnitDraft = value.detail.weight_unit
         this.#definitionKindDraft = value.detail.definition.kind
         this.#fixedListDraft = (value.detail.definition.values ?? []).join('\n')
-        this.#formulaMinDraft =
-          value.detail.definition.min === undefined
-            ? ''
-            : String(value.detail.definition.min)
-        this.#formulaStepDraft =
-          value.detail.definition.step === undefined
-            ? ''
-            : String(value.detail.definition.step)
+        this.#formulaMinDraft = optionalNumberText(value.detail.definition.min)
+        this.#formulaStepDraft = optionalNumberText(
+          value.detail.definition.step,
+        )
       }
     }
     this.#render()
-  }
-
-  get state(): ConfiguratorLoadProfileEditorScreenState {
-    return this.#state
   }
 
   #getNameError(): string | null {
@@ -282,14 +287,8 @@ class PbConfiguratorLoadProfileEditorScreenElement extends HTMLElement {
       this.#weightUnitDraft !== detail.weight_unit ||
       this.#definitionKindDraft !== detail.definition.kind ||
       this.#fixedListDraft !== (detail.definition.values ?? []).join('\n') ||
-      this.#formulaMinDraft !==
-        (detail.definition.min === undefined
-          ? ''
-          : String(detail.definition.min)) ||
-      this.#formulaStepDraft !==
-        (detail.definition.step === undefined
-          ? ''
-          : String(detail.definition.step))
+      this.#formulaMinDraft !== optionalNumberText(detail.definition.min) ||
+      this.#formulaStepDraft !== optionalNumberText(detail.definition.step)
     )
   }
 
@@ -504,23 +503,44 @@ class PbConfiguratorLoadProfileEditorScreenElement extends HTMLElement {
       return `<p class="start-error" role="alert">Unable to find that draft load profile right now.</p>`
     }
 
-    const nameError = this.#getNameError()
     const definitionError = this.#getDefinitionError()
     const isEditable = this.#isDraftEditable()
-    const isHistoricalProfile = this.#isHistoricalProfile()
-    const historicalRenameChanged = this.#hasHistoricalRenameChange()
-    const saveDisabled =
-      Boolean(nameError) ||
-      Boolean(definitionError) ||
-      this.#isSaving ||
-      this.#isDeleting ||
-      (isHistoricalProfile && !historicalRenameChanged) ||
-      (this.#state.mode === 'edit' && !this.#hasDraftChanges())
-    const canDelete =
-      this.#state.mode === 'edit' && this.#state.detail?.status === 'new'
 
     return `
       <div class="configurator-editor-card">
+        ${this.#renderNameField()}
+
+        ${isEditable ? this.#renderUnitAndKindControls() : this.#renderUnitAndKindMetadata()}
+
+        ${this.#renderDefinitionFields(isEditable, definitionError)}
+
+        ${this.#renderDefinitionError(definitionError)}
+
+        ${isEditable ? this.#renderParsedSummary() : ''}
+
+        ${
+          this.#submitError
+            ? `<p class="start-error" role="alert">${escapeHtml(this.#submitError)}</p>`
+            : ''
+        }
+
+        ${this.#renderActions(definitionError)}
+      </div>
+    `
+  }
+
+  #controlDisabled(): string {
+    return this.#isSaving || this.#isDeleting ? 'disabled' : ''
+  }
+
+  #showsDefinitionError(definitionError: string | null): boolean {
+    return Boolean(definitionError) && this.#shouldShowFieldError('definition')
+  }
+
+  #renderNameField(): string {
+    const nameError = this.#getNameError()
+    const showError = Boolean(nameError) && this.#shouldShowFieldError('name')
+    return `
         <label class="configurator-field" for="configurator-load-profile-name">
           <span class="configurator-field-label">Name</span>
           <input
@@ -531,142 +551,160 @@ class PbConfiguratorLoadProfileEditorScreenElement extends HTMLElement {
             required
             aria-required="true"
             aria-invalid="${nameError ? 'true' : 'false'}"
-            ${nameError && this.#shouldShowFieldError('name') ? 'aria-describedby="configurator-load-profile-name-error"' : ''}
-            ${this.#isSaving || this.#isDeleting ? 'disabled' : ''}
+            ${showError ? 'aria-describedby="configurator-load-profile-name-error"' : ''}
+            ${this.#controlDisabled()}
           />
           ${
-            nameError && this.#shouldShowFieldError('name')
-              ? `<span id="configurator-load-profile-name-error" class="configurator-field-error">${escapeHtml(nameError)}</span>`
+            showError
+              ? `<span id="configurator-load-profile-name-error" class="configurator-field-error">${escapeHtml(nameError ?? '')}</span>`
               : ''
           }
-        </label>
+        </label>`
+  }
 
-        ${
-          isEditable
-            ? `
+  #renderUnitAndKindControls(): string {
+    return `
               <div class="configurator-field-grid">
                 <label class="configurator-field" for="configurator-load-profile-weight-unit">
                   <span class="configurator-field-label">Weight Unit</span>
-                  <select id="configurator-load-profile-weight-unit" class="configurator-control" data-field="weight-unit" aria-required="false" ${this.#isSaving || this.#isDeleting ? 'disabled' : ''}>
+                  <select id="configurator-load-profile-weight-unit" class="configurator-control" data-field="weight-unit" aria-required="false" ${this.#controlDisabled()}>
                     <option value="KG" ${this.#weightUnitDraft === 'KG' ? 'selected' : ''}>KG</option>
                     <option value="LBS" ${this.#weightUnitDraft === 'LBS' ? 'selected' : ''}>LBS</option>
                   </select>
                 </label>
                 <label class="configurator-field" for="configurator-load-profile-definition-kind">
                   <span class="configurator-field-label">Definition</span>
-                  <select id="configurator-load-profile-definition-kind" class="configurator-control" data-field="definition-kind" aria-required="false" ${this.#isSaving || this.#isDeleting ? 'disabled' : ''}>
+                  <select id="configurator-load-profile-definition-kind" class="configurator-control" data-field="definition-kind" aria-required="false" ${this.#controlDisabled()}>
                     <option value="fixed_list" ${this.#definitionKindDraft === 'fixed_list' ? 'selected' : ''}>Fixed list</option>
                     <option value="formula" ${this.#definitionKindDraft === 'formula' ? 'selected' : ''}>Formula</option>
                   </select>
                 </label>
               </div>`
-            : `
+  }
+
+  #renderUnitAndKindMetadata(): string {
+    return `
               <dl class="configurator-metadata">
                 <div><dt>Weight unit</dt><dd>${escapeHtml(this.#weightUnitDraft)}</dd></div>
                 <div><dt>Definition</dt><dd>${this.#definitionKindDraft === 'fixed_list' ? 'Fixed list' : 'Formula'}</dd></div>
               </dl>`
-        }
+  }
 
-        ${
-          this.#definitionKindDraft === 'fixed_list'
-            ? `
-              ${
-                isEditable
-                  ? `
+  #renderDefinitionFields(
+    isEditable: boolean,
+    definitionError: string | null,
+  ): string {
+    if (this.#definitionKindDraft === 'fixed_list') {
+      return isEditable
+        ? this.#renderFixedListField(definitionError)
+        : this.#renderFixedListValues()
+    }
+    return isEditable
+      ? this.#renderFormulaFields(definitionError)
+      : this.#renderFormulaMetadata()
+  }
+
+  #renderFixedListField(definitionError: string | null): string {
+    return `
                     <label class="configurator-field" for="configurator-load-profile-fixed-list">
                       <span class="configurator-field-label">Values</span>
-                      <textarea id="configurator-load-profile-fixed-list" class="configurator-control" data-field="fixed-list" placeholder="2.5 5 7.5 10 12.5" required aria-required="true" aria-invalid="${definitionError ? 'true' : 'false'}" aria-describedby="configurator-load-profile-fixed-list-helper${definitionError && this.#shouldShowFieldError('definition') ? ' configurator-load-profile-definition-error' : ''}" ${this.#isSaving || this.#isDeleting ? 'disabled' : ''}>${escapeHtml(this.#fixedListDraft)}</textarea>
+                      <textarea id="configurator-load-profile-fixed-list" class="configurator-control" data-field="fixed-list" placeholder="2.5 5 7.5 10 12.5" required aria-required="true" aria-invalid="${definitionError ? 'true' : 'false'}" aria-describedby="configurator-load-profile-fixed-list-helper${this.#showsDefinitionError(definitionError) ? ' configurator-load-profile-definition-error' : ''}" ${this.#controlDisabled()}>${escapeHtml(this.#fixedListDraft)}</textarea>
                       <span id="configurator-load-profile-fixed-list-helper" class="configurator-field-helper">Separate values with spaces, commas, or line breaks.</span>
                     </label>`
-                  : `
+  }
+
+  #renderFixedListValues(): string {
+    const values = this.#state.detail?.definition.values ?? []
+    return `
                     <section class="configurator-load-profile-read-only-values" aria-label="Values">
                       <span class="configurator-field-label">Values · ${this.#state.detail?.definition.values?.length ?? 0}</span>
-                      <p>${escapeHtml(formatValues(this.#state.detail?.definition.values ?? [], this.#weightUnitDraft))}</p>
+                      <p>${escapeHtml(formatValues(values, this.#weightUnitDraft))}</p>
                     </section>`
-              }
-            `
-            : isEditable
-              ? `
-              <div class="configurator-field-grid">
-                <label class="configurator-field" for="configurator-load-profile-formula-min">
-                  <span class="configurator-field-label">Minimum</span>
+  }
+
+  #renderFormulaInput(
+    field: 'min' | 'step',
+    label: string,
+    value: string,
+    definitionError: string | null,
+  ): string {
+    return `
+                <label class="configurator-field" for="configurator-load-profile-formula-${field}">
+                  <span class="configurator-field-label">${label}</span>
                   <input
-                    id="configurator-load-profile-formula-min"
+                    id="configurator-load-profile-formula-${field}"
                     class="configurator-control"
-                    data-field="formula-min"
-                    value="${escapeHtml(this.#formulaMinDraft)}"
-                    required aria-required="true" aria-invalid="${definitionError ? 'true' : 'false'}"${definitionError && this.#shouldShowFieldError('definition') ? ' aria-describedby="configurator-load-profile-definition-error"' : ''}
-                    ${!isEditable || this.#isSaving || this.#isDeleting ? 'disabled' : ''}
+                    data-field="formula-${field}"
+                    value="${escapeHtml(value)}"
+                    required aria-required="true" aria-invalid="${definitionError ? 'true' : 'false'}"${this.#showsDefinitionError(definitionError) ? ' aria-describedby="configurator-load-profile-definition-error"' : ''}
+                    ${this.#controlDisabled()}
                   />
-                </label>
-                <label class="configurator-field" for="configurator-load-profile-formula-step">
-                  <span class="configurator-field-label">Step</span>
-                  <input
-                    id="configurator-load-profile-formula-step"
-                    class="configurator-control"
-                    data-field="formula-step"
-                    value="${escapeHtml(this.#formulaStepDraft)}"
-                    required aria-required="true" aria-invalid="${definitionError ? 'true' : 'false'}"${definitionError && this.#shouldShowFieldError('definition') ? ' aria-describedby="configurator-load-profile-definition-error"' : ''}
-                    ${!isEditable || this.#isSaving || this.#isDeleting ? 'disabled' : ''}
-                  />
-                </label>
+                </label>`
+  }
+
+  #renderFormulaFields(definitionError: string | null): string {
+    return `
+              <div class="configurator-field-grid">${this.#renderFormulaInput('min', 'Minimum', this.#formulaMinDraft, definitionError)}${this.#renderFormulaInput('step', 'Step', this.#formulaStepDraft, definitionError)}
               </div>`
-              : `
+  }
+
+  #renderFormulaMetadata(): string {
+    const unit = escapeHtml(this.#weightUnitDraft)
+    return `
                 <dl class="configurator-metadata configurator-load-profile-formula-metadata">
-                  <div><dt>Minimum</dt><dd>${escapeHtml(this.#formulaMinDraft)} ${escapeHtml(this.#weightUnitDraft)}</dd></div>
-                  <div><dt>Step</dt><dd>${escapeHtml(this.#formulaStepDraft)} ${escapeHtml(this.#weightUnitDraft)}</dd></div>
+                  <div><dt>Minimum</dt><dd>${escapeHtml(this.#formulaMinDraft)} ${unit}</dd></div>
+                  <div><dt>Step</dt><dd>${escapeHtml(this.#formulaStepDraft)} ${unit}</dd></div>
                 </dl>`
-        }
+  }
 
-        ${
-          definitionError && this.#shouldShowFieldError('definition')
-            ? `<p id="configurator-load-profile-definition-error" class="configurator-field-error">${escapeHtml(definitionError)}</p>`
-            : ''
-        }
+  #renderDefinitionError(definitionError: string | null): string {
+    if (!this.#showsDefinitionError(definitionError)) {
+      return ''
+    }
+    return `<p id="configurator-load-profile-definition-error" class="configurator-field-error">${escapeHtml(definitionError ?? '')}</p>`
+  }
 
-        ${
-          isEditable && this.#definitionKindDraft === 'fixed_list'
-            ? (
-                () => {
-                  const values = parseFixedListDraft(
-                    this.#fixedListDraft,
-                  ).values
-                  return values.length > 0
-                    ? `<p class="configurator-load-profile-parsed-summary">${escapeHtml(
-                        `${pluralize(values.length, 'value')} · ${formatLoadRange(values, this.#weightUnitDraft)}`,
-                      )}</p>`
-                    : ''
-                }
-              )()
-            : ''
-        }
+  #renderParsedSummary(): string {
+    if (this.#definitionKindDraft !== 'fixed_list') {
+      return ''
+    }
+    const values = parseFixedListDraft(this.#fixedListDraft).values
+    if (values.length === 0) {
+      return ''
+    }
+    return `<p class="configurator-load-profile-parsed-summary">${escapeHtml(
+      `${pluralize(values.length, 'value')} · ${formatLoadRange(values, this.#weightUnitDraft)}`,
+    )}</p>`
+  }
 
-        ${
-          this.#submitError
-            ? `<p class="start-error" role="alert">${escapeHtml(this.#submitError)}</p>`
-            : ''
-        }
+  #isSaveDisabled(definitionError: string | null): boolean {
+    return (
+      Boolean(this.#getNameError()) ||
+      Boolean(definitionError) ||
+      this.#isSaving ||
+      this.#isDeleting ||
+      (this.#isHistoricalProfile() && !this.#hasHistoricalRenameChange()) ||
+      (this.#state.mode === 'edit' && !this.#hasDraftChanges())
+    )
+  }
 
-        <div class="configurator-editor-actions">
-          <button
-            type="button"
-            class="configurator-action-primary"
-            data-ui-action="save-load-profile"
-            ${saveDisabled ? 'disabled' : ''}
-          >
-            ${
-              this.#isSaving
-                ? 'Saving...'
-                : isHistoricalProfile
-                  ? 'Save Name'
-                  : this.#state.mode === 'create'
-                    ? 'Create Profile'
-                    : 'Save Changes'
-            }
-          </button>
-          ${
-            canDelete
-              ? `
+  #saveLabel(): string {
+    if (this.#isSaving) {
+      return 'Saving...'
+    }
+    if (this.#isHistoricalProfile()) {
+      return 'Save Name'
+    }
+    return this.#state.mode === 'create' ? 'Create Profile' : 'Save Changes'
+  }
+
+  #renderDeleteButton(): string {
+    if (
+      !(this.#state.mode === 'edit' && this.#state.detail?.status === 'new')
+    ) {
+      return ''
+    }
+    return `
                 <button
                   type="button"
                   class="configurator-action-danger"
@@ -676,11 +714,21 @@ class PbConfiguratorLoadProfileEditorScreenElement extends HTMLElement {
                   ${this.#isDeleting ? 'Deleting...' : 'Delete Draft'}
                 </button>
               `
-              : ''
-          }
-        </div>
-      </div>
-    `
+  }
+
+  #renderActions(definitionError: string | null): string {
+    return `
+        <div class="configurator-editor-actions">
+          <button
+            type="button"
+            class="configurator-action-primary"
+            data-ui-action="save-load-profile"
+            ${this.#isSaveDisabled(definitionError) ? 'disabled' : ''}
+          >
+            ${this.#saveLabel()}
+          </button>
+          ${this.#renderDeleteButton()}
+        </div>`
   }
 
   #renderHistoricalRenameWarning(): string {
@@ -715,11 +763,7 @@ class PbConfiguratorLoadProfileEditorScreenElement extends HTMLElement {
         ${this.#renderHistoricalRenameWarning()}
       </div>
     `
-    const dialog = this.querySelector<HTMLElement>('pb-confirm-dialog') as
-      | (HTMLElement & {
-          state: import('./pb-confirm-dialog').ConfirmDialogState
-        })
-      | null
+    const dialog = this.querySelector<ConfirmDialogElement>('pb-confirm-dialog')
     if (dialog) {
       dialog.state = {
         accessibleName: 'Historical rename warning',

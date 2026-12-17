@@ -77,20 +77,19 @@ export const suggestStartSetForOption = (option: {
   repetition_kind?: string | null
   station_id: string | null
   suggested_start_load_kg?: number | null
-}): WorkoutSetDraft =>
-  normalizeRepetitionKind(option.repetition_kind) === 'SECS'
-    ? isStationlessOption(option)
-      ? {
-          loadValue: null,
-          reps: DEFAULT_SUGGESTED_SECS,
-        }
-      : suggestStartSecsSet(option.suggested_start_load_kg ?? null)
-    : isStationlessOption(option)
-      ? {
-          loadValue: null,
-          reps: DEFAULT_SUGGESTED_REPS,
-        }
-      : suggestStartSet(option.suggested_start_load_kg ?? null)
+}): WorkoutSetDraft => {
+  const secsBased = normalizeRepetitionKind(option.repetition_kind) === 'SECS'
+  if (isStationlessOption(option)) {
+    return {
+      loadValue: null,
+      reps: secsBased ? DEFAULT_SUGGESTED_SECS : DEFAULT_SUGGESTED_REPS,
+    }
+  }
+  const suggestedStartLoadKg = option.suggested_start_load_kg ?? null
+  return secsBased
+    ? suggestStartSecsSet(suggestedStartLoadKg)
+    : suggestStartSet(suggestedStartLoadKg)
+}
 
 export const normalizeStationId = (stationId: string | null): string | null =>
   stationId === null || stationId.trim().length === 0 ? null : stationId

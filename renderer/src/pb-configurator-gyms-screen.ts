@@ -39,13 +39,13 @@ class PbConfiguratorGymsScreenElement extends HTMLElement {
     this.removeEventListener('click', this.#onClick)
   }
 
+  get state(): ConfiguratorGymsScreenState {
+    return this.#state
+  }
+
   set state(value: ConfiguratorGymsScreenState) {
     this.#state = value
     this.#render()
-  }
-
-  get state(): ConfiguratorGymsScreenState {
-    return this.#state
   }
 
   readonly #onClick = (event: Event): void => {
@@ -100,13 +100,19 @@ class PbConfiguratorGymsScreenElement extends HTMLElement {
     </section>`
   }
 
+  #title(): string {
+    if (this.#state.mode === 'list') {
+      return 'Gyms'
+    }
+    if (this.#state.mode === 'create') {
+      return 'New Gym'
+    }
+    return this.#state.selectedGym?.name ?? 'Gym'
+  }
+
   #render(): void {
     const isList = this.#state.mode === 'list'
-    const title = isList
-      ? 'Gyms'
-      : this.#state.mode === 'create'
-        ? 'New Gym'
-        : (this.#state.selectedGym?.name ?? 'Gym')
+    const title = this.#title()
     this.innerHTML = `<div class="app-screen-shell">
       <pb-side-menu mode="configurator" active-screen="configurator-gyms" menu-id="configurator-gyms-side-menu"></pb-side-menu>
       <section class="screen-panel configurator-gyms-screen" aria-label="Configurator gyms screen">

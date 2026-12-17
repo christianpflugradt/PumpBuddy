@@ -60,7 +60,7 @@ const resolveSaveableSession = (
   respond: ((result: SaveRejection) => void) | undefined,
   unavailableMessage: string,
 ): {
-  sessionUser: NonNullable<AppState['sessionUser']>
+  sessionUser: SessionUser
   displayName: string
 } | null => {
   if (!state.sessionUser) {
@@ -77,403 +77,302 @@ const resolveSaveableSession = (
   return { sessionUser: state.sessionUser, displayName }
 }
 
+type SessionUser = NonNullable<AppState['sessionUser']>
+
+type SettingsResponder = (result: {
+  ok: boolean
+  errorMessage?: string
+}) => void
+
+type SettingsEventDetail<Payload> = {
+  payload?: Payload
+  respond?: SettingsResponder
+}
+
+type SettingsActionHandler = (event: Event, deps: Dependencies) => boolean
+
+const readSettingsEventDetail = <Payload>(
+  event: Event,
+): SettingsEventDetail<Payload> | undefined => {
+  const detail = (event as CustomEvent<SettingsEventDetail<Payload>>).detail
+  event.preventDefault()
+  return detail
+}
+
+const pickDefined = <T>(value: T | undefined, fallback: T): T =>
+  value === undefined ? fallback : value
+
+const resolveDisplayName = (
+  nextSessionUser: SessionUser | null,
+  fallbackDisplayName: string,
+): string =>
+  nextSessionUser?.displayName.trim().length
+    ? nextSessionUser.displayName
+    : fallbackDisplayName
+
+type SettingsSuccess =
+  | { applySessionUser: (nextSessionUser: SessionUser | null) => void }
+  | { invalidatesSession: true }
+
+const submitSettingsRequest = async (options: {
+  url: string
+  method: string
+  body: unknown
+  fallbackMessage: string
+  respond: SettingsResponder | undefined
+  deps: Dependencies
+  success: SettingsSuccess
+}): Promise<void> => {
+  const { respond, fallbackMessage } = options
+  try {
+    const response = await fetch(options.url, {
+      method: options.method,
+      headers: {
+        'content-type': 'application/json',
+      },
+      credentials: 'same-origin',
+      body: JSON.stringify(options.body),
+    })
+
+    if (!response.ok) {
+      respond?.({
+        ok: false,
+        errorMessage: await resolveErrorMessage(response, fallbackMessage),
+      })
+      return
+    }
+
+    const { deps, success } = options
+    if ('applySessionUser' in success) {
+      success.applySessionUser(parseSessionUserResponse(await response.json()))
+    } else {
+      deps.setState({ ...deps.getState(), sessionUser: null })
+    }
+    deps.render()
+    respond?.({ ok: true })
+    if (!('applySessionUser' in success)) {
+      dispatchSessionInvalidated()
+    }
+  } catch {
+    respond?.({ ok: false, errorMessage: fallbackMessage })
+  }
+}
+
+const saveDisplayName: SettingsActionHandler = (event, deps) => {
+  const detail = readSettingsEventDetail<{ displayName?: string }>(event)
+  const nextDisplayName = detail?.payload?.displayName?.trim() ?? ''
+
+  const currentSessionUser = deps.getState().sessionUser
+  if (!currentSessionUser) {
+    detail?.respond?.({ ok: false, errorMessage: 'You are not signed in.' })
+    return true
+  }
+
+  if (nextDisplayName.length === 0) {
+    detail?.respond?.({
+      ok: false,
+      errorMessage: 'Display name cannot be empty.',
+    })
+    return true
+  }
+
+  void submitSettingsRequest({
+    url: '/auth/session',
+    method: 'PATCH',
+    body: serializeAuthSessionUpdateRequest({ display_name: nextDisplayName }),
+    fallbackMessage: 'Unable to save display name right now.',
+    respond: detail?.respond,
+    deps,
+    success: {
+      applySessionUser: (next) => {
+        deps.setState({
+          ...deps.getState(),
+          sessionUser: {
+            ...mergeSessionUser(currentSessionUser, next),
+            displayName: resolveDisplayName(next, nextDisplayName),
+          },
+        })
+      },
+    },
+  })
+  return true
+}
+
+const normalizeFavoriteGymId = (raw: string | null | undefined) =>
+  typeof raw === 'string' && raw.length > 0 ? raw : null
+
+const resolveFavoriteGymSessionUser = (
+  currentSessionUser: SessionUser,
+  next: SessionUser | null,
+  requestedFavoriteGymId: string | null,
+): SessionUser => ({
+  ...mergeSessionUser(currentSessionUser, next),
+  displayName: resolveDisplayName(next, currentSessionUser.displayName),
+  maxLoadKg: pickDefined(next?.maxLoadKg, currentSessionUser.maxLoadKg),
+  login: pickDefined(next?.login, currentSessionUser.login),
+  registrationDate: pickDefined(
+    next?.registrationDate,
+    currentSessionUser.registrationDate,
+  ),
+  favoriteGymId: pickDefined(next?.favoriteGymId, requestedFavoriteGymId),
+})
+
+const saveFavoriteGym: SettingsActionHandler = (event, deps) => {
+  const detail = readSettingsEventDetail<{ favoriteGymId?: string | null }>(
+    event,
+  )
+  const nextFavoriteGymId = normalizeFavoriteGymId(
+    detail?.payload?.favoriteGymId,
+  )
+
+  const state = deps.getState()
+  const saveableSession = resolveSaveableSession(
+    state,
+    detail?.respond,
+    'Unable to save favorite gym right now.',
+  )
+  if (!saveableSession) {
+    return true
+  }
+
+  if (
+    nextFavoriteGymId &&
+    !state.startScreen.gyms.some((gym) => gym.id === nextFavoriteGymId)
+  ) {
+    detail?.respond?.({
+      ok: false,
+      errorMessage: 'Choose a valid gym from the list.',
+    })
+    return true
+  }
+
+  void submitSettingsRequest({
+    url: '/auth/session',
+    method: 'PATCH',
+    body: serializeAuthSessionUpdateRequest({
+      display_name: saveableSession.displayName,
+      favorite_gym_id: nextFavoriteGymId,
+    }),
+    fallbackMessage: 'Unable to save favorite gym right now.',
+    respond: detail?.respond,
+    deps,
+    success: {
+      applySessionUser: (next) => {
+        const sessionUser = resolveFavoriteGymSessionUser(
+          saveableSession.sessionUser,
+          next,
+          nextFavoriteGymId,
+        )
+        const nextState = deps.getState()
+        deps.setState({
+          ...nextState,
+          sessionUser,
+          startScreen: {
+            ...nextState.startScreen,
+            selectedGymId: selectDefaultGymId(
+              nextState.startScreen.gyms,
+              sessionUser.favoriteGymId,
+            ),
+          },
+        })
+      },
+    },
+  })
+  return true
+}
+
+const normalizeMaxLoadKg = (raw: number | undefined): number =>
+  typeof raw === 'number' && Number.isFinite(raw) ? Math.floor(raw) : Number.NaN
+
+const saveMaxLoad: SettingsActionHandler = (event, deps) => {
+  const { minEditableMaxLoadKg, maxEditableMaxLoadKg } = deps
+  const detail = readSettingsEventDetail<{ maxLoadKg?: number }>(event)
+  const nextMaxLoadKg = normalizeMaxLoadKg(detail?.payload?.maxLoadKg)
+
+  const saveableSession = resolveSaveableSession(
+    deps.getState(),
+    detail?.respond,
+    'Unable to save max load right now.',
+  )
+  if (!saveableSession) {
+    return true
+  }
+
+  if (
+    !Number.isFinite(nextMaxLoadKg) ||
+    nextMaxLoadKg < minEditableMaxLoadKg ||
+    nextMaxLoadKg > maxEditableMaxLoadKg
+  ) {
+    detail?.respond?.({
+      ok: false,
+      errorMessage: `Max load must be between ${minEditableMaxLoadKg} and ${maxEditableMaxLoadKg} kg.`,
+    })
+    return true
+  }
+
+  void submitSettingsRequest({
+    url: '/auth/session',
+    method: 'PATCH',
+    body: serializeAuthSessionUpdateRequest({
+      display_name: saveableSession.displayName,
+      max_load_kg: nextMaxLoadKg,
+    }),
+    fallbackMessage: 'Unable to save max load right now.',
+    respond: detail?.respond,
+    deps,
+    success: {
+      applySessionUser: (next) => {
+        deps.setState({
+          ...deps.getState(),
+          sessionUser: {
+            ...mergeSessionUser(saveableSession.sessionUser, next),
+            maxLoadKg: pickDefined(next?.maxLoadKg, nextMaxLoadKg),
+          },
+        })
+      },
+    },
+  })
+  return true
+}
+
+const savePassword: SettingsActionHandler = (event, deps) => {
+  const detail = readSettingsEventDetail<{
+    currentPassword?: string
+    newPassword?: string
+    confirmNewPassword?: string
+  }>(event)
+  const payload = detail?.payload
+
+  if (!deps.getState().sessionUser) {
+    detail?.respond?.({ ok: false, errorMessage: 'You are not signed in.' })
+    return true
+  }
+
+  void submitSettingsRequest({
+    url: '/auth/password',
+    method: 'POST',
+    body: serializeAuthUpdatePasswordRequest({
+      current_password: payload?.currentPassword ?? '',
+      new_password: payload?.newPassword ?? '',
+      confirm_new_password: payload?.confirmNewPassword ?? '',
+    }),
+    fallbackMessage: 'Unable to update password right now.',
+    respond: detail?.respond,
+    deps,
+    success: { invalidatesSession: true },
+  })
+  return true
+}
+
+const settingsActionHandlers = new Map<string, SettingsActionHandler>([
+  ['save-display-name', saveDisplayName],
+  ['save-favorite-gym', saveFavoriteGym],
+  ['save-max-load', saveMaxLoad],
+  ['save-password', savePassword],
+])
+
 export const handleSettingsAction = (
   event: Event,
   action: string,
   deps: Dependencies,
-): boolean => {
-  const {
-    getState,
-    setState,
-    render,
-    minEditableMaxLoadKg,
-    maxEditableMaxLoadKg,
-  } = deps
-
-  switch (action) {
-    case 'save-display-name': {
-      type SaveDisplayNameEventDetail = {
-        action: 'save-display-name'
-        payload?: { displayName?: string }
-        respond?: (result: { ok: boolean; errorMessage?: string }) => void
-      }
-
-      const saveEvent = event as CustomEvent<SaveDisplayNameEventDetail>
-      const nextDisplayName =
-        saveEvent.detail?.payload?.displayName?.trim() ?? ''
-      event.preventDefault()
-
-      const state = getState()
-      if (!state.sessionUser) {
-        saveEvent.detail?.respond?.({
-          ok: false,
-          errorMessage: 'You are not signed in.',
-        })
-        return true
-      }
-      const currentSessionUser = state.sessionUser
-
-      if (nextDisplayName.length === 0) {
-        saveEvent.detail?.respond?.({
-          ok: false,
-          errorMessage: 'Display name cannot be empty.',
-        })
-        return true
-      }
-
-      void (async () => {
-        try {
-          const response = await fetch('/auth/session', {
-            method: 'PATCH',
-            headers: {
-              'content-type': 'application/json',
-            },
-            credentials: 'same-origin',
-            body: JSON.stringify(
-              serializeAuthSessionUpdateRequest({
-                display_name: nextDisplayName,
-              }),
-            ),
-          })
-
-          if (!response.ok) {
-            saveEvent.detail?.respond?.({
-              ok: false,
-              errorMessage: await resolveErrorMessage(
-                response,
-                'Unable to save display name right now.',
-              ),
-            })
-            return
-          }
-
-          const nextSessionUser = parseSessionUserResponse(
-            await response.json(),
-          )
-          const mergedSessionUser = mergeSessionUser(
-            currentSessionUser,
-            nextSessionUser,
-          )
-
-          setState({
-            ...getState(),
-            sessionUser: {
-              ...mergedSessionUser,
-              displayName: nextSessionUser?.displayName.trim().length
-                ? nextSessionUser.displayName
-                : nextDisplayName,
-            },
-          })
-          render()
-          saveEvent.detail?.respond?.({ ok: true })
-        } catch {
-          saveEvent.detail?.respond?.({
-            ok: false,
-            errorMessage: 'Unable to save display name right now.',
-          })
-        }
-      })()
-      return true
-    }
-    case 'save-favorite-gym': {
-      type SaveFavoriteGymEventDetail = {
-        action: 'save-favorite-gym'
-        payload?: { favoriteGymId?: string | null }
-        respond?: (result: { ok: boolean; errorMessage?: string }) => void
-      }
-
-      const saveEvent = event as CustomEvent<SaveFavoriteGymEventDetail>
-      const nextFavoriteGymIdRaw = saveEvent.detail?.payload?.favoriteGymId
-      const nextFavoriteGymId =
-        typeof nextFavoriteGymIdRaw === 'string' &&
-        nextFavoriteGymIdRaw.length > 0
-          ? nextFavoriteGymIdRaw
-          : null
-      event.preventDefault()
-
-      const state = getState()
-      const saveableSession = resolveSaveableSession(
-        state,
-        saveEvent.detail?.respond,
-        'Unable to save favorite gym right now.',
-      )
-      if (!saveableSession) {
-        return true
-      }
-      const {
-        sessionUser: currentSessionUser,
-        displayName: currentDisplayName,
-      } = saveableSession
-
-      if (
-        nextFavoriteGymId &&
-        !state.startScreen.gyms.some((gym) => gym.id === nextFavoriteGymId)
-      ) {
-        saveEvent.detail?.respond?.({
-          ok: false,
-          errorMessage: 'Choose a valid gym from the list.',
-        })
-        return true
-      }
-
-      void (async () => {
-        try {
-          const response = await fetch('/auth/session', {
-            method: 'PATCH',
-            headers: {
-              'content-type': 'application/json',
-            },
-            credentials: 'same-origin',
-            body: JSON.stringify(
-              serializeAuthSessionUpdateRequest({
-                display_name: currentDisplayName,
-                favorite_gym_id: nextFavoriteGymId,
-              }),
-            ),
-          })
-
-          if (!response.ok) {
-            saveEvent.detail?.respond?.({
-              ok: false,
-              errorMessage: await resolveErrorMessage(
-                response,
-                'Unable to save favorite gym right now.',
-              ),
-            })
-            return
-          }
-
-          const nextSessionUser = parseSessionUserResponse(
-            await response.json(),
-          )
-          const mergedSessionUser = mergeSessionUser(
-            currentSessionUser,
-            nextSessionUser,
-          )
-          const resolvedFavoriteGymId =
-            nextSessionUser?.favoriteGymId === undefined
-              ? nextFavoriteGymId
-              : nextSessionUser.favoriteGymId
-
-          const resolvedDisplayName = nextSessionUser?.displayName.trim().length
-            ? nextSessionUser.displayName
-            : currentSessionUser.displayName
-
-          const resolvedMaxLoadKg =
-            nextSessionUser?.maxLoadKg === undefined
-              ? currentSessionUser.maxLoadKg
-              : nextSessionUser.maxLoadKg
-
-          const resolvedLogin =
-            nextSessionUser?.login === undefined
-              ? currentSessionUser.login
-              : nextSessionUser.login
-
-          const resolvedRegistrationDate =
-            nextSessionUser?.registrationDate === undefined
-              ? currentSessionUser.registrationDate
-              : nextSessionUser.registrationDate
-
-          const nextState = getState()
-          setState({
-            ...nextState,
-            sessionUser: {
-              ...mergedSessionUser,
-              displayName: resolvedDisplayName,
-              maxLoadKg: resolvedMaxLoadKg,
-              login: resolvedLogin,
-              registrationDate: resolvedRegistrationDate,
-              favoriteGymId: resolvedFavoriteGymId,
-            },
-            startScreen: {
-              ...nextState.startScreen,
-              selectedGymId: selectDefaultGymId(
-                nextState.startScreen.gyms,
-                resolvedFavoriteGymId,
-              ),
-            },
-          })
-          render()
-          saveEvent.detail?.respond?.({ ok: true })
-        } catch {
-          saveEvent.detail?.respond?.({
-            ok: false,
-            errorMessage: 'Unable to save favorite gym right now.',
-          })
-        }
-      })()
-      return true
-    }
-    case 'save-max-load': {
-      type SaveMaxLoadEventDetail = {
-        action: 'save-max-load'
-        payload?: { maxLoadKg?: number }
-        respond?: (result: { ok: boolean; errorMessage?: string }) => void
-      }
-
-      const saveEvent = event as CustomEvent<SaveMaxLoadEventDetail>
-      const nextMaxLoadKgRaw = saveEvent.detail?.payload?.maxLoadKg
-      const nextMaxLoadKg =
-        typeof nextMaxLoadKgRaw === 'number' &&
-        Number.isFinite(nextMaxLoadKgRaw)
-          ? Math.floor(nextMaxLoadKgRaw)
-          : Number.NaN
-      event.preventDefault()
-
-      const state = getState()
-      const saveableSession = resolveSaveableSession(
-        state,
-        saveEvent.detail?.respond,
-        'Unable to save max load right now.',
-      )
-      if (!saveableSession) {
-        return true
-      }
-      const {
-        sessionUser: currentSessionUser,
-        displayName: currentDisplayName,
-      } = saveableSession
-
-      if (
-        !Number.isFinite(nextMaxLoadKg) ||
-        nextMaxLoadKg < minEditableMaxLoadKg ||
-        nextMaxLoadKg > maxEditableMaxLoadKg
-      ) {
-        saveEvent.detail?.respond?.({
-          ok: false,
-          errorMessage: `Max load must be between ${minEditableMaxLoadKg} and ${maxEditableMaxLoadKg} kg.`,
-        })
-        return true
-      }
-
-      void (async () => {
-        try {
-          const response = await fetch('/auth/session', {
-            method: 'PATCH',
-            headers: {
-              'content-type': 'application/json',
-            },
-            credentials: 'same-origin',
-            body: JSON.stringify(
-              serializeAuthSessionUpdateRequest({
-                display_name: currentDisplayName,
-                max_load_kg: nextMaxLoadKg,
-              }),
-            ),
-          })
-
-          if (!response.ok) {
-            saveEvent.detail?.respond?.({
-              ok: false,
-              errorMessage: await resolveErrorMessage(
-                response,
-                'Unable to save max load right now.',
-              ),
-            })
-            return
-          }
-
-          const nextSessionUser = parseSessionUserResponse(
-            await response.json(),
-          )
-          const mergedSessionUser = mergeSessionUser(
-            currentSessionUser,
-            nextSessionUser,
-          )
-          const resolvedMaxLoadKg =
-            nextSessionUser?.maxLoadKg === undefined
-              ? nextMaxLoadKg
-              : nextSessionUser.maxLoadKg
-
-          setState({
-            ...getState(),
-            sessionUser: {
-              ...mergedSessionUser,
-              maxLoadKg: resolvedMaxLoadKg,
-            },
-          })
-          render()
-          saveEvent.detail?.respond?.({ ok: true })
-        } catch {
-          saveEvent.detail?.respond?.({
-            ok: false,
-            errorMessage: 'Unable to save max load right now.',
-          })
-        }
-      })()
-      return true
-    }
-    case 'save-password': {
-      type SavePasswordEventDetail = {
-        action: 'save-password'
-        payload?: {
-          currentPassword?: string
-          newPassword?: string
-          confirmNewPassword?: string
-        }
-        respond?: (result: { ok: boolean; errorMessage?: string }) => void
-      }
-
-      const saveEvent = event as CustomEvent<SavePasswordEventDetail>
-      const currentPassword = saveEvent.detail?.payload?.currentPassword ?? ''
-      const newPassword = saveEvent.detail?.payload?.newPassword ?? ''
-      const confirmNewPassword =
-        saveEvent.detail?.payload?.confirmNewPassword ?? ''
-      event.preventDefault()
-
-      if (!getState().sessionUser) {
-        saveEvent.detail?.respond?.({
-          ok: false,
-          errorMessage: 'You are not signed in.',
-        })
-        return true
-      }
-
-      void (async () => {
-        try {
-          const response = await fetch('/auth/password', {
-            method: 'POST',
-            headers: {
-              'content-type': 'application/json',
-            },
-            credentials: 'same-origin',
-            body: JSON.stringify(
-              serializeAuthUpdatePasswordRequest({
-                current_password: currentPassword,
-                new_password: newPassword,
-                confirm_new_password: confirmNewPassword,
-              }),
-            ),
-          })
-
-          if (!response.ok) {
-            saveEvent.detail?.respond?.({
-              ok: false,
-              errorMessage: await resolveErrorMessage(
-                response,
-                'Unable to update password right now.',
-              ),
-            })
-            return
-          }
-
-          setState({
-            ...getState(),
-            sessionUser: null,
-          })
-          render()
-          saveEvent.detail?.respond?.({ ok: true })
-          dispatchSessionInvalidated()
-        } catch {
-          saveEvent.detail?.respond?.({
-            ok: false,
-            errorMessage: 'Unable to update password right now.',
-          })
-        }
-      })()
-      return true
-    }
-    default:
-      return false
-  }
-}
+): boolean => settingsActionHandlers.get(action)?.(event, deps) ?? false

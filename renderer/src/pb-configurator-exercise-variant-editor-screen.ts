@@ -8,6 +8,11 @@ import { TextInputBinding } from './text-input-binding'
 import { ModalFocus } from './modal-focus'
 import { formatConfiguratorLifecycleStatus } from './pb-configurator-status'
 import { dispatchUiAction } from './ui-action-events'
+import { escapeHtml } from './escape-html'
+import {
+  renderCompatibilityPicker,
+  renderCompatibilitySection,
+} from './pb-configurator-exercise-variant-compatibility'
 import './pb-configurator-header'
 import './pb-confirm-dialog'
 export const pbConfiguratorExerciseVariantEditorScreenTag =
@@ -23,13 +28,80 @@ export type ConfiguratorExerciseVariantEditorScreenState = {
   compatibilityError?: string | null
 }
 type Result = { ok: boolean; errorMessage?: string }
-const esc = (v: string) =>
-  v
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
+type ConfirmDialogElement = HTMLElement & {
+  state: import('./pb-confirm-dialog').ConfirmDialogState
+}
+type StructuralDraft = {
+  requires: boolean
+  load: 'TOTAL' | 'PER_SIDE'
+  tracking: 'BILATERAL' | 'UNILATERAL'
+  reps: 'REPS' | 'SECS'
+}
+const renameWarningDialogState = {
+  accessibleName: 'Historical variant rename warning',
+  message:
+    'Renaming an active or inactive Variant can affect how historical workouts are understood. Save this name change?',
+  dismissAction: 'dismiss-historical-variant-rename-warning',
+  dismissLabel: 'Keep Editing',
+  confirmAction: 'save-configurator-exercise-variant',
+  confirmLabel: 'Save Name',
+  backdrop: false,
+}
+const renderField = (label: string, body: string, id: string) =>
+  `<label class="configurator-field" for="${id}"><span class="configurator-field-label">${label}</span>${body}</label>`
+const renderChoice = (
+  label: string,
+  name: string,
+  value: string,
+  checked: boolean,
+) =>
+  `<label class="configurator-option-choice"><input id="configurator-exercise-variant-${name}-${value.toLocaleLowerCase().replaceAll('_', '-')}" type="radio" data-field="${name}" name="${name}" value="${value}" aria-required="false" aria-invalid="false" ${checked ? 'checked' : ''}/> ${label}</label>`
+const renderOptionGroup = (label: string, choices: string) =>
+  `<fieldset class="configurator-field configurator-option-group" aria-required="false"><legend class="configurator-field-label">${label}</legend><div class="configurator-option-choices">${choices}</div></fieldset>`
+const renderStructuralFields = (
+  draft: StructuralDraft,
+  historical: boolean,
+): string => {
+  if (historical) {
+    return `<dl class="configurator-metadata"><div><dt>Requires station</dt><dd>${draft.requires ? 'Yes' : 'No'}</dd></div></dl>`
+  }
+  const requiresStation = renderField(
+    'Requires station',
+    `<input id="configurator-exercise-variant-requires-station" type="checkbox" data-field="requires-station" aria-required="false" aria-invalid="false" ${draft.requires ? 'checked' : ''}/>`,
+    'configurator-exercise-variant-requires-station',
+  )
+  const loadInput = renderOptionGroup(
+    'Load input',
+    renderChoice('Total', 'load-input-mode', 'TOTAL', draft.load === 'TOTAL') +
+      renderChoice(
+        'Per side',
+        'load-input-mode',
+        'PER_SIDE',
+        draft.load === 'PER_SIDE',
+      ),
+  )
+  const setTracking = renderOptionGroup(
+    'Set tracking',
+    renderChoice(
+      'Bilateral',
+      'set-tracking-mode',
+      'BILATERAL',
+      draft.tracking === 'BILATERAL',
+    ) +
+      renderChoice(
+        'Unilateral',
+        'set-tracking-mode',
+        'UNILATERAL',
+        draft.tracking === 'UNILATERAL',
+      ),
+  )
+  const repetitionKind = renderOptionGroup(
+    'Repetition kind',
+    renderChoice('Reps', 'repetition-kind', 'REPS', draft.reps === 'REPS') +
+      renderChoice('Seconds', 'repetition-kind', 'SECS', draft.reps === 'SECS'),
+  )
+  return `${requiresStation}${loadInput}${setTracking}${repetitionKind}`
+}
 class PbConfiguratorExerciseVariantEditorScreenElement extends HTMLElement {
   #state: ConfiguratorExerciseVariantEditorScreenState = {
     exerciseId: '',
@@ -72,6 +144,9 @@ class PbConfiguratorExerciseVariantEditorScreenElement extends HTMLElement {
     this.removeEventListener('keydown', this.#keyDown)
     this.#text.disconnect()
   }
+  get state() {
+    return this.#state
+  }
   set state(v: ConfiguratorExerciseVariantEditorScreenState) {
     this.#state = v
     const key = v.variant ? `edit:${v.variant.id}` : `create:${v.exerciseId}`
@@ -95,9 +170,6 @@ class PbConfiguratorExerciseVariantEditorScreenElement extends HTMLElement {
       this.#compatError = null
     }
     this.#render()
-  }
-  get state() {
-    return this.#state
   }
   readonly #historical = () =>
     this.#state.variant?.status === 'active' ||
@@ -280,224 +352,236 @@ class PbConfiguratorExerciseVariantEditorScreenElement extends HTMLElement {
     if (!(target && actionTarget && action)) {
       return
     }
-    if (action === 'navigate-back-from-configurator-exercise-variant-detail') {
-      return this.#emit(action)
-    }
-    if (action === 'open-configurator-exercise-variant-compatibility-picker') {
-      return this.#openPicker(actionTarget)
-    }
-    if (
-      action === 'dismiss-configurator-exercise-variant-compatibility-picker'
-    ) {
-      return this.#dismissPicker()
-    }
-    if (action === 'open-configurator-exercise-variant-compatible-station') {
-      const row = target.closest<HTMLElement>('[data-gym-id][data-station-id]')
-      const gymId = row?.dataset.gymId
-      const stationId = row?.dataset.stationId
-      if (gymId && stationId) {
-        this.#emit(action, { gymId, stationId })
-      }
-      return
-    }
-    if (action === 'toggle-configurator-exercise-variant-compatibility') {
-      const id =
-        target.closest<HTMLElement>('[data-station-id]')?.dataset.stationId
-      if (id) {
-        this.#toggle(id)
-      }
-      return
-    }
-    if (action === 'save-configurator-exercise-variant-compatibilities') {
-      const variantId = this.#state.variant?.id
-      if (!variantId || this.#compatSaving) {
+    switch (action) {
+      case 'navigate-back-from-configurator-exercise-variant-detail':
+        this.#emit(action)
         return
-      }
-      this.#compatSaving = true
-      this.#compatError = null
-      this.#render()
-      this.#modalFocus.focusInitial('[data-field="compatibility-search"]')
-      dispatchUiAction(
-        this,
-        action,
-        {
-          exerciseId: this.#state.exerciseId,
-          variantId,
-          stationIds: [...this.#selected],
-        },
-        (r: Result) => {
-          this.#compatSaving = false
-          if (r.ok) {
-            this.#dismissPicker()
-          } else {
-            this.#compatError =
-              r.errorMessage ?? 'Unable to save compatible Stations right now.'
-            this.#render()
-            this.#modalFocus.focusInitial('[data-field="compatibility-search"]')
-          }
-        },
-      )
-      return
-    }
-    if (action === 'dismiss-historical-variant-rename-warning') {
-      this.#warning = false
-      this.#render()
-      return
-    }
-    if (action === 'save-configurator-exercise-variant') {
-      if (!this.#name.trim()) {
-        this.#touched = true
-        this.#error = 'Name is required.'
+      case 'open-configurator-exercise-variant-compatibility-picker':
+        this.#openPicker(actionTarget)
+        return
+      case 'dismiss-configurator-exercise-variant-compatibility-picker':
+        this.#dismissPicker()
+        return
+      case 'open-configurator-exercise-variant-compatible-station':
+        this.#openCompatibleStation(target)
+        return
+      case 'toggle-configurator-exercise-variant-compatibility':
+        this.#toggleFromTarget(target)
+        return
+      case 'save-configurator-exercise-variant-compatibilities':
+        this.#saveCompatibilities()
+        return
+      case 'dismiss-historical-variant-rename-warning':
+        this.#warning = false
         this.#render()
         return
-      }
-      if (
-        this.#historical() &&
-        this.#name.trim() !== this.#state.variant?.name &&
-        !this.#warning
-      ) {
-        this.#warning = true
-        this.#render()
+      case 'save-configurator-exercise-variant':
+        this.#save()
         return
-      }
-      if (this.#saving || this.#deleting) {
+      case 'delete-configurator-exercise-variant':
+        this.#delete()
         return
-      }
-      const request =
-        this.#state.variant && this.#historical()
-          ? { name: this.#name.trim() }
-          : {
-              name: this.#name.trim(),
-              requires_station: this.#requires,
-              load_input_mode: this.#load,
-              set_tracking_mode: this.#tracking,
-              repetition_kind: this.#reps,
-            }
-      this.#saving = true
-      this.#warning = false
-      this.#render()
-      dispatchUiAction(
-        this,
-        action,
-        {
-          exerciseId: this.#state.exerciseId,
-          variantId: this.#state.variant?.id ?? null,
-          request: request as
-            | ConfiguratorExerciseVariantCreateRequest
-            | ConfiguratorExerciseVariantUpdateRequest,
-        },
-        (r: Result) => {
-          this.#saving = false
-          this.#error = r.ok ? null : (r.errorMessage ?? null)
-          this.#render()
-        },
-      )
-      return
-    }
-    if (action === 'delete-configurator-exercise-variant') {
-      const v = this.#state.variant
-      if (v?.status !== 'new' || this.#saving || this.#deleting) {
-        return
-      }
-      this.#deleting = true
-      this.#render()
-      dispatchUiAction(
-        this,
-        action,
-        { exerciseId: this.#state.exerciseId, variantId: v.id },
-        (r: Result) => {
-          this.#deleting = false
-          this.#error = r.ok ? null : (r.errorMessage ?? null)
-          this.#render()
-        },
-      )
     }
   }
-  #compatibility() {
+  #openCompatibleStation(target: Element) {
+    const row = target.closest<HTMLElement>('[data-gym-id][data-station-id]')
+    const gymId = row?.dataset.gymId
+    const stationId = row?.dataset.stationId
+    if (gymId && stationId) {
+      this.#emit('open-configurator-exercise-variant-compatible-station', {
+        gymId,
+        stationId,
+      })
+    }
+  }
+  #toggleFromTarget(target: Element) {
+    const id =
+      target.closest<HTMLElement>('[data-station-id]')?.dataset.stationId
+    if (id) {
+      this.#toggle(id)
+    }
+  }
+  #saveCompatibilities() {
+    const variantId = this.#state.variant?.id
+    if (!variantId || this.#compatSaving) {
+      return
+    }
+    this.#compatSaving = true
+    this.#compatError = null
+    this.#render()
+    this.#modalFocus.focusInitial('[data-field="compatibility-search"]')
+    dispatchUiAction(
+      this,
+      'save-configurator-exercise-variant-compatibilities',
+      {
+        exerciseId: this.#state.exerciseId,
+        variantId,
+        stationIds: [...this.#selected],
+      },
+      (r: Result) => {
+        this.#compatSaving = false
+        if (r.ok) {
+          this.#dismissPicker()
+        } else {
+          this.#compatError =
+            r.errorMessage ?? 'Unable to save compatible Stations right now.'
+          this.#render()
+          this.#modalFocus.focusInitial('[data-field="compatibility-search"]')
+        }
+      },
+    )
+  }
+  #saveRequest():
+    | ConfiguratorExerciseVariantCreateRequest
+    | ConfiguratorExerciseVariantUpdateRequest {
+    const request =
+      this.#state.variant && this.#historical()
+        ? { name: this.#name.trim() }
+        : {
+            name: this.#name.trim(),
+            requires_station: this.#requires,
+            load_input_mode: this.#load,
+            set_tracking_mode: this.#tracking,
+            repetition_kind: this.#reps,
+          }
+    return request as
+      | ConfiguratorExerciseVariantCreateRequest
+      | ConfiguratorExerciseVariantUpdateRequest
+  }
+  #save() {
+    if (!this.#name.trim()) {
+      this.#touched = true
+      this.#error = 'Name is required.'
+      this.#render()
+      return
+    }
+    if (
+      this.#historical() &&
+      this.#name.trim() !== this.#state.variant?.name &&
+      !this.#warning
+    ) {
+      this.#warning = true
+      this.#render()
+      return
+    }
+    if (this.#saving || this.#deleting) {
+      return
+    }
+    const request = this.#saveRequest()
+    this.#saving = true
+    this.#warning = false
+    this.#render()
+    dispatchUiAction(
+      this,
+      'save-configurator-exercise-variant',
+      {
+        exerciseId: this.#state.exerciseId,
+        variantId: this.#state.variant?.id ?? null,
+        request,
+      },
+      (r: Result) => {
+        this.#saving = false
+        this.#error = r.ok ? null : (r.errorMessage ?? null)
+        this.#render()
+      },
+    )
+  }
+  #delete() {
     const v = this.#state.variant
-    if (!v?.requires_station) {
+    if (v?.status !== 'new' || this.#saving || this.#deleting) {
+      return
+    }
+    this.#deleting = true
+    this.#render()
+    dispatchUiAction(
+      this,
+      'delete-configurator-exercise-variant',
+      { exerciseId: this.#state.exerciseId, variantId: v.id },
+      (r: Result) => {
+        this.#deleting = false
+        this.#error = r.ok ? null : (r.errorMessage ?? null)
+        this.#render()
+      },
+    )
+  }
+  #compatibility() {
+    if (!this.#state.variant?.requires_station) {
       return ''
     }
-    if (this.#state.isCompatibilityLoading) {
-      return '<section class="configurator-exercise-variant-compatibility"><h2>Compatible Stations</h2><p class="start-copy" role="status">Loading compatible Stations…</p></section>'
-    }
-    if (this.#state.compatibilityError) {
-      return `<section class="configurator-exercise-variant-compatibility"><h2>Compatible Stations</h2><p class="start-error" role="alert">${esc(this.#state.compatibilityError)}</p></section>`
-    }
-    const stations = this.#state.compatibility?.enabled_stations ?? []
-    const groups = new Map<string, typeof stations>()
-    for (const station of stations) {
-      const key = `${station.gym_id}:${station.gym_name}`
-      groups.set(key, [...(groups.get(key) ?? []), station])
-    }
-    const rows = [...groups.values()]
-      .map(
-        (g) =>
-          `<li><h3>${esc(g[0]?.gym_name ?? '')}</h3><ul>${g.map((x) => `<li><button type="button" class="configurator-exercise-variant-station-row" data-ui-action="open-configurator-exercise-variant-compatible-station" data-gym-id="${esc(x.gym_id)}" data-station-id="${esc(x.station_id)}">${esc(x.station_name)}</button></li>`).join('')}</ul></li>`,
-      )
-      .join('')
-    return `<section class="configurator-exercise-variant-compatibility"><div class="configurator-exercise-variant-compatibility-header"><div><h2>Compatible Stations</h2><p>${stations.length} enabled</p></div><button type="button" class="configurator-action-secondary configurator-exercise-variant-compatibility-edit" data-ui-action="open-configurator-exercise-variant-compatibility-picker">Edit</button></div>${rows ? `<ul class="configurator-exercise-variant-station-groups">${rows}</ul>` : ''}</section>`
+    return renderCompatibilitySection({
+      isLoading: this.#state.isCompatibilityLoading,
+      error: this.#state.compatibilityError,
+      compatibility: this.#state.compatibility,
+    })
   }
   #pickerMarkup() {
     if (!this.#picker) {
       return ''
     }
-    const all = this.#state.compatibility?.eligible_stations ?? []
-    const q = this.#search.trim().toLocaleLowerCase('en-US')
-    const matches = all.filter((x) =>
-      `${x.station_name} ${x.gym_name}`.toLocaleLowerCase('en-US').includes(q),
+    return renderCompatibilityPicker({
+      compatibility: this.#state.compatibility,
+      search: this.#search,
+      selected: this.#selected,
+      error: this.#compatError,
+      isSaving: this.#compatSaving,
+    })
+  }
+  #renderNameField() {
+    const showError = this.#touched && !this.#name.trim()
+    return renderField(
+      'Name',
+      `<input id="configurator-exercise-variant-name" class="configurator-control" data-field="name" value="${escapeHtml(this.#name)}" required aria-required="true" aria-invalid="${this.#name.trim() ? 'false' : 'true'}"${showError ? ' aria-describedby="configurator-exercise-variant-name-error"' : ''}/>${showError ? '<span id="configurator-exercise-variant-name-error" class="configurator-field-error">Name is required.</span>' : ''}`,
+      'configurator-exercise-variant-name',
     )
-    const groups = new Map<string, typeof matches>()
-    for (const station of matches) {
-      const key = `${station.gym_id}:${station.gym_name}`
-      groups.set(key, [...(groups.get(key) ?? []), station])
+  }
+  #saveLabel() {
+    if (this.#saving) {
+      return 'Saving...'
     }
-    const options = [...groups.values()]
-      .map(
-        (g) =>
-          `<section class="configurator-exercise-variant-compatibility-picker-gym"><h3 class="configurator-exercise-variant-compatibility-picker-gym-heading">${esc(g[0]?.gym_name ?? '')}</h3>${g.map((x) => `<button type="button" class="configurator-exercise-variant-compatibility-picker-option${this.#selected.has(x.station_id) ? ' configurator-exercise-variant-compatibility-picker-option--selected' : ''}" data-ui-action="toggle-configurator-exercise-variant-compatibility" data-station-id="${esc(x.station_id)}" role="checkbox" aria-checked="${this.#selected.has(x.station_id)}"><span>${esc(x.station_name)}</span><span aria-hidden="true">${this.#selected.has(x.station_id) ? '✓' : ''}</span></button>`).join('')}</section>`,
-      )
-      .join('')
-    return `<div class="secs-picker-layer"><button type="button" class="secs-picker-backdrop" data-ui-action="dismiss-configurator-exercise-variant-compatibility-picker" aria-label="Cancel compatible Station selection"></button><section class="secs-picker-sheet configurator-exercise-variant-compatibility-picker" role="dialog" aria-modal="true" aria-labelledby="configurator-exercise-variant-compatibility-picker-title"><header class="configurator-load-profile-picker-header"><div><h2 id="configurator-exercise-variant-compatibility-picker-title" class="secs-picker-title">Compatible Stations</h2><p class="configurator-exercise-variant-compatibility-picker-count">${this.#selected.size} selected</p></div><input class="configurator-control" data-field="compatibility-search" type="search" value="${esc(this.#search)}" placeholder="Search Stations or Gyms" aria-label="Search Stations or Gyms" /></header><div class="configurator-exercise-variant-compatibility-picker-options">${options || '<p class="start-copy">No matching Stations.</p>'}</div>${this.#compatError ? `<p class="start-error">${esc(this.#compatError)}</p>` : ''}<div class="configurator-exercise-variant-compatibility-picker-actions"><button type="button" class="configurator-action-dismiss" data-ui-action="dismiss-configurator-exercise-variant-compatibility-picker">Cancel</button><button type="button" class="configurator-action-primary" data-ui-action="save-configurator-exercise-variant-compatibilities">${this.#compatSaving ? 'Saving...' : 'Save'}</button></div></section></div>`
+    return this.#state.variant ? 'Save Variant' : 'Create Variant'
+  }
+  #renderActions() {
+    const disabled = this.#saving || this.#deleting || !this.#name.trim()
+    const deleteButton =
+      this.#state.variant?.status === 'new'
+        ? `<button type="button" class="configurator-action-danger" data-ui-action="delete-configurator-exercise-variant">${this.#deleting ? 'Deleting...' : 'Delete Draft'}</button>`
+        : ''
+    return `<div class="configurator-editor-actions"><button type="button" class="configurator-action-primary" data-ui-action="save-configurator-exercise-variant" ${disabled ? 'disabled' : ''}>${this.#saveLabel()}</button>${deleteButton}</div>`
+  }
+  #renderBody() {
+    if (this.#state.isLoading) {
+      return '<p class="start-status">Loading Variant...</p>'
+    }
+    if (this.#state.errorMessage) {
+      return `<p class="start-error">${escapeHtml(this.#state.errorMessage)}</p>`
+    }
+    const v = this.#state.variant
+    const status = v
+      ? `<dl class="configurator-metadata"><div><dt>Status</dt><dd>${formatConfiguratorLifecycleStatus(v.status)}</dd></div></dl>`
+      : ''
+    const structural = renderStructuralFields(
+      {
+        requires: this.#requires,
+        load: this.#load,
+        tracking: this.#tracking,
+        reps: this.#reps,
+      },
+      this.#historical(),
+    )
+    const error = this.#error
+      ? `<p class="start-error">${escapeHtml(this.#error)}</p>`
+      : ''
+    return `<div class="configurator-editor-card">${this.#renderNameField()}${status}${structural}${this.#compatibility()}${error}${this.#renderActions()}</div>`
   }
   #render() {
     const v = this.#state.variant
-    const historical = this.#historical()
-    const disabled = this.#saving || this.#deleting || !this.#name.trim()
-    const field = (l: string, b: string, id: string) =>
-      `<label class="configurator-field" for="${id}"><span class="configurator-field-label">${l}</span>${b}</label>`
-    const choice = (l: string, n: string, val: string, yes: boolean) =>
-      `<label class="configurator-option-choice"><input id="configurator-exercise-variant-${n}-${val.toLocaleLowerCase().replaceAll('_', '-')}" type="radio" data-field="${n}" name="${n}" value="${val}" aria-required="false" aria-invalid="false" ${yes ? 'checked' : ''}/> ${l}</label>`
-    const optionGroup = (l: string, choices: string) =>
-      `<fieldset class="configurator-field configurator-option-group" aria-required="false"><legend class="configurator-field-label">${l}</legend><div class="configurator-option-choices">${choices}</div></fieldset>`
-    const structural = historical
-      ? `<dl class="configurator-metadata"><div><dt>Requires station</dt><dd>${this.#requires ? 'Yes' : 'No'}</dd></div></dl>`
-      : `${field('Requires station', `<input id="configurator-exercise-variant-requires-station" type="checkbox" data-field="requires-station" aria-required="false" aria-invalid="false" ${this.#requires ? 'checked' : ''}/>`, 'configurator-exercise-variant-requires-station')}${optionGroup('Load input', choice('Total', 'load-input-mode', 'TOTAL', this.#load === 'TOTAL') + choice('Per side', 'load-input-mode', 'PER_SIDE', this.#load === 'PER_SIDE'))}${optionGroup('Set tracking', choice('Bilateral', 'set-tracking-mode', 'BILATERAL', this.#tracking === 'BILATERAL') + choice('Unilateral', 'set-tracking-mode', 'UNILATERAL', this.#tracking === 'UNILATERAL'))}${optionGroup('Repetition kind', choice('Reps', 'repetition-kind', 'REPS', this.#reps === 'REPS') + choice('Seconds', 'repetition-kind', 'SECS', this.#reps === 'SECS'))}`
-    const body = this.#state.isLoading
-      ? '<p class="start-status">Loading Variant...</p>'
-      : this.#state.errorMessage
-        ? `<p class="start-error">${esc(this.#state.errorMessage)}</p>`
-        : `<div class="configurator-editor-card">${field('Name', `<input id="configurator-exercise-variant-name" class="configurator-control" data-field="name" value="${esc(this.#name)}" required aria-required="true" aria-invalid="${this.#name.trim() ? 'false' : 'true'}"${this.#touched && !this.#name.trim() ? ' aria-describedby="configurator-exercise-variant-name-error"' : ''}/>${this.#touched && !this.#name.trim() ? '<span id="configurator-exercise-variant-name-error" class="configurator-field-error">Name is required.</span>' : ''}`, 'configurator-exercise-variant-name')}${v ? `<dl class="configurator-metadata"><div><dt>Status</dt><dd>${formatConfiguratorLifecycleStatus(v.status)}</dd></div></dl>` : ''}${structural}${this.#compatibility()}${this.#error ? `<p class="start-error">${esc(this.#error)}</p>` : ''}<div class="configurator-editor-actions"><button type="button" class="configurator-action-primary" data-ui-action="save-configurator-exercise-variant" ${disabled ? 'disabled' : ''}>${this.#saving ? 'Saving...' : v ? 'Save Variant' : 'Create Variant'}</button>${v?.status === 'new' ? `<button type="button" class="configurator-action-danger" data-ui-action="delete-configurator-exercise-variant">${this.#deleting ? 'Deleting...' : 'Delete Draft'}</button>` : ''}</div></div>`
     const warning = this.#warning
       ? '<pb-confirm-dialog></pb-confirm-dialog>'
       : ''
-    this.innerHTML = `<div class="app-screen-shell"><button type="button" class="side-menu-toggle detail-back-button" data-ui-action="navigate-back-from-configurator-exercise-variant-detail" aria-label="Back">←</button><section class="screen-panel configurator-gym-editor-screen" aria-label="Variant editor"><pb-configurator-header title="${v ? 'Variant' : 'New Variant'}" context="${esc(this.#state.exerciseName)}" banner></pb-configurator-header>${body}</section>${warning}${this.#pickerMarkup()}</div>`
-    const dialog = this.querySelector<HTMLElement>('pb-confirm-dialog') as
-      | (HTMLElement & {
-          state: import('./pb-confirm-dialog').ConfirmDialogState
-        })
-      | null
+    this.innerHTML = `<div class="app-screen-shell"><button type="button" class="side-menu-toggle detail-back-button" data-ui-action="navigate-back-from-configurator-exercise-variant-detail" aria-label="Back">←</button><section class="screen-panel configurator-gym-editor-screen" aria-label="Variant editor"><pb-configurator-header title="${v ? 'Variant' : 'New Variant'}" context="${escapeHtml(this.#state.exerciseName)}" banner></pb-configurator-header>${this.#renderBody()}</section>${warning}${this.#pickerMarkup()}</div>`
+    const dialog = this.querySelector<ConfirmDialogElement>('pb-confirm-dialog')
     if (dialog) {
-      dialog.state = {
-        accessibleName: 'Historical variant rename warning',
-        message:
-          'Renaming an active or inactive Variant can affect how historical workouts are understood. Save this name change?',
-        dismissAction: 'dismiss-historical-variant-rename-warning',
-        dismissLabel: 'Keep Editing',
-        confirmAction: 'save-configurator-exercise-variant',
-        confirmLabel: 'Save Name',
-        backdrop: false,
-      }
+      dialog.state = renameWarningDialogState
     }
   }
 }
