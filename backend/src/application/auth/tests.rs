@@ -2,8 +2,7 @@ use super::{AuthError, hash_session_token, login_with_credentials};
 use crate::test_support::{
     connect_with_retry, reset_test_database, resolve_test_database_url, test_db_lock,
 };
-use argon2::{Argon2, PasswordHasher, password_hash::SaltString};
-use rand::rngs::OsRng;
+use argon2::{Argon2, PasswordHasher};
 use sqlx::{PgPool, Row};
 
 fn test_password() -> String {
@@ -51,10 +50,9 @@ async fn seed_user_secret(pool: &PgPool, login: &str, password: &str) -> (String
     .expect("user should insert")
     .get("id");
 
-    let salt = SaltString::generate(&mut OsRng);
     let argon2 = Argon2::default();
     let secret_hash = argon2
-        .hash_password(password.as_bytes(), &salt)
+        .hash_password(password.as_bytes())
         .expect("hash should succeed")
         .to_string();
 
@@ -202,10 +200,9 @@ async fn login_with_credentials_rejects_empty_login_even_when_bootstrap_user_exi
     let password = test_password();
     let empty_login = "";
 
-    let salt = SaltString::generate(&mut OsRng);
     let argon2 = Argon2::default();
     let secret_hash = argon2
-        .hash_password(password.as_bytes(), &salt)
+        .hash_password(password.as_bytes())
         .expect("hash should succeed")
         .to_string();
 
@@ -259,10 +256,9 @@ async fn login_with_credentials_rejects_unknown_login_even_when_default_user_sec
     let pool = require_pool().await;
     let password = test_password();
 
-    let salt = SaltString::generate(&mut OsRng);
     let argon2 = Argon2::default();
     let secret_hash = argon2
-        .hash_password(password.as_bytes(), &salt)
+        .hash_password(password.as_bytes())
         .expect("hash should succeed")
         .to_string();
 

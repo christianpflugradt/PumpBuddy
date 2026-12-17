@@ -4,10 +4,9 @@ use crate::persistence::{
 };
 use argon2::{
     Argon2, PasswordVerifier,
-    password_hash::{PasswordHash, PasswordHasher, SaltString},
+    password_hash::{PasswordHasher, phc::PasswordHash},
 };
 use base64::{Engine as _, engine::general_purpose};
-use rand::{RngCore, rngs::OsRng};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
@@ -427,18 +426,17 @@ fn verify_password(password: &str, secret: &ActiveUserSecret) -> Result<(), Auth
 }
 
 fn hash_password(password: &str) -> Result<String, AuthError> {
-    let salt = SaltString::generate(&mut OsRng);
     let argon2 = Argon2::default();
 
     argon2
-        .hash_password(password.as_bytes(), &salt)
+        .hash_password(password.as_bytes())
         .map_err(|_| AuthError::Internal)
         .map(|hash| hash.to_string())
 }
 
 fn generate_session_token_pair() -> (String, String) {
     let mut raw_token = [0u8; SESSION_TOKEN_BYTES];
-    OsRng.fill_bytes(&mut raw_token);
+    rand::fill(&mut raw_token);
 
     let session_token = general_purpose::URL_SAFE_NO_PAD.encode(raw_token);
     let session_token_hash = hash_session_token(&session_token);

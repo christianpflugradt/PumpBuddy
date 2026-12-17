@@ -1,7 +1,7 @@
 mod support;
 
 use self::support::{TestDatabase, test_lock};
-use argon2::{Argon2, PasswordHasher, password_hash::SaltString};
+use argon2::{Argon2, PasswordHasher};
 use axum::{
     body::{Body, to_bytes},
     http::{Request, StatusCode},
@@ -16,7 +16,6 @@ use pumpbuddy_backend::{
         UploadReceipt,
     },
 };
-use rand::rngs::OsRng;
 use serde_json::{Value, json};
 use sqlx::{PgPool, Row};
 use std::{
@@ -190,7 +189,7 @@ fn router(pool: &PgPool, strava: StravaRuntime) -> axum::Router {
 async fn login_cookie(pool: &PgPool) -> String {
     let password = format!("pw-{}", uuid::Uuid::new_v4().simple());
     let secret_hash = Argon2::default()
-        .hash_password(password.as_bytes(), &SaltString::generate(&mut OsRng))
+        .hash_password(password.as_bytes())
         .expect("hash should succeed")
         .to_string();
     sqlx::query("INSERT INTO user_secrets (user_id, secret_hash, label) VALUES ($1::uuid, $2, 'integration')")

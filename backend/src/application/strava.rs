@@ -1,5 +1,4 @@
 use base64::{Engine as _, engine::general_purpose};
-use rand::{RngCore, rngs::OsRng};
 
 use crate::application::auth::hash_session_token;
 use crate::persistence::{
@@ -264,7 +263,7 @@ pub async fn start_authorization(
     };
 
     let mut raw_state = [0u8; STATE_BYTES];
-    OsRng.fill_bytes(&mut raw_state);
+    rand::fill(&mut raw_state);
     let state = general_purpose::URL_SAFE_NO_PAD.encode(raw_state);
     repository
         .store_strava_authorization_state(

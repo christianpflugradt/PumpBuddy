@@ -1,7 +1,7 @@
 mod support;
 
 use self::support::{TestDatabase, test_lock};
-use argon2::{Argon2, PasswordHasher, password_hash::SaltString};
+use argon2::{Argon2, PasswordHasher};
 use axum::{
     body::{Body, to_bytes},
     http::{HeaderMap, Request, StatusCode},
@@ -14,7 +14,6 @@ use pumpbuddy_backend::{
         StravaClient, StravaClientError, StravaRuntime, TokenGrant, UploadProgress, UploadReceipt,
     },
 };
-use rand::rngs::OsRng;
 use serde_json::{Value, json};
 use sqlx::{PgPool, Row};
 use std::{
@@ -114,7 +113,7 @@ async fn insert_user_with_secret(pool: &PgPool, password: &str) {
     .expect("user should insert")
     .get("id");
     let secret_hash = Argon2::default()
-        .hash_password(password.as_bytes(), &SaltString::generate(&mut OsRng))
+        .hash_password(password.as_bytes())
         .expect("hash should succeed")
         .to_string();
     sqlx::query("INSERT INTO user_secrets (user_id, secret_hash) VALUES ($1::uuid, $2)")

@@ -1,7 +1,7 @@
 mod support;
 
 use self::support::{TestDatabase, test_lock};
-use argon2::{Argon2, PasswordHasher, password_hash::SaltString};
+use argon2::{Argon2, PasswordHasher};
 use axum::{
     body::{Body, to_bytes},
     http::{Request, StatusCode},
@@ -11,7 +11,6 @@ use pumpbuddy_backend::{
     api::{AppState, app_router},
     persistence::DomainRepository,
 };
-use rand::rngs::OsRng;
 use serde_json::{Value, json};
 use sqlx::{PgPool, Row};
 use tower::ServiceExt;
@@ -182,10 +181,9 @@ async fn make_auth_cookie(pool: &PgPool) -> String {
     // Seed data in runtime/database/10-seed-dev.sql belongs to the dev user.
     let password = test_password();
 
-    let salt = SaltString::generate(&mut OsRng);
     let argon2 = Argon2::default();
     let secret_hash = argon2
-        .hash_password(password.as_bytes(), &salt)
+        .hash_password(password.as_bytes())
         .expect("hash should succeed")
         .to_string();
 

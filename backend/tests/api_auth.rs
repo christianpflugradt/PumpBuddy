@@ -1,10 +1,7 @@
 mod support;
 
 use self::support::{TestDatabase, test_lock};
-use argon2::{
-    Argon2, PasswordHasher, PasswordVerifier,
-    password_hash::{PasswordHash, SaltString},
-};
+use argon2::{Argon2, PasswordHasher, PasswordVerifier, password_hash::phc::PasswordHash};
 use axum::{
     body::{Body, to_bytes},
     http::{HeaderMap, Request, StatusCode},
@@ -13,7 +10,6 @@ use pumpbuddy_backend::{
     api::{AppState, app_router},
     persistence::DomainRepository,
 };
-use rand::rngs::OsRng;
 use serde_json::{Value, json};
 use sqlx::{PgPool, Row};
 use std::net::SocketAddr;
@@ -43,10 +39,9 @@ async fn insert_user_with_secret(pool: &PgPool, login: &str, password: &str) {
     .expect("user should insert")
     .get("id");
 
-    let salt = SaltString::generate(&mut OsRng);
     let argon2 = Argon2::default();
     let secret_hash = argon2
-        .hash_password(password.as_bytes(), &salt)
+        .hash_password(password.as_bytes())
         .expect("hash should succeed")
         .to_string();
 
@@ -80,10 +75,9 @@ async fn insert_gym_for_login(pool: &PgPool, login: &str, gym_id: &str, name: &s
 }
 
 async fn insert_default_user_secret(pool: &PgPool, password: &str) {
-    let salt = SaltString::generate(&mut OsRng);
     let argon2 = Argon2::default();
     let secret_hash = argon2
-        .hash_password(password.as_bytes(), &salt)
+        .hash_password(password.as_bytes())
         .expect("hash should succeed")
         .to_string();
 
