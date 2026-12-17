@@ -69,7 +69,9 @@
         "renderer/src/workout-volume.ts",
         "renderer/src/**/*.test.ts",
         "renderer/ui-smoke/strava-connect.spec.js",
-        "renderer/ui-smoke/zzz-hpp.spec.js"
+        "renderer/ui-smoke/zzz-hpp.spec.js",
+        "renderer/ui-smoke/hpp-stubs.js",
+        "renderer/scripts/serve-fixture-preview.mjs"
       ],
       "linter": {
         "rules": {
@@ -188,7 +190,11 @@
       }
     },
     {
-      "includes": ["renderer/src/**/*.test.ts", "renderer/ui-smoke/*.spec.js"],
+      "includes": [
+        "renderer/src/**/*.test.ts",
+        "renderer/ui-smoke/*.spec.js",
+        "renderer/ui-smoke/hpp-stubs.js"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -255,6 +261,8 @@
         "renderer/src/workout-contract-state.ts",
         "renderer/src/workout-controller.ts",
         "renderer/ui-smoke/zzz-hpp.spec.js",
+        "renderer/ui-smoke/hpp-stubs.js",
+        "renderer/scripts/serve-fixture-preview.mjs",
         "renderer/vite.config.mjs"
       ],
       "linter": {
@@ -300,7 +308,9 @@
         "renderer/src/workout-api.test.ts",
         "renderer/src/workout-controller-screen-data.test.ts",
         "renderer/src/workout-state.test.ts",
-        "renderer/ui-smoke/zzz-hpp.spec.js"
+        "renderer/ui-smoke/zzz-hpp.spec.js",
+        "renderer/ui-smoke/hpp-stubs.js",
+        "renderer/scripts/serve-fixture-preview.mjs"
       ],
       "linter": {
         "rules": {
@@ -402,7 +412,9 @@
         "renderer/src/pb-history-screen.ts",
         "renderer/src/pb-progress-screen.ts",
         "renderer/src/workout-volume.ts",
-        "renderer/ui-smoke/zzz-hpp.spec.js"
+        "renderer/ui-smoke/zzz-hpp.spec.js",
+        "renderer/ui-smoke/hpp-stubs.js",
+        "renderer/scripts/serve-fixture-preview.mjs"
       ],
       "linter": {
         "rules": {
@@ -418,7 +430,9 @@
         "renderer/scripts/prepare-node-tests.mjs",
         "renderer/src/pb-exercise-variant-detail-screen.ts",
         "renderer/src/pb-exercises-screen.ts",
-        "renderer/ui-smoke/zzz-hpp.spec.js"
+        "renderer/ui-smoke/zzz-hpp.spec.js",
+        "renderer/ui-smoke/hpp-stubs.js",
+        "renderer/scripts/serve-fixture-preview.mjs"
       ],
       "linter": {
         "rules": {
@@ -440,7 +454,9 @@
         "renderer/src/workout-load-display.ts",
         "renderer/src/workout-state.test.ts",
         "renderer/src/workout-state.ts",
-        "renderer/ui-smoke/zzz-hpp.spec.js"
+        "renderer/ui-smoke/zzz-hpp.spec.js",
+        "renderer/ui-smoke/hpp-stubs.js",
+        "renderer/scripts/serve-fixture-preview.mjs"
       ],
       "linter": {
         "rules": {
@@ -455,7 +471,9 @@
       "includes": [
         "renderer/scripts/merge-ui-smoke-coverage.mjs",
         "renderer/scripts/prepare-node-tests.mjs",
-        "renderer/ui-smoke/zzz-hpp.spec.js"
+        "renderer/ui-smoke/zzz-hpp.spec.js",
+        "renderer/ui-smoke/hpp-stubs.js",
+        "renderer/scripts/serve-fixture-preview.mjs"
       ],
       "linter": {
         "rules": {
@@ -467,7 +485,10 @@
       }
     },
     {
-      "includes": ["renderer/ui-smoke/zzz-hpp.spec.js"],
+      "includes": [
+        "renderer/ui-smoke/zzz-hpp.spec.js",
+        "renderer/ui-smoke/hpp-stubs.js"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -540,7 +561,9 @@
         "renderer/src/workout-controller.ts",
         "renderer/src/workout-plan-core.ts",
         "renderer/src/workout-state.ts",
-        "renderer/ui-smoke/zzz-hpp.spec.js"
+        "renderer/ui-smoke/zzz-hpp.spec.js",
+        "renderer/ui-smoke/hpp-stubs.js",
+        "renderer/scripts/serve-fixture-preview.mjs"
       ],
       "linter": {
         "rules": {
@@ -739,7 +762,9 @@
         "renderer/scripts/merge-ui-smoke-coverage.mjs",
         "renderer/src/pb-progress-screen.ts",
         "renderer/src/workout-controller-settings.ts",
-        "renderer/ui-smoke/zzz-hpp.spec.js"
+        "renderer/ui-smoke/zzz-hpp.spec.js",
+        "renderer/ui-smoke/hpp-stubs.js",
+        "renderer/scripts/serve-fixture-preview.mjs"
       ],
       "linter": {
         "rules": {

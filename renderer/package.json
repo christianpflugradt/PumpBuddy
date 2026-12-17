@@ -15,7 +15,8 @@
     "vitest": "vitest",
     "vitest:run": "vitest run",
     "vitest:coverage": "vitest run --coverage",
-    "start": "vite preview --strictPort"
+    "start": "vite preview --strictPort",
+    "preview:fixtures": "node ./scripts/serve-fixture-preview.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
