@@ -22,7 +22,7 @@ if [ "$mode" = readiness ]; then
 fi
 uv sync --locked
 cargo fetch --locked --manifest-path backend/Cargo.toml
-docker pull postgres:18-alpine
+docker image inspect postgres:18-alpine >/dev/null 2>&1 || docker pull postgres:18-alpine
 tools/generate-api-clients.sh
 if [ "${CI:-}" = true ]; then
   (cd renderer && ./node_modules/.bin/playwright install --with-deps chromium firefox webkit)
