@@ -1,6 +1,7 @@
-'use strict'
-const { chromium } = require('@playwright/test')
-const { use } = require('../playwright.config.js')
+import { chromium } from '@playwright/test'
+import config from '../playwright.config.js'
+
+const { use } = config
 
 const testLogin = 'main'
 

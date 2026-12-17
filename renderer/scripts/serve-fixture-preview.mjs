@@ -1,14 +1,11 @@
-import { createRequire } from 'node:module'
 import { createServer } from 'vite'
-
-const require = createRequire(import.meta.url)
-const {
-  trainingPlans: TRAINING_PLANS,
-  gyms: GYMS,
-  planOptions: PLAN_OPTIONS,
+import {
   buildStartWorkoutPayload,
   buildWorkoutResponse,
-} = require('../ui-smoke/hpp-stubs.js')
+  gyms as GYMS,
+  planOptions as PLAN_OPTIONS,
+  trainingPlans as TRAINING_PLANS,
+} from '../ui-smoke/hpp-stubs.js'
 
 const port = Number.parseInt(process.env.FIXTURE_PREVIEW_PORT ?? '41735', 10)
 const LONG_NAME =

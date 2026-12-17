@@ -1,13 +1,31 @@
-'use strict'
-const { test, expect } = require('@playwright/test')
-const fs = require('node:fs/promises')
-const path = require('node:path')
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { expect, test } from '@playwright/test'
+import {
+  buildStartWorkoutPayload,
+  buildWorkoutResponse,
+  commandCursorResponse,
+  commandOptionResponse,
+  commandSetResponse,
+  completedAt as COMPLETED_AT,
+  deadliftMiddleOption as DEADLIFT_MIDDLE_OPTION,
+  deadliftMiddleOptionKey as DEADLIFT_MIDDLE_OPTION_KEY,
+  gyms as GYMS,
+  planOptions as PLAN_OPTIONS,
+  startedAt as STARTED_AT,
+  trainingPlans as TRAINING_PLANS,
+} from './hpp-stubs.js'
 
 const slowMoFromEnv = Number.parseInt(process.env.PW_SLOWMO ?? '', 10)
 const isSlowMoRun = Number.isFinite(slowMoFromEnv) && slowMoFromEnv > 0
 
 const uiSmokeCoverageEnabled = process.env.UI_SMOKE_COVERAGE === '1'
-const uiSmokeCoverageDir = path.resolve(__dirname, '..', 'coverage', 'ui-smoke')
+const uiSmokeCoverageDir = path.resolve(
+  import.meta.dirname,
+  '..',
+  'coverage',
+  'ui-smoke',
+)
 const UI_INTERACTION_TIMEOUT_MS = 10_000
 
 const sanitizeName = (name) => name.replace(/[^a-z0-9_-]/giu, '-').toLowerCase()
@@ -39,21 +57,6 @@ test.afterEach(async ({ page }, testInfo) => {
   )
 })
 
-const {
-  trainingPlans: TRAINING_PLANS,
-  gyms: GYMS,
-  planOptions: PLAN_OPTIONS,
-  deadliftMiddleOption: DEADLIFT_MIDDLE_OPTION,
-  deadliftMiddleOptionKey: DEADLIFT_MIDDLE_OPTION_KEY,
-  startedAt: STARTED_AT,
-  completedAt: COMPLETED_AT,
-  buildStartWorkoutPayload,
-  buildWorkoutResponse,
-  commandCursorResponse,
-  commandOptionResponse,
-  commandSetResponse,
-} = require('./hpp-stubs')
-
 const setNumericInputViaButtons = async ({
   page,
   inputSelector,
@@ -82,12 +85,10 @@ const setNumericInputViaButtons = async ({
 
     if (!Number.isFinite(current) || current < target) {
       await clickWithMouse(
-        page,
         page.locator(`[data-ui-action="${incrementAction}"]`),
       )
     } else {
       await clickWithMouse(
-        page,
         page.locator(`[data-ui-action="${decrementAction}"]`),
       )
     }
@@ -96,24 +97,93 @@ const setNumericInputViaButtons = async ({
   throw new Error(`Could not reach target value ${target} for ${inputSelector}`)
 }
 
-const clickWithMouse = async (page, locator) => {
+const clickWithMouse = async (locator) => {
   const target = locator.first()
   await expect(target).toBeVisible({ timeout: UI_INTERACTION_TIMEOUT_MS })
   await expect(target).toBeEnabled({ timeout: UI_INTERACTION_TIMEOUT_MS })
 
-  let lastError = null
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    try {
-      await target.scrollIntoViewIfNeeded().catch(() => {})
-      await target.click({ timeout: UI_INTERACTION_TIMEOUT_MS })
-      return
-    } catch (error) {
-      lastError = error
-      await page.waitForTimeout(150 * (attempt + 1))
+  await expect(async () => {
+    await target.scrollIntoViewIfNeeded().catch(() => {})
+    await target.click({ timeout: UI_INTERACTION_TIMEOUT_MS })
+  }).toPass({
+    intervals: [150, 300, 450],
+    timeout: 3 * UI_INTERACTION_TIMEOUT_MS,
+  })
+}
+
+const fulfillWorkoutCommand = (route, workoutResponse) =>
+  workoutResponse
+    ? route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(workoutResponse),
+      })
+    : route.fulfill({
+        status: 404,
+        contentType: 'application/json',
+        body: JSON.stringify({ message: 'No active workout' }),
+      })
+
+const workoutCommand = (request, pathname, activeWorkoutResponse) => {
+  const method = request.method()
+  const setCommandMatch = pathname.match(
+    /\/api\/active-workout\/[^/]+\/exercises\/(\d+)\/sets(?:\/latest)?$/u,
+  )
+  const optionCommandMatch = pathname.match(
+    /\/api\/active-workout\/[^/]+\/exercises\/(\d+)\/option$/u,
+  )
+
+  if (method === 'PUT') {
+    const payload = request.postDataJSON()
+    return {
+      response: commandCursorResponse({
+        activeWorkoutResponse,
+        currentExercisePosition: payload.current_exercise_position,
+      }),
     }
   }
+  if (method === 'POST' && optionCommandMatch) {
+    const payload = request.postDataJSON()
+    return {
+      response: commandOptionResponse({
+        activeWorkoutResponse,
+        exercisePosition: Number.parseInt(optionCommandMatch[1], 10),
+        trainingPlanExerciseVariantId:
+          payload.training_plan_exercise_variant_id,
+        selectedStationId: payload.selected_station_id ?? null,
+      }),
+    }
+  }
+  if (method === 'POST' && setCommandMatch && pathname.endsWith('/sets')) {
+    return {
+      response: commandSetResponse({
+        activeWorkoutResponse,
+        exercisePosition: Number.parseInt(setCommandMatch[1], 10),
+        draftSet: request.postDataJSON().set,
+      }),
+    }
+  }
+  if (
+    method === 'DELETE' &&
+    setCommandMatch &&
+    pathname.endsWith('/sets/latest')
+  ) {
+    return {
+      response: commandSetResponse({
+        activeWorkoutResponse,
+        exercisePosition: Number.parseInt(setCommandMatch[1], 10),
+        deleteLatest: true,
+      }),
+    }
+  }
+  return null
+}
 
-  throw lastError ?? new Error('Failed to click locator after retries.')
+const happyPathTimeoutMs = () => {
+  if (uiSmokeCoverageEnabled || process.env.CI) {
+    return 120_000
+  }
+  return isSlowMoRun ? 180_000 : 60_000
 }
 
 const completeUnilateralSet = async (page) => {
@@ -127,23 +197,23 @@ const completeUnilateralSet = async (page) => {
       .isVisible()
       .catch(() => false)
     if (completeSetVisible) {
-      await clickWithMouse(page, completeSetButton)
+      await clickWithMouse(completeSetButton)
       return
     }
 
-    await clickWithMouse(page, completeLeftSideButton)
+    await clickWithMouse(completeLeftSideButton)
     const switched = await completeSetButton
       .waitFor({ state: 'visible', timeout: 5000 })
       .then(() => true)
       .catch(() => false)
     if (switched) {
-      await clickWithMouse(page, completeSetButton)
+      await clickWithMouse(completeSetButton)
       return
     }
   }
 
   await expect(completeSetButton).toBeVisible()
-  await clickWithMouse(page, completeSetButton)
+  await clickWithMouse(completeSetButton)
 }
 
 const maybeEnableVisualClickFeedback = async (page) => {
@@ -259,7 +329,7 @@ const setSecsViaPicker = async ({ page, minutes, seconds }) => {
   const expected = `${minutes}:${String(seconds).padStart(2, '0')}`
   const trigger = page.getByRole('button', { name: 'Set timer value' })
   for (let attempt = 0; attempt < 8; attempt += 1) {
-    await clickWithMouse(page, trigger)
+    await clickWithMouse(trigger)
     const dialog = page.getByRole('dialog', { name: 'Set time' })
     const visible = await dialog
       .waitFor({ state: 'visible', timeout: 5000 })
@@ -327,13 +397,7 @@ const setSecsViaPicker = async ({ page, minutes, seconds }) => {
 test('UI smoke happy path > sign in, select plan/gym, complete workout and view summary', async ({
   page,
 }) => {
-  test.setTimeout(
-    uiSmokeCoverageEnabled || process.env.CI
-      ? 120_000
-      : isSlowMoRun
-        ? 180_000
-        : 60_000,
-  )
+  test.setTimeout(happyPathTimeoutMs())
   const testLogin = 'main'
   let persistedWorkoutResponse = null
   let isLoggedIn = false
@@ -457,91 +521,14 @@ test('UI smoke happy path > sign in, select plan/gym, complete workout and view 
   await page.route('**/api/active-workout/**', async (route) => {
     const request = route.request()
     const url = request.url()
-    const pathname = new URL(url).pathname
-    const setCommandMatch = pathname.match(
-      /\/api\/active-workout\/[^/]+\/exercises\/(\d+)\/sets(?:\/latest)?$/u,
+    const command = workoutCommand(
+      request,
+      new URL(url).pathname,
+      persistedWorkoutResponse,
     )
-    const optionCommandMatch = pathname.match(
-      /\/api\/active-workout\/[^/]+\/exercises\/(\d+)\/option$/u,
-    )
-
-    if (request.method() === 'PUT') {
-      const payload = request.postDataJSON()
-      persistedWorkoutResponse = commandCursorResponse({
-        activeWorkoutResponse: persistedWorkoutResponse,
-        currentExercisePosition: payload.current_exercise_position,
-      })
-
-      if (!persistedWorkoutResponse) {
-        await route.fulfill({
-          status: 404,
-          contentType: 'application/json',
-          body: JSON.stringify({ message: 'No active workout' }),
-        })
-        return
-      }
-
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify(persistedWorkoutResponse),
-      })
-      return
-    }
-
-    if (request.method() === 'POST' && optionCommandMatch) {
-      const payload = request.postDataJSON()
-      persistedWorkoutResponse = commandOptionResponse({
-        activeWorkoutResponse: persistedWorkoutResponse,
-        exercisePosition: Number.parseInt(optionCommandMatch[1], 10),
-        trainingPlanExerciseVariantId:
-          payload.training_plan_exercise_variant_id,
-        selectedStationId: payload.selected_station_id ?? null,
-      })
-
-      if (!persistedWorkoutResponse) {
-        await route.fulfill({
-          status: 404,
-          contentType: 'application/json',
-          body: JSON.stringify({ message: 'No active workout' }),
-        })
-        return
-      }
-
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify(persistedWorkoutResponse),
-      })
-      return
-    }
-
-    if (
-      request.method() === 'POST' &&
-      setCommandMatch &&
-      pathname.endsWith('/sets')
-    ) {
-      const payload = request.postDataJSON()
-      persistedWorkoutResponse = commandSetResponse({
-        activeWorkoutResponse: persistedWorkoutResponse,
-        exercisePosition: Number.parseInt(setCommandMatch[1], 10),
-        draftSet: payload.set,
-      })
-
-      if (!persistedWorkoutResponse) {
-        await route.fulfill({
-          status: 404,
-          contentType: 'application/json',
-          body: JSON.stringify({ message: 'No active workout' }),
-        })
-        return
-      }
-
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify(persistedWorkoutResponse),
-      })
+    if (command) {
+      persistedWorkoutResponse = command.response
+      await fulfillWorkoutCommand(route, persistedWorkoutResponse)
       return
     }
 
@@ -566,34 +553,6 @@ test('UI smoke happy path > sign in, select plan/gym, complete workout and view 
       return
     }
 
-    if (
-      request.method() === 'DELETE' &&
-      setCommandMatch &&
-      pathname.endsWith('/sets/latest')
-    ) {
-      persistedWorkoutResponse = commandSetResponse({
-        activeWorkoutResponse: persistedWorkoutResponse,
-        exercisePosition: Number.parseInt(setCommandMatch[1], 10),
-        deleteLatest: true,
-      })
-
-      if (!persistedWorkoutResponse) {
-        await route.fulfill({
-          status: 404,
-          contentType: 'application/json',
-          body: JSON.stringify({ message: 'No active workout' }),
-        })
-        return
-      }
-
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify(persistedWorkoutResponse),
-      })
-      return
-    }
-
     if (request.method() === 'DELETE') {
       persistedWorkoutResponse = null
       await route.fulfill({ status: 204, body: '' })
@@ -612,23 +571,20 @@ test('UI smoke happy path > sign in, select plan/gym, complete workout and view 
   await expect(page.getByRole('region', { name: 'Sign in' })).toBeVisible()
   await page.getByRole('textbox', { name: 'Login' }).fill(testLogin)
   await page.getByLabel('Password', { exact: true }).fill('test-api-key')
-  await clickWithMouse(page, page.getByRole('button', { name: 'Sign in' }))
+  await clickWithMouse(page.getByRole('button', { name: 'Sign in' }))
 
   const startScreen = page.getByRole('region', { name: 'Workout start screen' })
   await expect(startScreen).toBeVisible()
   await expect(page.getByRole('alert')).toHaveCount(0)
 
-  await clickWithMouse(page, page.getByLabel('Training Plan', { exact: true }))
+  await clickWithMouse(page.getByLabel('Training Plan', { exact: true }))
   await page.getByLabel('Training Plan', { exact: true }).selectOption('plan-1')
-  await clickWithMouse(page, page.getByLabel('Gym', { exact: true }))
+  await clickWithMouse(page.getByLabel('Gym', { exact: true }))
   await page.getByLabel('Gym', { exact: true }).selectOption('gym-2')
   await expect(
     page.getByRole('button', { name: 'Start Workout' }),
   ).toBeEnabled()
-  await clickWithMouse(
-    page,
-    page.getByRole('button', { name: 'Start Workout' }),
-  )
+  await clickWithMouse(page.getByRole('button', { name: 'Start Workout' }))
 
   await expect(page.getByRole('heading', { name: 'Deadlift' })).toBeVisible()
   const fallbackPanel = page.getByRole('region', {
@@ -639,11 +595,11 @@ test('UI smoke happy path > sign in, select plan/gym, complete workout and view 
   await expect(completedSetHistory).toHaveCount(0)
   await expect(page.locator('#exercise-load')).toHaveCount(0)
   await expect(page.locator('#exercise-reps')).toHaveCount(0)
-  await clickWithMouse(page, page.locator('#fallback-option-select'))
+  await clickWithMouse(page.locator('#fallback-option-select'))
   await page
     .locator('#fallback-option-select')
     .selectOption(DEADLIFT_MIDDLE_OPTION_KEY)
-  await clickWithMouse(page, page.getByRole('button', { name: 'Select' }))
+  await clickWithMouse(page.getByRole('button', { name: 'Select' }))
   await expect(fallbackPanel).toHaveCount(0)
   await expect(completedSetHistory).toHaveAttribute(
     'data-history-state',
@@ -668,7 +624,7 @@ test('UI smoke happy path > sign in, select plan/gym, complete workout and view 
     decrementAction: 'decrement-reps',
     target: 5,
   })
-  await clickWithMouse(page, page.getByRole('button', { name: 'Complete Set' }))
+  await clickWithMouse(page.getByRole('button', { name: 'Complete Set' }))
   await expect(completedSetHistory).toHaveAttribute(
     'data-history-state',
     'populated',
@@ -680,7 +636,7 @@ test('UI smoke happy path > sign in, select plan/gym, complete workout and view 
   await expect(
     completedSetHistory.locator('.completed-set-row').first(),
   ).toContainText('5')
-  await clickWithMouse(page, page.getByRole('button', { name: 'Next' }))
+  await clickWithMouse(page.getByRole('button', { name: 'Next' }))
 
   await expect(
     page.getByRole('heading', { name: 'Bulgarian Split Squat' }),
@@ -719,20 +675,20 @@ test('UI smoke happy path > sign in, select plan/gym, complete workout and view 
     'aria-label',
     /right .* kg for 8 reps/u,
   )
-  await clickWithMouse(page, page.getByRole('button', { name: 'Next' }))
+  await clickWithMouse(page.getByRole('button', { name: 'Next' }))
 
   await expect(page.getByRole('heading', { name: 'Plank' })).toBeVisible()
   await expect(completedSetHistory).toHaveAttribute(
     'data-history-state',
     'empty',
   )
-  await clickWithMouse(page, page.getByRole('button', { name: 'Start timer' }))
+  await clickWithMouse(page.getByRole('button', { name: 'Start timer' }))
   await expect(page.getByRole('button', { name: 'Pause timer' })).toBeVisible()
-  await clickWithMouse(page, page.getByRole('button', { name: 'Reset timer' }))
+  await clickWithMouse(page.getByRole('button', { name: 'Reset timer' }))
   await expect(page.getByRole('button', { name: 'Start timer' })).toBeVisible()
   await expect(page.locator('#exercise-secs')).toHaveText('0:00')
   await setSecsViaPicker({ page, minutes: 0, seconds: 45 })
-  await clickWithMouse(page, page.getByRole('button', { name: 'Complete Set' }))
+  await clickWithMouse(page.getByRole('button', { name: 'Complete Set' }))
   const secsHistoryRow = completedSetHistory
     .locator('.completed-set-row')
     .first()
@@ -745,10 +701,7 @@ test('UI smoke happy path > sign in, select plan/gym, complete workout and view 
   await expect(secsHistoryRow).not.toHaveAttribute('aria-label', /reps/u)
   await expect(secsHistoryRow).toContainText('0:45')
 
-  await clickWithMouse(
-    page,
-    page.getByRole('button', { name: 'Finish Workout' }),
-  )
+  await clickWithMouse(page.getByRole('button', { name: 'Finish Workout' }))
 
   await expect(
     page.getByRole('region', { name: 'Workout completion screen' }),
@@ -760,7 +713,6 @@ test('UI smoke happy path > sign in, select plan/gym, complete workout and view 
   const stravaShare = page.getByLabel('Strava share')
   await expect(stravaShare).toContainText('Not shared on Strava.')
   await clickWithMouse(
-    page,
     stravaShare.getByRole('button', { name: 'Share on Strava' }),
   )
   await expect(stravaShare).toContainText('Shared on Strava.')
@@ -777,7 +729,7 @@ test('UI smoke happy path > sign in, select plan/gym, complete workout and view 
   })
   const [shareDownload] = await Promise.all([
     page.waitForEvent('download'),
-    clickWithMouse(page, page.getByRole('button', { name: 'Share image' })),
+    clickWithMouse(page.getByRole('button', { name: 'Share image' })),
   ])
   expect(shareDownload.suggestedFilename()).toBe('pumpbuddy-workout.png')
   const shareImage = await fs.readFile(await shareDownload.path())
@@ -797,6 +749,7 @@ test('UI smoke guidance edits stay local until save and appear as advisory worko
 }) => {
   let isLoggedIn = false
   let saveCount = 0
+  let savedRequest = null
   const plan = {
     id: 'guided-plan',
     name: 'Guided Squat',
@@ -976,17 +929,7 @@ test('UI smoke guidance edits stay local until save and appear as advisory worko
     }
     if (route.request().method() === 'PUT') {
       saveCount += 1
-      const request = route.request().postDataJSON()
-      expect(request.guidance.exercises[0]).toMatchObject({
-        exercise_id: 'guided-exercise',
-        defaults: { target_sets: 4, rep_min: 6, rep_max: 10 },
-        variant_overrides: [
-          {
-            variant_id: 'guided-variant-2',
-            guidance: { target_sets: 2, rep_min: 5, rep_max: 6 },
-          },
-        ],
-      })
+      savedRequest = route.request().postDataJSON()
     }
     await route.fulfill({
       status: 200,
@@ -1096,6 +1039,16 @@ test('UI smoke guidance edits stay local until save and appear as advisory worko
   expect(saveCount).toBe(0)
   await page.getByRole('button', { name: 'Save Training Plan' }).click()
   await expect.poll(() => saveCount).toBe(1)
+  expect(savedRequest.guidance.exercises[0]).toMatchObject({
+    exercise_id: 'guided-exercise',
+    defaults: { target_sets: 4, rep_min: 6, rep_max: 10 },
+    variant_overrides: [
+      {
+        variant_id: 'guided-variant-2',
+        guidance: { target_sets: 2, rep_min: 5, rep_max: 6 },
+      },
+    ],
+  })
   await page.getByRole('button', { name: 'Back to Training Plans' }).click()
   await page.getByRole('button', { name: 'Open navigation menu' }).click()
   await page

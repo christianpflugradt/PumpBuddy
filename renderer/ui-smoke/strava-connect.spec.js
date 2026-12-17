@@ -1,5 +1,4 @@
-'use strict'
-const { test, expect } = require('@playwright/test')
+import { expect, test } from '@playwright/test'
 
 const json = (route, status, body) =>
   route.fulfill({

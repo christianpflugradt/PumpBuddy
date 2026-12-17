@@ -31,6 +31,25 @@ const pathExists = async (targetPath) => {
 const readJson = async (filePath) =>
   JSON.parse(await fs.readFile(filePath, 'utf8'))
 
+const addHits = (prior, value) => (Number(prior) || 0) + (Number(value) || 0)
+
+const mergeHitArrays = (prior, value) => {
+  const priorHits = Array.isArray(prior) ? prior : []
+  const nextLength = Math.max(priorHits.length, value.length)
+  return Array.from({ length: nextLength }, (_, idx) =>
+    addHits(priorHits[idx], value[idx]),
+  )
+}
+
+const mergeMetric = (targetMetric, sourceMetric) => {
+  for (const [key, value] of Object.entries(sourceMetric)) {
+    targetMetric[key] = Array.isArray(value)
+      ? mergeHitArrays(targetMetric[key], value)
+      : addHits(targetMetric[key], value)
+  }
+  return targetMetric
+}
+
 const mergeIstanbulMaps = (target, source) => {
   for (const [filePath, sourceFileCoverage] of Object.entries(source)) {
     if (!target[filePath]) {
@@ -40,75 +59,51 @@ const mergeIstanbulMaps = (target, source) => {
 
     const targetFileCoverage = target[filePath]
     for (const metric of ['s', 'f', 'b']) {
-      const sourceMetric = sourceFileCoverage[metric] ?? {}
-      const targetMetric = targetFileCoverage[metric] ?? {}
-      for (const [key, value] of Object.entries(sourceMetric)) {
-        if (Array.isArray(value)) {
-          const prior = Array.isArray(targetMetric[key])
-            ? targetMetric[key]
-            : []
-          const nextLength = Math.max(prior.length, value.length)
-          const merged = []
-          for (let idx = 0; idx < nextLength; idx += 1) {
-            merged[idx] = (Number(prior[idx]) || 0) + (Number(value[idx]) || 0)
-          }
-          targetMetric[key] = merged
-        } else {
-          targetMetric[key] =
-            (Number(targetMetric[key]) || 0) + (Number(value) || 0)
-        }
-      }
-      targetFileCoverage[metric] = targetMetric
+      targetFileCoverage[metric] = mergeMetric(
+        targetFileCoverage[metric] ?? {},
+        sourceFileCoverage[metric] ?? {},
+      )
     }
   }
 }
 
-const buildSummary = (coverageMap) => {
-  let linesTotal = 0
-  let linesCovered = 0
+const lineCoverageFromLineHits = (lineHits) =>
+  Object.values(lineHits).map((hits) => Number(hits) > 0)
 
-  for (const fileCoverage of Object.values(coverageMap)) {
-    if (!fileCoverage || typeof fileCoverage !== 'object') {
+const lineCoverageFromStatements = (fileCoverage) => {
+  const statementLineHits = new Map()
+  for (const [key, rawHits] of Object.entries(fileCoverage.s)) {
+    const line = fileCoverage.statementMap[key]?.start?.line
+    if (typeof line !== 'number') {
       continue
     }
-    const lineHits = fileCoverage.l
-    if (lineHits && typeof lineHits === 'object') {
-      for (const hits of Object.values(lineHits)) {
-        linesTotal += 1
-        if (Number(hits) > 0) {
-          linesCovered += 1
-        }
-      }
-      continue
-    }
-
-    if (!fileCoverage.s || !fileCoverage.statementMap) {
-      continue
-    }
-    const statementLineHits = new Map()
-    for (const [key, rawHits] of Object.entries(fileCoverage.s)) {
-      const statement = fileCoverage.statementMap[key]
-      if (
-        !statement ||
-        !statement.start ||
-        typeof statement.start.line !== 'number'
-      ) {
-        continue
-      }
-      const line = statement.start.line
-      const isCovered = Number(rawHits) > 0
-      statementLineHits.set(
-        line,
-        (statementLineHits.get(line) ?? false) || isCovered,
-      )
-    }
-    for (const isCovered of statementLineHits.values()) {
-      linesTotal += 1
-      if (isCovered) {
-        linesCovered += 1
-      }
-    }
+    const isCovered = Number(rawHits) > 0
+    statementLineHits.set(
+      line,
+      (statementLineHits.get(line) ?? false) || isCovered,
+    )
   }
+  return [...statementLineHits.values()]
+}
+
+const lineCoverage = (fileCoverage) => {
+  if (!fileCoverage || typeof fileCoverage !== 'object') {
+    return []
+  }
+  const lineHits = fileCoverage.l
+  if (lineHits && typeof lineHits === 'object') {
+    return lineCoverageFromLineHits(lineHits)
+  }
+  if (!fileCoverage.s || !fileCoverage.statementMap) {
+    return []
+  }
+  return lineCoverageFromStatements(fileCoverage)
+}
+
+const buildSummary = (coverageMap) => {
+  const lines = Object.values(coverageMap).flatMap(lineCoverage)
+  const linesTotal = lines.length
+  const linesCovered = lines.filter(Boolean).length
 
   return {
     total: {
@@ -141,8 +136,12 @@ const writeMetric = (linePercent) => {
     { cwd: repoRoot, encoding: 'utf8' },
   )
 
-  if (metricResult.stdout) process.stdout.write(metricResult.stdout)
-  if (metricResult.stderr) process.stderr.write(metricResult.stderr)
+  if (metricResult.stdout) {
+    process.stdout.write(metricResult.stdout)
+  }
+  if (metricResult.stderr) {
+    process.stderr.write(metricResult.stderr)
+  }
   if (metricResult.status !== 0) {
     process.exit(metricResult.status ?? 1)
   }

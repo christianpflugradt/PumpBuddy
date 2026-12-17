@@ -1,5 +1,3 @@
-'use strict'
-
 // API stubs shared by the happy-path smoke test and the fixture preview.
 // Scenario model aligned to renderer/ui-smoke/happy-path-workout.scenario.yaml
 const TRAINING_PLANS = [
@@ -119,6 +117,9 @@ const OPTION_BY_ID = new Map(
 const STARTED_AT = '2026-04-04T10:00:00.000Z'
 const COMPLETED_AT = '2026-04-04T10:12:00.000Z'
 
+const firstNumber = (...values) =>
+  values.find((value) => typeof value === 'number') ?? null
+
 const normalizeCompletedSets = (payloadExercise) => {
   const completedSets = payloadExercise?.completed_sets ?? []
   return completedSets.map((set) => ({
@@ -127,18 +128,8 @@ const normalizeCompletedSets = (payloadExercise) => {
     load_value: set.load_value ?? null,
     load_value_per_side: set.load_value_per_side ?? null,
     repetition_kind: set.repetition_kind ?? null,
-    repetition_value:
-      typeof set.repetition_value === 'number'
-        ? set.repetition_value
-        : typeof set.reps === 'number'
-          ? set.reps
-          : null,
-    reps:
-      typeof set.reps === 'number'
-        ? set.reps
-        : typeof set.repetition_value === 'number'
-          ? set.repetition_value
-          : null,
+    repetition_value: firstNumber(set.repetition_value, set.reps),
+    reps: firstNumber(set.reps, set.repetition_value),
   }))
 }
 
@@ -439,14 +430,14 @@ const commandSetResponse = ({
   }
 }
 
-module.exports = {
-  trainingPlans: TRAINING_PLANS,
-  gyms: GYMS,
-  planOptions: PLAN_OPTIONS,
-  deadliftMiddleOption: DEADLIFT_MIDDLE_OPTION,
-  deadliftMiddleOptionKey: DEADLIFT_MIDDLE_OPTION_KEY,
-  startedAt: STARTED_AT,
-  completedAt: COMPLETED_AT,
+export {
+  TRAINING_PLANS as trainingPlans,
+  GYMS as gyms,
+  PLAN_OPTIONS as planOptions,
+  DEADLIFT_MIDDLE_OPTION as deadliftMiddleOption,
+  DEADLIFT_MIDDLE_OPTION_KEY as deadliftMiddleOptionKey,
+  STARTED_AT as startedAt,
+  COMPLETED_AT as completedAt,
   buildStartWorkoutPayload,
   buildWorkoutResponse,
   commandCursorResponse,

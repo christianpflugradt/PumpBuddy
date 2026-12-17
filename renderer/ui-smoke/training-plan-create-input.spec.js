@@ -1,5 +1,4 @@
-'use strict'
-const { test, expect } = require('@playwright/test')
+import { expect, test } from '@playwright/test'
 
 // @verifies REQ-0963
 test('Training Plan creation keeps keyboard focus and caret through name and picker searches', async ({

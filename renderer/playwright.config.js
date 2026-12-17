@@ -1,9 +1,8 @@
-'use strict'
-const path = require('node:path')
-const { defineConfig, devices } = require('@playwright/test')
+import path from 'node:path'
+import { defineConfig, devices } from '@playwright/test'
 
 process.env.PLAYWRIGHT_BROWSERS_PATH ??= path.resolve(
-  __dirname,
+  import.meta.dirname,
   '..',
   '.cache',
   'playwright',
@@ -17,7 +16,7 @@ const playwrightBaseUrl = `http://localhost:${playwrightPort}`
 const previewStarted = process.env.PLAYWRIGHT_PREVIEW_STARTED === '1'
 const isCi = Boolean(process.env.CI)
 
-module.exports = defineConfig({
+export default defineConfig({
   testDir: './ui-smoke',
   timeout: 45 * 1000,
   retries: isCi ? 1 : 0,
