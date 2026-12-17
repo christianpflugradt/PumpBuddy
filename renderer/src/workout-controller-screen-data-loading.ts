@@ -12,6 +12,11 @@ export type RequestTokens = {
   issue: () => () => boolean
 }
 
+export type StationIds = { gymId: string; stationId: string }
+
+export const hasStationIds = ({ gymId, stationId }: StationIds): boolean =>
+  Boolean(gymId.trim() && stationId.trim())
+
 export const createRequestTokens = (): RequestTokens => {
   let latestToken = 0
   return {

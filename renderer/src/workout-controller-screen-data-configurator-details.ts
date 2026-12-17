@@ -9,9 +9,11 @@ import {
 import {
   commitScreenState,
   createRequestTokens,
+  hasStationIds,
   type RequestTokens,
   runScreenLoad,
   type ScreenDataContext,
+  type StationIds,
 } from './workout-controller-screen-data-loading'
 
 const loadConfiguratorExerciseDetailScreen = (
@@ -107,12 +109,12 @@ const loadConfiguratorGymDetailScreen = (
 const loadConfiguratorStationCompatibilityScreen = (
   context: ScreenDataContext,
   tokens: RequestTokens,
-  ids: { gymId: string; stationId: string },
+  ids: StationIds,
 ): Promise<void> => {
-  const { gymId, stationId } = ids
-  if (!(gymId.trim() && stationId.trim())) {
+  if (!hasStationIds(ids)) {
     return Promise.resolve()
   }
+  const { gymId, stationId } = ids
   const isStale = tokens.issue()
   commitScreenState(context, {
     ...context.getState(),
