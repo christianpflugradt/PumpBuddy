@@ -46,6 +46,6 @@ webpki-roots = "1"
 ignored = ["serde_with"] # Generated OpenAPI models use this for optional nullable fields.
 
 [dev-dependencies]
-dtor = "1.0.7"
+dtor = "=1.0.7"
 testcontainers = { version = "=0.28.0", default-features = false, features = ["aws-lc-rs", "blocking"] }
 tower = { version = "=0.5.3", features = ["util"] }
