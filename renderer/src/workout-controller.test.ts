@@ -175,10 +175,10 @@ const updateExerciseMock = vi.mocked(updateExercise)
 const updateGymMock = vi.mocked(updateGym)
 let fetchMock: ReturnType<typeof vi.fn>
 
-const flush = async (): Promise<void> => {
-  await Promise.resolve()
-  await Promise.resolve()
-}
+// Let pending promise chains drain without advancing the fake clock.
+const realSetImmediate = globalThis.setImmediate
+const flush = (): Promise<void> =>
+  new Promise((resolve) => realSetImmediate(resolve))
 
 const dispatchInput = (
   app: HTMLElement,
