@@ -41,8 +41,8 @@
     },
     {
       "description": "Group non-major GitHub Actions updates and apply a fourteen-day cooldown; major updates stay manual.",
-      "matchFileNames": [
-        ".github/**"
+      "matchManagers": [
+        "github-actions"
       ],
       "matchUpdateTypes": [
         "patch",
