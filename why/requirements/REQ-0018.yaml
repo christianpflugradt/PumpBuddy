@@ -3,6 +3,6 @@ name: Stepping between profile loads
 description: Stepping from an interior profile load must return the adjacent load in the requested direction.
   Stepping between two profile loads must return the higher one for an increase and the lower one for a decrease.
 rationale: The user moves in the increments the station really offers.
-area: progression
+area: suggestions
 decisions:
 - DEC-0005

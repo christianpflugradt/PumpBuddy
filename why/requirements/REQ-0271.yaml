@@ -3,6 +3,6 @@ name: First set then falls back to the same station
 description: When no history of the same variant exists, a suggestion for the first set must use the newest history of another
   variant at the same station and then the newest history of another variant at another station.
 rationale: The same equipment predicts the load better than different equipment.
-area: progression
+area: suggestions
 decisions:
 - DEC-0204

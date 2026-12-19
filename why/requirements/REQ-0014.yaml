@@ -2,6 +2,6 @@ id: REQ-0014
 name: Load progression readiness
 description: Historical data must never count as sufficient for the separate load-based progression entry point.
 rationale: Load increases are driven by the repetition result.
-area: progression
+area: suggestions
 decisions:
 - DEC-0007

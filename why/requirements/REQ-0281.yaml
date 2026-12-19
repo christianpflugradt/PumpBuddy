@@ -3,6 +3,6 @@ name: Repetition progression is decided per exercise
 description: Each exercise must use its own latest matching set for progression and fall back to the legacy suggestion when it
   has no matching set.
 rationale: Missing history for one exercise must not change the suggestions for the others.
-area: progression
+area: suggestions
 decisions:
 - DEC-0010

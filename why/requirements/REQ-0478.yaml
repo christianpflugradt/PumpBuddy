@@ -3,6 +3,6 @@ name: Last-session progression sample
 description: The query must return the repetitions, optional load and workout completion time from the latest completed workout
   of the same user, exercise, variant, station, side and set index, as of the active workout's start.
 rationale: The last recorded set provides the baseline and its workout completion time determines the gap.
-area: progression
+area: suggestions
 decisions:
 - DEC-0010

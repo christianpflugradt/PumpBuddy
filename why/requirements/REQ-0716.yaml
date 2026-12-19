@@ -3,6 +3,6 @@ name: Draft follows backend suggestion
 description: The load and repetition draft of the next set must be taken from the suggestion of the backend, in the entry
   unit of the variant.
 rationale: The renderer must not decide progression itself.
-area: progression
+area: suggestions
 decisions:
 - DEC-0703

@@ -2,6 +2,6 @@ id: REQ-0013
 name: Repetition progression readiness
 description: One matching set from an earlier completed workout must be sufficient for repetition progression.
 rationale: A user can progress even when sets were skipped in other workouts.
-area: progression
+area: suggestions
 decisions:
 - DEC-0010

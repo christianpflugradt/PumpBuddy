@@ -4,6 +4,6 @@ description: Suggested loads must be limited to the user's maximum load preferen
   limit must stay unchanged. Per-side profile loads are compared with the limit as total loads. When no profile load
   satisfies the limit, the lowest profile load is suggested.
 rationale: Suggestions stay within what the user allows, without rewriting recorded work.
-area: progression
+area: suggestions
 decisions:
 - DEC-0005

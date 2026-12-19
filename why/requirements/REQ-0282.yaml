@@ -3,6 +3,6 @@ name: Last-session progression requires repetition bounds
 description: The last-session rule must apply only to repetition-counted exercises with both repetition bounds configured.
   The legacy suggestion must remain available for other exercises.
 rationale: The repetition bounds define when to increase the load.
-area: progression
+area: suggestions
 decisions:
 - DEC-0010

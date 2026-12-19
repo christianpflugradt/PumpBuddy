@@ -18,7 +18,8 @@ Components follow the layers of the code, because the Rust dependency check assi
 |---|---|
 | `access` | Access keys, sessions, profile and preferences |
 | `workout` | Starting, running, resuming, cancelling and completing a workout |
-| `progression` | Metrics, performance tones, strength progression and suggested loads |
+| `progression` | Performance scores, baselines, progress ratios and performance tones |
+| `suggestions` | Suggested sets: history scope, progression rules, load profile mapping and next-set order |
 | `insights` | History, workout detail, progress and drill-downs |
 | `catalog` | Exercises, variants, gyms, stations, load profiles and training plans |
 | `interface` | Renderer behavior, navigation, input handling and usability |

@@ -3,6 +3,6 @@ name: Stepping at profile bounds
 description: Stepping from below the minimum or above the maximum must return the nearest profile bound.
   On a bound, an inward step must move to the adjacent load when one exists, and an outward step must keep the bound.
 rationale: A station cannot be set beyond its bounds.
-area: progression
+area: suggestions
 decisions:
 - DEC-0005

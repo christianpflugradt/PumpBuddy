@@ -2,6 +2,6 @@ id: REQ-0021
 name: Float tolerance when snapping
 description: Nearest-load snapping must treat a difference of at most 1e-9 kg as an exact match and return the profile value.
 rationale: Binary rounding must not move a suggestion to a neighbouring load.
-area: progression
+area: suggestions
 decisions:
 - DEC-0005

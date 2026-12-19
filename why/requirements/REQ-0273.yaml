@@ -3,6 +3,6 @@ name: History respects the requested side
 description: Historical lookup for a suggestion, including the fallback for a first-set suggestion, must only consider sets
   of the requested side when a side is requested.
 rationale: A left suggestion must not be based on right-side history.
-area: progression
+area: suggestions
 decisions:
 - DEC-0204
