@@ -1,0 +1,10 @@
+id: REQ-1183
+name: Sides of a unilateral exercise in the running workout
+description: >-
+  For a unilateral exercise, the suggested load of the right set of an index must be the load of the completed left set
+  of that index, and whether the plan is followed, the previous set's repetitions and the ratios must be taken per
+  side.
+rationale: Both sides train with the same load, but each side has its own strength and its own drop between sets.
+area: suggestions
+decisions:
+- DEC-1026

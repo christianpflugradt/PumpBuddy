@@ -574,5 +574,5 @@ async fn active_workout_suggestions_clamp_to_configured_max_while_preserving_sav
     assert_eq!(first_exercise.completed_sets.len(), 1);
     assert_eq!(first_exercise.completed_sets[0].load_value, Some(230.0));
     assert_eq!(first_exercise.suggested_set.load_value, Some(200.0));
-    assert_eq!(first_exercise.suggested_set.repetition_value, Some(8));
+    assert_eq!(first_exercise.suggested_set.repetition_value, Some(7));
 }

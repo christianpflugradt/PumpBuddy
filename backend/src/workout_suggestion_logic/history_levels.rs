@@ -3,13 +3,15 @@ use super::double_progression::{
     extrapolate_target, plan_double_progression,
 };
 use super::{
-    canonical_to_profile_units, profile_to_canonical_units, progression_rep_bounds,
+    approx_eq, canonical_to_profile_units, profile_to_canonical_units, progression_rep_bounds,
     snap_canonical_load_to_profile, snap_to_profile_load, suggest_profile_start_load,
 };
-use crate::domain::{ActiveWorkoutSet, TrainingPlanGuidanceValues};
+use crate::domain::{ActiveWorkoutSet, CompletedActiveWorkoutSet, TrainingPlanGuidanceValues};
 use time::Duration;
 
 const PROGRESSION_GAP_DAYS: i64 = 28;
+const SIDE_LEFT: &str = "LEFT";
+const SIDE_RIGHT: &str = "RIGHT";
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct HistorySet<'a> {
@@ -33,6 +35,7 @@ pub(crate) struct SuggestionInput<'a> {
     pub(crate) guidance: &'a TrainingPlanGuidanceValues,
     pub(crate) started_at_unix_micros: i64,
     pub(crate) sessions: &'a [HistorySession<'a>],
+    pub(crate) completed_sets: &'a [CompletedActiveWorkoutSet],
 }
 
 type LoadAndRepetitions = (Option<f64>, Option<i32>);
@@ -42,19 +45,109 @@ pub(crate) fn suggest_set(
     set_index: i32,
     set_side: &str,
 ) -> ActiveWorkoutSet {
-    let (load_value, repetition_value) = match input.sessions {
-        [] => (start_load(input), None),
-        [last, rest @ ..] => progression_plan(input, last, rest.first())
-            .and_then(|plan| planned(input, &plan, set_index, set_side))
-            .unwrap_or_else(|| repeated(input, last, set_index, set_side)),
+    let (planned_load, planned_repetitions) = planned_set(input, set_index, set_side);
+    let load_value = match previous_completed_set(input.completed_sets, set_index, set_side) {
+        Some(previous) if input.has_station && previous.load_value.is_some() => {
+            station_load(input, previous.load_value)
+        }
+        _ => planned_load,
     };
 
     ActiveWorkoutSet {
         set_index,
         set_side: set_side.to_owned(),
         load_value,
-        repetition_value,
+        repetition_value: running_target(input, set_index, set_side, planned_repetitions),
     }
+}
+
+fn planned_set(input: &SuggestionInput<'_>, set_index: i32, set_side: &str) -> LoadAndRepetitions {
+    match input.sessions {
+        [] => (start_load(input), None),
+        [last, rest @ ..] => progression_plan(input, last, rest.first())
+            .and_then(|plan| planned(input, &plan, set_index, set_side))
+            .unwrap_or_else(|| repeated(input, last, set_index, set_side)),
+    }
+}
+
+fn previous_completed_set<'a>(
+    completed_sets: &'a [CompletedActiveWorkoutSet],
+    set_index: i32,
+    set_side: &str,
+) -> Option<&'a CompletedActiveWorkoutSet> {
+    completed_sets.iter().rfind(|set| {
+        set.set_index < set_index
+            || (set.set_index == set_index && set_side == SIDE_RIGHT && set.set_side == SIDE_LEFT)
+    })
+}
+
+fn running_target(
+    input: &SuggestionInput<'_>,
+    set_index: i32,
+    set_side: &str,
+    planned_repetitions: Option<i32>,
+) -> Option<i32> {
+    let mut side_sets = input
+        .completed_sets
+        .iter()
+        .filter(|set| set.set_side == set_side && set.set_index < set_index);
+    if side_sets.clone().all(|set| follows_plan(input, set)) {
+        return planned_repetitions;
+    }
+    let Some(previous_repetitions) = side_sets.next_back().and_then(|set| set.repetition_value)
+    else {
+        return planned_repetitions;
+    };
+    Some(rescaled_target(
+        input,
+        previous_repetitions,
+        set_index,
+        set_side,
+    ))
+}
+
+fn follows_plan(input: &SuggestionInput<'_>, set: &CompletedActiveWorkoutSet) -> bool {
+    let (planned_load, planned_repetitions) = planned_set(input, set.set_index, &set.set_side);
+    let kept_load = !input.has_station
+        || match (planned_load, set.load_value) {
+            (Some(planned), Some(recorded)) => approx_eq(planned, recorded),
+            (planned, recorded) => planned.is_none() && recorded.is_none(),
+        };
+    let reached_target = matches!(
+        (planned_repetitions, set.repetition_value),
+        (Some(target), Some(repetitions)) if repetitions >= target
+    );
+    kept_load && reached_target
+}
+
+fn rescaled_target(
+    input: &SuggestionInput<'_>,
+    previous_repetitions: i32,
+    set_index: i32,
+    set_side: &str,
+) -> i32 {
+    let last_session_repetitions = |index: i32| {
+        input.sessions.first().and_then(|last| {
+            last.sets
+                .iter()
+                .find(|set| set.set_index == index && set.set_side == set_side)
+                .and_then(|set| set.repetition_value)
+        })
+    };
+    match (
+        last_session_repetitions(set_index),
+        last_session_repetitions(set_index - 1),
+    ) {
+        (Some(current), Some(before)) if current > 0 && before > 0 => {
+            rounded_ratio(previous_repetitions, current, before).max(1)
+        }
+        _ => extrapolate_target(previous_repetitions, set_index, DEFAULT_SET_DROP),
+    }
+}
+
+fn rounded_ratio(value: i32, numerator: i32, denominator: i32) -> i32 {
+    let scaled = 2 * i64::from(value) * i64::from(numerator) + i64::from(denominator);
+    i32::try_from(scaled / (2 * i64::from(denominator))).unwrap_or(i32::MAX)
 }
 
 fn start_load(input: &SuggestionInput<'_>) -> Option<f64> {

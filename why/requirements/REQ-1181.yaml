@@ -1,0 +1,9 @@
+id: REQ-1181
+name: Planned targets while the plan is followed
+description: >-
+  While every completed set of the exercise in the running workout used the planned load and reached its planned
+  target, the suggested repetition target of the next set must be the planned one.
+rationale: A user who follows the plan has no reason for the suggestion to change it.
+area: suggestions
+decisions:
+- DEC-1026

@@ -1,0 +1,12 @@
+id: REQ-1182
+name: Targets rescale after a deviation
+description: >-
+  Once a completed set of the exercise in the running workout used another load than planned or missed its planned
+  target, the suggested repetition target of the next set must be the previous set's repetitions times the ratio
+  between the last session's counted repetitions of that set and of the set before it, rounded to the nearest whole
+  number and at least 1. Without that pair in the last session, and without any history, the ratio must be
+  `(1 - drop * (k - 1)) / (1 - drop * (k - 2))` for set number `k` and the set drop of 0.10.
+rationale: After a deviation the plan no longer fits, and the user's own drop between sets predicts the next set best.
+area: suggestions
+decisions:
+- DEC-1026

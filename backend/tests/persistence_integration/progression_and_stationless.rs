@@ -120,6 +120,31 @@ async fn set_level_rep_range(pool: &sqlx::PgPool, option_id: &str, rep_min: i32,
     .expect("rep bounds update should succeed");
 }
 
+async fn suggest_after_sets(
+    repository: &DomainRepository,
+    exercise: LevelExercise,
+    station_id: Option<&str>,
+    started_at: &str,
+    sets: Vec<NewWorkoutSet>,
+) -> pumpbuddy_backend::domain::ActiveWorkoutSet {
+    let created = repository
+        .create_active_workout(&level_workout(exercise, station_id, started_at, None, sets))
+        .await
+        .expect("active workout should create");
+    let suggestion = created
+        .exercises
+        .iter()
+        .find(|candidate| candidate.position == exercise.position)
+        .expect("exercise should exist")
+        .suggested_set
+        .clone();
+    repository
+        .cancel_active_workout(&created.id)
+        .await
+        .expect("active workout should cancel");
+    suggestion
+}
+
 async fn suggest_level_sets(
     repository: &DomainRepository,
     exercise: LevelExercise,
@@ -127,29 +152,18 @@ async fn suggest_level_sets(
     started_at: &str,
     completed_sets: usize,
 ) -> Vec<(Option<f64>, Option<i32>)> {
-    let completed_load = station_id.is_some().then_some(20.0);
-    let mut suggestions = Vec::new();
+    let mut suggestions: Vec<(Option<f64>, Option<i32>)> = Vec::new();
     for done in 0..=completed_sets {
         let sets = (1..)
-            .take(done)
-            .map(|set_index| level_set(set_index, completed_load, 5, started_at))
+            .zip(&suggestions)
+            .map(|(set_index, (load, reps))| {
+                level_set(set_index, *load, reps.unwrap_or(5), started_at)
+            })
             .collect();
-        let created = repository
-            .create_active_workout(&level_workout(exercise, station_id, started_at, None, sets))
-            .await
-            .expect("active workout should create");
-        let suggestion = &created
-            .exercises
-            .iter()
-            .find(|candidate| candidate.position == exercise.position)
-            .expect("exercise should exist")
-            .suggested_set;
+        let suggestion =
+            suggest_after_sets(repository, exercise, station_id, started_at, sets).await;
         assert_eq!(suggestion.set_index, i32::try_from(done).unwrap() + 1);
         suggestions.push((suggestion.load_value, suggestion.repetition_value));
-        repository
-            .cancel_active_workout(&created.id)
-            .await
-            .expect("active workout should cancel");
     }
     suggestions
 }
@@ -194,7 +208,7 @@ async fn first_use_suggests_the_profile_start_load_without_repetitions() {
 
     let suggestions = suggest_bench_sets(&repository, "2026-03-12T09:00:00Z", 1).await;
 
-    assert_eq!(suggestions, [(Some(20.0), None), (Some(20.0), None)]);
+    assert_eq!(suggestions, [(Some(20.0), None), (Some(20.0), Some(5))]);
 }
 
 // @verifies REQ-1177
@@ -234,8 +248,8 @@ async fn one_earlier_session_is_repeated_set_by_set() {
         [
             (Some(40.0), Some(12)),
             (Some(40.0), Some(10)),
-            (Some(37.5), Some(9)),
-            (Some(37.5), Some(9)),
+            (Some(40.0), Some(9)),
+            (Some(40.0), Some(8)),
         ]
     );
 }
@@ -305,4 +319,51 @@ async fn a_timed_exercise_repeats_the_last_session() {
     let suggestions = suggest_level_sets(&repository, PLANK, None, "2026-03-12T09:00:00Z", 1).await;
 
     assert_eq!(suggestions, [(None, Some(75)), (None, Some(60))]);
+}
+
+// @verifies REQ-1180
+// @verifies REQ-1181
+// @verifies REQ-1182
+#[tokio::test]
+async fn the_suggestion_follows_a_deviating_set_of_the_running_workout() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let repository = DomainRepository::new(db.pool.clone());
+    clear_user_workout_history(&db.pool, DEV_USER_ID).await;
+    set_level_rep_range(&db.pool, BENCH.option_id, 6, 12).await;
+    record_level_session(
+        &repository,
+        BENCH,
+        Some(BARBELL_RACK_ID),
+        "2026-03-10",
+        &[(Some(40.0), 12), (Some(40.0), 11), (Some(40.0), 10)],
+    )
+    .await;
+    let started_at = "2026-03-12T09:00:00Z";
+
+    let as_planned = suggest_after_sets(
+        &repository,
+        BENCH,
+        Some(BARBELL_RACK_ID),
+        started_at,
+        vec![level_set(1, Some(40.0), 12, started_at)],
+    )
+    .await;
+    let after_deviation = suggest_after_sets(
+        &repository,
+        BENCH,
+        Some(BARBELL_RACK_ID),
+        started_at,
+        vec![level_set(1, Some(37.5), 9, started_at)],
+    )
+    .await;
+
+    assert_eq!(
+        (as_planned.load_value, as_planned.repetition_value),
+        (Some(40.0), Some(11))
+    );
+    assert_eq!(
+        (after_deviation.load_value, after_deviation.repetition_value),
+        (Some(37.5), Some(8))
+    );
 }

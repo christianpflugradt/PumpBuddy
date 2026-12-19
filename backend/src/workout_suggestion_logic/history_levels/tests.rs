@@ -1,5 +1,5 @@
 use super::{HistorySession, HistorySet, SuggestionInput, suggest_set};
-use crate::domain::{ActiveWorkoutSet, TrainingPlanGuidanceValues};
+use crate::domain::{ActiveWorkoutSet, CompletedActiveWorkoutSet, TrainingPlanGuidanceValues};
 use time::Duration;
 
 const DAY_MICROS: i64 = 86_400_000_000;
@@ -53,7 +53,29 @@ fn input<'a>(
         guidance,
         started_at_unix_micros: 0,
         sessions,
+        completed_sets: &[],
     }
+}
+
+fn completed(
+    set_index: i32,
+    set_side: &str,
+    load_value: f64,
+    repetition_value: i32,
+) -> CompletedActiveWorkoutSet {
+    CompletedActiveWorkoutSet {
+        set_index,
+        set_side: set_side.to_owned(),
+        load_value: Some(load_value),
+        repetition_value: Some(repetition_value),
+    }
+}
+
+fn progression_sessions() -> [HistorySession<'static>; 2] {
+    [
+        session(3, bilateral(Some(50.0), &[15, 14, 12])),
+        session(7, bilateral(Some(50.0), &[14, 13, 12])),
+    ]
 }
 
 fn suggested(load_value: Option<f64>, repetition_value: Option<i32>) -> (Option<f64>, Option<i32>) {
@@ -246,5 +268,164 @@ fn repeated_loads_stay_on_the_clamped_profile() {
     assert_eq!(
         load_and_reps(&suggest_set(&clamped, 1, "BILATERAL")),
         suggested(Some(47.5), Some(10))
+    );
+}
+
+// @verifies REQ-1181
+#[test]
+fn following_the_plan_keeps_the_plan() {
+    let range = guidance(Some(8), Some(15));
+    let sessions = progression_sessions();
+    let done = [
+        completed(1, "BILATERAL", 52.5, 12),
+        completed(2, "BILATERAL", 52.5, 13),
+    ];
+    let mut running = input(&range, &sessions);
+    running.completed_sets = &done;
+
+    assert_eq!(
+        load_and_reps(&suggest_set(&running, 3, "BILATERAL")),
+        suggested(Some(52.5), Some(10))
+    );
+}
+
+// @verifies REQ-1180
+// @verifies REQ-1182
+#[test]
+fn a_lower_load_in_set_one_carries_to_set_two_and_is_not_raised_back() {
+    let range = guidance(Some(8), Some(15));
+    let sessions = progression_sessions();
+    let done = [
+        completed(1, "BILATERAL", 50.0, 12),
+        completed(2, "BILATERAL", 50.0, 11),
+    ];
+    let mut after_one = input(&range, &sessions);
+    after_one.completed_sets = &done[..1];
+    let mut after_two = input(&range, &sessions);
+    after_two.completed_sets = &done;
+
+    assert_eq!(
+        load_and_reps(&suggest_set(&after_one, 2, "BILATERAL")),
+        suggested(Some(50.0), Some(11))
+    );
+    assert_eq!(
+        load_and_reps(&suggest_set(&after_two, 3, "BILATERAL")),
+        suggested(Some(50.0), Some(9))
+    );
+}
+
+// @verifies REQ-1180
+#[test]
+fn a_higher_load_in_set_one_carries_to_set_two() {
+    let range = guidance(Some(8), Some(15));
+    let sessions = progression_sessions();
+    let done = [completed(1, "BILATERAL", 55.0, 12)];
+    let mut running = input(&range, &sessions);
+    running.completed_sets = &done;
+
+    assert_eq!(
+        load_and_reps(&suggest_set(&running, 2, "BILATERAL")),
+        suggested(Some(55.0), Some(11))
+    );
+}
+
+// @verifies REQ-1180
+#[test]
+fn a_carried_load_snaps_to_the_station_profile() {
+    let range = guidance(Some(8), Some(15));
+    let sessions = progression_sessions();
+    let done = [completed(1, "BILATERAL", 51.0, 12)];
+    let mut running = input(&range, &sessions);
+    running.completed_sets = &done;
+
+    assert_eq!(suggest_set(&running, 2, "BILATERAL").load_value, Some(50.0));
+}
+
+// @verifies REQ-1182
+#[test]
+fn missed_repetitions_rescale_by_the_drop_of_the_last_session() {
+    let range = guidance(Some(8), Some(12));
+    let sessions = [session(3, bilateral(Some(50.0), &[12, 11, 10]))];
+    let done = [completed(1, "BILATERAL", 50.0, 9)];
+    let mut running = input(&range, &sessions);
+    running.completed_sets = &done;
+
+    assert_eq!(
+        load_and_reps(&suggest_set(&running, 2, "BILATERAL")),
+        suggested(Some(50.0), Some(8))
+    );
+}
+
+// @verifies REQ-1182
+#[test]
+fn a_fourth_set_after_a_three_set_session_uses_the_default_ratio() {
+    let range = guidance(Some(8), Some(12));
+    let sessions = [session(3, bilateral(Some(50.0), &[12, 11, 10]))];
+    let done = [
+        completed(1, "BILATERAL", 50.0, 12),
+        completed(2, "BILATERAL", 50.0, 11),
+        completed(3, "BILATERAL", 50.0, 8),
+    ];
+    let mut running = input(&range, &sessions);
+    running.completed_sets = &done;
+
+    assert_eq!(
+        load_and_reps(&suggest_set(&running, 4, "BILATERAL")),
+        suggested(Some(50.0), Some(7))
+    );
+}
+
+// @verifies REQ-1180
+// @verifies REQ-1182
+#[test]
+fn without_history_later_sets_rescale_the_previous_set_by_the_default_ratio() {
+    let range = guidance(Some(8), Some(12));
+    let done = [completed(1, "BILATERAL", 47.5, 10)];
+    let mut running = input(&range, &[]);
+    running.completed_sets = &done;
+
+    assert_eq!(
+        load_and_reps(&suggest_set(&running, 2, "BILATERAL")),
+        suggested(Some(47.5), Some(9))
+    );
+}
+
+// @verifies REQ-1183
+#[test]
+fn left_and_right_are_evaluated_separately() {
+    let range = guidance(Some(8), Some(12));
+    let sessions = [session(
+        3,
+        vec![
+            history_set(1, "LEFT", Some(50.0), 12),
+            history_set(1, "RIGHT", Some(50.0), 10),
+            history_set(2, "LEFT", Some(50.0), 10),
+            history_set(2, "RIGHT", Some(50.0), 8),
+        ],
+    )];
+    let lighter_left = [completed(1, "LEFT", 47.5, 12)];
+    let done = [
+        completed(1, "LEFT", 50.0, 12),
+        completed(1, "RIGHT", 50.0, 7),
+        completed(2, "LEFT", 50.0, 10),
+    ];
+    let mut after_lighter_left = input(&range, &sessions);
+    after_lighter_left.completed_sets = &lighter_left;
+    let mut after_first_index = input(&range, &sessions);
+    after_first_index.completed_sets = &done[..2];
+    let mut after_left_two = input(&range, &sessions);
+    after_left_two.completed_sets = &done;
+
+    assert_eq!(
+        load_and_reps(&suggest_set(&after_lighter_left, 1, "RIGHT")),
+        suggested(Some(47.5), Some(10))
+    );
+    assert_eq!(
+        load_and_reps(&suggest_set(&after_first_index, 2, "LEFT")),
+        suggested(Some(50.0), Some(10))
+    );
+    assert_eq!(
+        load_and_reps(&suggest_set(&after_left_two, 2, "RIGHT")),
+        suggested(Some(50.0), Some(6))
     );
 }

@@ -1,0 +1,10 @@
+id: REQ-1180
+name: Later sets keep the load of the previous set
+description: >-
+  The suggested load of a set after the first of an exercise in the running workout must be the load of the previous
+  completed set of that exercise in the running workout, mapped to the station profile, also when the plan had another
+  load.
+rationale: The load the user actually chose shows what they can handle today, so the suggestion must not push it back.
+area: suggestions
+decisions:
+- DEC-1026

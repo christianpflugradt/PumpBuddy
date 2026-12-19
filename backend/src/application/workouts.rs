@@ -851,6 +851,7 @@ async fn suggest_set_from_history(
             guidance: &exercise.effective_guidance,
             started_at_unix_micros: workout.started_at_unix_micros,
             sessions: &history,
+            completed_sets: &exercise.completed_sets,
         },
         next_set.set_index,
         &next_set.set_side,
