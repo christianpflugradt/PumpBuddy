@@ -856,7 +856,12 @@ async fn suggest_set_from_history(
 
     Ok(workout_suggestion_logic::suggest_set(
         &SuggestionInput {
-            preferences: preferences.suggestion,
+            preferences: crate::domain::SuggestionPreferences {
+                set_drop_percent: exercise
+                    .set_drop_percent
+                    .unwrap_or(preferences.suggestion.set_drop_percent),
+                ..preferences.suggestion
+            },
             repetition_kind: &exercise.repetition_kind,
             load_input_mode: exercise.load_input_mode.as_deref(),
             has_station: station_id.is_some(),

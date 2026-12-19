@@ -14,6 +14,7 @@ fn plan_definition(exercises: Vec<(&str, Vec<&str>)>) -> pumpbuddy_backend::doma
 }
 
 // @verifies REQ-0423, REQ-0424, REQ-0426, REQ-0376
+// @verifies REQ-1201
 #[tokio::test]
 async fn training_plan_guidance_is_live_sparse_and_excluded_from_versions() {
     let _guard = test_lock().lock().await;
@@ -34,6 +35,7 @@ async fn training_plan_guidance_is_live_sparse_and_excluded_from_versions() {
 
     let guidance = pumpbuddy_backend::domain::TrainingPlanGuidance {
         exercises: vec![pumpbuddy_backend::domain::TrainingPlanExerciseGuidance {
+            set_drop_percent: Some(Some(30)),
             exercise_id: "10000000-0000-0000-0000-000000000003".to_owned(),
             defaults: pumpbuddy_backend::domain::TrainingPlanGuidanceValues {
                 rep_min: Some(8),
@@ -90,6 +92,7 @@ async fn training_plan_guidance_is_live_sparse_and_excluded_from_versions() {
 
     let inherited = pumpbuddy_backend::domain::TrainingPlanGuidance {
         exercises: vec![pumpbuddy_backend::domain::TrainingPlanExerciseGuidance {
+            set_drop_percent: None,
             exercise_id: "10000000-0000-0000-0000-000000000003".to_owned(),
             defaults: guidance.exercises[0].defaults.clone(),
             variant_overrides: vec![
@@ -110,6 +113,7 @@ async fn training_plan_guidance_is_live_sparse_and_excluded_from_versions() {
         .expect("guidance read should succeed")
         .expect("plan should exist");
     assert_eq!(stored.exercises[0].variant_overrides, [] as [pumpbuddy_backend::domain::TrainingPlanExerciseVariantGuidanceOverride; 0]);
+    assert_eq!(stored.exercises[0].set_drop_percent, Some(Some(30)));
     let override_count: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM training_plan_exercise_variant_guidance_overrides
          WHERE training_plan_id = $1::uuid",
@@ -198,6 +202,7 @@ async fn training_plan_guidance_rejects_invalid_values_before_persistence() {
     ] {
         let invalid = pumpbuddy_backend::domain::TrainingPlanGuidance {
             exercises: vec![pumpbuddy_backend::domain::TrainingPlanExerciseGuidance {
+                set_drop_percent: None,
                 exercise_id: "10000000-0000-0000-0000-000000000003".to_owned(),
                 defaults: values,
                 variant_overrides: Vec::new(),

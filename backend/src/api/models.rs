@@ -174,6 +174,7 @@ impl TrainingPlanDefinitionRequest {
                     .map(|exercise| TrainingPlanExerciseGuidance {
                         exercise_id: exercise.exercise_id,
                         defaults: training_plan_guidance_values_from_api(&exercise.defaults),
+                        set_drop_percent: exercise.set_drop_percent,
                         variant_overrides: exercise
                             .variant_overrides
                             .into_iter()

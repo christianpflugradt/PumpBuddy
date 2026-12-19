@@ -279,6 +279,7 @@ async fn one_earlier_session_is_repeated_set_by_set() {
 // @verifies REQ-1179
 // @verifies REQ-1193
 // @verifies REQ-1194
+// @verifies REQ-1200
 #[tokio::test]
 async fn progression_uses_default_and_stored_suggestion_preferences() {
     let _guard = test_lock().lock().await;
@@ -337,6 +338,20 @@ async fn progression_uses_default_and_stored_suggestion_preferences() {
         assert_eq!(suggestion.load_value, Some(40.0));
         assert_eq!(suggestion.repetition_value, Some(12));
     }
+
+    sqlx::query(
+        "UPDATE training_plan_exercise_guidance
+         SET set_drop_percent = 10
+         WHERE training_plan_id = $1::uuid
+           AND exercise_id = (SELECT exercise_id FROM training_plan_exercises WHERE id = $2::uuid)",
+    )
+    .bind(BENCH.training_plan_id)
+    .bind(BENCH.training_plan_exercise_id)
+    .execute(&db.pool)
+    .await
+    .expect("exercise set drop should persist");
+    let overridden = suggest_bench_sets(&repository, "2026-04-06T09:30:00Z", 0).await;
+    assert_eq!(overridden, [(Some(42.5), Some(9))]);
 }
 
 // @verifies REQ-1179

@@ -1,0 +1,9 @@
+id: REQ-1201
+name: Set drop in the plan guidance
+description: >-
+  Training plan exercise guidance must store an optional integer set drop percent from 0 to 30 and reject other
+  values. All versions of the plan must share the stored value like the other exercise guidance.
+rationale: The set drop is live exercise guidance and remains available after structural plan changes.
+area: catalog
+decisions:
+- DEC-0407

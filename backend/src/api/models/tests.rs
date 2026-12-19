@@ -995,6 +995,7 @@ fn training_plan_definition_request_converts_order_variants_and_guidance() {
         ],
         guidance: Some(Box::new(TrainingPlanGuidance {
             exercises: vec![TrainingPlanExerciseGuidance {
+                set_drop_percent: None,
                 exercise_id: "e2".to_owned(),
                 defaults: Box::new(values(Some(8), Some(12), Some(3))),
                 variant_overrides: vec![TrainingPlanExerciseVariantGuidanceOverride {

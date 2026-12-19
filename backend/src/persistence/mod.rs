@@ -156,6 +156,7 @@ pub(crate) struct ActiveWorkoutExerciseReadModel {
     pub(crate) skipped_at: Option<String>,
     pub(crate) completed_at: Option<String>,
     pub(crate) effective_guidance: TrainingPlanGuidanceValues,
+    pub(crate) set_drop_percent: Option<i32>,
     pub(crate) completed_sets: Vec<CompletedActiveWorkoutSet>,
 }
 

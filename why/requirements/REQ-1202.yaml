@@ -1,0 +1,10 @@
+id: REQ-1202
+name: Plan exercise set drop field
+description: >-
+  The contract must accept an optional nullable integer set_drop_percent from 0 to 30 in exercise-level plan
+  guidance and expose the stored value in plan exercise detail. Omission on save preserves the existing value
+  for that exercise, while explicit null clears it.
+rationale: Clients can set or clear the override while existing editors can save guidance and preserve it.
+area: contract
+decisions:
+- DEC-0101

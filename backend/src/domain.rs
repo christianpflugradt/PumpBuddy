@@ -344,6 +344,7 @@ pub struct TrainingPlanDetailExercise {
     pub executable_variant_count: Option<i32>,
     pub execution_status: Option<TrainingPlanExecutionStatus>,
     pub default_guidance: TrainingPlanGuidanceValues,
+    pub set_drop_percent: Option<i32>,
     pub variants: Vec<TrainingPlanExerciseVariantDetail>,
 }
 
@@ -397,6 +398,8 @@ impl TrainingPlanGuidanceValues {
 pub struct TrainingPlanExerciseGuidance {
     pub exercise_id: String,
     pub defaults: TrainingPlanGuidanceValues,
+    /// Outer None preserves the stored override. Some(None) clears it.
+    pub set_drop_percent: Option<Option<i32>>,
     /// A row is retained for an all-null value when it intentionally overrides
     /// non-null defaults. Absence from this vector means inheritance.
     pub variant_overrides: Vec<TrainingPlanExerciseVariantGuidanceOverride>,
@@ -423,6 +426,13 @@ impl TrainingPlanGuidance {
                 return Err("guidance exercise identifiers must be unique and non-empty".to_owned());
             }
             exercise.defaults.validate()?;
+            if exercise
+                .set_drop_percent
+                .flatten()
+                .is_some_and(|value| !(0..=30).contains(&value))
+            {
+                return Err("set_drop_percent must be between 0 and 30".to_owned());
+            }
             for variant in &exercise.variant_overrides {
                 if variant.variant_id.trim().is_empty() || !variant_ids.insert(&variant.variant_id)
                 {

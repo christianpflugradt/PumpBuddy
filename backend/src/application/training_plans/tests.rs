@@ -440,6 +440,7 @@ fn values(
 fn guidance_for(exercise_id: &str, defaults: TrainingPlanGuidanceValues) -> TrainingPlanGuidance {
     TrainingPlanGuidance {
         exercises: vec![TrainingPlanExerciseGuidance {
+            set_drop_percent: None,
             exercise_id: exercise_id.into(),
             defaults,
             variant_overrides: vec![],
@@ -826,6 +827,7 @@ fn exercise_detail(
         executable_variant_count: None,
         execution_status: None,
         default_guidance: TrainingPlanGuidanceValues::default(),
+        set_drop_percent: None,
         variants,
     }
 }

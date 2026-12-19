@@ -287,6 +287,7 @@ fn training_plan_exercise_detail_response(
         default_guidance: Box::new(training_plan_guidance_values_response(
             &exercise.default_guidance,
         )),
+        set_drop_percent: Some(exercise.set_drop_percent),
         variants: exercise
             .variants
             .into_iter()

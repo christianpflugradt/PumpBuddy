@@ -18,7 +18,9 @@ import {
   serializeConfirmActiveWorkoutSetRequest,
   serializeCreateActiveWorkoutRequest,
   serializeCreateWorkoutRequest,
+  serializeTrainingPlanDefinitionRequest,
 } from './openapi-contract'
+import type { TrainingPlanDefinitionRequest } from './workout-contract'
 import type { SessionUser } from './workout-types'
 
 const withoutUndefined = (value: unknown): unknown =>
@@ -27,6 +29,30 @@ const withoutUndefined = (value: unknown): unknown =>
 const sessionPayload = (user: Record<string, unknown> | null) => ({
   authenticated: true,
   user,
+})
+
+// @verifies REQ-1202
+it('preserves omitted, cleared and zero set drop values in plan save requests', () => {
+  const exercise = { exercise_id: 'exercise-1', allowed_variant_ids: ['v1'] }
+  const guidance = {
+    exercise_id: exercise.exercise_id,
+    defaults: { rep_min: 8, rep_max: 12, target_sets: 3 },
+    variant_overrides: [],
+  }
+  for (const override of [
+    {},
+    { set_drop_percent: null },
+    { set_drop_percent: 0 },
+  ]) {
+    const request: TrainingPlanDefinitionRequest = {
+      name: 'Plan',
+      exercises: [exercise],
+      guidance: { exercises: [{ ...guidance, ...override }] },
+    }
+    expect(
+      withoutUndefined(serializeTrainingPlanDefinitionRequest(request)),
+    ).toEqual(request)
+  }
 })
 
 describe('openapi-contract response adapters', () => {

@@ -48,6 +48,7 @@ fn values(
 
 fn guidance_exercise(id: &str, variant_ids: &[&str]) -> TrainingPlanExerciseGuidance {
     TrainingPlanExerciseGuidance {
+        set_drop_percent: None,
         exercise_id: id.to_owned(),
         defaults: TrainingPlanGuidanceValues::default(),
         variant_overrides: variant_ids

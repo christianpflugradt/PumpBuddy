@@ -42,6 +42,7 @@ impl FakeRepository {
                     executable_variant_count: None,
                     execution_status: None,
                     default_guidance: crate::domain::TrainingPlanGuidanceValues::default(),
+                    set_drop_percent: None,
                     variants: Vec::new(),
                 })
                 .collect();

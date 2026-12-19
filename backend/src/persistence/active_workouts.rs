@@ -320,7 +320,8 @@ pub(super) async fn fetch_active_workout(
             we.completed_at::text AS completed_at,
             CASE WHEN tpgevo.id IS NOT NULL THEN tpgevo.rep_min ELSE tpeg.rep_min END AS rep_min,
             CASE WHEN tpgevo.id IS NOT NULL THEN tpgevo.rep_max ELSE tpeg.rep_max END AS rep_max,
-            CASE WHEN tpgevo.id IS NOT NULL THEN tpgevo.target_sets ELSE tpeg.target_sets END AS target_sets
+            CASE WHEN tpgevo.id IS NOT NULL THEN tpgevo.target_sets ELSE tpeg.target_sets END AS target_sets,
+            tpeg.set_drop_percent
          FROM training_plan_exercises tpe
          JOIN exercises e ON e.id = tpe.exercise_id
          LEFT JOIN workout_exercises we
@@ -424,6 +425,7 @@ pub(super) async fn fetch_active_workout(
                 rep_max: row.get("rep_max"),
                 target_sets: row.get("target_sets"),
             },
+            set_drop_percent: row.get("set_drop_percent"),
             completed_sets,
         });
     }

@@ -281,6 +281,7 @@ type TrainingPlanExerciseVariantGuidanceOverride = {
 type TrainingPlanExerciseGuidance = {
   exercise_id: string
   defaults: TrainingPlanGuidanceValues
+  set_drop_percent?: number | null
   variant_overrides: TrainingPlanExerciseVariantGuidanceOverride[]
 }
 
@@ -709,6 +710,7 @@ export type TrainingPlanExerciseDetail = {
   executable_variant_count: number | null
   execution_status: TrainingPlanExecutionStatus | null
   default_guidance: TrainingPlanGuidanceValues
+  set_drop_percent?: number | null
   variants: TrainingPlanExerciseVariantDetail[]
 }
 

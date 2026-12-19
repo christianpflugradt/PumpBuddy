@@ -1,8 +1,8 @@
 id: REQ-1193
 name: Set drop preference
 description: >-
-  Per-set thresholds and default ratios must use the user's set drop percent, with 10 percent used when no
-  preference is stored.
+  When no plan exercise override is set (REQ-1200), per-set thresholds and default ratios must use the user's set
+  drop percent, with 10 percent used when no preference is stored.
 rationale: Users can configure the expected reduction in repetitions between sets.
 area: suggestions
 decisions:

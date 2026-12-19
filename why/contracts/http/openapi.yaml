@@ -2797,6 +2797,16 @@ components:
           format: uuid
         defaults:
           $ref: '#/components/schemas/TrainingPlanGuidanceValues'
+        set_drop_percent:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 30
+          nullable: true
+          description: |
+            Override for the set drop percentage on this exercise in the plan.
+            When omitted on save, keep the stored override, if any.
+            Send null to clear the override and use the user's preference.
         variant_overrides:
           type: array
           items:
@@ -4160,6 +4170,13 @@ components:
             Null when no gym context is selected.
         default_guidance:
           $ref: '#/components/schemas/TrainingPlanGuidanceValues'
+        set_drop_percent:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 30
+          nullable: true
+          description: The stored exercise override, or null when the user's preference applies.
         variants:
           type: array
           items:

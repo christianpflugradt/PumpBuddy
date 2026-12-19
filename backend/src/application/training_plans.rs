@@ -305,6 +305,7 @@ fn apply_live_guidance(
             .map_or_else(TrainingPlanGuidanceValues::default, |item| {
                 item.defaults.clone()
             });
+        exercise.set_drop_percent = stored.and_then(|item| item.set_drop_percent.flatten());
         for variant in &mut exercise.variants {
             variant.guidance_override = stored.and_then(|item| {
                 item.variant_overrides

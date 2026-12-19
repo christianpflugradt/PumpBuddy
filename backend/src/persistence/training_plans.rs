@@ -410,6 +410,7 @@ pub(super) async fn fetch_training_plan_guidance_for_user(
              tpeg.rep_min AS default_rep_min,
              tpeg.rep_max AS default_rep_max,
              tpeg.target_sets AS default_target_sets,
+             tpeg.set_drop_percent,
              tpgevo.exercise_variant_id::text AS variant_id,
              tpgevo.rep_min AS override_rep_min,
              tpgevo.rep_max AS override_rep_max,
@@ -442,6 +443,7 @@ pub(super) async fn fetch_training_plan_guidance_for_user(
                     rep_max: row.get("default_rep_max"),
                     target_sets: row.get("default_target_sets"),
                 },
+                set_drop_percent: Some(row.get("set_drop_percent")),
                 variant_overrides: Vec::new(),
             });
         }
@@ -555,20 +557,19 @@ pub(super) async fn replace_training_plan_guidance_for_user(
     .bind(user_id)
     .execute(&mut *transaction)
     .await?;
-    sqlx::query(
-        "DELETE FROM training_plan_exercise_guidance
-         WHERE training_plan_id = $1::uuid AND user_id = $2::uuid",
-    )
-    .bind(training_plan_id)
-    .bind(user_id)
-    .execute(&mut *transaction)
-    .await?;
-
     for exercise in &guidance.exercises {
         sqlx::query(
             "INSERT INTO training_plan_exercise_guidance (
-                 training_plan_id, exercise_id, rep_min, rep_max, target_sets, user_id
-             ) VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6::uuid)",
+                 training_plan_id, exercise_id, rep_min, rep_max, target_sets, user_id,
+                 set_drop_percent
+             ) VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6::uuid, $7)
+             ON CONFLICT (training_plan_id, exercise_id) DO UPDATE SET
+                 rep_min = EXCLUDED.rep_min,
+                 rep_max = EXCLUDED.rep_max,
+                 target_sets = EXCLUDED.target_sets,
+                 set_drop_percent = CASE WHEN $8 THEN EXCLUDED.set_drop_percent
+                     ELSE training_plan_exercise_guidance.set_drop_percent END,
+                 updated_at = NOW()",
         )
         .bind(training_plan_id)
         .bind(&exercise.exercise_id)
@@ -576,6 +577,8 @@ pub(super) async fn replace_training_plan_guidance_for_user(
         .bind(exercise.defaults.rep_max)
         .bind(exercise.defaults.target_sets)
         .bind(user_id)
+        .bind(exercise.set_drop_percent.flatten())
+        .bind(exercise.set_drop_percent.is_some())
         .execute(&mut *transaction)
         .await?;
 
@@ -599,6 +602,21 @@ pub(super) async fn replace_training_plan_guidance_for_user(
             }
         }
     }
+    let exercise_ids: Vec<_> = guidance
+        .exercises
+        .iter()
+        .map(|exercise| exercise.exercise_id.as_str())
+        .collect();
+    sqlx::query(
+        "DELETE FROM training_plan_exercise_guidance
+         WHERE training_plan_id = $1::uuid AND user_id = $2::uuid
+           AND NOT (exercise_id = ANY($3::text[]::uuid[]))",
+    )
+    .bind(training_plan_id)
+    .bind(user_id)
+    .bind(&exercise_ids)
+    .execute(&mut *transaction)
+    .await?;
     transaction.commit().await?;
     Ok(())
 }
@@ -685,6 +703,7 @@ fn group_training_plan_detail_rows(
                 executable_variant_count: None,
                 execution_status: None,
                 default_guidance: TrainingPlanGuidanceValues::default(),
+                set_drop_percent: None,
                 variants: Vec::new(),
             });
         }

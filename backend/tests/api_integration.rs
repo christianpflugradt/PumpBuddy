@@ -729,3 +729,76 @@ async fn training_plan_save_applies_guidance_for_a_newly_added_variant() {
         override_variant["guidance_override"]
     );
 }
+
+// @verifies REQ-1201, REQ-1202
+#[tokio::test]
+async fn training_plan_save_preserves_omitted_set_drop_and_clears_explicit_null() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let app = app_router(AppState {
+        repository: DomainRepository::new(db.pool.clone()),
+    });
+    let auth_cookie = make_seed_auth_cookie(&db.pool).await;
+    let exercise_id = "10000000-0000-0000-0000-000000000003";
+    let mut request = json!({
+        "name": "Set Drop Coverage",
+        "exercises": [{
+            "exercise_id": exercise_id,
+            "allowed_variant_ids": ["20000000-0000-0000-0000-000000000003"]
+        }],
+        "guidance": {
+            "exercises": [{
+                "exercise_id": exercise_id,
+                "defaults": { "rep_min": 8, "rep_max": 12, "target_sets": 3 },
+                "set_drop_percent": 0,
+                "variant_overrides": []
+            }]
+        }
+    });
+    let (status, created) = json_response(
+        app.clone(),
+        json_request("POST", "/api/training-plans", &auth_cookie, &request),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CREATED);
+    let plan_id = created["training_plan_id"].as_str().expect("plan id");
+    let uri = format!("/api/training-plans/{plan_id}");
+
+    for (field, expected_status, stored_value) in [
+        (Some(json!(-1)), StatusCode::BAD_REQUEST, json!(0)),
+        (Some(json!(31)), StatusCode::BAD_REQUEST, json!(0)),
+        (None, StatusCode::OK, json!(0)),
+        (Some(Value::Null), StatusCode::OK, Value::Null),
+    ] {
+        let guidance = request["guidance"]["exercises"][0]
+            .as_object_mut()
+            .expect("exercise guidance");
+        guidance.remove("set_drop_percent");
+        if let Some(value) = field {
+            guidance.insert("set_drop_percent".to_owned(), value);
+        }
+        let (status, response) = json_response(
+            app.clone(),
+            json_request("PUT", &uri, &auth_cookie, &request),
+        )
+        .await;
+        assert_eq!(status, expected_status);
+        if status == StatusCode::BAD_REQUEST {
+            assert_eq!(
+                response["message"],
+                "set_drop_percent must be between 0 and 30"
+            );
+        }
+
+        let (status, detail) = json_response(
+            app.clone(),
+            json_request("GET", &uri, &auth_cookie, &Value::Null),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(
+            detail["exercises"][0].get("set_drop_percent"),
+            Some(&stored_value)
+        );
+    }
+}

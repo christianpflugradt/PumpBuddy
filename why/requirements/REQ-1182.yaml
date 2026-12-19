@@ -5,7 +5,7 @@ description: >-
   target, the suggested repetition target of the next set must be the previous set's repetitions times the ratio
   between the last session's counted repetitions of that set and of the set before it, rounded to the nearest whole
   number and at least 1. Without that pair in the last session, and without any history, the ratio must be
-  `(1 - drop * (k - 1)) / (1 - drop * (k - 2))` for set number `k` and the set drop in REQ-1193.
+  `(1 - drop * (k - 1)) / (1 - drop * (k - 2))` for set number `k` and the set drop in REQ-1200.
 rationale: After a deviation the plan no longer fits, and the user's own drop between sets predicts the next set best.
 area: suggestions
 decisions:

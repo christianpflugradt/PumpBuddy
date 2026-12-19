@@ -1,0 +1,8 @@
+id: REQ-1200
+name: Set drop override per plan exercise
+description: >-
+  Suggestions must use the training plan exercise's set drop percent when set and the user's preference otherwise.
+rationale: Different exercises in a plan can have different expected reductions in repetitions between sets.
+area: suggestions
+decisions:
+- DEC-1026
