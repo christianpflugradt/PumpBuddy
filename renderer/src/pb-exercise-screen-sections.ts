@@ -250,6 +250,7 @@ const renderActiveSetList = (
                       repetitionKind: view.repetitionKind,
                       isSecsTimerRunning: view.isSecsTimerRunning,
                       repsFieldGuidance: view.repsFieldGuidance,
+                      secsFieldGuidance: view.secsFieldGuidance,
                     })}
                   </ol>
                   <button

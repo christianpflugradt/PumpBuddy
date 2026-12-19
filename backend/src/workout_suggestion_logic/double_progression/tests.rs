@@ -31,6 +31,7 @@ fn input<'a>(
         rep_max,
         target_sets: None,
         set_drop: crate::domain::SuggestionPreferences::default().set_drop(),
+        timed: false,
         profile_loads,
         last_session,
         previous_session: None,
@@ -387,6 +388,34 @@ fn extrapolated_targets_are_at_least_one() {
     );
     assert_eq!(extrapolate_target(1, 3, 0.5), 1);
     assert_eq!(extrapolate_target(5, 4, 0.5), 1);
+}
+
+// @verifies REQ-1205
+#[test]
+fn timed_targets_rise_by_five_seconds_up_to_the_threshold() {
+    let session = [set(1, 20.0, 50), set(2, 20.0, 40)];
+    let mut planned = input((30, 60), &[20.0, 25.0], &session);
+    planned.timed = true;
+
+    let result = plan(&planned);
+
+    assert_eq!(result.outcome, ProgressionOutcome::RaiseRepetitions);
+    assert_eq!(result.load_value, Some(20.0));
+    assert_eq!(result.targets, bilateral(&[55, 45]));
+}
+
+// @verifies REQ-1205
+#[test]
+fn timed_load_step_up_scales_the_seconds_with_the_load() {
+    let session = [set(1, 20.0, 60), set(2, 20.0, 54)];
+    let mut planned = input((30, 60), &[20.0, 25.0], &session);
+    planned.timed = true;
+
+    let result = plan(&planned);
+
+    assert_eq!(result.outcome, ProgressionOutcome::RaiseLoad);
+    assert_eq!(result.load_value, Some(25.0));
+    assert_eq!(result.targets, bilateral(&[48, 43]));
 }
 
 #[test]

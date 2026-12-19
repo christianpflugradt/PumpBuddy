@@ -8,7 +8,7 @@ use super::{
     suggest_profile_start_load,
 };
 use crate::domain::{
-    ActiveWorkoutSet, CompletedActiveWorkoutSet, REPETITION_KIND_REPS, SuggestionBasis,
+    ActiveWorkoutSet, CompletedActiveWorkoutSet, REPETITION_KIND_SECS, SuggestionBasis,
     SuggestionPreferences, TrainingPlanGuidanceValues, normalize_repetition_kind,
 };
 use time::Duration;
@@ -195,8 +195,15 @@ fn start_load(input: &SuggestionInput<'_>) -> Option<f64> {
 }
 
 fn start_repetitions(input: &SuggestionInput<'_>) -> Option<i32> {
-    (normalize_repetition_kind(Some(input.repetition_kind)) == REPETITION_KIND_REPS)
-        .then(|| input.guidance.rep_max.unwrap_or(DEFAULT_REPS))
+    if is_timed(input) {
+        input.guidance.rep_max
+    } else {
+        Some(input.guidance.rep_max.unwrap_or(DEFAULT_REPS))
+    }
+}
+
+fn is_timed(input: &SuggestionInput<'_>) -> bool {
+    normalize_repetition_kind(Some(input.repetition_kind)) == REPETITION_KIND_SECS
 }
 
 fn station_load(input: &SuggestionInput<'_>, recorded_load: Option<f64>) -> Option<f64> {
@@ -222,11 +229,8 @@ fn progression_plan(
     previous: Option<&HistorySession<'_>>,
 ) -> Option<ProgressionPlan> {
     let previous = previous?;
-    let (rep_min, rep_max) = progression_rep_bounds(
-        input.repetition_kind,
-        input.guidance.rep_min,
-        input.guidance.rep_max,
-    )?;
+    let (rep_min, rep_max) =
+        progression_rep_bounds(input.guidance.rep_min, input.guidance.rep_max)?;
     if exceeds_gap(input, last) {
         return None;
     }
@@ -238,6 +242,7 @@ fn progression_plan(
         rep_max,
         target_sets: input.guidance.target_sets,
         set_drop: input.preferences.set_drop(),
+        timed: is_timed(input),
         profile_loads: input.profile_loads,
         last_session: &last_session,
         previous_session: Some(&previous_session),

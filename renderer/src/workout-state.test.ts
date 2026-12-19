@@ -1005,7 +1005,8 @@ describe('workout-state (core utils)', () => {
     expect(applied.exercises[0]?.activeSetInput.reps).toBe('0')
   })
 
-  it('keeps non-first-set SECS active input aligned with hydrated suggestion', () => {
+  // @verifies REQ-1206
+  it('starts a later SECS set at zero and keeps the hydrated suggestion as target', () => {
     const plan = buildWorkoutPlan(
       { id: 'plan-1', name: 'Plan', exercise_count: 1 },
       {
@@ -1070,8 +1071,9 @@ describe('workout-state (core utils)', () => {
     }
 
     const applied = applyActiveWorkoutResponse(plan, response)
-    expect(applied.exercises[0]?.activeSet.reps).toBe(90)
-    expect(applied.exercises[0]?.activeSetInput.reps).toBe('90')
+    expect(applied.exercises[0]?.suggestedSet.reps).toBe(90)
+    expect(applied.exercises[0]?.activeSet.reps).toBe(0)
+    expect(applied.exercises[0]?.activeSetInput.reps).toBe('0')
   })
 
   it('applies persisted exercise fallback when exact station match is missing', () => {

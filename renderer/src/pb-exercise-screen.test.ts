@@ -399,6 +399,30 @@ describe('pb-exercise-screen', () => {
     expect(repsGuidance).toBeNull()
   })
 
+  // @verifies REQ-1206
+  it('shows the suggested repetitions above the field of a stationless set', () => {
+    const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
+      state: ExerciseScreenState
+    }
+
+    document.body.append(el)
+
+    const state = createState()
+    const exercise = requireFixtureValue(state.plan.exercises[0])
+    exercise.selectedTrainingPlanExerciseVariantId = 'opt-1'
+    exercise.selectedStationId = null
+    exercise.activeSet.loadValue = null
+    exercise.suggestedSet = { loadValue: null, reps: 12 }
+
+    el.state = state
+
+    expect(
+      el
+        .querySelector('.set-row-field-reps .set-row-field-guidance')
+        ?.textContent?.trim(),
+    ).toBe('try >=12')
+  })
+
   // @verifies REQ-0731
   it('renders unilateral left-side current-set heading and action label', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {

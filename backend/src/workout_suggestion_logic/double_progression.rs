@@ -3,6 +3,7 @@ use num_traits::AsPrimitive;
 use std::cmp::Ordering;
 
 const ESTIMATE_REPETITION_OFFSET: f64 = 30.0;
+const TIMED_TARGET_STEP_SECONDS: i32 = 5;
 const MIN_REQUIRED_SETS: i32 = 2;
 const SIDE_LEFT: &str = "LEFT";
 const SIDE_RIGHT: &str = "RIGHT";
@@ -20,6 +21,7 @@ pub(crate) struct ProgressionInput<'a> {
     pub(crate) rep_max: i32,
     pub(crate) target_sets: Option<i32>,
     pub(crate) set_drop: f64,
+    pub(crate) timed: bool,
     pub(crate) profile_loads: &'a [f64],
     pub(crate) last_session: &'a [RecordedSet<'a>],
     pub(crate) previous_session: Option<&'a [RecordedSet<'a>]>,
@@ -82,7 +84,7 @@ pub(crate) fn plan_double_progression(input: &ProgressionInput<'_>) -> Option<Pr
         ProgressionOutcome::RaiseRepetitions => (
             last.load_value,
             planner.targets(&last, |k, reps| {
-                reps.map(|reps| (reps + 1).min(planner.threshold(k)))
+                reps.map(|reps| (reps + planner.target_step()).min(planner.threshold(k)))
             }),
         ),
         ProgressionOutcome::RaiseLoad => {
@@ -97,7 +99,9 @@ pub(crate) fn plan_double_progression(input: &ProgressionInput<'_>) -> Option<Pr
         }
         ProgressionOutcome::HoldOnCoarseProfile => (
             last.load_value,
-            planner.targets(&last, |_, reps| reps.map(|reps| reps + 1)),
+            planner.targets(&last, |_, reps| {
+                reps.map(|reps| reps + planner.target_step())
+            }),
         ),
         ProgressionOutcome::TopOfProfile => (
             last.load_value,
@@ -195,15 +199,31 @@ impl Planner<'_, '_> {
             })
             .min();
         match weakest_required {
-            Some(reps) if estimate_repetitions(current, reps, next) > self.input.rep_min => {
+            Some(reps) if self.estimate(current, reps, next) > self.input.rep_min => {
                 ProgressionOutcome::RaiseLoad
             }
             _ => ProgressionOutcome::HoldOnCoarseProfile,
         }
     }
 
+    fn target_step(&self) -> i32 {
+        if self.input.timed {
+            TIMED_TARGET_STEP_SECONDS
+        } else {
+            1
+        }
+    }
+
+    fn estimate(&self, load: f64, reps: i32, target_load: f64) -> i32 {
+        if self.input.timed {
+            whole_number((f64::from(reps) * load / target_load + FLOAT_TOLERANCE).floor())
+        } else {
+            estimate_repetitions(load, reps, target_load)
+        }
+    }
+
     fn estimated_target(&self, set_number: i32, reps: i32, load: f64, target_load: f64) -> i32 {
-        estimate_repetitions(load, reps, target_load)
+        self.estimate(load, reps, target_load)
             .max(self.input.rep_min)
             .min(self.threshold(set_number))
     }

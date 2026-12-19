@@ -1,0 +1,8 @@
+id: REQ-1206
+name: Suggested target above the field
+description: >-
+  The timer of every timed set must start at 0:00 and never take the suggested time. A timed set with a suggested
+  time must show try >=m:ss in place of the SECS label, and the repetition field of a stationless set without a
+  range hint must show try >=n with the suggested repetitions above it.
+rationale: The timer measures what the user holds, so the suggestion belongs above the field and not in it.
+area: interface

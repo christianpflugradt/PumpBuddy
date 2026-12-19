@@ -39,6 +39,12 @@ const toDraftSet = (set: ActiveWorkoutSet | null): WorkoutSetDraft => ({
   reps: set?.repetition_value ?? 0,
 })
 
+const toActiveSet = (
+  suggestedSet: WorkoutSetDraft,
+  repetitionKind: RepetitionKind,
+): WorkoutSetDraft =>
+  repetitionKind === 'SECS' ? { ...suggestedSet, reps: 0 } : { ...suggestedSet }
+
 const resolveSetTrackingMode = (
   persistedExercise: ActiveWorkoutResponse['workout']['exercises'][number],
 ): SetTrackingMode => {
@@ -595,16 +601,7 @@ export const applyActiveWorkoutResponse = (
         trackingMode,
         persistedExercise,
       )
-      const shouldResetInitialSecsActiveSet =
-        repetitionKind === 'SECS' &&
-        persistedExercise.completed_sets.length === 0 &&
-        currentSetProgress.currentSetIndex === 1
-      const activeSet = shouldResetInitialSecsActiveSet
-        ? {
-            ...suggestedSet,
-            reps: 0,
-          }
-        : { ...suggestedSet }
+      const activeSet = toActiveSet(suggestedSet, repetitionKind)
 
       return {
         trainingPlanExerciseId: persistedExercise.training_plan_exercise_id,
@@ -636,10 +633,7 @@ export const applyActiveWorkoutResponse = (
           reps: resolvePersistedSetReps(set, repetitionKind),
         })),
         activeSet,
-        activeSetInput: toDraftSetInput(
-          activeSet,
-          repetitionKind === 'SECS' && setSuggestion?.basis !== 'NONE',
-        ),
+        activeSetInput: toDraftSetInput(activeSet, repetitionKind === 'SECS'),
         currentSetIndex: currentSetProgress.currentSetIndex,
         currentSetSide: currentSetProgress.currentSetSide,
         isReadOnly: exercise.isReadOnly,
@@ -675,7 +669,7 @@ export const buildWorkoutPlanFromFreeModeActiveWorkout = (
       const trackingMode = resolveSetTrackingMode(exercise)
       const setSuggestion = exercise.suggested_set
       const suggestedSet = toDraftSet(setSuggestion)
-      const activeSet = { ...suggestedSet }
+      const activeSet = toActiveSet(suggestedSet, repetitionKind)
 
       return {
         trainingPlanExerciseId: exercise.training_plan_exercise_id,
@@ -701,10 +695,7 @@ export const buildWorkoutPlanFromFreeModeActiveWorkout = (
           reps: resolvePersistedSetReps(set, repetitionKind),
         })),
         activeSet,
-        activeSetInput: toDraftSetInput(
-          activeSet,
-          repetitionKind === 'SECS' && setSuggestion?.basis !== 'NONE',
-        ),
+        activeSetInput: toDraftSetInput(activeSet, repetitionKind === 'SECS'),
         ...resolveCurrentSetProgress(trackingMode, exercise),
         isReadOnly: false,
         isSecsTimerRunning: false,

@@ -1,6 +1,6 @@
 use crate::domain::{
-    ActiveWorkoutSet, CompletedActiveWorkoutSet, REPETITION_KIND_REPS, REPETITION_KIND_SECS,
-    SuggestionBasis, normalize_repetition_kind,
+    ActiveWorkoutSet, CompletedActiveWorkoutSet, REPETITION_KIND_SECS, SuggestionBasis,
+    normalize_repetition_kind,
 };
 
 mod double_progression;
@@ -277,18 +277,9 @@ pub(crate) fn free_mode_suggested_set(
     }
 }
 
-fn progression_rep_bounds(
-    repetition_kind: &str,
-    rep_min: Option<i32>,
-    rep_max: Option<i32>,
-) -> Option<(i32, i32)> {
+fn progression_rep_bounds(rep_min: Option<i32>, rep_max: Option<i32>) -> Option<(i32, i32)> {
     match (rep_min, rep_max) {
-        (Some(min), Some(max))
-            if min <= max
-                && normalize_repetition_kind(Some(repetition_kind)) == REPETITION_KIND_REPS =>
-        {
-            Some((min, max))
-        }
+        (Some(min), Some(max)) if min <= max => Some((min, max)),
         _ => None,
     }
 }

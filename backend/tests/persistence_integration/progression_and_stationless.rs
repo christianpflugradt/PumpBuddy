@@ -362,9 +362,9 @@ async fn a_stationless_option_progresses_repetitions_without_a_load() {
     assert_eq!(suggestions, [(None, Some(10)), (None, Some(9))]);
 }
 
-// @verifies REQ-1178
+// @verifies REQ-1205
 #[tokio::test]
-async fn a_timed_exercise_repeats_the_last_session() {
+async fn a_timed_exercise_progresses_by_five_seconds() {
     let _guard = test_lock().lock().await;
     let db = TestDatabase::require().await;
     let repository = DomainRepository::new(db.pool.clone());
@@ -375,7 +375,7 @@ async fn a_timed_exercise_repeats_the_last_session() {
 
     let suggestions = suggest_level_sets(&repository, PLANK, None, "2026-03-12T09:00:00Z", 1).await;
 
-    assert_eq!(suggestions, [(None, Some(75)), (None, Some(60))]);
+    assert_eq!(suggestions, [(None, Some(80)), (None, Some(65))]);
 }
 
 // @verifies REQ-1180

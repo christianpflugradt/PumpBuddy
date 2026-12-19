@@ -77,11 +77,15 @@ const renderSecsSetField = (
   value: string,
   controlsDisabled: boolean,
   isRunning: boolean,
+  guidanceLabel: string | null,
 ): TemplateResult => {
   const pickerDisabled = controlsDisabled || isRunning
+  const labelClassName = guidanceLabel
+    ? 'set-row-field-label set-row-field-guidance'
+    : 'set-row-field-label'
   return html`
   <div class="set-row-field set-row-field-editable set-row-field-secs">
-    <span class="set-row-field-label">SECS</span>
+    <span class="${labelClassName}">${guidanceLabel ?? 'SECS'}</span>
     <div class="secs-control-row" aria-label="Timed set controls">
       <button
         type="button"
@@ -161,6 +165,7 @@ export type SetRowOptions = {
   repetitionKind: 'REPS' | 'SECS'
   isSecsTimerRunning: boolean
   repsFieldGuidance: string | null
+  secsFieldGuidance: string | null
 }
 
 const renderLoadField = (row: SetRowOptions): TemplateResult | string => {
@@ -199,11 +204,10 @@ const renderRepetitionField = (row: SetRowOptions): TemplateResult => {
     )
   }
   return renderSecsSetField(
-    row.hasRepetitionInput
-      ? formatSecondsToMinutesSeconds(row.fields.reps)
-      : '',
+    formatSecondsToMinutesSeconds(row.fields.reps),
     row.controlsDisabled,
     row.isSecsTimerRunning,
+    row.secsFieldGuidance,
   )
 }
 

@@ -2,7 +2,7 @@ id: REQ-1192
 name: Start values without a basis
 description: >-
   When the suggestion has basis NONE, the exercise screen must initialize the load picker with the suggested input
-  load and the repetition field with the suggested repetition value, and leave the field empty only when the
-  suggestion carries none.
+  load and the repetition field of a repetition-based exercise with the suggested repetition value, and leave the
+  field empty only when the suggestion carries none.
 rationale: The user starts from the suggested values and only enters what the backend could not suggest.
 area: interface

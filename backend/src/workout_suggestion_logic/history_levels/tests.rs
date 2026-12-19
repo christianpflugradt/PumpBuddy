@@ -124,12 +124,39 @@ fn without_history_and_range_ten_repetitions_are_suggested() {
 
 // @verifies REQ-1177
 #[test]
-fn without_history_a_timed_exercise_gets_no_repetition_value() {
+fn without_history_a_timed_exercise_targets_the_range_maximum() {
     let range = guidance(Some(30), Some(60));
+    let no_range = guidance(None, None);
     let mut timed = input(&range, &[]);
     timed.repetition_kind = "SECS";
+    let mut timed_without_range = input(&no_range, &[]);
+    timed_without_range.repetition_kind = "SECS";
 
-    assert_eq!(suggest_set(&timed, 1, "BILATERAL").repetition_value, None);
+    assert_eq!(
+        suggest_set(&timed, 1, "BILATERAL").repetition_value,
+        Some(60)
+    );
+    assert_eq!(
+        suggest_set(&timed_without_range, 1, "BILATERAL").repetition_value,
+        None
+    );
+}
+
+// @verifies REQ-1205
+#[test]
+fn a_timed_exercise_with_two_sessions_follows_the_progression() {
+    let range = guidance(Some(30), Some(60));
+    let sessions = [
+        session(3, bilateral(Some(50.0), &[50, 40])),
+        session(7, bilateral(Some(50.0), &[45, 40])),
+    ];
+    let mut timed = input(&range, &sessions);
+    timed.repetition_kind = "SECS";
+
+    let suggestion = suggest_set(&timed, 1, "BILATERAL");
+
+    assert_eq!(suggestion.basis, SuggestionBasis::Progression);
+    assert_eq!(load_and_reps(&suggestion), suggested(Some(50.0), Some(55)));
 }
 
 // @verifies REQ-1177
@@ -223,20 +250,13 @@ fn the_gap_preference_controls_when_to_repeat_the_last_session() {
 
 // @verifies REQ-1178
 #[test]
-fn timed_exercises_and_missing_bounds_repeat_the_last_session() {
-    let range = guidance(Some(8), Some(15));
+fn missing_bounds_repeat_the_last_session() {
     let open_range = guidance(None, Some(15));
     let sessions = [
         session(3, bilateral(Some(50.0), &[15, 14, 12])),
         session(7, bilateral(Some(50.0), &[14, 13, 12])),
     ];
-    let mut timed = input(&range, &sessions);
-    timed.repetition_kind = "SECS";
 
-    assert_eq!(
-        load_and_reps(&suggest_set(&timed, 2, "BILATERAL")),
-        suggested(Some(50.0), Some(14))
-    );
     assert_eq!(
         load_and_reps(&suggest_set(&input(&open_range, &sessions), 2, "BILATERAL")),
         suggested(Some(50.0), Some(14))

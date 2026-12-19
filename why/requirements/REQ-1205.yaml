@@ -1,0 +1,11 @@
+id: REQ-1205
+name: Progression of timed exercises
+description: >-
+  For a timed exercise the progression plan must treat seconds as repetitions in REQ-1166 to REQ-1172, with a target
+  step of 5 seconds in place of one repetition in REQ-1168 and REQ-1170, and with the estimate seconds * load /
+  next_load, rounded down, in place of the formula in REQ-1169.
+rationale: Timed holds progress like repetitions, but one second is too small a step and the repetition formula does not
+  fit durations.
+area: suggestions
+decisions:
+- DEC-1026

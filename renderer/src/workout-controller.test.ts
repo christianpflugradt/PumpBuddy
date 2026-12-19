@@ -3676,10 +3676,13 @@ describe('workout-controller (createApp)', () => {
     ).toBe(false)
   })
 
-  // @verifies REQ-1192
-  it.each(['SECS'] as const)(
-    'starts %s empty with basis NONE and keeps the suggested input load',
-    async (repetitionKind) => {
+  // @verifies REQ-1206
+  it.each([
+    [90, 'try >=1:30'],
+    [null, 'SECS'],
+  ] as const)(
+    'starts the timer at 0:00 with suggested %s seconds and labels it %s',
+    async (repetitionValue, label) => {
       registerPbAppRoot()
       const app = document.createElement('pb-app-root') as HTMLElement & {
         state?: AppState
@@ -3694,9 +3697,9 @@ describe('workout-controller (createApp)', () => {
       exercise.suggested_set = {
         ...exercise.suggested_set,
         set_side: 'LEFT',
-        basis: 'NONE',
-        repetition_kind: repetitionKind,
-        repetition_value: null,
+        basis: repetitionValue === null ? 'NONE' : 'PROGRESSION',
+        repetition_kind: 'SECS',
+        repetition_value: repetitionValue,
       }
       loadActiveWorkoutMock.mockResolvedValue(response)
       createApp(app, fetchJson, createActiveWorkoutApiFixture(), () => 'now')
@@ -3704,26 +3707,16 @@ describe('workout-controller (createApp)', () => {
 
       expect(getFixtureExercise(app).activeSetInput).toEqual({
         loadValue: '15',
-        reps: '',
+        reps: '0',
       })
+      expect(app.querySelector('#exercise-secs')?.textContent?.trim()).toBe(
+        '0:00',
+      )
       expect(
         app
-          .querySelector(`#exercise-${repetitionKind.toLowerCase()}`)
+          .querySelector('.set-row-field-secs .set-row-field-label')
           ?.textContent?.trim(),
-      ).toBe('')
-      expect(
-        app
-          .querySelector('[data-ui-action="next-set"]')
-          ?.hasAttribute('disabled'),
-      ).toBe(true)
-      requireFixtureValue(
-        app.querySelector<HTMLButtonElement>('#exercise-load'),
-      ).click()
-      expect(
-        app.querySelector(
-          '[data-ui-action="load-picker-row"][aria-selected="true"]',
-        )?.textContent,
-      ).toBe('15 kg')
+      ).toBe(label)
     },
   )
 
@@ -3943,6 +3936,7 @@ describe('workout-controller (createApp)', () => {
 
     dispatchAction(app, 'increment-reps')
     expect(app.state?.workoutPlan?.exercises[0]?.isSecsTimerRunning).toBe(false)
+    getFixtureExercise(app).activeSet.reps = 20
 
     dispatchAction(app, 'next-set')
     dispatchAction(app, 'next-exercise')

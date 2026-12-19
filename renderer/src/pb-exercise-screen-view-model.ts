@@ -10,7 +10,10 @@ import {
   hasPendingUnilateralRightSide,
 } from './workout-state'
 import type { ExerciseScreenState } from './pb-exercise-screen'
-import { elapsedSecondsSince } from './pb-exercise-screen-time-format'
+import {
+  elapsedSecondsSince,
+  formatSecondsToMinutesSeconds,
+} from './pb-exercise-screen-time-format'
 
 type ExerciseStep = WorkoutPlan['exercises'][number]
 type FallbackOption = ExerciseStep['fallbackOptions'][number]
@@ -42,6 +45,7 @@ export type ExerciseStepViewModel = {
   currentSetPhase: CurrentSetPhase
   isStationlessSelection: boolean
   repsFieldGuidance: string | null
+  secsFieldGuidance: string | null
   completeSetButtonClass: string
   loadLabel: string
   elapsedSeconds: number | null
@@ -81,16 +85,43 @@ const isStationless = (exerciseStep: ExerciseStep): boolean =>
   exerciseStep.selectedTrainingPlanExerciseVariantId !== null &&
   exerciseStep.selectedStationId === null
 
-const resolveRepsFieldGuidance = (
+const resolveSuggestedTargetGuidance = (
+  exerciseStep: ExerciseStep,
+): string | null => {
+  const suggestedReps = exerciseStep.suggestedSet.reps
+  if (suggestedReps <= 0) {
+    return null
+  }
+  return exerciseStep.repetitionKind === 'SECS'
+    ? `try >=${formatSecondsToMinutesSeconds(suggestedReps)}`
+    : `try >=${suggestedReps}`
+}
+
+const resolveFieldGuidance = (
   exerciseStep: ExerciseStep,
   effectiveGuidance: Guidance,
-): string | null =>
-  exerciseStep.repetitionKind !== 'SECS' &&
-  typeof exerciseStep.activeSet.loadValue === 'number' &&
-  typeof effectiveGuidance.rep_min === 'number' &&
-  typeof effectiveGuidance.rep_max === 'number'
-    ? `try ${effectiveGuidance.rep_min}-${effectiveGuidance.rep_max}`
-    : null
+): Pick<ExerciseStepViewModel, 'repsFieldGuidance' | 'secsFieldGuidance'> => {
+  if (exerciseStep.repetitionKind === 'SECS') {
+    return {
+      repsFieldGuidance: null,
+      secsFieldGuidance: resolveSuggestedTargetGuidance(exerciseStep),
+    }
+  }
+  const repRangeGuidance =
+    typeof exerciseStep.activeSet.loadValue === 'number' &&
+    typeof effectiveGuidance.rep_min === 'number' &&
+    typeof effectiveGuidance.rep_max === 'number'
+      ? `try ${effectiveGuidance.rep_min}-${effectiveGuidance.rep_max}`
+      : null
+  return {
+    repsFieldGuidance:
+      repRangeGuidance ??
+      (isStationless(exerciseStep)
+        ? resolveSuggestedTargetGuidance(exerciseStep)
+        : null),
+    secsFieldGuidance: null,
+  }
+}
 
 const resolveCompleteSetButtonClass = (
   exerciseStep: ExerciseStep,
@@ -188,10 +219,7 @@ export const buildExerciseStepViewModel = (
 
   return {
     ...resolveActionAvailability(state, exerciseStep),
-    repsFieldGuidance: resolveRepsFieldGuidance(
-      exerciseStep,
-      effectiveGuidance,
-    ),
+    ...resolveFieldGuidance(exerciseStep, effectiveGuidance),
     isLastStep: exerciseIndex === plan.exercises.length - 1,
     isReadMode,
     controlsDisabled: state.workoutSave.isSaving,
