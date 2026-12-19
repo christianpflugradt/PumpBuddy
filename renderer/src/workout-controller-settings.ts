@@ -335,6 +335,68 @@ const saveMaxLoad: SettingsActionHandler = (event, deps) => {
   return true
 }
 
+const saveSuggestionPreference =
+  (
+    key: 'setDropPercent' | 'progressionGapDays',
+    requestKey: 'set_drop_percent' | 'progression_gap_days',
+    label: string,
+    min: number,
+    max: number,
+  ): SettingsActionHandler =>
+  (event, deps) => {
+    const detail =
+      readSettingsEventDetail<Partial<Record<typeof key, number>>>(event)
+    const value = detail?.payload?.[key]
+    const fallbackMessage = `Unable to save ${label.toLowerCase()} right now.`
+    const saveableSession = resolveSaveableSession(
+      deps.getState(),
+      detail?.respond,
+      fallbackMessage,
+    )
+    if (!saveableSession) {
+      return true
+    }
+    if (
+      typeof value !== 'number' ||
+      !Number.isInteger(value) ||
+      value < min ||
+      value > max
+    ) {
+      detail?.respond?.({
+        ok: false,
+        errorMessage: `${label} must be a whole number between ${min} and ${max}.`,
+      })
+      return true
+    }
+
+    void submitSettingsRequest({
+      url: '/auth/session',
+      method: 'PATCH',
+      body: serializeAuthSessionUpdateRequest({
+        display_name: saveableSession.displayName,
+        [requestKey]: value,
+      }),
+      fallbackMessage,
+      respond: detail?.respond,
+      deps,
+      success: {
+        applySessionUser: (next) => {
+          const state = deps.getState()
+          if (state.sessionUser?.id === saveableSession.sessionUser.id) {
+            deps.setState({
+              ...state,
+              sessionUser: {
+                ...state.sessionUser,
+                [key]: next?.[key] ?? value,
+              },
+            })
+          }
+        },
+      },
+    })
+    return true
+  }
+
 const savePassword: SettingsActionHandler = (event, deps) => {
   const detail = readSettingsEventDetail<{
     currentPassword?: string
@@ -368,6 +430,26 @@ const settingsActionHandlers = new Map<string, SettingsActionHandler>([
   ['save-display-name', saveDisplayName],
   ['save-favorite-gym', saveFavoriteGym],
   ['save-max-load', saveMaxLoad],
+  [
+    'save-set-drop-percent',
+    saveSuggestionPreference(
+      'setDropPercent',
+      'set_drop_percent',
+      'Set drop',
+      0,
+      30,
+    ),
+  ],
+  [
+    'save-progression-gap-days',
+    saveSuggestionPreference(
+      'progressionGapDays',
+      'progression_gap_days',
+      'Progression gap',
+      1,
+      365,
+    ),
+  ],
   ['save-password', savePassword],
 ])
 

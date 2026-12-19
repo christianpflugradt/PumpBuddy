@@ -6,7 +6,10 @@ import {
 } from '../generated/openapi/typescript/models/AuthIncrementSideMenuMiddleClickRequest.js'
 import { AuthLoginRequestToJSON } from '../generated/openapi/typescript/models/AuthLoginRequest.js'
 import { AuthSessionResponseFromJSON } from '../generated/openapi/typescript/models/AuthSessionResponse.js'
-import { AuthUpdateDisplayNameRequestToJSON } from '../generated/openapi/typescript/models/AuthUpdateDisplayNameRequest.js'
+import {
+  type AuthUpdateDisplayNameRequest,
+  AuthUpdateDisplayNameRequestToJSON,
+} from '../generated/openapi/typescript/models/AuthUpdateDisplayNameRequest.js'
 import { AuthUpdatePasswordRequestToJSON } from '../generated/openapi/typescript/models/AuthUpdatePasswordRequest.js'
 import { CompleteActiveWorkoutRequestToJSON } from '../generated/openapi/typescript/models/CompleteActiveWorkoutRequest.js'
 import { ConfirmActiveWorkoutSetRequestToJSON } from '../generated/openapi/typescript/models/ConfirmActiveWorkoutSetRequest.js'
@@ -452,6 +455,14 @@ export const parseSessionUserResponse = (json: unknown): SessionUser | null => {
     sessionUser.maxLoadKg = response.user.max_load_kg
   }
 
+  if (Number.isInteger(response.user.set_drop_percent)) {
+    sessionUser.setDropPercent = response.user.set_drop_percent
+  }
+
+  if (Number.isInteger(response.user.progression_gap_days)) {
+    sessionUser.progressionGapDays = response.user.progression_gap_days
+  }
+
   if (typeof response.user.login === 'string') {
     sessionUser.login = response.user.login
   }
@@ -498,6 +509,11 @@ export const mergeSessionUser = (
       nextSessionUser.maxLoadKg === undefined
         ? currentSessionUser.maxLoadKg
         : nextSessionUser.maxLoadKg,
+    setDropPercent:
+      nextSessionUser.setDropPercent ?? currentSessionUser.setDropPercent,
+    progressionGapDays:
+      nextSessionUser.progressionGapDays ??
+      currentSessionUser.progressionGapDays,
     login: nextSessionUser.login ?? currentSessionUser.login,
     registrationDate:
       nextSessionUser.registrationDate ?? currentSessionUser.registrationDate,
@@ -517,16 +533,9 @@ export const serializeAuthLoginRequest = (
   password: string,
 ): unknown => AuthLoginRequestToJSON({ login, password })
 
-export const serializeAuthSessionUpdateRequest = (payload: {
-  display_name: string
-  max_load_kg?: number
-  favorite_gym_id?: string | null
-}): unknown =>
-  AuthUpdateDisplayNameRequestToJSON({
-    display_name: payload.display_name,
-    max_load_kg: payload.max_load_kg,
-    favorite_gym_id: payload.favorite_gym_id,
-  })
+export const serializeAuthSessionUpdateRequest = (
+  payload: AuthUpdateDisplayNameRequest,
+): unknown => AuthUpdateDisplayNameRequestToJSON(payload)
 
 export const serializeAuthIncrementSideMenuMiddleClickRequest = (
   screen: SideMenuMiddleScreen,

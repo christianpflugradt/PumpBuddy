@@ -1,0 +1,9 @@
+id: REQ-1197
+name: Editing the set drop
+description: The settings screen must show the current set drop percent and let the user edit and save it through the
+  session profile update. The field must explain how many percent fewer repetitions each later set may have and still
+  count toward raising the load.
+rationale: Users can tune the repetition thresholds for later sets.
+area: interface
+decisions:
+- DEC-0603

@@ -1,0 +1,6 @@
+id: REQ-1199
+name: Suggestion preferences validation in settings
+description: The set drop percent must be a whole number from 0 to 30 and the progression gap must be a whole number
+  from 1 to 365 days. Invalid drafts must show an inline message and must not request a save.
+rationale: The settings screen gives immediate feedback and avoids invalid profile updates.
+area: interface

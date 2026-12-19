@@ -23,6 +23,8 @@ describe('pb-settings-screen', () => {
       id: 'f8e58e03-f5f2-4923-bec6-4d2c0ecdb126',
       displayName: 'Jordan',
       maxLoadKg: 200,
+      setDropPercent: 12,
+      progressionGapDays: 42,
       login: 'jordan-login',
       registrationDate: '2026-04-11T23:30:00.000Z',
       favoriteGymId: 'gym-1',
@@ -112,6 +114,12 @@ describe('pb-settings-screen', () => {
     const text = el.textContent ?? ''
     expect(text).toContain('Unavailable')
     expect(text).toContain('Not set')
+    expect(
+      el.querySelector('.settings-set-drop-percent-text')?.textContent,
+    ).toBe('Not set')
+    expect(
+      el.querySelector('.settings-progression-gap-days-text')?.textContent,
+    ).toBe('Not set')
   })
 
   // @verifies REQ-0640
@@ -1170,6 +1178,129 @@ describe('pb-settings-screen', () => {
       }
     })
   }
+
+  const suggestionPreferences = [
+    {
+      field: 'set-drop-percent',
+      key: 'setDropPercent',
+      label: 'Set drop',
+      inputLabel: 'Set drop in percent',
+      description:
+        'The percentage by which reps can drop in each later set and still count toward raising the load.',
+      current: 12,
+      valid: 0,
+      suffix: '%',
+      invalid: ['30.5', '31', '-1', ''] as const,
+      wholeNumberError: 'Set drop must be a whole percentage.',
+      boundsError: 'Set drop must be between 0 and 30%.',
+    },
+    {
+      field: 'progression-gap-days',
+      key: 'progressionGapDays',
+      label: 'Progression gap',
+      inputLabel: 'Progression gap in days',
+      description:
+        'After a break longer than this many days, the suggestion repeats the last session for the exercise.',
+      current: 42,
+      valid: 365,
+      suffix: ' days',
+      invalid: ['1.5', '366', '0', ''] as const,
+      wholeNumberError: 'Progression gap must be a whole number of days.',
+      boundsError: 'Progression gap must be between 1 and 365 days.',
+    },
+  ]
+
+  // @verifies REQ-0649, REQ-1197, REQ-1198
+  it.each(suggestionPreferences)(
+    'shows and saves $label',
+    async (preference) => {
+      const {
+        field,
+        key,
+        label,
+        inputLabel,
+        description,
+        current,
+        valid,
+        suffix,
+      } = preference
+      const el = mountSettings()
+      const labels = Array.from(
+        el.querySelectorAll('.settings-detail-key'),
+        (node) => node.textContent,
+      )
+      expect(labels.slice(-4)).toEqual([
+        'Max load',
+        'Set drop',
+        'Progression gap',
+        'Password',
+      ])
+      expect(el.querySelector(`.settings-${field}-text`)?.textContent).toBe(
+        `${current}${suffix}`,
+      )
+      expect(el.textContent).toContain(description)
+      const save = vi.fn()
+      el.addEventListener('pb-ui-action', (event) => {
+        const detail = (event as CustomEvent).detail
+        if (detail.action === `save-${field}`) {
+          save(detail.payload)
+        }
+      })
+
+      clickAction(el, `enter-${field}-edit`)
+      const input = el.querySelector<HTMLInputElement>(
+        `[aria-label="${inputLabel}"]`,
+      )
+      expect(input?.value).toBe(String(current))
+      expect(
+        el.querySelector(`#${input?.getAttribute('aria-describedby')}`)
+          ?.textContent,
+      ).toBe(description)
+      typeInto(el, `${field}-draft`, String(valid))
+      clickAction(el, `save-${field}-edit`)
+      await flush()
+
+      expect(save).toHaveBeenCalledExactlyOnceWith({ [key]: valid })
+      expect(el.querySelector(`[data-ui-input="${field}-draft"]`)).toBeNull()
+      expect(el.querySelector(`.settings-${field}-text`)?.textContent).toBe(
+        `${valid}${suffix}`,
+      )
+      expect(
+        el.querySelector(`[aria-label="Edit ${label.toLowerCase()}"]`),
+      ).toBeTruthy()
+    },
+  )
+
+  // @verifies REQ-1199
+  it.each(suggestionPreferences)(
+    'validates $label drafts inline before requesting a save',
+    (preference) => {
+      const { field, invalid, wholeNumberError, boundsError, current } =
+        preference
+      const el = mountSettings()
+      const requests = recordSaveRequests(el, `save-${field}`)
+      const [decimal, tooHigh, tooLow, blank] = invalid
+      const alert = () =>
+        el.querySelector(`.settings-${field}-editor [role="alert"]`)
+
+      clickAction(el, `enter-${field}-edit`)
+      for (const [draft, message] of [
+        [decimal, wholeNumberError],
+        [tooHigh, boundsError],
+        [tooLow, boundsError],
+        [blank, boundsError],
+      ] as const) {
+        typeInto(el, `${field}-draft`, draft)
+        expect(alert()?.textContent).toBe(message)
+        clickAction(el, `save-${field}-edit`)
+        expect(alert()?.textContent).toBe(message)
+      }
+      expect(requests).toEqual([])
+
+      typeInto(el, `${field}-draft`, String(current))
+      expect(alert()).toBeNull()
+    },
+  )
 
   // @verifies REQ-0655
   it('does not allow saving a blank display name', () => {

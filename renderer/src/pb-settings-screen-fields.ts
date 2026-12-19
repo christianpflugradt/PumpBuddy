@@ -21,9 +21,15 @@ type FieldView = {
   field: string
   label: string
   textMarkup: string
+  isEditable?: boolean
 }
 
-const renderFieldView = ({ field, label, textMarkup }: FieldView): string => `
+const renderFieldView = ({
+  field,
+  label,
+  textMarkup,
+  isEditable = true,
+}: FieldView): string => `
               <div class="settings-${field}-view">
                 <span class="settings-${field}-text">${textMarkup}</span>
                 <button
@@ -32,6 +38,7 @@ const renderFieldView = ({ field, label, textMarkup }: FieldView): string => `
                   data-ui-action="enter-${field}-edit"
                   aria-label="Edit ${label}"
                   title="Edit ${label}"
+                  ${disabledIf(!isEditable)}
                 >
                   ${penIconSvg()}
                 </button>
@@ -160,44 +167,67 @@ export const renderFavoriteGymField = (field: FavoriteGymField): string => {
             `
 }
 
-export type MaxLoadField = EditableField & {
-  draft: string
-  currentKg: number | null
+type NumericField = {
+  field: string
+  label: string
+  inputLabel: string
+  current: string
+  description: string
+  isEditable: boolean
+  editor:
+    | { draft: string; isSaving: boolean; saveError: string | null }
+    | undefined
   validationError: string | null
 }
 
-export const renderMaxLoadField = (field: MaxLoadField): string => {
-  if (!field.isEditing) {
-    return renderFieldView({
-      field: 'max-load',
-      label: 'max load',
-      textMarkup: escapeHtml(
-        field.currentKg === null ? 'Not set' : `${field.currentKg} kg`,
-      ),
-    })
+export const renderNumericField = ({
+  field,
+  label,
+  inputLabel,
+  current,
+  description,
+  isEditable,
+  editor,
+  validationError,
+}: NumericField): string => {
+  const descriptionId = `settings-${field}-description`
+  const descriptionMarkup = description
+    ? `<p class="settings-field-description" id="${descriptionId}">${escapeHtml(description)}</p>`
+    : ''
+  if (!editor) {
+    return (
+      renderFieldView({
+        field,
+        label,
+        textMarkup: escapeHtml(current),
+        isEditable,
+      }) + descriptionMarkup
+    )
   }
   return `
-              <div class="settings-max-load-editor">
+              <div class="settings-${field}-editor">
                 <input
                   type="text"
-                  class="weight-input settings-max-load-input"
-                  data-ui-input="max-load-draft"
-                  value="${escapeHtml(field.draft)}"
+                  class="weight-input settings-${field}-input"
+                  data-ui-input="${field}-draft"
+                  value="${escapeHtml(editor.draft)}"
                   inputmode="numeric"
                   pattern="[0-9]*"
-                  aria-label="Max load in kilograms"
-                  ${disabledIf(field.isSaving)}
+                  aria-label="${inputLabel}"
+                  ${description ? `aria-describedby="${descriptionId}"` : ''}
+                  ${disabledIf(editor.isSaving)}
                 />
                 ${renderEditorActions({
-                  field: 'max-load',
-                  isSaving: field.isSaving,
+                  field,
+                  isSaving: editor.isSaving,
                   isSaveDisabled: false,
                 })}
                 ${renderEditorError(
-                  'settings-password-error settings-max-load-error',
-                  field.saveError ?? field.validationError,
+                  `settings-password-error settings-${field}-error`,
+                  editor.saveError ?? validationError,
                 )}
               </div>
+              ${descriptionMarkup}
             `
 }
 

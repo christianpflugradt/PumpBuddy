@@ -165,6 +165,8 @@ export type SessionUser = {
   id: string
   displayName: string
   maxLoadKg?: number | undefined
+  setDropPercent?: number | undefined
+  progressionGapDays?: number | undefined
   login?: string | undefined
   registrationDate?: string | undefined
   favoriteGymId?: string | null | undefined

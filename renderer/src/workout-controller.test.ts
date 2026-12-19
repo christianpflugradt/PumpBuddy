@@ -3324,6 +3324,94 @@ describe('workout-controller (createApp)', () => {
     )
   })
 
+  // @verifies REQ-1197, REQ-1198
+  it.each([
+    ['set-drop-percent', 'setDropPercent', 'set_drop_percent', 0],
+    ['progression-gap-days', 'progressionGapDays', 'progression_gap_days', 365],
+  ] as const)(
+    'saves %s through the session preference update',
+    async (field, key, requestKey, value) => {
+      const app = document.createElement('pb-app-root') as HTMLElement & {
+        state?: AppState
+      }
+      createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now', {
+        id: 'user-1',
+        displayName: 'Casey',
+        setDropPercent: 12,
+        progressionGapDays: 42,
+      })
+      await flush()
+      dispatchAction(app, 'navigate-settings')
+      fetchMock.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          authenticated: true,
+          user: { id: 'user-1', display_name: 'Casey', [requestKey]: value },
+        }),
+      })
+
+      const respond = vi.fn()
+      dispatchActionWithDetail(app, {
+        action: `save-${field}`,
+        payload: { [key]: value },
+        respond,
+      })
+      await flush()
+
+      expect(respond).toHaveBeenCalledWith({ ok: true })
+      expect(fetchMock).toHaveBeenCalledWith('/auth/session', {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ display_name: 'Casey', [requestKey]: value }),
+      })
+
+      dispatchAction(app, 'navigate-workout')
+      dispatchAction(app, 'navigate-settings')
+      expect(app.state?.sessionUser).toMatchObject({
+        setDropPercent: 12,
+        progressionGapDays: 42,
+        [key]: value,
+      })
+    },
+  )
+
+  it.each([
+    [
+      'set-drop-percent',
+      { setDropPercent: 30.5 },
+      'Set drop must be a whole number between 0 and 30.',
+    ],
+    [
+      'progression-gap-days',
+      { progressionGapDays: 0 },
+      'Progression gap must be a whole number between 1 and 365.',
+    ],
+  ] as const)(
+    'rejects invalid %s save events before the session update',
+    async (field, payload, errorMessage) => {
+      const app = document.createElement('pb-app-root')
+      createApp(app, vi.fn(), createActiveWorkoutApiFixture(), () => 'now', {
+        id: 'user-1',
+        displayName: 'Casey',
+      })
+      await flush()
+      dispatchAction(app, 'navigate-settings')
+      const respond = vi.fn()
+      dispatchActionWithDetail(app, {
+        action: `save-${field}`,
+        payload,
+        respond,
+      })
+
+      expect(respond).toHaveBeenCalledWith({ ok: false, errorMessage })
+      expect(fetchMock).not.toHaveBeenCalledWith(
+        '/auth/session',
+        expect.objectContaining({ method: 'PATCH' }),
+      )
+    },
+  )
+
   it('submits password changes through the auth password endpoint', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
       state?: AppState

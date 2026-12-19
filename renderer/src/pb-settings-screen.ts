@@ -4,7 +4,7 @@ import { escapeHtml } from './escape-html'
 import {
   renderDisplayNameField,
   renderFavoriteGymField,
-  renderMaxLoadField,
+  renderNumericField,
   renderPasswordField,
 } from './pb-settings-screen-fields'
 import { dispatchUiAction, findClickedAction } from './ui-action-events'
@@ -19,10 +19,50 @@ export const pbSettingsScreenTag = 'pb-settings-screen'
 const NEW_PASSWORD_MIN_LENGTH = 8
 const NEW_PASSWORD_MIN_LENGTH_ERROR = `New password must be at least ${NEW_PASSWORD_MIN_LENGTH} characters.`
 const PASSWORD_MISMATCH_ERROR = 'New password and confirmation must match.'
-const MIN_EDITABLE_MAX_LOAD_KG = 100
-const MAX_EDITABLE_MAX_LOAD_KG = 999
-const MAX_LOAD_BOUNDS_ERROR = `Max load must be between ${MIN_EDITABLE_MAX_LOAD_KG} and ${MAX_EDITABLE_MAX_LOAD_KG} kg.`
-const MAX_LOAD_INTEGER_ONLY_ERROR = 'Max load must be a whole number in kg.'
+const numericFields = {
+  'max-load': {
+    key: 'maxLoadKg',
+    label: 'Max load',
+    inputLabel: 'Max load in kilograms',
+    min: 100,
+    max: 999,
+    suffix: ' kg',
+    wholeNumber: 'a whole number in kg',
+  },
+  'set-drop-percent': {
+    key: 'setDropPercent',
+    label: 'Set drop',
+    inputLabel: 'Set drop in percent',
+    min: 0,
+    max: 30,
+    suffix: '%',
+    wholeNumber: 'a whole percentage',
+    defaultValue: 10,
+    description:
+      'The percentage by which reps can drop in each later set and still count toward raising the load.',
+  },
+  'progression-gap-days': {
+    key: 'progressionGapDays',
+    label: 'Progression gap',
+    inputLabel: 'Progression gap in days',
+    min: 1,
+    max: 365,
+    suffix: ' days',
+    wholeNumber: 'a whole number of days',
+    defaultValue: 28,
+    description:
+      'After a break longer than this many days, the suggestion repeats the last session for the exercise.',
+  },
+} as const
+
+type NumericField = keyof typeof numericFields
+const numericFieldNames = Object.keys(numericFields) as NumericField[]
+
+type NumericEditor = {
+  draft: string
+  isSaving: boolean
+  saveError: string | null
+}
 
 const formatRegistrationDate = (value: string | undefined): string => {
   if (!value) {
@@ -65,19 +105,15 @@ type FavoriteGymUiAction =
   | 'enter-favorite-gym-edit'
   | 'save-favorite-gym-edit'
   | 'discard-favorite-gym-edit'
-type MaxLoadUiAction =
-  | 'enter-max-load-edit'
-  | 'save-max-load-edit'
-  | 'discard-max-load-edit'
 type PasswordUiAction =
   | 'enter-password-edit'
   | 'save-password-edit'
   | 'discard-password-edit'
 type UiAction =
+  | `${'enter' | 'save' | 'discard'}-${NumericField}-edit`
   | SideMenuUiAction
   | DisplayNameUiAction
   | FavoriteGymUiAction
-  | MaxLoadUiAction
   | PasswordUiAction
 
 type SaveResult = {
@@ -97,14 +133,6 @@ type SaveFavoriteGymUiActionDetail = {
   action: 'save-favorite-gym'
   payload: {
     favoriteGymId: string | null
-  }
-  respond: (result: SaveResult) => void
-}
-
-type SaveMaxLoadUiActionDetail = {
-  action: 'save-max-load'
-  payload: {
-    maxLoadKg: number
   }
   respond: (result: SaveResult) => void
 }
@@ -139,11 +167,8 @@ class PbSettingsScreenElement extends HTMLElement {
   #isFavoriteGymSaving = false
   #savedFavoriteGymId: string | null | undefined = undefined
 
-  #isMaxLoadEditing = false
-  #maxLoadDraft = ''
-  #maxLoadSaveError: string | null = null
-  #isMaxLoadSaving = false
-  #savedMaxLoadKg: number | undefined = undefined
+  readonly #numericEditors = new Map<NumericField, NumericEditor>()
+  readonly #savedNumericValues = new Map<NumericField, number>()
 
   #isPasswordEditing = false
   #isPasswordSaving = false
@@ -191,14 +216,16 @@ class PbSettingsScreenElement extends HTMLElement {
       this.#savedFavoriteGymId = undefined
     }
 
-    const incomingMaxLoadKg = Number.isFinite(value?.sessionUser?.maxLoadKg)
-      ? Math.floor(value?.sessionUser?.maxLoadKg ?? 0)
-      : null
-    if (
-      this.#savedMaxLoadKg !== undefined &&
-      incomingMaxLoadKg === this.#savedMaxLoadKg
-    ) {
-      this.#savedMaxLoadKg = undefined
+    if (value?.sessionUser?.id !== this.#state?.sessionUser?.id) {
+      this.#numericEditors.clear()
+      this.#savedNumericValues.clear()
+    }
+    for (const field of numericFieldNames) {
+      const key = numericFields[field].key
+      const incoming = value?.sessionUser?.[key]
+      if (incoming !== this.#state?.sessionUser?.[key]) {
+        this.#savedNumericValues.delete(field)
+      }
     }
 
     if (!this.#isDisplayNameEditing) {
@@ -211,13 +238,6 @@ class PbSettingsScreenElement extends HTMLElement {
       this.#favoriteGymDraftId = incomingFavoriteGymId ?? ''
       this.#favoriteGymSaveError = null
       this.#isFavoriteGymSaving = false
-    }
-
-    if (!this.#isMaxLoadEditing) {
-      this.#maxLoadDraft =
-        incomingMaxLoadKg === null ? '' : String(incomingMaxLoadKg)
-      this.#maxLoadSaveError = null
-      this.#isMaxLoadSaving = false
     }
 
     if (!this.#isPasswordEditing) {
@@ -259,42 +279,17 @@ class PbSettingsScreenElement extends HTMLElement {
     return gym.name
   }
 
-  #getCurrentMaxLoadKg(): number | null {
-    if (this.#savedMaxLoadKg !== undefined) {
-      return this.#savedMaxLoadKg
+  #getCurrentNumericValue(field: NumericField): number | undefined {
+    const user = this.#state?.sessionUser
+    if (!user) {
+      return undefined
     }
-
-    const value = this.#state?.sessionUser?.maxLoadKg
-    if (typeof value !== 'number' || !Number.isFinite(value)) {
-      return null
+    const config = numericFields[field]
+    const value = this.#savedNumericValues.get(field) ?? user[config.key]
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      return Math.floor(value)
     }
-
-    return Math.floor(value)
-  }
-
-  #parseMaxLoadDraftValue(value: string): number | null {
-    const trimmed = value.trim()
-    if (trimmed.length === 0) {
-      return null
-    }
-
-    if (!/^\d+$/u.test(trimmed)) {
-      return null
-    }
-
-    const parsed = Number.parseInt(trimmed, 10)
-    if (!Number.isFinite(parsed)) {
-      return null
-    }
-
-    if (
-      parsed < MIN_EDITABLE_MAX_LOAD_KG ||
-      parsed > MAX_EDITABLE_MAX_LOAD_KG
-    ) {
-      return null
-    }
-
-    return parsed
+    return 'defaultValue' in config ? config.defaultValue : undefined
   }
 
   #setDisplayNameEditing(isEditing: boolean): void {
@@ -312,16 +307,6 @@ class PbSettingsScreenElement extends HTMLElement {
     this.#favoriteGymDraftId = this.#getCurrentFavoriteGymId() ?? ''
     this.#favoriteGymSaveError = null
     this.#isFavoriteGymSaving = false
-    this.#render()
-  }
-
-  #setMaxLoadEditing(isEditing: boolean): void {
-    this.#isMaxLoadEditing = isEditing
-    const currentMaxLoadKg = this.#getCurrentMaxLoadKg()
-    this.#maxLoadDraft =
-      currentMaxLoadKg === null ? '' : String(currentMaxLoadKg)
-    this.#maxLoadSaveError = null
-    this.#isMaxLoadSaving = false
     this.#render()
   }
 
@@ -349,13 +334,6 @@ class PbSettingsScreenElement extends HTMLElement {
         void this.#saveFavoriteGymDraft()
       }
     },
-    'enter-max-load-edit': () => this.#setMaxLoadEditing(true),
-    'discard-max-load-edit': () => this.#setMaxLoadEditing(false),
-    'save-max-load-edit': () => {
-      if (this.#isMaxLoadEditing && !this.#isMaxLoadSaving) {
-        void this.#saveMaxLoadDraft()
-      }
-    },
     'enter-password-edit': () => this.#setPasswordEditing(true),
     'discard-password-edit': () => this.#setPasswordEditing(false),
     'save-password-edit': () => {
@@ -369,6 +347,11 @@ class PbSettingsScreenElement extends HTMLElement {
     const clicked = findClickedAction<UiAction>(this, event)
     if (!clicked) {
       return
+    }
+    for (const field of numericFieldNames) {
+      if (this.#handleNumericAction(field, clicked.action)) {
+        return
+      }
     }
     const handler = this.#clickHandlers[clicked.action]
     if (handler) {
@@ -405,13 +388,10 @@ class PbSettingsScreenElement extends HTMLElement {
       return
     }
 
-    if (target.dataset.uiInput === 'max-load-draft') {
-      this.#maxLoadDraft = target.value
-      if (this.#maxLoadSaveError) {
-        this.#maxLoadSaveError = null
-      }
-
-      this.#syncMaxLoadEditorUi()
+    const numericField = numericFieldNames.find(
+      (field) => target.dataset.uiInput === `${field}-draft`,
+    )
+    if (numericField && this.#updateNumericDraft(numericField, target.value)) {
       return
     }
 
@@ -473,60 +453,73 @@ class PbSettingsScreenElement extends HTMLElement {
     }
   }
 
-  #getMaxLoadValidationError(value: string): string | null {
-    const trimmed = value.trim()
-    if (trimmed.length === 0) {
-      return null
+  #handleNumericAction(field: NumericField, action: string): boolean {
+    const editor = this.#numericEditors.get(field)
+    if (action === `enter-${field}-edit`) {
+      const current = this.#getCurrentNumericValue(field)
+      this.#numericEditors.set(field, {
+        draft: current === undefined ? '' : String(current),
+        isSaving: false,
+        saveError: null,
+      })
+      this.#render()
+    } else if (action === `discard-${field}-edit`) {
+      this.#numericEditors.delete(field)
+      this.#render()
+    } else if (action === `save-${field}-edit`) {
+      if (editor && !editor.isSaving) {
+        void this.#saveNumericDraft(field, editor)
+      }
+    } else {
+      return false
     }
+    return true
+  }
 
-    if (!/^\d+$/u.test(trimmed)) {
-      return MAX_LOAD_INTEGER_ONLY_ERROR
+  #getNumericValidationError(
+    field: NumericField,
+    draft: string,
+  ): string | null {
+    const { label, min, max, suffix, wholeNumber } = numericFields[field]
+    const trimmed = draft.trim()
+    if (trimmed && !/^-?\d+$/u.test(trimmed)) {
+      return `${label} must be ${wholeNumber}.`
     }
-
-    const parsed = Number.parseInt(trimmed, 10)
-    if (
-      !Number.isFinite(parsed) ||
-      parsed < MIN_EDITABLE_MAX_LOAD_KG ||
-      parsed > MAX_EDITABLE_MAX_LOAD_KG
-    ) {
-      return MAX_LOAD_BOUNDS_ERROR
+    const value = Number(trimmed)
+    if (!trimmed || value < min || value > max) {
+      return `${label} must be between ${min} and ${max}${suffix}.`
     }
-
     return null
   }
 
-  #syncMaxLoadEditorUi(): void {
-    const saveButton = this.querySelector(
-      '[data-ui-action="save-max-load-edit"]',
-    )
-    if (saveButton instanceof HTMLButtonElement) {
-      saveButton.disabled = this.#isMaxLoadSaving
+  #updateNumericDraft(field: NumericField, draft: string): boolean {
+    const editor = this.#numericEditors.get(field)
+    if (!editor || editor.isSaving) {
+      return false
     }
+    editor.draft = draft
+    editor.saveError = null
 
-    const editor = this.querySelector('.settings-max-load-editor')
-    if (!(editor instanceof HTMLElement)) {
-      return
-    }
-
-    const validationError = this.#getMaxLoadValidationError(this.#maxLoadDraft)
-    const existingError = editor.querySelector('.settings-max-load-error')
+    const container = this.querySelector(`.settings-${field}-editor`)
+    const existingError = container?.querySelector(`.settings-${field}-error`)
+    const validationError =
+      field === 'max-load' && !draft.trim()
+        ? null
+        : this.#getNumericValidationError(field, draft)
     if (validationError) {
-      if (existingError instanceof HTMLElement) {
-        existingError.textContent = validationError
-        return
+      const error = existingError ?? document.createElement('p')
+      if (!existingError) {
+        error.className = `settings-password-error settings-${field}-error`
+        error.setAttribute('role', 'alert')
       }
-
-      const error = document.createElement('p')
-      error.className = 'settings-password-error settings-max-load-error'
-      error.setAttribute('role', 'alert')
       error.textContent = validationError
-      editor.append(error)
-      return
+      if (!existingError) {
+        container?.append(error)
+      }
+    } else {
+      existingError?.remove()
     }
-
-    if (existingError instanceof HTMLElement) {
-      existingError.remove()
-    }
+    return true
   }
 
   readonly #onChange = (event: Event): void => {
@@ -630,36 +623,19 @@ class PbSettingsScreenElement extends HTMLElement {
     })
   }
 
-  #requestMaxLoadSave(maxLoadKg: number): Promise<SaveResult> {
-    return new Promise((resolve) => {
-      let hasResolved = false
-      const respond = (result: SaveResult): void => {
-        if (hasResolved) {
-          return
-        }
-        hasResolved = true
-        resolve(result)
-      }
-
-      const actionDetail: SaveMaxLoadUiActionDetail = {
-        action: 'save-max-load',
-        payload: { maxLoadKg },
-        respond,
-      }
-
-      const saveEvent = new CustomEvent<SaveMaxLoadUiActionDetail>(
-        'pb-ui-action',
-        {
-          bubbles: true,
-          composed: true,
-          cancelable: true,
-          detail: actionDetail,
+  #requestNumericSave(field: NumericField, value: number): Promise<SaveResult> {
+    return new Promise((respond) => {
+      const saveEvent = new CustomEvent('pb-ui-action', {
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+        detail: {
+          action: `save-${field}`,
+          payload: { [numericFields[field].key]: value },
+          respond,
         },
-      )
-
+      })
       this.dispatchEvent(saveEvent)
-
-      // Default to local success when no external save handler takes ownership.
       if (!saveEvent.defaultPrevented) {
         respond({ ok: true })
       }
@@ -764,51 +740,43 @@ class PbSettingsScreenElement extends HTMLElement {
     this.#render()
   }
 
-  async #saveMaxLoadDraft(): Promise<void> {
-    const validationError = this.#getMaxLoadValidationError(this.#maxLoadDraft)
+  async #saveNumericDraft(
+    field: NumericField,
+    editor: NumericEditor,
+  ): Promise<void> {
+    const validationError = this.#getNumericValidationError(field, editor.draft)
     if (validationError) {
-      this.#maxLoadSaveError = validationError
+      editor.saveError = validationError
       this.#render()
       return
     }
 
-    const draftMaxLoadKg = this.#parseMaxLoadDraftValue(this.#maxLoadDraft)
-    if (draftMaxLoadKg === null) {
-      this.#maxLoadSaveError = MAX_LOAD_BOUNDS_ERROR
+    const value = Number(editor.draft)
+    if (value === this.#getCurrentNumericValue(field)) {
+      this.#numericEditors.delete(field)
       this.#render()
       return
     }
 
-    const currentMaxLoadKg = this.#getCurrentMaxLoadKg()
-    if (draftMaxLoadKg === currentMaxLoadKg) {
-      this.#isMaxLoadEditing = false
-      this.#isMaxLoadSaving = false
-      this.#maxLoadSaveError = null
-      this.#maxLoadDraft =
-        currentMaxLoadKg === null ? '' : String(currentMaxLoadKg)
-      this.#render()
-      return
-    }
-
-    this.#isMaxLoadSaving = true
-    this.#maxLoadSaveError = null
+    editor.isSaving = true
+    editor.saveError = null
     this.#render()
 
-    const result = await this.#requestMaxLoadSave(draftMaxLoadKg)
-
-    if (result.ok) {
-      this.#savedMaxLoadKg = draftMaxLoadKg
-      this.#isMaxLoadEditing = false
-      this.#isMaxLoadSaving = false
-      this.#maxLoadSaveError = null
-      this.#maxLoadDraft = String(draftMaxLoadKg)
-      this.#render()
+    const result = await this.#requestNumericSave(field, value)
+    if (this.#numericEditors.get(field) !== editor) {
       return
     }
-
-    this.#isMaxLoadSaving = false
-    this.#maxLoadSaveError =
-      result.errorMessage ?? 'Unable to save max load. Retry.'
+    if (result.ok) {
+      if (this.#state?.sessionUser?.[numericFields[field].key] !== value) {
+        this.#savedNumericValues.set(field, value)
+      }
+      this.#numericEditors.delete(field)
+    } else {
+      editor.isSaving = false
+      editor.saveError =
+        result.errorMessage ??
+        `Unable to save ${numericFields[field].label.toLowerCase()}. Retry.`
+    }
     this.#render()
   }
 
@@ -908,16 +876,39 @@ class PbSettingsScreenElement extends HTMLElement {
       label: this.#getFavoriteGymLabel(currentFavoriteGymId),
       gyms: state.gyms,
     })
-    const maxLoadFieldMarkup = renderMaxLoadField({
-      isEditing: this.#isMaxLoadEditing,
-      isSaving: this.#isMaxLoadSaving,
-      saveError: this.#maxLoadSaveError,
-      draft: this.#maxLoadDraft,
-      currentKg: this.#getCurrentMaxLoadKg(),
-      validationError: this.#isMaxLoadEditing
-        ? this.#getMaxLoadValidationError(this.#maxLoadDraft)
-        : null,
-    })
+    const numericFieldMarkup = numericFieldNames
+      .map((field) => {
+        const config = numericFields[field]
+        const editor = this.#numericEditors.get(field)
+        const current = this.#getCurrentNumericValue(field)
+        const suffix =
+          field === 'progression-gap-days' && current === 1
+            ? ' day'
+            : config.suffix
+        const description = 'description' in config ? config.description : ''
+        return `
+            <div class="settings-detail-row">
+              <dt class="settings-detail-key">${config.label}</dt>
+              <dd class="settings-detail-value">
+                ${renderNumericField({
+                  field,
+                  label: config.label.toLowerCase(),
+                  inputLabel: config.inputLabel,
+                  current:
+                    current === undefined ? 'Not set' : `${current}${suffix}`,
+                  description,
+                  isEditable:
+                    field === 'max-load' || state.sessionUser !== null,
+                  editor,
+                  validationError:
+                    editor && (field !== 'max-load' || editor.draft.trim())
+                      ? this.#getNumericValidationError(field, editor.draft)
+                      : null,
+                })}
+              </dd>
+            </div>`
+      })
+      .join('')
     const passwordFieldMarkup = renderPasswordField({
       isEditing: this.#isPasswordEditing,
       isSaving: this.#isPasswordSaving,
@@ -971,12 +962,7 @@ class PbSettingsScreenElement extends HTMLElement {
                 ${favoriteGymFieldMarkup}
               </dd>
             </div>
-            <div class="settings-detail-row">
-              <dt class="settings-detail-key">Max load</dt>
-              <dd class="settings-detail-value">
-                ${maxLoadFieldMarkup}
-              </dd>
-            </div>
+            ${numericFieldMarkup}
             <div class="settings-detail-row">
               <dt class="settings-detail-key">Password</dt>
               <dd class="settings-detail-value">

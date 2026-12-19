@@ -1,0 +1,8 @@
+id: REQ-1198
+name: Editing the progression gap
+description: The settings screen must show the current progression gap in days and let the user edit and save it through
+  the session profile update. The field must explain after how many days without the exercise the last session is repeated.
+rationale: Users can tune when a training break interrupts progression.
+area: interface
+decisions:
+- DEC-0603
