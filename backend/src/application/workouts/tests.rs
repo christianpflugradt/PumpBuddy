@@ -314,9 +314,6 @@ fn active_workout_exercise_with_sets(
             load_value: Some(0.0),
             repetition_value: Some(0),
             basis: crate::domain::SuggestionBasis::None,
-            explanation: None,
-            alternative: None,
-            other_station_hint: None,
         },
         next_set: ActiveWorkoutNextSetHint {
             set_index: next_set_index,

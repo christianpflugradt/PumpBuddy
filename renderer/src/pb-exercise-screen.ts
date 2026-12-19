@@ -53,7 +53,6 @@ type UiAction =
   | 'increment-load'
   | 'decrement-reps'
   | 'increment-reps'
-  | 'apply-set-alternative'
   | 'next-set'
   | 'previous-exercise'
   | 'next-exercise'

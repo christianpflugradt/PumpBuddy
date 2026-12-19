@@ -5,11 +5,7 @@ import type { AppState, WorkoutPlan } from './workout-types'
 import { buildCompletedSetHistoryModel } from './completed-set-history'
 import type { ExerciseStepViewModel } from './pb-exercise-screen-view-model'
 import { renderSetRow } from './pb-exercise-screen-set-row'
-import {
-  formatElapsedTime,
-  formatSecondsToMinutesSeconds,
-} from './pb-exercise-screen-time-format'
-import { formatLoadWithUnitDisplay } from './workout-load-display'
+import { formatElapsedTime } from './pb-exercise-screen-time-format'
 
 type ExerciseStep = WorkoutPlan['exercises'][number]
 type FallbackOption = ExerciseStep['fallbackOptions'][number]
@@ -229,52 +225,6 @@ export const renderSaveStatus = (
         </div>
 `
 
-const renderSetSuggestion = (
-  exerciseStep: ExerciseStep,
-  view: ExerciseStepViewModel,
-): TemplateResult | typeof nothing => {
-  const {
-    explanation,
-    alternative,
-    other_station_hint: hint,
-  } = exerciseStep.setSuggestion ?? {}
-  if (!explanation && !alternative && !hint) {
-    return nothing
-  }
-  const hintLoad =
-    hint && hint.load_input_kg !== null
-      ? formatLoadWithUnitDisplay(hint.load_input_kg) +
-        (exerciseStep.loadInputMode === 'PER_SIDE' ? ' per side' : '')
-      : null
-  let hintRepetitions: string | null = null
-  if (hint?.repetition_value != null) {
-    hintRepetitions =
-      view.repetitionKind === 'SECS'
-        ? formatSecondsToMinutesSeconds(hint.repetition_value)
-        : `${hint.repetition_value} reps`
-  }
-  return html`<div class="set-suggestion">
-    ${explanation ? html`<p>${explanation}</p>` : nothing}
-    ${
-      alternative
-        ? html`<p id="set-alternative-explanation">${alternative.explanation}</p>
-        <button
-          type="button"
-          class="nav-button nav-button-secondary"
-          data-ui-action="apply-set-alternative"
-          aria-describedby="set-alternative-explanation"
-          ?disabled=${view.controlsDisabled || view.isSecsTimerRunning}
-        >Use alternative</button>`
-        : nothing
-    }
-    ${
-      hint
-        ? html`<p>${[hint.station_name, hintLoad, hintRepetitions].filter(Boolean).join(' · ')}</p>`
-        : nothing
-    }
-  </div>`
-}
-
 const renderActiveSetList = (
   exerciseStep: ExerciseStep,
   view: ExerciseStepViewModel,
@@ -302,7 +252,6 @@ const renderActiveSetList = (
                       repsFieldGuidance: view.repsFieldGuidance,
                     })}
                   </ol>
-                  ${renderSetSuggestion(exerciseStep, view)}
                   <button
                     type="button"
                     class="${view.completeSetButtonClass}"

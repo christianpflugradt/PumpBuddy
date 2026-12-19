@@ -8,3 +8,4 @@ rationale: Another station does not predict the selected one, but its numbers he
 area: suggestions
 decisions:
 - DEC-1026
+obsolete: true

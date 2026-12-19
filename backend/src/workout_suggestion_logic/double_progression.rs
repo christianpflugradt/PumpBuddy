@@ -31,6 +31,7 @@ pub(crate) enum ProgressionOutcome {
     RaiseLoad,
     HoldOnCoarseProfile,
     TopOfProfile,
+    LowerLoad,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -41,27 +42,10 @@ pub(crate) struct SetTarget {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub(crate) struct StepDownAlternative {
-    pub(crate) load_value: f64,
-    pub(crate) targets: Vec<SetTarget>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct ThresholdCheck {
-    pub(crate) set_index: i32,
-    pub(crate) set_side: String,
-    pub(crate) reps: Option<i32>,
-    pub(crate) threshold: i32,
-}
-
-#[derive(Debug, Clone, PartialEq)]
 pub(crate) struct ProgressionPlan {
     pub(crate) load_value: Option<f64>,
     pub(crate) targets: Vec<SetTarget>,
     pub(crate) outcome: ProgressionOutcome,
-    pub(crate) step_down: Option<StepDownAlternative>,
-    pub(crate) last_load: Option<f64>,
-    pub(crate) checks: Vec<ThresholdCheck>,
 }
 
 struct SideSeries<'a> {
@@ -119,15 +103,22 @@ pub(crate) fn plan_double_progression(input: &ProgressionInput<'_>) -> Option<Pr
             last.load_value,
             planner.targets(&last, |k, _| Some(planner.threshold(k))),
         ),
+        ProgressionOutcome::LowerLoad => {
+            let lower = planner.lower_load(last.load_value)?;
+            let current = last.load_value?;
+            (
+                Some(lower),
+                planner.targets(&last, |k, reps| {
+                    reps.map(|reps| planner.estimated_target(k, reps, current, lower))
+                }),
+            )
+        }
     };
 
     Some(ProgressionPlan {
         load_value,
         targets,
         outcome,
-        step_down: planner.step_down(&last),
-        last_load: last.load_value,
-        checks: planner.checks(&last),
     })
 }
 
@@ -184,6 +175,9 @@ impl Planner<'_, '_> {
     }
 
     fn outcome(&self, last: &CountedSeries<'_>) -> ProgressionOutcome {
+        if self.missed_minimum_twice(last) && self.lower_load(last.load_value).is_some() {
+            return ProgressionOutcome::LowerLoad;
+        }
         if !self.criterion_met(last) {
             return ProgressionOutcome::RaiseRepetitions;
         }
@@ -240,38 +234,18 @@ impl Planner<'_, '_> {
         targets
     }
 
-    fn checks(&self, series: &CountedSeries<'_>) -> Vec<ThresholdCheck> {
-        series
-            .sides
-            .iter()
-            .flat_map(|side| {
-                (1..=self.required_sets(side)).map(|k| ThresholdCheck {
-                    set_index: k,
-                    set_side: side.side.to_owned(),
-                    reps: usize::try_from(k - 1)
-                        .ok()
-                        .and_then(|position| side.reps.get(position).copied()),
-                    threshold: self.threshold(k),
-                })
-            })
-            .collect()
-    }
-
-    fn step_down(&self, last: &CountedSeries<'_>) -> Option<StepDownAlternative> {
-        let previous = counted_series(self.input.previous_session?)?;
-        let rep_min = self.input.rep_min;
-        let both_below = last.weakest_reps()? < rep_min && previous.weakest_reps()? < rep_min;
-        if !both_below || !same_load(last.load_value, previous.load_value) {
-            return None;
-        }
-        let current = last.load_value?;
-        let lower = self.lower_load(last.load_value)?;
-        Some(StepDownAlternative {
-            load_value: lower,
-            targets: self.targets(last, |k, reps| {
-                reps.map(|reps| self.estimated_target(k, reps, current, lower))
-            }),
-        })
+    fn missed_minimum_twice(&self, last: &CountedSeries<'_>) -> bool {
+        let Some(previous) = self.input.previous_session.and_then(counted_series) else {
+            return false;
+        };
+        let below_minimum = |series: &CountedSeries<'_>| {
+            series
+                .weakest_reps()
+                .is_some_and(|reps| reps < self.input.rep_min)
+        };
+        below_minimum(last)
+            && below_minimum(&previous)
+            && same_load(last.load_value, previous.load_value)
     }
 }
 

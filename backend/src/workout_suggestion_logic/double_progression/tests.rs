@@ -1,6 +1,6 @@
 use super::{
     ProgressionInput, ProgressionOutcome, ProgressionPlan, RecordedSet, SetTarget,
-    StepDownAlternative, extrapolate_target, plan_double_progression, repetition_threshold,
+    extrapolate_target, plan_double_progression, repetition_threshold,
 };
 
 fn set(set_index: i32, load_value: f64, reps: i32) -> RecordedSet<'static> {
@@ -42,9 +42,6 @@ fn plan(input: &ProgressionInput<'_>) -> ProgressionPlan {
         load_value: None,
         targets: Vec::new(),
         outcome: ProgressionOutcome::RaiseRepetitions,
-        step_down: None,
-        last_load: None,
-        checks: Vec::new(),
     })
 }
 
@@ -322,7 +319,7 @@ fn met_criterion_without_loads_targets_the_thresholds() {
 
 // @verifies REQ-1172
 #[test]
-fn weakest_set_below_the_minimum_twice_offers_a_lower_load() {
+fn weakest_set_below_the_minimum_twice_lowers_the_load() {
     let last = [set(1, 25.0, 9), set(2, 25.0, 7)];
     let previous = [set(1, 25.0, 8), set(2, 25.0, 6)];
     let mut planned = input((8, 12), &[20.0, 25.0, 30.0], &last);
@@ -330,42 +327,38 @@ fn weakest_set_below_the_minimum_twice_offers_a_lower_load() {
 
     let result = plan(&planned);
 
-    assert_eq!(result.outcome, ProgressionOutcome::RaiseRepetitions);
-    assert_eq!(result.load_value, Some(25.0));
-    assert_eq!(result.targets, bilateral(&[10, 8]));
-    assert_eq!(
-        result.step_down,
-        Some(StepDownAlternative {
-            load_value: 20.0,
-            targets: bilateral(&[12, 11]),
-        })
-    );
+    assert_eq!(result.outcome, ProgressionOutcome::LowerLoad);
+    assert_eq!(result.load_value, Some(20.0));
+    assert_eq!(result.targets, bilateral(&[12, 11]));
 }
 
 // @verifies REQ-1172
 #[test]
-fn step_down_needs_both_sessions_below_the_minimum_at_the_same_load() {
+fn lowering_needs_both_sessions_below_the_minimum_at_the_same_load() {
     let last = [set(1, 25.0, 9), set(2, 25.0, 7)];
     let profile = [20.0, 25.0, 30.0];
-    let step_down = |previous: &[RecordedSet<'_>], profile: &[f64]| {
+    let outcome = |previous: &[RecordedSet<'_>], profile: &[f64]| {
         let mut planned = input((8, 12), profile, &last);
         planned.previous_session = Some(previous);
-        plan(&planned).step_down
+        plan(&planned).outcome
     };
 
     assert_eq!(
-        step_down(&[set(1, 25.0, 9), set(2, 25.0, 8)], &profile),
-        None
+        outcome(&[set(1, 25.0, 9), set(2, 25.0, 8)], &profile),
+        ProgressionOutcome::RaiseRepetitions
     );
     assert_eq!(
-        step_down(&[set(1, 30.0, 8), set(2, 30.0, 6)], &profile),
-        None
+        outcome(&[set(1, 30.0, 8), set(2, 30.0, 6)], &profile),
+        ProgressionOutcome::RaiseRepetitions
     );
     assert_eq!(
-        step_down(&[set(1, 25.0, 8), set(2, 25.0, 6)], &[25.0, 30.0]),
-        None
+        outcome(&[set(1, 25.0, 8), set(2, 25.0, 6)], &[25.0, 30.0]),
+        ProgressionOutcome::RaiseRepetitions
     );
-    assert_eq!(plan(&input((8, 12), &profile, &last)).step_down, None);
+    assert_eq!(
+        plan(&input((8, 12), &profile, &last)).outcome,
+        ProgressionOutcome::RaiseRepetitions
+    );
 }
 
 // @verifies REQ-1173

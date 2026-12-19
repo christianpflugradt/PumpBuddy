@@ -7,3 +7,4 @@ rationale: Numbers the user can check make the rule behind the suggestion visibl
 area: suggestions
 decisions:
 - DEC-1026
+obsolete: true

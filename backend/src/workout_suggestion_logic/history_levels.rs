@@ -2,14 +2,13 @@ use super::double_progression::{
     ProgressionInput, ProgressionPlan, RecordedSet, SetTarget, extrapolate_target,
     plan_double_progression,
 };
-use super::explanations::{self, PreviousSet};
 use super::{
     approx_eq, canonical_to_profile_units, profile_to_canonical_units, progression_rep_bounds,
     snap_canonical_load_to_profile, snap_to_profile_load, suggest_profile_start_load,
 };
 use crate::domain::{
-    ActiveWorkoutSet, CompletedActiveWorkoutSet, OtherStationHint, SuggestionAlternative,
-    SuggestionBasis, SuggestionPreferences, TrainingPlanGuidanceValues,
+    ActiveWorkoutSet, CompletedActiveWorkoutSet, SuggestionBasis, SuggestionPreferences,
+    TrainingPlanGuidanceValues,
 };
 use time::Duration;
 
@@ -40,7 +39,6 @@ pub(crate) struct SuggestionInput<'a> {
     pub(crate) started_at_unix_micros: i64,
     pub(crate) sessions: &'a [HistorySession<'a>],
     pub(crate) completed_sets: &'a [CompletedActiveWorkoutSet],
-    pub(crate) other_station_hint: Option<&'a OtherStationHint>,
 }
 
 type LoadAndRepetitions = (Option<f64>, Option<i32>);
@@ -49,8 +47,6 @@ struct LevelSuggestion {
     basis: SuggestionBasis,
     load_value: Option<f64>,
     repetition_value: Option<i32>,
-    explanation: Option<String>,
-    alternative: Option<SuggestionAlternative>,
 }
 
 pub(crate) fn suggest_set(
@@ -65,19 +61,10 @@ pub(crate) fn suggest_set(
         }
         _ => level.load_value,
     };
-    let (basis, repetition_value, explanation) = match adapted_target(input, set_index, set_side) {
-        Some((target, explanation)) => (SuggestionBasis::Adapted, Some(target), Some(explanation)),
-        None => (level.basis, level.repetition_value, level.explanation),
+    let (basis, repetition_value) = match adapted_target(input, set_index, set_side) {
+        Some(target) => (SuggestionBasis::Adapted, Some(target)),
+        None => (level.basis, level.repetition_value),
     };
-    let other_station_hint = input
-        .other_station_hint
-        .filter(|_| basis == SuggestionBasis::None)
-        .cloned();
-    let explanation = explanation.or_else(|| {
-        other_station_hint
-            .as_ref()
-            .map(|hint| explanations::other_station(hint, input.load_input_mode))
-    });
 
     ActiveWorkoutSet {
         set_index,
@@ -85,9 +72,6 @@ pub(crate) fn suggest_set(
         load_value,
         repetition_value,
         basis,
-        explanation,
-        alternative: level.alternative,
-        other_station_hint,
     }
 }
 
@@ -106,8 +90,6 @@ fn level_suggestion(
             basis: SuggestionBasis::None,
             load_value: start_load(input),
             repetition_value: None,
-            explanation: None,
-            alternative: None,
         };
     };
     if let Some(plan) = progression_plan(input, last, rest.first())
@@ -117,11 +99,6 @@ fn level_suggestion(
             basis: SuggestionBasis::Progression,
             load_value,
             repetition_value,
-            explanation: Some(explanations::progression(
-                &plan,
-                input.guidance.rep_min.unwrap_or_default(),
-            )),
-            alternative: step_down_alternative(input, &plan, set_index, set_side),
         };
     }
     let (load_value, repetition_value) = repeated(input, last, set_index, set_side);
@@ -129,32 +106,7 @@ fn level_suggestion(
         basis: SuggestionBasis::Repeat,
         load_value,
         repetition_value,
-        explanation: Some(explanations::repeat()),
-        alternative: None,
     }
-}
-
-fn step_down_alternative(
-    input: &SuggestionInput<'_>,
-    plan: &ProgressionPlan,
-    set_index: i32,
-    set_side: &str,
-) -> Option<SuggestionAlternative> {
-    let step_down = plan.step_down.as_ref()?;
-    Some(SuggestionAlternative {
-        load_value: profile_load_to_canonical(input, Some(step_down.load_value)),
-        repetition_value: planned_target(
-            &step_down.targets,
-            set_index,
-            set_side,
-            input.preferences.set_drop(),
-        ),
-        explanation: explanations::step_down(
-            plan.last_load,
-            step_down.load_value,
-            input.guidance.rep_min.unwrap_or_default(),
-        ),
-    })
 }
 
 fn previous_completed_set<'a>(
@@ -168,11 +120,7 @@ fn previous_completed_set<'a>(
     })
 }
 
-fn adapted_target(
-    input: &SuggestionInput<'_>,
-    set_index: i32,
-    set_side: &str,
-) -> Option<(i32, String)> {
+fn adapted_target(input: &SuggestionInput<'_>, set_index: i32, set_side: &str) -> Option<i32> {
     let mut side_sets = input
         .completed_sets
         .iter()
@@ -182,8 +130,7 @@ fn adapted_target(
     }
     let previous = side_sets.next_back()?;
     let previous_repetitions = previous.repetition_value?;
-    let last_session_drop = last_session_drop(input, set_index, set_side);
-    let target = match last_session_drop {
+    let target = match last_session_drop(input, set_index, set_side) {
         Some((current, before)) => rounded_ratio(previous_repetitions, current, before).max(1),
         None => extrapolate_target(
             previous_repetitions,
@@ -191,19 +138,7 @@ fn adapted_target(
             input.preferences.set_drop(),
         ),
     };
-    let explanation = explanations::adapted(
-        &PreviousSet {
-            set_index: previous.set_index,
-            set_side: &previous.set_side,
-            repetitions: previous_repetitions,
-            load_value: previous
-                .load_value
-                .filter(|_| input.has_station)
-                .map(|load| canonical_to_profile_units(load, input.load_input_mode)),
-        },
-        last_session_drop,
-    );
-    Some((target, explanation))
+    Some(target)
 }
 
 fn follows_plan(input: &SuggestionInput<'_>, set: &CompletedActiveWorkoutSet) -> bool {

@@ -4,7 +4,6 @@ use crate::domain::{
 };
 
 mod double_progression;
-mod explanations;
 mod history_levels;
 
 pub(crate) use history_levels::{HistorySession, HistorySet, SuggestionInput, suggest_set};
@@ -275,9 +274,6 @@ pub(crate) fn free_mode_suggested_set(
         ),
         repetition_value,
         basis: SuggestionBasis::None,
-        explanation: None,
-        alternative: None,
-        other_station_hint: None,
     }
 }
 

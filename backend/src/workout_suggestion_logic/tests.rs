@@ -281,9 +281,6 @@ fn free_mode_repeats_the_last_set_of_the_current_workout() {
             load_value: Some(30.0),
             repetition_value: Some(8),
             basis: crate::domain::SuggestionBasis::None,
-            explanation: None,
-            alternative: None,
-            other_station_hint: None,
         }
     );
 }

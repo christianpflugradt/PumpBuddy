@@ -149,16 +149,6 @@ const nextSuggestedSet = (payloadExercise, option) => {
       repetition_kind: 'REPS',
       repetition_value: null,
       basis: 'NONE',
-      explanation:
-        'No history at this station. Start at its configured load of 60 kg.',
-      alternative: null,
-      other_station_hint: {
-        station_name: 'West Training Platform',
-        load_input_kg: 80,
-        load_total_kg: 80,
-        repetition_value: 8,
-        completed_at: STARTED_AT,
-      },
     }
   }
 

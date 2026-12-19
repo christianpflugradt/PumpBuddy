@@ -757,9 +757,6 @@ pub struct ActiveWorkoutSet {
     pub load_value: Option<f64>,
     pub repetition_value: Option<i32>,
     pub basis: SuggestionBasis,
-    pub explanation: Option<String>,
-    pub alternative: Option<SuggestionAlternative>,
-    pub other_station_hint: Option<OtherStationHint>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -768,21 +765,6 @@ pub enum SuggestionBasis {
     Repeat,
     Progression,
     Adapted,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct SuggestionAlternative {
-    pub load_value: Option<f64>,
-    pub repetition_value: Option<i32>,
-    pub explanation: String,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct OtherStationHint {
-    pub station_name: String,
-    pub load_value: Option<f64>,
-    pub repetition_value: Option<i32>,
-    pub completed_at: String,
 }
 
 #[derive(Debug, Clone)]

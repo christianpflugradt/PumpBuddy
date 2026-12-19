@@ -1,11 +1,8 @@
 id: REQ-1188
-name: Suggested set basis and explanation fields
+name: Suggested set basis field
 description: >-
-  The contract must give every suggested set a required basis of NONE, REPEAT, PROGRESSION or ADAPTED, a required
-  nullable explanation, a required nullable step-down alternative with input and total load, repetition value and
-  explanation, and a required nullable hint from another station with station name, input and total load, repetition
-  value and completion time.
-rationale: The backend owns the rules and their texts, and the renderer needs one definition to show them.
+  The contract must give every suggested set a required basis of NONE, REPEAT, PROGRESSION or ADAPTED.
+rationale: The backend owns the rules, and the renderer needs one definition of what a suggestion rests on.
 area: contract
 decisions:
 - DEC-0703

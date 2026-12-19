@@ -3,15 +3,14 @@ use crate::{
     domain::{
         ActiveWorkout, ActiveWorkoutExercise, ActiveWorkoutNextSetHint, ActiveWorkoutSet,
         CompletedActiveWorkoutSet, ConfiguredGymTrainingPlanExerciseVariantOption, NewWorkout,
-        NewWorkoutExercise, NewWorkoutSet, OtherStationHint, WorkoutDetail,
-        WorkoutDetailCompletionStats, WorkoutExercisesPerformanceGroup, WorkoutHistorySummary,
-        WorkoutProgressEntry, WorkoutSummary,
+        NewWorkoutExercise, NewWorkoutSet, WorkoutDetail, WorkoutDetailCompletionStats,
+        WorkoutExercisesPerformanceGroup, WorkoutHistorySummary, WorkoutProgressEntry,
+        WorkoutSummary,
     },
     persistence::{
-        ActiveWorkoutExerciseReadModel, ActiveWorkoutReadModel, DomainRepository,
-        OtherStationSession, PersistenceError, SessionHistoryQuery, StationLoadRepository,
-        TrainingPlanRepository, WorkoutDetailReadModel, WorkoutPreferences, WorkoutRepository,
-        WorkoutSummaryReadModel,
+        ActiveWorkoutExerciseReadModel, ActiveWorkoutReadModel, DomainRepository, PersistenceError,
+        SessionHistoryQuery, StationLoadRepository, TrainingPlanRepository, WorkoutDetailReadModel,
+        WorkoutPreferences, WorkoutRepository, WorkoutSummaryReadModel,
     },
     workout_metrics, workout_progression,
     workout_suggestion_logic::{
@@ -19,7 +18,6 @@ use crate::{
     },
 };
 use std::collections::{HashMap, HashSet};
-use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 
 const PROFILE_LOAD_MATCH_TOLERANCE_KG: f64 = 0.01;
 
@@ -828,15 +826,6 @@ async fn suggest_set_from_history(
         .fetch_session_history(query)
         .await
         .map_err(WorkoutValidationError::Persistence)?;
-    let other_station_hint = if sessions.is_empty() {
-        repository
-            .fetch_latest_session_at_other_station(query)
-            .await
-            .map_err(WorkoutValidationError::Persistence)?
-            .map(|other| other_station_hint(&other))
-    } else {
-        None
-    };
     let history: Vec<HistorySession<'_>> = sessions
         .iter()
         .map(|session| HistorySession {
@@ -870,33 +859,10 @@ async fn suggest_set_from_history(
             started_at_unix_micros: workout.started_at_unix_micros,
             sessions: &history,
             completed_sets: &exercise.completed_sets,
-            other_station_hint: other_station_hint.as_ref(),
         },
         next_set.set_index,
         &next_set.set_side,
     ))
-}
-
-fn other_station_hint(other: &OtherStationSession) -> OtherStationHint {
-    let first_counted_set = other
-        .session
-        .sets
-        .iter()
-        .find(|set| set.repetition_value.is_some())
-        .or_else(|| other.session.sets.first());
-    let completed_at = OffsetDateTime::from_unix_timestamp_nanos(
-        i128::from(other.session.completed_at_unix_micros) * 1000,
-    )
-    .ok()
-    .and_then(|completed_at| completed_at.format(&Rfc3339).ok())
-    .unwrap_or_default();
-
-    OtherStationHint {
-        station_name: other.station_name.clone(),
-        load_value: first_counted_set.and_then(|set| set.load_canonical_kg),
-        repetition_value: first_counted_set.and_then(|set| set.repetition_value),
-        completed_at,
-    }
 }
 
 fn active_workout_exercise_at_position(

@@ -1,7 +1,7 @@
 use super::{HistorySession, HistorySet, SuggestionInput, suggest_set};
 use crate::domain::{
-    ActiveWorkoutSet, CompletedActiveWorkoutSet, OtherStationHint, SuggestionAlternative,
-    SuggestionBasis, SuggestionPreferences, TrainingPlanGuidanceValues,
+    ActiveWorkoutSet, CompletedActiveWorkoutSet, SuggestionBasis, SuggestionPreferences,
+    TrainingPlanGuidanceValues,
 };
 use time::Duration;
 
@@ -58,7 +58,6 @@ fn input<'a>(
         started_at_unix_micros: 0,
         sessions,
         completed_sets: &[],
-        other_station_hint: None,
     }
 }
 
@@ -452,14 +451,9 @@ fn left_and_right_are_evaluated_separately() {
     );
 }
 
-fn basis_and_explanation(set: &ActiveWorkoutSet) -> (SuggestionBasis, Option<&str>) {
-    (set.basis, set.explanation.as_deref())
-}
-
 // @verifies REQ-1184
-// @verifies REQ-1185
 #[test]
-fn every_level_states_its_basis_and_explains_itself() {
+fn every_level_states_its_basis() {
     let range = guidance(Some(8), Some(15));
     let one_session = [session(3, bilateral(Some(50.0), &[12, 11, 10]))];
     let sessions = progression_sessions();
@@ -468,28 +462,20 @@ fn every_level_states_its_basis_and_explains_itself() {
     adapted.completed_sets = &deviation;
 
     assert_eq!(
-        basis_and_explanation(&suggest_set(&input(&range, &[]), 1, "BILATERAL")),
-        (SuggestionBasis::None, None)
+        suggest_set(&input(&range, &[]), 1, "BILATERAL").basis,
+        SuggestionBasis::None
     );
     assert_eq!(
-        basis_and_explanation(&suggest_set(&input(&range, &one_session), 1, "BILATERAL")),
-        (SuggestionBasis::Repeat, Some("Repeats your last session."))
+        suggest_set(&input(&range, &one_session), 1, "BILATERAL").basis,
+        SuggestionBasis::Repeat
     );
     assert_eq!(
-        basis_and_explanation(&suggest_set(&input(&range, &sessions), 1, "BILATERAL")),
-        (
-            SuggestionBasis::Progression,
-            Some("All sets reached their thresholds. Load goes from 50 to 52.5 kg.")
-        )
+        suggest_set(&input(&range, &sessions), 1, "BILATERAL").basis,
+        SuggestionBasis::Progression
     );
     assert_eq!(
-        basis_and_explanation(&suggest_set(&adapted, 2, "BILATERAL")),
-        (
-            SuggestionBasis::Adapted,
-            Some(
-                "Set 1: 12 reps at 50 kg. Target follows your last session's drop from 15 to 14 reps."
-            )
-        )
+        suggest_set(&adapted, 2, "BILATERAL").basis,
+        SuggestionBasis::Adapted
     );
 }
 
@@ -508,9 +494,9 @@ fn following_the_plan_keeps_the_level_basis() {
     );
 }
 
-// @verifies REQ-1186
+// @verifies REQ-1172
 #[test]
-fn the_step_down_is_offered_beside_the_plan_load() {
+fn two_sessions_below_the_minimum_suggest_the_lower_load() {
     let range = guidance(Some(8), Some(12));
     let sessions = [
         session(3, bilateral(Some(50.0), &[7, 6])),
@@ -519,61 +505,26 @@ fn the_step_down_is_offered_beside_the_plan_load() {
 
     let suggestion = suggest_set(&input(&range, &sessions), 1, "BILATERAL");
 
-    assert_eq!(load_and_reps(&suggestion), suggested(Some(50.0), Some(8)));
-    assert_eq!(
-        suggestion.alternative,
-        Some(SuggestionAlternative {
-            load_value: Some(47.5),
-            repetition_value: Some(8),
-            explanation:
-                "Two sessions stayed below 8 reps at 50 kg. 47.5 kg is the lighter option."
-                    .to_owned(),
-        })
-    );
-}
-
-// @verifies REQ-1187
-#[test]
-fn the_other_station_hint_never_changes_the_suggested_values() {
-    let range = guidance(Some(8), Some(12));
-    let hint = OtherStationHint {
-        station_name: "Dumbbell rack".to_owned(),
-        load_value: Some(30.0),
-        repetition_value: Some(12),
-        completed_at: "2026-03-10T09:30:00Z".to_owned(),
-    };
-    let one_session = [session(3, bilateral(Some(50.0), &[12]))];
-    let mut without_history = input(&range, &[]);
-    without_history.other_station_hint = Some(&hint);
-    let mut with_history = input(&range, &one_session);
-    with_history.other_station_hint = Some(&hint);
-
-    let hinted = suggest_set(&without_history, 1, "BILATERAL");
-
-    assert_eq!(load_and_reps(&hinted), suggested(Some(45.0), None));
-    assert_eq!(hinted.other_station_hint.as_ref(), Some(&hint));
-    assert_eq!(
-        hinted.explanation.as_deref(),
-        Some("No history at this station. Last time at Dumbbell rack: 12 reps at 30 kg.")
-    );
-    assert_eq!(
-        suggest_set(&with_history, 1, "BILATERAL").other_station_hint,
-        None
-    );
+    assert_eq!(load_and_reps(&suggestion), suggested(Some(47.5), Some(8)));
+    assert_eq!(suggestion.basis, SuggestionBasis::Progression);
 }
 
 // @verifies REQ-1193
 #[test]
 fn zero_set_drop_sets_every_threshold_to_rep_max() {
+    use crate::workout_suggestion_logic::double_progression::ProgressionOutcome;
+
     let range = guidance(Some(8), Some(15));
     let sessions = progression_sessions();
     let mut configured = input(&range, &sessions);
 
-    for (percent, expected) in [(10, [15, 14, 12]), (0, [15, 15, 15])] {
+    for (percent, expected) in [
+        (10, ProgressionOutcome::RaiseLoad),
+        (0, ProgressionOutcome::RaiseRepetitions),
+    ] {
         configured.preferences.set_drop_percent = percent;
         let plan = super::progression_plan(&configured, &sessions[0], Some(&sessions[1]))
             .expect("history should support progression");
-        let thresholds: Vec<_> = plan.checks.iter().map(|check| check.threshold).collect();
-        assert_eq!(thresholds, expected);
+        assert_eq!(plan.outcome, expected);
     }
 }

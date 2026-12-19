@@ -622,7 +622,6 @@ export const applyActiveWorkoutResponse = (
         isFallbackOptionConfirmed: selection.isFallbackOptionConfirmed,
         skippedAt: persistedExercise.skipped_at ?? null,
         suggestedSet,
-        setSuggestion,
         completedSets: persistedExercise.completed_sets.map((set) => ({
           setIndex: set.set_index,
           setSide:
@@ -693,7 +692,6 @@ export const buildWorkoutPlanFromFreeModeActiveWorkout = (
         isFallbackOptionConfirmed: true,
         skippedAt: exercise.skipped_at ?? null,
         suggestedSet,
-        setSuggestion,
         completedSets: exercise.completed_sets.map((set) => ({
           setIndex: set.set_index,
           setSide:

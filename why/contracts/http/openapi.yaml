@@ -3811,9 +3811,6 @@ components:
         - suggested_load_input_kg
         - suggested_load_total_kg
         - basis
-        - explanation
-        - alternative
-        - other_station_hint
       properties:
         set_index:
           type: integer
@@ -3869,81 +3866,6 @@ components:
             REPEAT: repeats the last session.
             PROGRESSION: follows the progression plan.
             ADAPTED: the repetition target was rescaled after a deviation in the running workout.
-        explanation:
-          type: string
-          nullable: true
-          description: |
-            One short English sentence that names the numbers the suggestion rests on.
-            Null with basis NONE and no other_station_hint.
-        alternative:
-          allOf:
-            - $ref: '#/components/schemas/ActiveWorkoutSetAlternative'
-          nullable: true
-          description: Step-down alternative of the progression plan; null when the plan offers none.
-        other_station_hint:
-          allOf:
-            - $ref: '#/components/schemas/ActiveWorkoutOtherStationHint'
-          nullable: true
-          description: |
-            Latest session of the same variant at another station.
-            Present only with basis NONE; it never changes the suggested values.
-    ActiveWorkoutSetAlternative:
-      type: object
-      required:
-        - suggested_load_input_kg
-        - suggested_load_total_kg
-        - repetition_value
-        - explanation
-      properties:
-        suggested_load_input_kg:
-          type: number
-          format: double
-          nullable: true
-          description: Alternative input load in kg for the active variant mode, per side for PER_SIDE variants.
-        suggested_load_total_kg:
-          type: number
-          format: double
-          nullable: true
-          description: Canonical alternative total load in kg.
-        repetition_value:
-          type: integer
-          format: int32
-          minimum: 1
-          nullable: true
-          description: Alternative repetition target for the suggested set index and side.
-        explanation:
-          type: string
-          description: One short English sentence on why the alternative is offered.
-    ActiveWorkoutOtherStationHint:
-      type: object
-      required:
-        - station_name
-        - load_input_kg
-        - load_total_kg
-        - repetition_value
-        - completed_at
-      properties:
-        station_name:
-          type: string
-        load_input_kg:
-          type: number
-          format: double
-          nullable: true
-          description: Load of the session's first counted set in the active variant's input mode.
-        load_total_kg:
-          type: number
-          format: double
-          nullable: true
-          description: Canonical total load of the session's first counted set.
-        repetition_value:
-          type: integer
-          format: int32
-          nullable: true
-          description: Repetition value of the session's first counted set.
-        completed_at:
-          type: string
-          format: date-time
-          description: Completion time of that session.
     ActiveWorkoutNextSetHint:
       type: object
       required:

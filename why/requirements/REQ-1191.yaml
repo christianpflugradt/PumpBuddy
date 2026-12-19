@@ -5,3 +5,4 @@ description: >-
   text when a hint is available. The hint must leave the set draft untouched.
 rationale: Results from another station can inform the user's choice of a starting load.
 area: interface
+obsolete: true

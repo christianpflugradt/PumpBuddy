@@ -5,3 +5,4 @@ description: >-
   value into the current set draft. The user must confirm the set to save it.
 rationale: The user decides whether the lower load suits the current session.
 area: interface
+obsolete: true

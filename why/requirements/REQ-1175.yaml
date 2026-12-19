@@ -6,3 +6,4 @@ description: >-
   nothing when no such session exists.
 rationale: A later suggestion hint can show where the user last performed the variant at a different station.
 area: suggestions
+obsolete: true

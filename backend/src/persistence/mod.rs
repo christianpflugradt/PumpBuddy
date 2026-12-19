@@ -182,12 +182,6 @@ pub struct ExerciseSession {
     pub sets: Vec<SessionHistorySet>,
 }
 
-#[derive(Debug, PartialEq)]
-pub struct OtherStationSession {
-    pub station_name: String,
-    pub session: ExerciseSession,
-}
-
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct WorkoutProgressReadModel {
     pub(crate) id: String,
@@ -728,11 +722,6 @@ pub(crate) trait WorkoutRepository {
         &self,
         query: SessionHistoryQuery<'_>,
     ) -> Result<Vec<ExerciseSession>, PersistenceError>;
-
-    async fn fetch_latest_session_at_other_station(
-        &self,
-        query: SessionHistoryQuery<'_>,
-    ) -> Result<Option<OtherStationSession>, PersistenceError>;
 }
 
 pub(crate) trait StationLoadRepository {
@@ -1469,13 +1458,6 @@ impl WorkoutRepository for DomainRepository {
     ) -> Result<Vec<ExerciseSession>, PersistenceError> {
         DomainRepository::fetch_session_history(self, query).await
     }
-
-    async fn fetch_latest_session_at_other_station(
-        &self,
-        query: SessionHistoryQuery<'_>,
-    ) -> Result<Option<OtherStationSession>, PersistenceError> {
-        DomainRepository::fetch_latest_session_at_other_station(self, query).await
-    }
 }
 
 impl StationLoadRepository for DomainRepository {
@@ -2045,27 +2027,7 @@ impl DomainRepository {
         &self,
         query: SessionHistoryQuery<'_>,
     ) -> Result<Vec<ExerciseSession>, PersistenceError> {
-        Ok(suggestions::fetch_sessions(self, query, false, 2)
-            .await?
-            .into_iter()
-            .map(|(_, session)| session)
-            .collect())
-    }
-
-    pub async fn fetch_latest_session_at_other_station(
-        &self,
-        query: SessionHistoryQuery<'_>,
-    ) -> Result<Option<OtherStationSession>, PersistenceError> {
-        Ok(suggestions::fetch_sessions(self, query, true, 1)
-            .await?
-            .into_iter()
-            .next()
-            .and_then(|(station_name, session)| {
-                station_name.map(|station_name| OtherStationSession {
-                    station_name,
-                    session,
-                })
-            }))
+        suggestions::fetch_sessions(self, query, 2).await
     }
 
     pub async fn fetch_station_profile_loads_for_user(

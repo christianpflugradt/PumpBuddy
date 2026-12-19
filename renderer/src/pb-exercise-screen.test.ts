@@ -399,62 +399,6 @@ describe('pb-exercise-screen', () => {
     expect(repsGuidance).toBeNull()
   })
 
-  // @verifies REQ-1189
-  it('shows the backend explanation for a stationless set near the inputs', () => {
-    const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
-      state: ExerciseScreenState
-    }
-    const state = createState()
-    const exercise = requireFixtureValue(state.plan.exercises[0])
-    exercise.selectedTrainingPlanExerciseVariantId = 'opt-1'
-    exercise.activeSet.loadValue = null
-    exercise.setSuggestion = { explanation: 'Last time you completed 12 reps.' }
-
-    el.state = state
-
-    expect(
-      el.querySelector('.set-list .set-suggestion')?.textContent,
-    ).toContain('Last time you completed 12 reps.')
-    expect(el.querySelector('.set-row-field-guidance')).toBeNull()
-
-    exercise.setSuggestion = null
-    el.state = state
-
-    expect(el.querySelector('.set-suggestion')).toBeNull()
-  })
-
-  // @verifies REQ-1191
-  it('shows other-station history in entry units without editing the draft', () => {
-    const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
-      state: ExerciseScreenState
-    }
-    const state = createState()
-    const exercise = requireFixtureValue(state.plan.exercises[0])
-    exercise.loadInputMode = 'PER_SIDE'
-    exercise.activeSet = { loadValue: 15, reps: 0 }
-    exercise.activeSetInput = { loadValue: '15', reps: '' }
-    exercise.setSuggestion = {
-      other_station_hint: {
-        station_name: 'West Rack',
-        load_input_kg: 12.5,
-        load_total_kg: 25,
-        repetition_value: 8,
-        completed_at: '2026-04-03T10:00:00.000Z',
-      },
-    }
-
-    el.state = state
-
-    const suggestion = el.querySelector('.set-suggestion')
-    expect(suggestion?.textContent?.trim()).toBe(
-      'West Rack · 12.5 kg per side · 8 reps',
-    )
-    expect(suggestion?.querySelector('button')).toBeNull()
-    expect(el.querySelector('#exercise-load')?.textContent?.trim()).toBe('15')
-    expect(el.querySelector('#exercise-reps')?.textContent?.trim()).toBe('')
-    expect(exercise.activeSet).toEqual({ loadValue: 15, reps: 0 })
-  })
-
   // @verifies REQ-0731
   it('renders unilateral left-side current-set heading and action label', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {

@@ -4034,21 +4034,6 @@ pb-configurator-exercise-editor-screen .configurator-exercise-variants .configur
   gap: 0.5rem;
 }
 
-.set-suggestion {
-  display: grid;
-  justify-items: start;
-  gap: 0.4rem;
-  min-width: 0;
-  color: var(--text-secondary);
-  font-size: 0.85rem;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.set-suggestion p {
-  margin: 0;
-}
-
 .set-list-title {
   margin: 0;
   font-size: 0.8rem;

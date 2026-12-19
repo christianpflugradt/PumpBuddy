@@ -5,7 +5,6 @@ import {
   stepWithinProfileLoadsForInputMode,
 } from './workout-state'
 import { parseSecsInputValue } from './workout-controller-secs-timer'
-import { toDraftSetInput } from './workout-plan-core'
 
 type ExerciseStep = WorkoutPlan['exercises'][number]
 
@@ -96,26 +95,11 @@ const incrementRepsAction: UiActionHandler = (context) => {
   stepReps(context, current, 1)
 }
 
-const applySetAlternative: UiActionHandler = (context) => {
-  const current = findSteppableExercise(context)
-  const alternative = current?.setSuggestion?.alternative
-  if (!current || !alternative || current.isSecsTimerRunning) {
-    return
-  }
-  current.activeSet = {
-    loadValue: alternative.suggested_load_input_kg,
-    reps: alternative.repetition_value ?? 0,
-  }
-  current.activeSetInput = toDraftSetInput(current.activeSet, false)
-  context.render()
-}
-
 export const setEditingActionHandlers: Record<string, UiActionHandler> = {
   'decrement-load': (context) => stepLoad(context, true),
   'increment-load': (context) => stepLoad(context, false),
   'decrement-reps': decrementRepsAction,
   'increment-reps': incrementRepsAction,
-  'apply-set-alternative': applySetAlternative,
 }
 
 const applyLoadInput = (current: ExerciseStep, value: string): void => {

@@ -7,3 +7,4 @@ rationale: Two weak sessions may have other causes, so the user decides whether 
 area: suggestions
 decisions:
 - DEC-1026
+obsolete: true

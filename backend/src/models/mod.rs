@@ -164,22 +164,6 @@ pub mod active_workout_set {
 }
 pub use active_workout_set::ActiveWorkoutSet;
 
-pub mod active_workout_set_alternative {
-    include!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/target/generated/openapi/rust/src/models/active_workout_set_alternative.rs"
-    ));
-}
-pub use active_workout_set_alternative::ActiveWorkoutSetAlternative;
-
-pub mod active_workout_other_station_hint {
-    include!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/target/generated/openapi/rust/src/models/active_workout_other_station_hint.rs"
-    ));
-}
-pub use active_workout_other_station_hint::ActiveWorkoutOtherStationHint;
-
 pub mod active_workout_set_draft_input {
     include!(concat!(
         env!("CARGO_MANIFEST_DIR"),
