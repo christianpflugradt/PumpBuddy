@@ -10,6 +10,7 @@ import { escapeHtml } from './escape-html'
 import {
   emptyGuidance,
   type GuidanceDraft,
+  type GuidanceField,
   type GuidanceOverlay,
   guidanceDraftDiffers,
   guidanceOverlayFor,
@@ -35,6 +36,7 @@ export type ConfiguratorTrainingPlanEditorScreenState = {
   trainingPlanId: string
   detail: TrainingPlanDetailResponse | null
   exercises: ExerciseOption[]
+  defaultSetDropPercent: number | null
   isLoading: boolean
   errorMessage: string | null
 }
@@ -72,6 +74,7 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
     trainingPlanId: '',
     detail: null,
     exercises: [],
+    defaultSetDropPercent: null,
     isLoading: false,
     errorMessage: null,
   }
@@ -147,6 +150,7 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
             {
               defaults: { ...item.default_guidance },
               overrides: variantOverridesOf(item),
+              setDropPercent: item.set_drop_percent ?? null,
             },
           ])
           .filter(([exerciseId]) => exerciseId),
@@ -184,6 +188,7 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
       this.#guidance[exerciseId] ?? {
         defaults: emptyGuidance(),
         overrides: {},
+        setDropPercent: null,
       }
     )
   }
@@ -213,6 +218,7 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
         return {
           exercise_id: draft.exerciseId,
           defaults: { ...guidance.defaults },
+          set_drop_percent: guidance.setDropPercent,
           variant_overrides: draft.variantIds.flatMap((variantId) =>
             guidance.overrides[variantId]
               ? [
@@ -280,10 +286,16 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
     variantId: string | null,
     invoker: HTMLElement,
   ): void {
+    const guidance = this.#guidanceFor(exerciseId)
     const values = variantId
       ? this.#effectiveGuidance(exerciseId, variantId)
-      : this.#guidanceFor(exerciseId).defaults
-    this.#guidanceOverlay = guidanceOverlayFor(exerciseId, variantId, values)
+      : guidance.defaults
+    this.#guidanceOverlay = guidanceOverlayFor(
+      exerciseId,
+      variantId,
+      values,
+      guidance.setDropPercent,
+    )
     this.#render()
     this.#modalFocus.open(invoker, '[data-field="guidance-targetSets"]')
   }
@@ -303,7 +315,7 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
       this.#render()
       return
     }
-    const { values } = parsed
+    const { values, setDropPercent } = parsed
     const current = this.#guidanceFor(overlay.exerciseId)
     const overrides = { ...current.overrides }
     if (overlay.variantId) {
@@ -311,10 +323,9 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
     }
     this.#guidance = {
       ...this.#guidance,
-      [overlay.exerciseId]: {
-        defaults: overlay.variantId ? current.defaults : values,
-        overrides,
-      },
+      [overlay.exerciseId]: overlay.variantId
+        ? { ...current, overrides }
+        : { defaults: values, overrides, setDropPercent },
     }
     this.#guidanceDirty = true
     this.#guidanceOverlay = null
@@ -432,7 +443,7 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
       this.#variantPickerQuery = value
     } else if (field.startsWith('guidance-') && this.#guidanceOverlay) {
       /* Uncommitted guidance overlay values are not an exit draft. */ const name =
-        field.slice('guidance-'.length) as 'targetSets' | 'repMin' | 'repMax'
+        field.slice('guidance-'.length) as GuidanceField
       this.#guidanceOverlay[name] = value
       this.#guidanceOverlay.error = null
     } else {
@@ -789,6 +800,7 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
         subject: exercise?.name ?? 'Exercise',
         inheritedSummary: '',
         hasVariantOverride: false,
+        defaultSetDropPercent: this.#state.defaultSetDropPercent,
       })
     }
     const variant = exercise?.variants.find(
@@ -799,6 +811,7 @@ class PbConfiguratorTrainingPlanEditorScreenElement extends HTMLElement {
       subject: variant?.name ?? 'Variant',
       inheritedSummary: guidanceSummary(guidance.defaults),
       hasVariantOverride: guidance.overrides[overlay.variantId] !== undefined,
+      defaultSetDropPercent: this.#state.defaultSetDropPercent,
     })
   }
   #renderExercisePicker(): string {

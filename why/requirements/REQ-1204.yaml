@@ -1,0 +1,7 @@
+id: REQ-1204
+name: Set drop guidance validation
+description: >-
+  Committing the exercise guidance editor must be refused with an inline message when the set drop percent is not a
+  whole number from 0 to 30.
+rationale: Invalid values would be rejected by the backend only after the plan save.
+area: interface

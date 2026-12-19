@@ -8,6 +8,7 @@ import {
 
 const state = (): ConfiguratorTrainingPlanEditorScreenState => ({
   trainingPlanId: 'plan-1',
+  defaultSetDropPercent: 10,
   isLoading: false,
   errorMessage: null,
   exercises: [
@@ -384,12 +385,182 @@ describe('pb-configurator-training-plan-editor-screen', () => {
             {
               exercise_id: 'exercise-1',
               defaults: { target_sets: null, rep_min: null, rep_max: null },
+              set_drop_percent: null,
               variant_overrides: [],
             },
           ],
         },
       }),
     ])
+    el.remove()
+  })
+  const stateWithSetDrop = (
+    setDropPercent: number | null,
+  ): ConfiguratorTrainingPlanEditorScreenState => {
+    const next = state()
+    requireFixtureValue(next.detail!.exercises[0]).set_drop_percent =
+      setDropPercent
+    return next
+  }
+  const openExerciseGuidance = (el: HTMLElement): void =>
+    (
+      el.querySelector(
+        '[data-ui-action="open-exercise-guidance"]',
+      ) as HTMLButtonElement
+    ).click()
+  const setDropInput = (el: HTMLElement): HTMLInputElement | null =>
+    el.querySelector<HTMLInputElement>(
+      '#configurator-training-plan-guidance-set-drop',
+    )
+  const enterSetDrop = (el: HTMLElement, value: string): void => {
+    const input = setDropInput(el)!
+    input.value = value
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  }
+  const commitGuidance = (el: HTMLElement): void =>
+    (
+      el.querySelector(
+        '[data-ui-action="save-guidance-overlay"]',
+      ) as HTMLButtonElement
+    ).click()
+  const savedPlanRequests = (el: HTMLElement): unknown[] => {
+    respondToSaveImpact(el, false)
+    const saves: unknown[] = []
+    el.addEventListener('pb-ui-action', (event) => {
+      const detail = (event as CustomEvent).detail
+      if (detail.action === 'save-configurator-training-plan') {
+        saves.push(detail.payload.request)
+      }
+    })
+    return saves
+  }
+  const savePlan = (el: HTMLElement): void =>
+    (
+      el.querySelector(
+        '[data-ui-action="save-configurator-training-plan"]',
+      ) as HTMLButtonElement
+    ).click()
+  // @verifies REQ-1203
+  it('shows a stored set drop and the preference as placeholder in the exercise guidance editor only', () => {
+    const el = document.createElement(
+      pbConfiguratorTrainingPlanEditorScreenTag,
+    ) as HTMLElement & { state: ConfiguratorTrainingPlanEditorScreenState }
+    document.body.append(el)
+    el.state = stateWithSetDrop(15)
+    openExerciseGuidance(el)
+    const input = setDropInput(el)!
+    expect(input.value).toBe('15')
+    expect(input.placeholder).toBe('10')
+    expect(input.min).toBe('0')
+    expect(input.max).toBe('30')
+    expect(el.querySelector('[role="dialog"]')?.textContent).toContain(
+      'Set drop (%)',
+    )
+    ;(
+      el.querySelector(
+        '[data-ui-action="dismiss-guidance-overlay"]',
+      ) as HTMLButtonElement
+    ).click()
+    ;(
+      el.querySelector(
+        '[data-ui-action="open-variant-guidance"]',
+      ) as HTMLButtonElement
+    ).click()
+    expect(setDropInput(el)).toBeNull()
+    el.remove()
+  })
+  // @verifies REQ-1203
+  it('leaves the set drop empty without a stored value', () => {
+    const el = document.createElement(
+      pbConfiguratorTrainingPlanEditorScreenTag,
+    ) as HTMLElement & { state: ConfiguratorTrainingPlanEditorScreenState }
+    document.body.append(el)
+    el.state = state()
+    openExerciseGuidance(el)
+    expect(setDropInput(el)?.value).toBe('')
+    expect(setDropInput(el)?.placeholder).toBe('10')
+    el.remove()
+  })
+  // @verifies REQ-1204
+  it.each(['31', '-1', '2.5'])(
+    'refuses the set drop %s with an inline message',
+    (value) => {
+      const el = document.createElement(
+        pbConfiguratorTrainingPlanEditorScreenTag,
+      ) as HTMLElement & { state: ConfiguratorTrainingPlanEditorScreenState }
+      document.body.append(el)
+      el.state = state()
+      openExerciseGuidance(el)
+      enterSetDrop(el, value)
+      commitGuidance(el)
+      expect(el.querySelector('[role="dialog"]')).not.toBeNull()
+      expect(
+        el.querySelector('#configurator-training-plan-guidance-error')
+          ?.textContent,
+      ).toBe('Set drop must be a whole number from 0 to 30.')
+      expect(setDropInput(el)?.getAttribute('aria-invalid')).toBe('true')
+      expect(setDropInput(el)?.getAttribute('aria-describedby')).toBe(
+        'configurator-training-plan-guidance-error',
+      )
+      el.remove()
+    },
+  )
+  // @verifies REQ-1203, REQ-1204
+  it('saves an entered set drop with the plan', () => {
+    const el = document.createElement(
+      pbConfiguratorTrainingPlanEditorScreenTag,
+    ) as HTMLElement & { state: ConfiguratorTrainingPlanEditorScreenState }
+    document.body.append(el)
+    el.state = state()
+    const saves = savedPlanRequests(el)
+    openExerciseGuidance(el)
+    enterSetDrop(el, '0')
+    commitGuidance(el)
+    expect(el.querySelector('[role="dialog"]')).toBeNull()
+    savePlan(el)
+    expect(saves).toEqual([
+      expect.objectContaining({
+        guidance: {
+          exercises: [
+            {
+              exercise_id: 'exercise-1',
+              defaults: { target_sets: 3, rep_min: 8, rep_max: 10 },
+              set_drop_percent: 0,
+              variant_overrides: [],
+            },
+          ],
+        },
+      }),
+    ])
+    el.remove()
+  })
+  // @verifies REQ-1203
+  it('sends null for a cleared set drop so the preference applies again', () => {
+    const el = document.createElement(
+      pbConfiguratorTrainingPlanEditorScreenTag,
+    ) as HTMLElement & { state: ConfiguratorTrainingPlanEditorScreenState }
+    document.body.append(el)
+    el.state = stateWithSetDrop(15)
+    const saves = savedPlanRequests(el)
+    openExerciseGuidance(el)
+    enterSetDrop(el, '')
+    commitGuidance(el)
+    savePlan(el)
+    expect(saves).toEqual([
+      expect.objectContaining({
+        guidance: {
+          exercises: [
+            expect.objectContaining({
+              exercise_id: 'exercise-1',
+              set_drop_percent: null,
+            }),
+          ],
+        },
+      }),
+    ])
+    openExerciseGuidance(el)
+    expect(setDropInput(el)?.value).toBe('')
+    expect(setDropInput(el)?.placeholder).toBe('10')
     el.remove()
   })
   // @verifies REQ-0981, REQ-0983

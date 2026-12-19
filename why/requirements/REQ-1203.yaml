@@ -1,0 +1,11 @@
+id: REQ-1203
+name: Set drop in the exercise guidance editor
+description: >-
+  The exercise guidance editor of the plan configurator must offer an optional set drop percent next to the target sets
+  and repetition range, show the user's set drop preference as placeholder while it is empty, and save the value with
+  the plan like the other guidance. An empty field must be saved as null so the preference applies again. The variant
+  exception editor must not offer the field.
+rationale: The set drop override is exercise guidance and has no variant exceptions.
+area: interface
+decisions:
+- DEC-0407

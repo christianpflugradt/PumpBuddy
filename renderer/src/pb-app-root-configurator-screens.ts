@@ -246,6 +246,7 @@ export const configuratorScreenFactories: ScreenFactories<ConfiguratorScreenKind
           trainingPlanId,
           detail: detailState?.detail ?? null,
           exercises: state.configuratorTrainingPlansScreen?.exercises ?? [],
+          defaultSetDropPercent: state.sessionUser?.setDropPercent ?? null,
           isLoading: detailState?.isLoading ?? false,
           errorMessage: detailState?.errorMessage ?? null,
         },

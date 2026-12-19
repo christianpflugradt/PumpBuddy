@@ -7,6 +7,7 @@ import type {
 export type GuidanceDraft = {
   defaults: TrainingPlanGuidanceValues
   overrides: Record<string, TrainingPlanGuidanceValues>
+  setDropPercent: number | null
 }
 
 export type GuidanceOverlay = {
@@ -15,6 +16,7 @@ export type GuidanceOverlay = {
   targetSets: string
   repMin: string
   repMax: string
+  setDropPercent: string
   error: string | null
 }
 
@@ -49,7 +51,10 @@ export const guidanceDraftDiffers = (
   draft: GuidanceDraft,
   exercise: DetailExercise,
 ): boolean => {
-  if (!sameGuidance(draft.defaults, exercise.default_guidance)) {
+  if (
+    !sameGuidance(draft.defaults, exercise.default_guidance) ||
+    draft.setDropPercent !== (exercise.set_drop_percent ?? null)
+  ) {
     return true
   }
   const expected = variantOverridesOf(exercise)
@@ -92,12 +97,14 @@ export const guidanceOverlayFor = (
   exerciseId: string,
   variantId: string | null,
   values: TrainingPlanGuidanceValues,
+  setDropPercent: number | null,
 ): GuidanceOverlay => ({
   exerciseId,
   variantId,
   targetSets: values.target_sets?.toString() ?? '',
   repMin: values.rep_min?.toString() ?? '',
   repMax: values.rep_max?.toString() ?? '',
+  setDropPercent: setDropPercent?.toString() ?? '',
   error: null,
 })
 
@@ -109,9 +116,23 @@ const parseGuidanceValue = (value: string): number | null | 'invalid' => {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : 'invalid'
 }
 
+const maxSetDropPercent = 30
+
+const parseSetDropPercent = (value: string): number | null | 'invalid' => {
+  if (!value.trim()) {
+    return null
+  }
+  const parsed = Number(value)
+  return Number.isInteger(parsed) && parsed >= 0 && parsed <= maxSetDropPercent
+    ? parsed
+    : 'invalid'
+}
+
 export const parseGuidanceOverlay = (
   overlay: GuidanceOverlay,
-): { values: TrainingPlanGuidanceValues } | { error: string } => {
+):
+  | { values: TrainingPlanGuidanceValues; setDropPercent: number | null }
+  | { error: string } => {
   const targetSets = parseGuidanceValue(overlay.targetSets)
   const repMin = parseGuidanceValue(overlay.repMin)
   const repMax = parseGuidanceValue(overlay.repMax)
@@ -130,8 +151,18 @@ export const parseGuidanceOverlay = (
       error: 'Minimum repetitions cannot exceed maximum repetitions.',
     }
   }
+  const setDropPercent =
+    overlay.variantId === null
+      ? parseSetDropPercent(overlay.setDropPercent)
+      : null
+  if (setDropPercent === 'invalid') {
+    return {
+      error: `Set drop must be a whole number from 0 to ${maxSetDropPercent}.`,
+    }
+  }
   return {
     values: { target_sets: targetSets, rep_min: repMin, rep_max: repMax },
+    setDropPercent,
   }
 }
 
@@ -140,25 +171,46 @@ type GuidanceOverlayView = {
   subject: string
   inheritedSummary: string
   hasVariantOverride: boolean
+  defaultSetDropPercent: number | null
 }
+
+export type GuidanceField =
+  | 'targetSets'
+  | 'repMin'
+  | 'repMax'
+  | 'setDropPercent'
 
 const renderGuidanceInput = (
   overlay: GuidanceOverlay,
-  field: 'targetSets' | 'repMin' | 'repMax',
+  field: GuidanceField,
   id: string,
   label: string,
+  range = ' min="1"',
 ): string => {
   const errorAttributes = overlay.error
     ? ' aria-describedby="configurator-training-plan-guidance-error"'
     : ''
-  return `<label class="configurator-field" for="${id}"><span class="configurator-field-label">${label}</span><input id="${id}" class="configurator-control" type="number" min="1" inputmode="numeric" data-field="guidance-${field}" value="${escapeHtml(overlay[field])}" aria-required="false" aria-invalid="${overlay.error ? 'true' : 'false'}"${errorAttributes} /></label>`
+  return `<label class="configurator-field" for="${id}"><span class="configurator-field-label">${label}</span><input id="${id}" class="configurator-control" type="number"${range} inputmode="numeric" data-field="guidance-${field}" value="${escapeHtml(overlay[field])}" aria-required="false" aria-invalid="${overlay.error ? 'true' : 'false'}"${errorAttributes} /></label>`
 }
+
+const renderSetDropInput = (
+  overlay: GuidanceOverlay,
+  defaultSetDropPercent: number | null,
+): string =>
+  renderGuidanceInput(
+    overlay,
+    'setDropPercent',
+    'configurator-training-plan-guidance-set-drop',
+    'Set drop (%)',
+    ` min="0" max="${maxSetDropPercent}"${defaultSetDropPercent === null ? '' : ` placeholder="${defaultSetDropPercent}"`}`,
+  )
 
 export const renderGuidanceOverlay = ({
   overlay,
   subject,
   inheritedSummary,
   hasVariantOverride,
+  defaultSetDropPercent,
 }: GuidanceOverlayView): string => {
   const isException = overlay.variantId !== null
   const inherited = isException
@@ -183,6 +235,7 @@ export const renderGuidanceOverlay = ({
       'configurator-training-plan-guidance-max-reps',
       'Max reps',
     ),
+    isException ? '' : renderSetDropInput(overlay, defaultSetDropPercent),
   ].join('')
   const error = overlay.error
     ? `<p id="configurator-training-plan-guidance-error" class="start-error" role="alert">${escapeHtml(overlay.error)}</p>`
