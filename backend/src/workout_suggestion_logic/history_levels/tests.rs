@@ -93,7 +93,7 @@ fn load_and_reps(set: &ActiveWorkoutSet) -> (Option<f64>, Option<i32>) {
 // @verifies REQ-1177
 // @verifies REQ-0027
 #[test]
-fn without_history_the_station_start_load_is_suggested_without_repetitions() {
+fn without_history_the_station_start_load_is_suggested_with_the_range_maximum() {
     let range = guidance(Some(8), Some(12));
     let per_side_profile = [5.0, 10.0, 20.0, 40.0];
     let mut per_side = input(&range, &[]);
@@ -103,17 +103,38 @@ fn without_history_the_station_start_load_is_suggested_without_repetitions() {
     let first = suggest_set(&input(&range, &[]), 1, "BILATERAL");
     let later = suggest_set(&input(&range, &[]), 3, "BILATERAL");
 
-    assert_eq!(load_and_reps(&first), suggested(Some(45.0), None));
-    assert_eq!(load_and_reps(&later), suggested(Some(45.0), None));
+    assert_eq!(load_and_reps(&first), suggested(Some(45.0), Some(12)));
+    assert_eq!(load_and_reps(&later), suggested(Some(45.0), Some(12)));
     assert_eq!(
         load_and_reps(&suggest_set(&per_side, 1, "BILATERAL")),
-        suggested(Some(40.0), None)
+        suggested(Some(40.0), Some(12))
     );
 }
 
 // @verifies REQ-1177
 #[test]
-fn without_history_a_stationless_option_gets_neither_load_nor_repetitions() {
+fn without_history_and_range_ten_repetitions_are_suggested() {
+    let no_range = guidance(None, None);
+
+    assert_eq!(
+        load_and_reps(&suggest_set(&input(&no_range, &[]), 1, "BILATERAL")),
+        suggested(Some(45.0), Some(10))
+    );
+}
+
+// @verifies REQ-1177
+#[test]
+fn without_history_a_timed_exercise_gets_no_repetition_value() {
+    let range = guidance(Some(30), Some(60));
+    let mut timed = input(&range, &[]);
+    timed.repetition_kind = "SECS";
+
+    assert_eq!(suggest_set(&timed, 1, "BILATERAL").repetition_value, None);
+}
+
+// @verifies REQ-1177
+#[test]
+fn without_history_a_stationless_option_gets_no_load() {
     let range = guidance(Some(8), Some(12));
     let mut stationless = input(&range, &[]);
     stationless.has_station = false;
@@ -121,7 +142,7 @@ fn without_history_a_stationless_option_gets_neither_load_nor_repetitions() {
 
     assert_eq!(
         load_and_reps(&suggest_set(&stationless, 1, "BILATERAL")),
-        suggested(None, None)
+        suggested(None, Some(12))
     );
 }
 

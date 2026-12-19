@@ -1,7 +1,8 @@
 id: REQ-1192
-name: No repetitions prefilled without a basis
+name: Start values without a basis
 description: >-
-  When the suggestion has basis NONE, the exercise screen must start with an empty repetition field and initialize
-  the load picker with the suggested input load.
-rationale: Without relevant history, the user chooses the repetition value.
+  When the suggestion has basis NONE, the exercise screen must initialize the load picker with the suggested input
+  load and the repetition field with the suggested repetition value, and leave the field empty only when the
+  suggestion carries none.
+rationale: The user starts from the suggested values and only enters what the backend could not suggest.
 area: interface

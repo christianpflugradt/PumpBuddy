@@ -147,7 +147,7 @@ const nextSuggestedSet = (payloadExercise, option) => {
       suggested_load_input_kg: option.suggested_start_load_kg,
       suggested_load_total_kg: option.suggested_start_load_kg,
       repetition_kind: 'REPS',
-      repetition_value: null,
+      repetition_value: 10,
       basis: 'NONE',
     }
   }

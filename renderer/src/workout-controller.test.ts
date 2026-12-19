@@ -3642,7 +3642,42 @@ describe('workout-controller (createApp)', () => {
   })
 
   // @verifies REQ-1192
-  it.each(['REPS', 'SECS'] as const)(
+  it('starts REPS with the suggested repetition value with basis NONE', async () => {
+    registerPbAppRoot()
+    const app = document.createElement('pb-app-root') as HTMLElement & {
+      state?: AppState
+    }
+    document.body.append(app)
+    const fetchJson = vi.fn(
+      async () => secsTrainingPlanOptions,
+    ) as unknown as FetchJson
+    const response = createSecsModeActiveWorkout(1)
+    const exercise = requireFixtureValue(response.workout.exercises[0])
+    exercise.completed_sets = []
+    exercise.suggested_set = {
+      ...exercise.suggested_set,
+      set_side: 'LEFT',
+      basis: 'NONE',
+      repetition_kind: 'REPS',
+      repetition_value: 12,
+    }
+    loadActiveWorkoutMock.mockResolvedValue(response)
+    createApp(app, fetchJson, createActiveWorkoutApiFixture(), () => 'now')
+    await flush()
+
+    expect(getFixtureExercise(app).activeSetInput).toEqual({
+      loadValue: '15',
+      reps: '12',
+    })
+    expect(
+      app
+        .querySelector('[data-ui-action="next-set"]')
+        ?.hasAttribute('disabled'),
+    ).toBe(false)
+  })
+
+  // @verifies REQ-1192
+  it.each(['SECS'] as const)(
     'starts %s empty with basis NONE and keeps the suggested input load',
     async (repetitionKind) => {
       registerPbAppRoot()

@@ -36,7 +36,7 @@ const toDraftSet = (set: ActiveWorkoutSet | null): WorkoutSetDraft => ({
     set?.suggested_load_total_kg ??
     set?.load_value ??
     null,
-  reps: set?.basis === 'NONE' ? 0 : (set?.repetition_value ?? 0),
+  reps: set?.repetition_value ?? 0,
 })
 
 const resolveSetTrackingMode = (

@@ -329,7 +329,7 @@ async fn suggestions_history_scope_ignores_other_user_history() {
     let first_exercise = &created.exercises[0];
     assert_eq!(first_exercise.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
     assert_eq!(first_exercise.suggested_set.load_value, Some(20.0));
-    assert_eq!(first_exercise.suggested_set.repetition_value, None);
+    assert_eq!(first_exercise.suggested_set.repetition_value, Some(10));
 }
 
 // @verifies REQ-0277

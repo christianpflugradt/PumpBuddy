@@ -203,7 +203,7 @@ async fn history_at_another_station_of_the_same_variant_is_ignored() {
 
     assert_eq!(
         (suggestion.load_value, suggestion.repetition_value),
-        (Some(20.0), None)
+        (Some(20.0), Some(10))
     );
     assert_eq!(suggestion.basis, pumpbuddy_backend::domain::SuggestionBasis::None);
 }
@@ -211,7 +211,7 @@ async fn history_at_another_station_of_the_same_variant_is_ignored() {
 // @verifies REQ-1177
 // @verifies REQ-0280
 #[tokio::test]
-async fn first_use_suggests_the_profile_start_load_without_repetitions() {
+async fn first_use_suggests_the_profile_start_load_with_ten_repetitions() {
     let _guard = test_lock().lock().await;
     let db = TestDatabase::require().await;
     let repository = DomainRepository::new(db.pool.clone());
@@ -219,12 +219,12 @@ async fn first_use_suggests_the_profile_start_load_without_repetitions() {
 
     let suggestions = suggest_bench_sets(&repository, "2026-03-12T09:00:00Z", 1).await;
 
-    assert_eq!(suggestions, [(Some(20.0), None), (Some(20.0), Some(5))]);
+    assert_eq!(suggestions, [(Some(20.0), Some(10)), (Some(20.0), Some(10))]);
 }
 
 // @verifies REQ-1177
 #[tokio::test]
-async fn first_use_of_a_stationless_option_suggests_neither_load_nor_repetitions() {
+async fn first_use_of_a_timed_stationless_option_suggests_neither_load_nor_seconds() {
     let _guard = test_lock().lock().await;
     let db = TestDatabase::require().await;
     let repository = DomainRepository::new(db.pool.clone());

@@ -3,12 +3,13 @@ use super::double_progression::{
     plan_double_progression,
 };
 use super::{
-    approx_eq, canonical_to_profile_units, profile_to_canonical_units, progression_rep_bounds,
-    snap_canonical_load_to_profile, snap_to_profile_load, suggest_profile_start_load,
+    DEFAULT_REPS, approx_eq, canonical_to_profile_units, profile_to_canonical_units,
+    progression_rep_bounds, snap_canonical_load_to_profile, snap_to_profile_load,
+    suggest_profile_start_load,
 };
 use crate::domain::{
-    ActiveWorkoutSet, CompletedActiveWorkoutSet, SuggestionBasis, SuggestionPreferences,
-    TrainingPlanGuidanceValues,
+    ActiveWorkoutSet, CompletedActiveWorkoutSet, REPETITION_KIND_REPS, SuggestionBasis,
+    SuggestionPreferences, TrainingPlanGuidanceValues, normalize_repetition_kind,
 };
 use time::Duration;
 
@@ -89,7 +90,7 @@ fn level_suggestion(
         return LevelSuggestion {
             basis: SuggestionBasis::None,
             load_value: start_load(input),
-            repetition_value: None,
+            repetition_value: start_repetitions(input),
         };
     };
     if let Some(plan) = progression_plan(input, last, rest.first())
@@ -191,6 +192,11 @@ fn start_load(input: &SuggestionInput<'_>) -> Option<f64> {
     }
     suggest_profile_start_load(input.profile_loads)
         .map(|load| profile_to_canonical_units(load, input.load_input_mode))
+}
+
+fn start_repetitions(input: &SuggestionInput<'_>) -> Option<i32> {
+    (normalize_repetition_kind(Some(input.repetition_kind)) == REPETITION_KIND_REPS)
+        .then(|| input.guidance.rep_max.unwrap_or(DEFAULT_REPS))
 }
 
 fn station_load(input: &SuggestionInput<'_>, recorded_load: Option<f64>) -> Option<f64> {
@@ -315,7 +321,7 @@ fn repeated(
 
     match repeated_set {
         Some(set) => (station_load(input, set.load_value), set.repetition_value),
-        None => (start_load(input), None),
+        None => (start_load(input), start_repetitions(input)),
     }
 }
 

@@ -1,10 +1,11 @@
 id: REQ-1177
-name: No basis without history
+name: Start values without history
 description: >-
   Without such history the suggested load must be the profile start load of the selected station, no load for a
-  stationless option, and the suggestion must carry no repetition value until a set of the exercise is
-  completed in the running workout.
-rationale: Without history there is no basis for a repetition target, and the user chooses it.
+  stationless option, and the suggested repetition value must be the maximum of the plan's repetition range, or 10
+  without a range. A timed exercise must get no repetition value until a set of the exercise is completed in the
+  running workout.
+rationale: The range maximum is the target of the progression, and a prefilled value keeps the set one tap away.
 area: suggestions
 decisions:
 - DEC-1026

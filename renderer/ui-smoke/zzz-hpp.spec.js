@@ -610,10 +610,7 @@ test('UI smoke happy path > sign in, select plan/gym, complete workout and view 
   await expect(page.locator('.exercise-variant-label')).toContainText(
     DEADLIFT_MIDDLE_OPTION.variant_name,
   )
-  await expect(page.locator('#exercise-reps')).toHaveText('')
-  await expect(
-    page.getByRole('button', { name: 'Complete Set' }),
-  ).toBeDisabled()
+  await expect(page.locator('#exercise-reps')).toHaveText('10')
   await setNumericInputViaButtons({
     page,
     inputSelector: '#exercise-load',
