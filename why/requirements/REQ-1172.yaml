@@ -1,0 +1,11 @@
+id: REQ-1172
+name: Step-down alternative
+description: >-
+  When the weakest counted set was below rep_min in both of the two latest sessions, both at the same working load,
+  and a lower profile load exists, the plan must carry an alternative with the next lower profile load and per-set
+  targets estimated with the same formula, limited to rep_min through the threshold. The plan itself must stay
+  unchanged, and nothing must be stored.
+rationale: A load the user repeatedly misses can be offered lower without deciding for them.
+area: suggestions
+decisions:
+- DEC-1026

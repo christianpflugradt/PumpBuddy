@@ -4,6 +4,10 @@ use crate::domain::{
 };
 use time::Duration;
 
+// Test-only until the suggestions call the planner, because production code may not suppress dead_code.
+#[cfg(test)]
+mod double_progression;
+
 const DEFAULT_REPS: i32 = 10;
 pub(crate) const FREE_MODE_DEFAULT_LOAD_KG: f64 = 10.0;
 const FORMULA_BASELINE_LOAD_KG: f64 = 20.0;

@@ -16,6 +16,7 @@ files:
 - backend/src/workout_metrics.rs
 - backend/src/workout_progression.rs
 - backend/src/workout_suggestion_logic.rs
+- backend/src/workout_suggestion_logic/double_progression.rs
 depends_on:
 - COMP-0004
 requirements:
@@ -77,3 +78,12 @@ requirements:
 - REQ-0064
 - REQ-0065
 - REQ-0066
+- REQ-1165
+- REQ-1166
+- REQ-1167
+- REQ-1168
+- REQ-1169
+- REQ-1170
+- REQ-1171
+- REQ-1172
+- REQ-1173

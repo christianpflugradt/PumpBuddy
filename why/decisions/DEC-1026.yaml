@@ -1,0 +1,9 @@
+id: DEC-1026
+name: Double progression per variant and station
+context: The last-session rule decides per set index, raises the load after a single strong set and ignores how far the
+  next profile load is.
+decision: Suggest one uniform load for the series, raise repetitions set by set up to per-set thresholds derived from the
+  range maximum, raise the load by one profile step once the whole series reached its thresholds and the estimated
+  repetitions at the next load stay inside the range, and never use history of another station.
+rationale: The series as a whole shows whether the load is mastered, a relative tolerance accepts the natural drop between
+  sets, and the estimate keeps a coarse profile from pushing the user below the range.

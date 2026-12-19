@@ -1,0 +1,9 @@
+id: REQ-1173
+name: Sets beyond the last session
+description: >-
+  The target of a set the last session did not have must be the previous set's target times (1 - drop * (k - 1)) / (1
+  - drop * (k - 2)), rounded to the nearest whole number and at least 1.
+rationale: A new set continues the expected drop of the series.
+area: suggestions
+decisions:
+- DEC-1026

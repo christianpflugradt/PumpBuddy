@@ -1,0 +1,10 @@
+id: REQ-1168
+name: Repetition targets below the criterion
+description: >-
+  When the criterion is not met, the plan must keep the working load, and the target of set k must be the last
+  session's repetitions of that set plus one, limited to its threshold. Repetitions 20 and 12 in range 10-20 give
+  targets 20 and 13 at the same load.
+rationale: Weaker sets catch up one repetition at a time while stronger sets hold their threshold.
+area: suggestions
+decisions:
+- DEC-1026

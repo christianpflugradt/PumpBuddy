@@ -1,0 +1,9 @@
+id: REQ-1170
+name: Holding the load on a coarse profile
+description: >-
+  When the criterion is met but the estimate is below rep_min + 1, the plan must keep the load, and the target of each
+  set must be its last repetitions plus one without the threshold limit.
+rationale: On a coarse profile the user builds a repetition reserve until the next load is reachable.
+area: suggestions
+decisions:
+- DEC-1026

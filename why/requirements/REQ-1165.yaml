@@ -1,0 +1,9 @@
+id: REQ-1165
+name: Working load of a session
+description: >-
+  The working load of a session must be the load used by most of its sets, the higher one on a tie. Only the sets at
+  the working load must count, renumbered from 1 in their order, per side.
+rationale: A lighter warm-up set or a single deviating set does not decide the load of the series.
+area: suggestions
+decisions:
+- DEC-1026

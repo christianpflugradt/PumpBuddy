@@ -1,0 +1,10 @@
+id: REQ-1167
+name: Step-up criterion
+description: >-
+  The criterion must be met when the last session has at least the required number of counted sets and each required
+  set reached its threshold. The required number is target_sets, or without it the number of counted sets but at least
+  2. For a unilateral exercise both sides must meet it. Sets beyond the required number must not be checked.
+rationale: The series as a whole shows whether the load is mastered, not a single strong set.
+area: suggestions
+decisions:
+- DEC-1026
