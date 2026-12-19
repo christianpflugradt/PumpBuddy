@@ -537,7 +537,7 @@ export type WorkoutDetailResponse = {
   strava_share?: StravaShare
 }
 
-type ActiveWorkoutSet = {
+export type ActiveWorkoutSet = {
   set_index?: number
   set_side?: SetSide
   load_value?: number | null
@@ -545,6 +545,21 @@ type ActiveWorkoutSet = {
   suggested_load_total_kg?: number | null
   repetition_kind?: RepetitionKind | null
   repetition_value?: number | null
+  basis?: 'NONE' | 'REPEAT' | 'PROGRESSION' | 'ADAPTED'
+  explanation?: string | null
+  alternative?: {
+    suggested_load_input_kg: number | null
+    suggested_load_total_kg: number | null
+    repetition_value: number | null
+    explanation: string
+  } | null
+  other_station_hint?: {
+    station_name: string
+    load_input_kg: number | null
+    load_total_kg: number | null
+    repetition_value: number | null
+    completed_at: string
+  } | null
 }
 
 type CompletedActiveWorkoutSet = {

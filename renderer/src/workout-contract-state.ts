@@ -9,6 +9,7 @@ import type {
 } from './workout-types'
 import type {
   ActiveWorkoutResponse,
+  ActiveWorkoutSet,
   BlockedStartModalState,
   ErrorResponse,
   GymSummary,
@@ -18,8 +19,6 @@ import type {
   TrainingPlanSummary,
 } from './workout-contract'
 import {
-  DEFAULT_SUGGESTED_REPS,
-  DEFAULT_SUGGESTED_SECS,
   isStationlessOption,
   normalizeLoadForSelectionAndProfile,
   normalizeLoadInputMode,
@@ -31,33 +30,14 @@ import {
   toDraftSetInput,
 } from './workout-plan-core'
 
-const toDraftSet = (
-  set: ActiveWorkoutResponse['workout']['exercises'][number]['suggested_set'],
-  repetitionKind: RepetitionKind,
-): WorkoutSetDraft => {
-  const suggestedRepetitionValue =
-    typeof set?.repetition_value === 'number' ? set.repetition_value : null
-  const suggestedInputLoad = set?.suggested_load_input_kg
-  const suggestedTotalLoad = set?.suggested_load_total_kg ?? set?.load_value
-  const resolvedLoad = suggestedInputLoad ?? suggestedTotalLoad ?? null
-  const resolvedReps =
-    suggestedRepetitionValue ??
-    (repetitionKind === 'SECS'
-      ? DEFAULT_SUGGESTED_SECS
-      : DEFAULT_SUGGESTED_REPS)
-
-  if (resolvedLoad === null) {
-    return {
-      loadValue: null,
-      reps: resolvedReps,
-    }
-  }
-
-  return {
-    loadValue: resolvedLoad,
-    reps: resolvedReps,
-  }
-}
+const toDraftSet = (set: ActiveWorkoutSet | null): WorkoutSetDraft => ({
+  loadValue:
+    set?.suggested_load_input_kg ??
+    set?.suggested_load_total_kg ??
+    set?.load_value ??
+    null,
+  reps: set?.basis === 'NONE' ? 0 : (set?.repetition_value ?? 0),
+})
 
 const resolveSetTrackingMode = (
   persistedExercise: ActiveWorkoutResponse['workout']['exercises'][number],
@@ -187,9 +167,7 @@ const resolvePersistedSetReps = (
     return set.repetition_value
   }
 
-  return repetitionKind === 'SECS'
-    ? DEFAULT_SUGGESTED_SECS
-    : DEFAULT_SUGGESTED_REPS
+  return repetitionKind === 'SECS' ? 0 : 10
 }
 
 const hasTextValue = (value: string): boolean => value.trim().length > 0
@@ -526,6 +504,9 @@ const buildWorkoutPlan = (
       const setTrackingMode = normalizeSetTrackingMode(
         selectedOption.set_tracking_mode,
       )
+      const repetitionKind = normalizeRepetitionKind(
+        selectedOption.repetition_kind,
+      )
 
       return {
         trainingPlanExerciseId: selectedOption.training_plan_exercise_id,
@@ -536,13 +517,16 @@ const buildWorkoutPlan = (
         selectedStationId,
         selectedStationProfileLoadsKg,
         loadInputMode: normalizeLoadInputMode(selectedOption.load_input_mode),
-        repetitionKind: normalizeRepetitionKind(selectedOption.repetition_kind),
+        repetitionKind,
         setTrackingMode,
         isFallbackOptionConfirmed: exerciseOptions.length === 1,
         skippedAt: null,
         suggestedSet,
         activeSet: { ...suggestedSet },
-        activeSetInput: toDraftSetInput(suggestedSet),
+        activeSetInput: toDraftSetInput(
+          suggestedSet,
+          repetitionKind === 'SECS',
+        ),
         completedSets: [],
         currentSetIndex: 1,
         currentSetSide: setTrackingMode === 'UNILATERAL' ? 'LEFT' : 'BILATERAL',
@@ -604,10 +588,8 @@ export const applyActiveWorkoutResponse = (
         persistedExercise,
         normalizeRepetitionKind(selectedFallbackOption?.repetition_kind),
       )
-      const suggestedSet = toDraftSet(
-        persistedExercise.suggested_set,
-        repetitionKind,
-      )
+      const setSuggestion = persistedExercise.suggested_set
+      const suggestedSet = toDraftSet(setSuggestion)
       const trackingMode = resolveSetTrackingMode(persistedExercise)
       const currentSetProgress = resolveCurrentSetProgress(
         trackingMode,
@@ -620,7 +602,7 @@ export const applyActiveWorkoutResponse = (
       const activeSet = shouldResetInitialSecsActiveSet
         ? {
             ...suggestedSet,
-            reps: DEFAULT_SUGGESTED_SECS,
+            reps: 0,
           }
         : { ...suggestedSet }
 
@@ -640,6 +622,7 @@ export const applyActiveWorkoutResponse = (
         isFallbackOptionConfirmed: selection.isFallbackOptionConfirmed,
         skippedAt: persistedExercise.skipped_at ?? null,
         suggestedSet,
+        setSuggestion,
         completedSets: persistedExercise.completed_sets.map((set) => ({
           setIndex: set.set_index,
           setSide:
@@ -654,7 +637,10 @@ export const applyActiveWorkoutResponse = (
           reps: resolvePersistedSetReps(set, repetitionKind),
         })),
         activeSet,
-        activeSetInput: toDraftSetInput(activeSet),
+        activeSetInput: toDraftSetInput(
+          activeSet,
+          repetitionKind === 'SECS' && setSuggestion?.basis !== 'NONE',
+        ),
         currentSetIndex: currentSetProgress.currentSetIndex,
         currentSetSide: currentSetProgress.currentSetSide,
         isReadOnly: exercise.isReadOnly,
@@ -688,7 +674,8 @@ export const buildWorkoutPlanFromFreeModeActiveWorkout = (
     .map((exercise) => {
       const repetitionKind = resolvePersistedRepetitionKind(exercise, 'REPS')
       const trackingMode = resolveSetTrackingMode(exercise)
-      const suggestedSet = toDraftSet(exercise.suggested_set, repetitionKind)
+      const setSuggestion = exercise.suggested_set
+      const suggestedSet = toDraftSet(setSuggestion)
       const activeSet = { ...suggestedSet }
 
       return {
@@ -706,6 +693,7 @@ export const buildWorkoutPlanFromFreeModeActiveWorkout = (
         isFallbackOptionConfirmed: true,
         skippedAt: exercise.skipped_at ?? null,
         suggestedSet,
+        setSuggestion,
         completedSets: exercise.completed_sets.map((set) => ({
           setIndex: set.set_index,
           setSide:
@@ -715,7 +703,10 @@ export const buildWorkoutPlanFromFreeModeActiveWorkout = (
           reps: resolvePersistedSetReps(set, repetitionKind),
         })),
         activeSet,
-        activeSetInput: toDraftSetInput(activeSet),
+        activeSetInput: toDraftSetInput(
+          activeSet,
+          repetitionKind === 'SECS' && setSuggestion?.basis !== 'NONE',
+        ),
         ...resolveCurrentSetProgress(trackingMode, exercise),
         isReadOnly: false,
         isSecsTimerRunning: false,

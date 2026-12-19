@@ -10,10 +10,7 @@ import {
   hasPendingUnilateralRightSide,
 } from './workout-state'
 import type { ExerciseScreenState } from './pb-exercise-screen'
-import {
-  elapsedSecondsSince,
-  formatSecondsToMinutesSeconds,
-} from './pb-exercise-screen-time-format'
+import { elapsedSecondsSince } from './pb-exercise-screen-time-format'
 
 type ExerciseStep = WorkoutPlan['exercises'][number]
 type FallbackOption = ExerciseStep['fallbackOptions'][number]
@@ -45,7 +42,6 @@ export type ExerciseStepViewModel = {
   currentSetPhase: CurrentSetPhase
   isStationlessSelection: boolean
   repsFieldGuidance: string | null
-  secsFieldGuidance: string | null
   completeSetButtonClass: string
   loadLabel: string
   elapsedSeconds: number | null
@@ -85,48 +81,16 @@ const isStationless = (exerciseStep: ExerciseStep): boolean =>
   exerciseStep.selectedTrainingPlanExerciseVariantId !== null &&
   exerciseStep.selectedStationId === null
 
-const resolveNoLoadPriorGuidance = (
+const resolveRepsFieldGuidance = (
   exerciseStep: ExerciseStep,
-  selectedFallbackOption: FallbackOption | null,
-): string | null => {
-  const hasStationlessFallbackLinkage =
-    isStationless(exerciseStep) && selectedFallbackOption?.station_id === null
-  const suggestedReps = exerciseStep.suggestedSet.reps
-  if (
-    !hasStationlessFallbackLinkage ||
-    typeof suggestedReps !== 'number' ||
-    suggestedReps <= 0
-  ) {
-    return null
-  }
-  return exerciseStep.repetitionKind === 'SECS'
-    ? `try >=${formatSecondsToMinutesSeconds(suggestedReps)}`
-    : `try >=${suggestedReps}`
-}
-
-const resolveFieldGuidance = (
-  exerciseStep: ExerciseStep,
-  selectedFallbackOption: FallbackOption | null,
   effectiveGuidance: Guidance,
-): { repsFieldGuidance: string | null; secsFieldGuidance: string | null } => {
-  const noLoadPriorGuidance = resolveNoLoadPriorGuidance(
-    exerciseStep,
-    selectedFallbackOption,
-  )
-  if ((exerciseStep.repetitionKind ?? 'REPS') === 'SECS') {
-    return { repsFieldGuidance: null, secsFieldGuidance: noLoadPriorGuidance }
-  }
-  const repRangeGuidance =
-    typeof exerciseStep.activeSet.loadValue === 'number' &&
-    typeof effectiveGuidance.rep_min === 'number' &&
-    typeof effectiveGuidance.rep_max === 'number'
-      ? `try ${effectiveGuidance.rep_min}-${effectiveGuidance.rep_max}`
-      : null
-  return {
-    repsFieldGuidance: repRangeGuidance ?? noLoadPriorGuidance,
-    secsFieldGuidance: null,
-  }
-}
+): string | null =>
+  exerciseStep.repetitionKind !== 'SECS' &&
+  typeof exerciseStep.activeSet.loadValue === 'number' &&
+  typeof effectiveGuidance.rep_min === 'number' &&
+  typeof effectiveGuidance.rep_max === 'number'
+    ? `try ${effectiveGuidance.rep_min}-${effectiveGuidance.rep_max}`
+    : null
 
 const resolveCompleteSetButtonClass = (
   exerciseStep: ExerciseStep,
@@ -184,7 +148,11 @@ const resolveActionAvailability = (
     previousExerciseDisabled:
       exerciseIndex === 0 || isSaving || hasRunningSecsLockout,
     completeSetDisabled:
-      isSaving || isReadMode || hasRunningSecsLockout || hasZeroSecsLockout,
+      isSaving ||
+      isReadMode ||
+      hasRunningSecsLockout ||
+      hasZeroSecsLockout ||
+      !exerciseStep.activeSetInput.reps.trim(),
     forwardNavigationDisabled:
       isSaving ||
       hasRunningSecsLockout ||
@@ -220,9 +188,8 @@ export const buildExerciseStepViewModel = (
 
   return {
     ...resolveActionAvailability(state, exerciseStep),
-    ...resolveFieldGuidance(
+    repsFieldGuidance: resolveRepsFieldGuidance(
       exerciseStep,
-      selectedFallbackOption,
       effectiveGuidance,
     ),
     isLastStep: exerciseIndex === plan.exercises.length - 1,

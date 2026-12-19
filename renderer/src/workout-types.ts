@@ -1,4 +1,5 @@
 import type {
+  ActiveWorkoutSet,
   AboutMetadata,
   BlockedStartModalState,
   ConfiguratorStation,
@@ -68,6 +69,10 @@ export type ExerciseStep = {
   isFallbackOptionConfirmed: boolean
   skippedAt?: string | null
   suggestedSet: WorkoutSetDraft
+  setSuggestion?: Pick<
+    ActiveWorkoutSet,
+    'explanation' | 'alternative' | 'other_station_hint'
+  > | null
   activeSet: WorkoutSetDraft
   activeSetInput: WorkoutSetDraftInput
   completedSets: CompletedExerciseSet[]

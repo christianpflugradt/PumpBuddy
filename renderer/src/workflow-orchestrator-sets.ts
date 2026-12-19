@@ -90,7 +90,7 @@ export const persistActiveSet = async (
 
   const { workoutPlan, exerciseIndex } = editable
   const currentExercise = workoutPlan.exercises[exerciseIndex]
-  if (!currentExercise) {
+  if (!currentExercise?.activeSetInput.reps.trim()) {
     return
   }
 

@@ -399,114 +399,60 @@ describe('pb-exercise-screen', () => {
     expect(repsGuidance).toBeNull()
   })
 
-  // @verifies REQ-0737
-  it('renders no-load reps prior-set guidance as try >=reps', () => {
+  // @verifies REQ-1189
+  it('shows the backend explanation for a stationless set near the inputs', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
     }
-
-    document.body.append(el)
-
     const state = createState()
-    state.startScreen.selectedWorkoutMode = 'configured-gym'
-    state.plan.exercises[0]!.fallbackOptions = [
-      {
-        id: 'opt-1',
-        training_plan_exercise_id: 'ex-1',
-        exercise_name: 'Bench Press',
-        exercise_position: 1,
-        variant_id: 'variant-1',
-        variant_name: 'Nordic Curl',
-        station_id: null,
-        station_name: 'Bodyweight',
-      },
-    ]
-    state.plan.exercises[0]!.selectedTrainingPlanExerciseVariantId = 'opt-1'
-    state.plan.exercises[0]!.selectedStationId = null
-    state.plan.exercises[0]!.suggestedSet.reps = 12
+    const exercise = requireFixtureValue(state.plan.exercises[0])
+    exercise.selectedTrainingPlanExerciseVariantId = 'opt-1'
+    exercise.activeSet.loadValue = null
+    exercise.setSuggestion = { explanation: 'Last time you completed 12 reps.' }
 
     el.state = state
 
-    const repsLabel =
-      el.querySelector('label[for="exercise-reps"]')?.textContent ?? ''
-    const repsGuidance =
-      el.querySelector('.set-row-field-reps .set-row-field-guidance')
-        ?.textContent ?? ''
-    expect(repsLabel).toBe('REPS')
-    expect(repsGuidance).toBe('try >=12')
+    expect(
+      el.querySelector('.set-list .set-suggestion')?.textContent,
+    ).toContain('Last time you completed 12 reps.')
+    expect(el.querySelector('.set-row-field-guidance')).toBeNull()
+
+    exercise.setSuggestion = null
+    el.state = state
+
+    expect(el.querySelector('.set-suggestion')).toBeNull()
   })
 
-  // @verifies REQ-0737
-  it('renders no-load secs prior-set guidance as try >=m:ss', () => {
+  // @verifies REQ-1191
+  it('shows other-station history in entry units without editing the draft', () => {
     const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
       state: ExerciseScreenState
     }
-
-    document.body.append(el)
-
     const state = createState()
-    state.startScreen.selectedWorkoutMode = 'configured-gym'
-    state.plan.exercises[0]!.fallbackOptions = [
-      {
-        id: 'opt-1',
-        training_plan_exercise_id: 'ex-1',
-        exercise_name: 'Bench Press',
-        exercise_position: 1,
-        variant_id: 'variant-1',
-        variant_name: 'Plank',
-        station_id: null,
-        station_name: 'Bodyweight',
+    const exercise = requireFixtureValue(state.plan.exercises[0])
+    exercise.loadInputMode = 'PER_SIDE'
+    exercise.activeSet = { loadValue: 15, reps: 0 }
+    exercise.activeSetInput = { loadValue: '15', reps: '' }
+    exercise.setSuggestion = {
+      other_station_hint: {
+        station_name: 'West Rack',
+        load_input_kg: 12.5,
+        load_total_kg: 25,
+        repetition_value: 8,
+        completed_at: '2026-04-03T10:00:00.000Z',
       },
-    ]
-    state.plan.exercises[0]!.selectedTrainingPlanExerciseVariantId = 'opt-1'
-    state.plan.exercises[0]!.selectedStationId = null
-    state.plan.exercises[0]!.repetitionKind = 'SECS'
-    state.plan.exercises[0]!.suggestedSet.reps = 75
-    state.plan.exercises[0]!.activeSet.reps = 75
-    state.plan.exercises[0]!.activeSetInput.reps = '75'
-
-    el.state = state
-
-    const secsLabel =
-      el.querySelector('.set-row-field-secs .set-row-field-label')
-        ?.textContent ?? ''
-    expect(secsLabel).toBe('try >=1:15')
-  })
-
-  it('hides no-load prior-set guidance when no suggested prior value exists', () => {
-    const el = document.createElement(pbExerciseScreenTag) as HTMLElement & {
-      state: ExerciseScreenState
     }
 
-    document.body.append(el)
-
-    const state = createState()
-    state.startScreen.selectedWorkoutMode = 'configured-gym'
-    state.plan.exercises[0]!.fallbackOptions = [
-      {
-        id: 'opt-1',
-        training_plan_exercise_id: 'ex-1',
-        exercise_name: 'Bench Press',
-        exercise_position: 1,
-        variant_id: 'variant-1',
-        variant_name: 'Nordic Curl',
-        station_id: null,
-        station_name: 'Bodyweight',
-      },
-    ]
-    state.plan.exercises[0]!.selectedTrainingPlanExerciseVariantId = 'opt-1'
-    state.plan.exercises[0]!.selectedStationId = null
-    state.plan.exercises[0]!.suggestedSet.reps = 0
-
     el.state = state
 
-    const repsLabel =
-      el.querySelector('label[for="exercise-reps"]')?.textContent ?? ''
-    const repsGuidance = el.querySelector(
-      '.set-row-field-reps .set-row-field-guidance',
+    const suggestion = el.querySelector('.set-suggestion')
+    expect(suggestion?.textContent?.trim()).toBe(
+      'West Rack · 12.5 kg per side · 8 reps',
     )
-    expect(repsLabel).toBe('REPS')
-    expect(repsGuidance).toBeNull()
+    expect(suggestion?.querySelector('button')).toBeNull()
+    expect(el.querySelector('#exercise-load')?.textContent?.trim()).toBe('15')
+    expect(el.querySelector('#exercise-reps')?.textContent?.trim()).toBe('')
+    expect(exercise.activeSet).toEqual({ loadValue: 15, reps: 0 })
   })
 
   // @verifies REQ-0731

@@ -1,0 +1,5 @@
+id: REQ-1189
+name: Explanation of the suggestion is shown
+description: The exercise screen must show the suggested set explanation near the set input when the backend provides one.
+rationale: The user can see why these values were suggested.
+area: interface

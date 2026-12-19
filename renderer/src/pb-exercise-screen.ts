@@ -53,6 +53,7 @@ type UiAction =
   | 'increment-load'
   | 'decrement-reps'
   | 'increment-reps'
+  | 'apply-set-alternative'
   | 'next-set'
   | 'previous-exercise'
   | 'next-exercise'
@@ -403,9 +404,9 @@ class PbExerciseScreenElement extends HTMLElement {
     if (exerciseStep?.repetitionKind !== 'SECS' || !secsValue) {
       return
     }
-    secsValue.textContent = formatSecondsToMinutesSeconds(
-      exerciseStep.activeSet.reps,
-    )
+    secsValue.textContent = exerciseStep.activeSetInput.reps
+      ? formatSecondsToMinutesSeconds(exerciseStep.activeSet.reps)
+      : ''
   }
 
   #refreshElapsedTimer(): void {

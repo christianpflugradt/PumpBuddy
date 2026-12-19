@@ -12,8 +12,6 @@ import {
 } from './workout-load-display'
 
 export const DEFAULT_SUGGESTED_LOAD_KG = 10
-export const DEFAULT_SUGGESTED_REPS = 10
-export const DEFAULT_SUGGESTED_SECS = 0
 export const MIN_REPS = 1
 export const LOAD_DISPLAY_ROUNDING_TOLERANCE =
   1 / 10 ** LOAD_DISPLAY_DECIMAL_PLACES
@@ -49,20 +47,6 @@ export const normalizeSetSide = (
   return null
 }
 
-const suggestStartSet = (
-  suggestedStartLoadKg: number | null | undefined,
-): WorkoutSetDraft => ({
-  loadValue: suggestedStartLoadKg ?? DEFAULT_SUGGESTED_LOAD_KG,
-  reps: DEFAULT_SUGGESTED_REPS,
-})
-
-const suggestStartSecsSet = (
-  suggestedStartLoadKg: number | null | undefined,
-): WorkoutSetDraft => ({
-  loadValue: suggestedStartLoadKg ?? DEFAULT_SUGGESTED_LOAD_KG,
-  reps: DEFAULT_SUGGESTED_SECS,
-})
-
 export const isStationlessOption = (option: {
   station_id: string | null
 }): boolean =>
@@ -74,22 +58,14 @@ export const optionSelectionKey = (option: {
 }): string => `${option.id}::${option.station_id ?? ''}`
 
 export const suggestStartSetForOption = (option: {
-  repetition_kind?: string | null
   station_id: string | null
   suggested_start_load_kg?: number | null
-}): WorkoutSetDraft => {
-  const secsBased = normalizeRepetitionKind(option.repetition_kind) === 'SECS'
-  if (isStationlessOption(option)) {
-    return {
-      loadValue: null,
-      reps: secsBased ? DEFAULT_SUGGESTED_SECS : DEFAULT_SUGGESTED_REPS,
-    }
-  }
-  const suggestedStartLoadKg = option.suggested_start_load_kg ?? null
-  return secsBased
-    ? suggestStartSecsSet(suggestedStartLoadKg)
-    : suggestStartSet(suggestedStartLoadKg)
-}
+}): WorkoutSetDraft => ({
+  loadValue: isStationlessOption(option)
+    ? null
+    : (option.suggested_start_load_kg ?? DEFAULT_SUGGESTED_LOAD_KG),
+  reps: 0,
+})
 
 export const normalizeStationId = (stationId: string | null): string | null =>
   stationId === null || stationId.trim().length === 0 ? null : stationId
@@ -213,7 +189,8 @@ export const formatLoadInputValue = (loadValue: number | null): string =>
 
 export const toDraftSetInput = (
   set: WorkoutSetDraft,
+  showZeroRepetitions: boolean,
 ): WorkoutSetDraftInput => ({
   loadValue: formatLoadInputValue(set.loadValue),
-  reps: String(set.reps),
+  reps: set.reps === 0 && !showZeroRepetitions ? '' : String(set.reps),
 })

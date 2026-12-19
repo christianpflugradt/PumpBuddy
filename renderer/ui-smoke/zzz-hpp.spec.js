@@ -610,6 +610,34 @@ test('UI smoke happy path > sign in, select plan/gym, complete workout and view 
   await expect(page.locator('.exercise-variant-label')).toContainText(
     DEADLIFT_MIDDLE_OPTION.variant_name,
   )
+  const viewport = page.viewportSize()
+  await page.setViewportSize({ width: 320, height: 720 })
+  const suggestion = page.locator('.set-suggestion')
+  await expect(suggestion).toContainText(
+    'Start at its configured load of 60 kg.',
+  )
+  await expect(suggestion).toContainText(
+    'West Training Platform · 80 kg · 8 reps',
+  )
+  await expect(page.locator('#exercise-reps')).toHaveText('')
+  await expect(
+    page.getByRole('button', { name: 'Complete Set' }),
+  ).toBeDisabled()
+  expect(
+    await suggestion.evaluate((element) => {
+      const text = element.getBoundingClientRect()
+      const inputs = element.previousElementSibling?.getBoundingClientRect()
+      return Boolean(
+        inputs &&
+          text.top >= inputs.bottom &&
+          text.right <= window.innerWidth &&
+          element.scrollWidth <= element.clientWidth,
+      )
+    }),
+  ).toBe(true)
+  if (viewport) {
+    await page.setViewportSize(viewport)
+  }
   await setNumericInputViaButtons({
     page,
     inputSelector: '#exercise-load',

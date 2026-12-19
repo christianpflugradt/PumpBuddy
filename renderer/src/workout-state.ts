@@ -151,8 +151,12 @@ export const withFallbackOptionSelected = (
   exercise.isFallbackOptionConfirmed = exercise.fallbackOptions.length === 1
   const suggestedSet = suggestStartSetForOption(selectedOption)
   exercise.suggestedSet = suggestedSet
+  exercise.setSuggestion = null
   exercise.activeSet = { ...suggestedSet }
-  exercise.activeSetInput = toDraftSetInput(suggestedSet)
+  exercise.activeSetInput = toDraftSetInput(
+    suggestedSet,
+    exercise.repetitionKind === 'SECS',
+  )
   exercise.currentSetIndex = 1
   exercise.currentSetSide =
     exercise.setTrackingMode === 'UNILATERAL' ? 'LEFT' : 'BILATERAL'

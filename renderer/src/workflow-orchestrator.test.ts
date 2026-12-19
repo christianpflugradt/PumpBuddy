@@ -735,6 +735,12 @@ describe('workflow-orchestrator', () => {
       },
     })
 
+    const exercise = requireFixtureValue(state.workoutPlan.exercises[0])
+    exercise.activeSetInput.reps = ''
+    await orchestrator.persistActiveSet()
+    expect(activeWorkoutApi.confirmActiveWorkoutSet).not.toHaveBeenCalled()
+
+    exercise.activeSetInput.reps = '10'
     await orchestrator.persistActiveSet()
 
     expect(activeWorkoutApi.confirmActiveWorkoutSet).toHaveBeenCalledWith(

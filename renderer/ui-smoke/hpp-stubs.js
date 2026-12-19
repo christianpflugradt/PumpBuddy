@@ -140,6 +140,28 @@ const nextSuggestedSet = (payloadExercise, option) => {
     option.set_tracking_mode ??
     'BILATERAL'
 
+  if (option.id === DEADLIFT_MIDDLE_OPTION.id && completedSets.length === 0) {
+    return {
+      set_index: 1,
+      set_side: 'BILATERAL',
+      suggested_load_input_kg: option.suggested_start_load_kg,
+      suggested_load_total_kg: option.suggested_start_load_kg,
+      repetition_kind: 'REPS',
+      repetition_value: null,
+      basis: 'NONE',
+      explanation:
+        'No history at this station. Start at its configured load of 60 kg.',
+      alternative: null,
+      other_station_hint: {
+        station_name: 'West Training Platform',
+        load_input_kg: 80,
+        load_total_kg: 80,
+        repetition_value: 8,
+        completed_at: STARTED_AT,
+      },
+    }
+  }
+
   if (trackingMode === 'UNILATERAL') {
     const completedCount = completedSets.length
     const setIndex = Math.floor(completedCount / 2) + 1

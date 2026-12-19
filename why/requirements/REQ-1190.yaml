@@ -1,0 +1,7 @@
+id: REQ-1190
+name: Step-down alternative needs a tap
+description: >-
+  The exercise screen must show the alternative's explanation and offer an action that puts its load and repetition
+  value into the current set draft. The user must confirm the set to save it.
+rationale: The user decides whether the lower load suits the current session.
+area: interface

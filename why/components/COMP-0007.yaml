@@ -109,7 +109,6 @@ requirements:
 - REQ-0734
 - REQ-0735
 - REQ-0736
-- REQ-0737
 - REQ-0738
 - REQ-0739
 - REQ-0740
@@ -153,3 +152,7 @@ requirements:
 - REQ-1137
 - REQ-1159
 - REQ-1164
+- REQ-1189
+- REQ-1190
+- REQ-1191
+- REQ-1192

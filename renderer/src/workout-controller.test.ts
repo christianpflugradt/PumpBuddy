@@ -3553,6 +3553,115 @@ describe('workout-controller (createApp)', () => {
     expect(orchestratorSpies.persistFallbackSelection).not.toHaveBeenCalled()
   })
 
+  // @verifies REQ-1190
+  it('applies the step-down alternative only after tapping its action', async () => {
+    registerPbAppRoot()
+    const app = document.createElement('pb-app-root') as HTMLElement & {
+      state?: AppState
+    }
+    document.body.append(app)
+    const fetchJson = vi.fn(
+      async () => secsTrainingPlanOptions,
+    ) as unknown as FetchJson
+    const response = createSecsModeActiveWorkout(1)
+    const exercise = requireFixtureValue(response.workout.exercises[0])
+    exercise.suggested_set = {
+      ...exercise.suggested_set,
+      basis: 'PROGRESSION',
+      repetition_kind: 'REPS',
+      repetition_value: 8,
+      alternative: {
+        suggested_load_input_kg: 12.5,
+        suggested_load_total_kg: 25,
+        repetition_value: 10,
+        explanation: 'The last two sessions fell short of the target.',
+      },
+    }
+    loadActiveWorkoutMock.mockResolvedValue(response)
+    createApp(app, fetchJson, createActiveWorkoutApiFixture(), () => 'now')
+    await flush()
+
+    expect(app.querySelector('#set-alternative-explanation')?.textContent).toBe(
+      'The last two sessions fell short of the target.',
+    )
+    expect(getFixtureExercise(app).activeSet).toEqual({
+      loadValue: 15,
+      reps: 8,
+    })
+    requireFixtureValue(
+      app.querySelector<HTMLButtonElement>(
+        '[data-ui-action="apply-set-alternative"]',
+      ),
+    ).click()
+
+    expect(getFixtureExercise(app).activeSet).toEqual({
+      loadValue: 12.5,
+      reps: 10,
+    })
+    expect(getFixtureExercise(app).activeSetInput).toEqual({
+      loadValue: '12.5',
+      reps: '10',
+    })
+    expect(getFixtureExercise(app).suggestedSet).toEqual({
+      loadValue: 15,
+      reps: 8,
+    })
+    expect(orchestratorSpies.persistActiveSet).not.toHaveBeenCalled()
+    dispatchAction(app, 'next-set')
+    expect(orchestratorSpies.persistActiveSet).toHaveBeenCalledTimes(1)
+  })
+
+  // @verifies REQ-1192
+  it.each(['REPS', 'SECS'] as const)(
+    'starts %s empty with basis NONE and keeps the suggested input load',
+    async (repetitionKind) => {
+      registerPbAppRoot()
+      const app = document.createElement('pb-app-root') as HTMLElement & {
+        state?: AppState
+      }
+      document.body.append(app)
+      const fetchJson = vi.fn(
+        async () => secsTrainingPlanOptions,
+      ) as unknown as FetchJson
+      const response = createSecsModeActiveWorkout(1)
+      const exercise = requireFixtureValue(response.workout.exercises[0])
+      exercise.completed_sets = []
+      exercise.suggested_set = {
+        ...exercise.suggested_set,
+        set_side: 'LEFT',
+        basis: 'NONE',
+        repetition_kind: repetitionKind,
+        repetition_value: null,
+      }
+      loadActiveWorkoutMock.mockResolvedValue(response)
+      createApp(app, fetchJson, createActiveWorkoutApiFixture(), () => 'now')
+      await flush()
+
+      expect(getFixtureExercise(app).activeSetInput).toEqual({
+        loadValue: '15',
+        reps: '',
+      })
+      expect(
+        app
+          .querySelector(`#exercise-${repetitionKind.toLowerCase()}`)
+          ?.textContent?.trim(),
+      ).toBe('')
+      expect(
+        app
+          .querySelector('[data-ui-action="next-set"]')
+          ?.hasAttribute('disabled'),
+      ).toBe(true)
+      requireFixtureValue(
+        app.querySelector<HTMLButtonElement>('#exercise-load'),
+      ).click()
+      expect(
+        app.querySelector(
+          '[data-ui-action="load-picker-row"][aria-selected="true"]',
+        )?.textContent,
+      ).toBe('15 kg')
+    },
+  )
+
   // @verifies REQ-0717
   it('enforces reps spinner bounds between 1 and 99', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {

@@ -74,20 +74,14 @@ const renderReadOnlySetField = (
 `
 
 const renderSecsSetField = (
-  totalSeconds: number,
+  value: string,
   controlsDisabled: boolean,
   isRunning: boolean,
-  guidanceLabel: string | null,
 ): TemplateResult => {
   const pickerDisabled = controlsDisabled || isRunning
-  const label = guidanceLabel ?? 'SECS'
-  const labelClassName = guidanceLabel
-    ? 'set-row-field-label set-row-field-guidance'
-    : 'set-row-field-label'
-
   return html`
   <div class="set-row-field set-row-field-editable set-row-field-secs">
-    <span class="${labelClassName}">${label}</span>
+    <span class="set-row-field-label">SECS</span>
     <div class="secs-control-row" aria-label="Timed set controls">
       <button
         type="button"
@@ -105,7 +99,7 @@ const renderSecsSetField = (
         data-ui-action="open-secs-picker"
         aria-label="Set timer value"
         ?disabled=${pickerDisabled}
-        .textContent=${live(formatSecondsToMinutesSeconds(totalSeconds))}
+        .textContent=${live(value)}
       ></button>
       <button
         type="button"
@@ -122,7 +116,7 @@ const renderSecsSetField = (
 }
 
 const renderRepsSetField = (
-  repsValue: number,
+  value: string,
   controlsDisabled: boolean,
   inputFeedbackClass: string,
   guidanceLabel: string | null,
@@ -147,7 +141,7 @@ const renderRepsSetField = (
         aria-label="Set reps value"
         ?disabled=${controlsDisabled}
       >
-        ${clampRepsForPicker(repsValue)}
+        ${value}
       </button>
       <button type="button" class="weight-button" data-ui-action="increment-reps" ?disabled=${controlsDisabled}>+</button>
     </div>
@@ -158,6 +152,7 @@ export type SetRowOptions = {
   setIndex: number
   fields: { loadValue: number | null; reps: number }
   loadInputValue: string
+  hasRepetitionInput: boolean
   controlsDisabled: boolean
   editable: boolean
   showLoadField: boolean
@@ -166,7 +161,6 @@ export type SetRowOptions = {
   repetitionKind: 'REPS' | 'SECS'
   isSecsTimerRunning: boolean
   repsFieldGuidance: string | null
-  secsFieldGuidance: string | null
 }
 
 const renderLoadField = (row: SetRowOptions): TemplateResult | string => {
@@ -198,17 +192,18 @@ const renderRepetitionField = (row: SetRowOptions): TemplateResult => {
   }
   if (row.repetitionKind === 'REPS') {
     return renderRepsSetField(
-      row.fields.reps,
+      row.hasRepetitionInput ? String(clampRepsForPicker(row.fields.reps)) : '',
       row.controlsDisabled,
       row.inputFeedbackClasses.reps,
       row.repsFieldGuidance,
     )
   }
   return renderSecsSetField(
-    row.fields.reps,
+    row.hasRepetitionInput
+      ? formatSecondsToMinutesSeconds(row.fields.reps)
+      : '',
     row.controlsDisabled,
     row.isSecsTimerRunning,
-    row.secsFieldGuidance,
   )
 }
 

@@ -1,0 +1,7 @@
+id: REQ-1191
+name: Other-station hint is informational
+description: >-
+  The exercise screen must show the other station's name, load in the variant's entry unit and repetition value as
+  text when a hint is available. The hint must leave the set draft untouched.
+rationale: Results from another station can inform the user's choice of a starting load.
+area: interface
