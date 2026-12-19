@@ -17,6 +17,7 @@ files:
 - backend/src/workout_progression.rs
 - backend/src/workout_suggestion_logic.rs
 - backend/src/workout_suggestion_logic/double_progression.rs
+- backend/src/workout_suggestion_logic/history_levels.rs
 depends_on:
 - COMP-0004
 requirements:
@@ -30,8 +31,6 @@ requirements:
 - REQ-0008
 - REQ-0009
 - REQ-0010
-- REQ-0013
-- REQ-0014
 - REQ-0015
 - REQ-0016
 - REQ-0017
@@ -40,20 +39,12 @@ requirements:
 - REQ-0020
 - REQ-0021
 - REQ-0022
-- REQ-0023
-- REQ-0024
 - REQ-0025
 - REQ-0026
 - REQ-0027
 - REQ-0028
-- REQ-0029
-- REQ-0035
-- REQ-0036
-- REQ-0037
 - REQ-0038
 - REQ-0039
-- REQ-0040
-- REQ-0041
 - REQ-0043
 - REQ-0044
 - REQ-0045
@@ -72,12 +63,6 @@ requirements:
 - REQ-0058
 - REQ-0059
 - REQ-0060
-- REQ-0061
-- REQ-0062
-- REQ-0063
-- REQ-0064
-- REQ-0065
-- REQ-0066
 - REQ-1165
 - REQ-1166
 - REQ-1167
@@ -87,3 +72,7 @@ requirements:
 - REQ-1171
 - REQ-1172
 - REQ-1173
+- REQ-1176
+- REQ-1177
+- REQ-1178
+- REQ-1179

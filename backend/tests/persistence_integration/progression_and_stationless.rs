@@ -1,86 +1,105 @@
-// @verifies REQ-0013
-// @verifies REQ-0061
-// @verifies REQ-0064
-// @verifies REQ-0281
-// @verifies REQ-0478
-#[tokio::test]
-async fn last_session_progresses_with_sparse_history_until_the_completion_gap_exceeds_28_days() {
-    let _guard = test_lock().lock().await;
-    let db = TestDatabase::require().await;
-    let repository = DomainRepository::new(db.pool.clone());
-    clear_user_workout_history(&db.pool, DEV_USER_ID).await;
+const LEVEL_PLAN_ID: &str = "30000000-0000-0000-0000-000000000001";
+const LEVEL_GYM_ID: &str = "50000000-0000-0000-0000-000000000001";
+const BARBELL_RACK_ID: &str = "50000000-0000-0000-0000-000000000001";
+const DUMBBELL_RACK_ID: &str = "50000000-0000-0000-0000-000000000002";
 
-    sqlx::query(
-        "INSERT INTO training_plan_exercise_guidance (
-             training_plan_id, exercise_id, rep_min, rep_max, user_id
-         )
-         SELECT tpv.training_plan_id, tpe.exercise_id, 8, 12, tpe.user_id
-         FROM training_plan_exercise_variants peo
-         JOIN training_plan_exercises tpe ON tpe.id = peo.training_plan_exercise_id
-         JOIN training_plan_versions tpv ON tpv.id = tpe.training_plan_version_id
-         WHERE peo.id = $1::uuid
-         ON CONFLICT (training_plan_id, exercise_id)
-         DO UPDATE SET rep_min = EXCLUDED.rep_min, rep_max = EXCLUDED.rep_max",
-    )
-    .bind("33000000-0000-0000-0000-000000000008")
-    .execute(&db.pool)
-    .await
-    .expect("rep bounds update should succeed");
+#[derive(Clone, Copy)]
+struct LevelExercise {
+    training_plan_id: &'static str,
+    training_plan_exercise_id: &'static str,
+    option_id: &'static str,
+    variant_id: &'static str,
+    position: i32,
+}
 
-    let mut history = active_workout_fixture();
-    history.started_at = Some("2026-03-14T08:00:00Z".to_owned());
-    history.completed_at = Some("2026-03-15T08:20:00Z".to_owned());
-    history.current_exercise_position = None;
-    let set = &mut history.exercises[0].sets[0];
-    set.repetition_value = Some(12);
-    set.load_display_value = Some(30.0);
-    set.load_canonical_kg = Some(30.0);
-    set.completed_at = Some("2026-03-14T08:10:00Z".to_owned());
-    repository
-        .create_workout(&history)
-        .await
-        .expect("workout with the matching set should create");
+const BENCH: LevelExercise = LevelExercise {
+    training_plan_id: "30000000-0000-0000-0000-000000000002",
+    training_plan_exercise_id: "32000000-0000-0000-0000-000000000007",
+    option_id: "33000000-0000-0000-0000-000000000008",
+    variant_id: "20000000-0000-0000-0000-00000000000e",
+    position: 1,
+};
+const NORDIC_CURL: LevelExercise = LevelExercise {
+    training_plan_id: LEVEL_PLAN_ID,
+    training_plan_exercise_id: "32000000-0000-0000-0000-000000000004",
+    option_id: "33000000-0000-0000-0000-000000000004",
+    variant_id: "20000000-0000-0000-0000-000000000016",
+    position: 3,
+};
+const PLANK: LevelExercise = LevelExercise {
+    training_plan_id: LEVEL_PLAN_ID,
+    training_plan_exercise_id: "32000000-0000-0000-0000-000000000005",
+    option_id: "33000000-0000-0000-0000-000000000005",
+    variant_id: "20000000-0000-0000-0000-000000000004",
+    position: 6,
+};
 
-    let mut active = active_workout_fixture();
-    active.exercises[0].sets.clear();
-    let mut uncovered = active.clone();
-    uncovered.started_at = Some("2026-03-16T08:00:00Z".to_owned());
-    uncovered.completed_at = Some("2026-03-16T08:20:00Z".to_owned());
-    uncovered.current_exercise_position = None;
-    repository
-        .create_workout(&uncovered)
-        .await
-        .expect("newer workout without the matching set should create");
-
-    for (started_at, expected_load, expected_reps) in [
-        ("2026-04-12T08:20:00Z", 32.5, 8),
-        ("2026-04-12T08:20:01Z", 30.0, 12),
-    ] {
-        active.started_at = Some(started_at.to_owned());
-        let created = repository
-            .create_active_workout(&active)
-            .await
-            .expect("active workout should create");
-        let suggestion = &created.exercises[0].suggested_set;
-        assert_eq!(suggestion.load_value, expected_load, "{started_at}");
-        assert_eq!(suggestion.repetition_value, Some(expected_reps), "{started_at}");
-        assert_eq!(created.exercises[1].suggested_set.repetition_value, Some(10));
-        repository
-            .cancel_active_workout(&created.id)
-            .await
-            .expect("active workout should cancel");
+fn level_set(set_index: i32, load: Option<f64>, reps: i32, completed_at: &str) -> NewWorkoutSet {
+    NewWorkoutSet {
+        set_index,
+        set_side: "BILATERAL".to_owned(),
+        repetition_kind: None,
+        repetition_value: Some(reps),
+        load_display_value: load,
+        load_display_unit: "kg".to_owned(),
+        load_canonical_kg: load,
+        completed_at: Some(completed_at.to_owned()),
     }
 }
 
-// @verifies REQ-0062
-// @verifies REQ-0278
-#[tokio::test]
-async fn last_session_progression_increases_repetitions_for_loadless_options() {
-    let _guard = test_lock().lock().await;
-    let db = TestDatabase::require().await;
-    let repository = DomainRepository::new(db.pool.clone());
-    clear_user_workout_history(&db.pool, DEV_USER_ID).await;
+fn level_workout(
+    exercise: LevelExercise,
+    station_id: Option<&str>,
+    started_at: &str,
+    completed_at: Option<&str>,
+    sets: Vec<NewWorkoutSet>,
+) -> NewWorkout {
+    NewWorkout {
+        training_plan_id: exercise.training_plan_id.to_owned(),
+        gym_id: Some(LEVEL_GYM_ID.to_owned()),
+        started_at: Some(started_at.to_owned()),
+        completed_at: completed_at.map(str::to_owned),
+        current_exercise_position: completed_at.is_none().then_some(exercise.position),
+        exercises: vec![NewWorkoutExercise {
+            training_plan_exercise_id: exercise.training_plan_exercise_id.to_owned(),
+            position: exercise.position,
+            selected_variant_id: Some(exercise.variant_id.to_owned()),
+            selected_station_id: station_id.map(str::to_owned),
+            selected_training_plan_exercise_variant_id: Some(exercise.option_id.to_owned()),
+            load_input_mode: None,
+            set_tracking_mode: None,
+            skipped_at: None,
+            completed_at: None,
+            sets,
+        }],
+    }
+}
 
+async fn record_level_session(
+    repository: &DomainRepository,
+    exercise: LevelExercise,
+    station_id: Option<&str>,
+    day: &str,
+    sets: &[(Option<f64>, i32)],
+) {
+    let set_time = format!("{day}T09:10:00Z");
+    let sets = (1..)
+        .zip(sets)
+        .map(|(set_index, (load, reps))| level_set(set_index, *load, *reps, &set_time))
+        .collect();
+    repository
+        .create_workout(&level_workout(
+            exercise,
+            station_id,
+            &format!("{day}T09:00:00Z"),
+            Some(&format!("{day}T09:30:00Z")),
+            sets,
+        ))
+        .await
+        .expect("history workout should create");
+}
+
+async fn set_level_rep_range(pool: &sqlx::PgPool, option_id: &str, rep_min: i32, rep_max: i32) {
     sqlx::query(
         "INSERT INTO training_plan_exercise_guidance (
              training_plan_id, exercise_id, rep_min, rep_max, user_id
@@ -93,650 +112,197 @@ async fn last_session_progression_increases_repetitions_for_loadless_options() {
          ON CONFLICT (training_plan_id, exercise_id)
          DO UPDATE SET rep_min = EXCLUDED.rep_min, rep_max = EXCLUDED.rep_max",
     )
-    .bind(9_i32)
-    .bind(11_i32)
-    .bind("33000000-0000-0000-0000-000000000004")
-    .execute(&db.pool)
+    .bind(rep_min)
+    .bind(rep_max)
+    .bind(option_id)
+    .execute(pool)
     .await
     .expect("rep bounds update should succeed");
+}
 
-    let historical_reps = [14, 10];
-    for (index, reps) in historical_reps.into_iter().enumerate() {
-        repository
-            .create_workout(&NewWorkout {
-                training_plan_id: "30000000-0000-0000-0000-000000000001".to_owned(),
-                gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-                started_at: Some(format!("2026-03-1{index}T09:00:00Z")),
-                completed_at: Some(format!("2026-03-1{index}T09:20:00Z")),
-                current_exercise_position: None,
-                exercises: vec![NewWorkoutExercise {
-                    training_plan_exercise_id: "32000000-0000-0000-0000-000000000004".to_owned(),
-                    position: 3,
-                    selected_variant_id: Some("20000000-0000-0000-0000-000000000016".to_owned()),
-                    selected_station_id: None,
-                    selected_training_plan_exercise_variant_id: Some(
-                        "33000000-0000-0000-0000-000000000004".to_owned(),
-                    ),
-                    load_input_mode: None,
-                    set_tracking_mode: None,
-                    skipped_at: None,
-                    completed_at: None,
-                    sets: vec![NewWorkoutSet {
-                        set_index: 1,
-                        set_side: "BILATERAL".to_owned(),
-                        repetition_kind: None,
-                        repetition_value: Some(reps),
-                        load_display_value: None,
-                        load_display_unit: "kg".to_owned(),
-                        load_canonical_kg: None,
-                        completed_at: Some(format!("2026-03-1{index}T09:10:00Z")),
-                    }],
-                }],
-            })
+async fn suggest_level_sets(
+    repository: &DomainRepository,
+    exercise: LevelExercise,
+    station_id: Option<&str>,
+    started_at: &str,
+    completed_sets: usize,
+) -> Vec<(Option<f64>, Option<i32>)> {
+    let completed_load = station_id.is_some().then_some(20.0);
+    let mut suggestions = Vec::new();
+    for done in 0..=completed_sets {
+        let sets = (1..)
+            .take(done)
+            .map(|set_index| level_set(set_index, completed_load, 5, started_at))
+            .collect();
+        let created = repository
+            .create_active_workout(&level_workout(exercise, station_id, started_at, None, sets))
             .await
-            .expect("historical workout should create");
+            .expect("active workout should create");
+        let suggestion = &created
+            .exercises
+            .iter()
+            .find(|candidate| candidate.position == exercise.position)
+            .expect("exercise should exist")
+            .suggested_set;
+        assert_eq!(suggestion.set_index, i32::try_from(done).unwrap() + 1);
+        suggestions.push((suggestion.load_value, suggestion.repetition_value));
+        repository
+            .cancel_active_workout(&created.id)
+            .await
+            .expect("active workout should cancel");
+    }
+    suggestions
+}
+
+async fn suggest_bench_sets(
+    repository: &DomainRepository,
+    started_at: &str,
+    completed_sets: usize,
+) -> Vec<(Option<f64>, Option<i32>)> {
+    suggest_level_sets(repository, BENCH, Some(BARBELL_RACK_ID), started_at, completed_sets).await
+}
+
+// @verifies REQ-1176
+#[tokio::test]
+async fn history_at_another_station_of_the_same_variant_is_ignored() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let repository = DomainRepository::new(db.pool.clone());
+    clear_user_workout_history(&db.pool, DEV_USER_ID).await;
+    record_level_session(
+        &repository,
+        BENCH,
+        Some(DUMBBELL_RACK_ID),
+        "2026-03-10",
+        &[(Some(30.0), 9)],
+    )
+    .await;
+
+    let suggestions = suggest_bench_sets(&repository, "2026-03-12T09:00:00Z", 0).await;
+
+    assert_eq!(suggestions, [(Some(20.0), None)]);
+}
+
+// @verifies REQ-1177
+// @verifies REQ-0280
+#[tokio::test]
+async fn first_use_suggests_the_profile_start_load_without_repetitions() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let repository = DomainRepository::new(db.pool.clone());
+    clear_user_workout_history(&db.pool, DEV_USER_ID).await;
+
+    let suggestions = suggest_bench_sets(&repository, "2026-03-12T09:00:00Z", 1).await;
+
+    assert_eq!(suggestions, [(Some(20.0), None), (Some(20.0), None)]);
+}
+
+// @verifies REQ-1177
+#[tokio::test]
+async fn first_use_of_a_stationless_option_suggests_neither_load_nor_repetitions() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let repository = DomainRepository::new(db.pool.clone());
+    clear_user_workout_history(&db.pool, DEV_USER_ID).await;
+
+    let suggestions = suggest_level_sets(&repository, PLANK, None, "2026-03-12T09:00:00Z", 0).await;
+
+    assert_eq!(suggestions, [(None, None)]);
+}
+
+// @verifies REQ-1178
+#[tokio::test]
+async fn one_earlier_session_is_repeated_set_by_set() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let repository = DomainRepository::new(db.pool.clone());
+    clear_user_workout_history(&db.pool, DEV_USER_ID).await;
+    set_level_rep_range(&db.pool, BENCH.option_id, 6, 12).await;
+    record_level_session(
+        &repository,
+        BENCH,
+        Some(BARBELL_RACK_ID),
+        "2026-03-10",
+        &[(Some(40.0), 12), (Some(40.0), 10), (Some(37.5), 9)],
+    )
+    .await;
+
+    let suggestions = suggest_bench_sets(&repository, "2026-03-12T09:00:00Z", 3).await;
+
+    assert_eq!(
+        suggestions,
+        [
+            (Some(40.0), Some(12)),
+            (Some(40.0), Some(10)),
+            (Some(37.5), Some(9)),
+            (Some(37.5), Some(9)),
+        ]
+    );
+}
+
+// @verifies REQ-1178
+// @verifies REQ-1179
+#[tokio::test]
+async fn two_sessions_at_the_thresholds_step_the_load_up_unless_the_gap_exceeds_28_days() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let repository = DomainRepository::new(db.pool.clone());
+    clear_user_workout_history(&db.pool, DEV_USER_ID).await;
+    set_level_rep_range(&db.pool, BENCH.option_id, 6, 12).await;
+    record_level_session(
+        &repository,
+        BENCH,
+        Some(BARBELL_RACK_ID),
+        "2026-03-07",
+        &[(Some(40.0), 11), (Some(40.0), 10), (Some(40.0), 10)],
+    )
+    .await;
+    record_level_session(
+        &repository,
+        BENCH,
+        Some(BARBELL_RACK_ID),
+        "2026-03-10",
+        &[(Some(40.0), 12), (Some(40.0), 11), (Some(40.0), 10)],
+    )
+    .await;
+
+    let progression = suggest_bench_sets(&repository, "2026-04-07T09:30:00Z", 0).await;
+    let after_gap = suggest_bench_sets(&repository, "2026-04-07T09:30:01Z", 0).await;
+
+    assert_eq!(progression, [(Some(42.5), Some(9))]);
+    assert_eq!(after_gap, [(Some(40.0), Some(12))]);
+}
+
+// @verifies REQ-1179
+#[tokio::test]
+async fn a_stationless_option_progresses_repetitions_without_a_load() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let repository = DomainRepository::new(db.pool.clone());
+    clear_user_workout_history(&db.pool, DEV_USER_ID).await;
+    set_level_rep_range(&db.pool, NORDIC_CURL.option_id, 8, 12).await;
+    for day in ["2026-03-07", "2026-03-10"] {
+        record_level_session(&repository, NORDIC_CURL, None, day, &[(None, 9), (None, 8)]).await;
     }
 
-    let created = repository
-        .create_active_workout(&NewWorkout {
-            training_plan_id: "30000000-0000-0000-0000-000000000001".to_owned(),
-            gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-            started_at: Some("2026-03-20T09:00:00Z".to_owned()),
-            completed_at: None,
-            current_exercise_position: Some(1),
-            exercises: vec![NewWorkoutExercise {
-                training_plan_exercise_id: "32000000-0000-0000-0000-000000000004".to_owned(),
-                position: 3,
-                selected_variant_id: Some("20000000-0000-0000-0000-000000000016".to_owned()),
-                selected_station_id: None,
-                selected_training_plan_exercise_variant_id: Some(
-                    "33000000-0000-0000-0000-000000000004".to_owned(),
-                ),
-                load_input_mode: None,
-                set_tracking_mode: None,
-                skipped_at: None,
-                completed_at: None,
-                sets: vec![],
-            }],
-        })
-        .await
-        .expect("active workout create should succeed");
+    let suggestions =
+        suggest_level_sets(&repository, NORDIC_CURL, None, "2026-03-12T09:00:00Z", 1).await;
 
-    let nordic_curl = created
-        .exercises
-        .iter()
-        .find(|exercise| exercise.position == 3)
-        .expect("nordic curl exercise should exist");
-    assert_eq!(nordic_curl.suggested_set.repetition_value, Some(11));
-    assert_eq!(nordic_curl.suggested_set.load_value, 10.0);
+    assert_eq!(suggestions, [(None, Some(10)), (None, Some(9))]);
 }
 
-// @verifies REQ-0282
+// @verifies REQ-1178
 #[tokio::test]
-async fn null_rep_bounds_keep_legacy_suggestions() {
+async fn a_timed_exercise_repeats_the_last_session() {
     let _guard = test_lock().lock().await;
     let db = TestDatabase::require().await;
     let repository = DomainRepository::new(db.pool.clone());
     clear_user_workout_history(&db.pool, DEV_USER_ID).await;
+    set_level_rep_range(&db.pool, PLANK.option_id, 30, 90).await;
+    record_level_session(&repository, PLANK, None, "2026-03-07", &[(None, 60), (None, 50)]).await;
+    record_level_session(&repository, PLANK, None, "2026-03-10", &[(None, 75), (None, 60)]).await;
 
-    sqlx::query(
-        "INSERT INTO training_plan_exercise_guidance (
-             training_plan_id, exercise_id, rep_min, rep_max, user_id
-         )
-         SELECT tpv.training_plan_id, tpe.exercise_id, NULL, $1, tpe.user_id
-         FROM training_plan_exercise_variants peo
-         JOIN training_plan_exercises tpe ON tpe.id = peo.training_plan_exercise_id
-         JOIN training_plan_versions tpv ON tpv.id = tpe.training_plan_version_id
-         WHERE peo.id = $2::uuid
-         ON CONFLICT (training_plan_id, exercise_id)
-         DO UPDATE SET rep_min = EXCLUDED.rep_min, rep_max = EXCLUDED.rep_max",
-    )
-    .bind(11_i32)
-    .bind("33000000-0000-0000-0000-000000000004")
-    .execute(&db.pool)
-    .await
-    .expect("rep bounds update should succeed");
+    let suggestions = suggest_level_sets(&repository, PLANK, None, "2026-03-12T09:00:00Z", 1).await;
 
-    let historical_reps = [6, 8, 10, 12, 14];
-    for (index, reps) in historical_reps.into_iter().enumerate() {
-        repository
-            .create_workout(&NewWorkout {
-                training_plan_id: "30000000-0000-0000-0000-000000000001".to_owned(),
-                gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-                started_at: Some(format!("2026-03-2{index}T09:00:00Z")),
-                completed_at: Some(format!("2026-03-2{index}T09:20:00Z")),
-                current_exercise_position: None,
-                exercises: vec![NewWorkoutExercise {
-                    training_plan_exercise_id: "32000000-0000-0000-0000-000000000004".to_owned(),
-                    position: 3,
-                    selected_variant_id: Some("20000000-0000-0000-0000-000000000016".to_owned()),
-                    selected_station_id: None,
-                    selected_training_plan_exercise_variant_id: Some(
-                        "33000000-0000-0000-0000-000000000004".to_owned(),
-                    ),
-                    load_input_mode: None,
-                    set_tracking_mode: None,
-                    skipped_at: None,
-                    completed_at: None,
-                    sets: vec![NewWorkoutSet {
-                        set_index: 1,
-                        set_side: "BILATERAL".to_owned(),
-                        repetition_kind: None,
-                        repetition_value: Some(reps),
-                        load_display_value: None,
-                        load_display_unit: "kg".to_owned(),
-                        load_canonical_kg: None,
-                        completed_at: Some(format!("2026-03-2{index}T09:10:00Z")),
-                    }],
-                }],
-            })
-            .await
-            .expect("historical workout should create");
-    }
-
-    let created = repository
-        .create_active_workout(&NewWorkout {
-            training_plan_id: "30000000-0000-0000-0000-000000000001".to_owned(),
-            gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-            started_at: Some("2026-03-30T09:00:00Z".to_owned()),
-            completed_at: None,
-            current_exercise_position: Some(1),
-            exercises: vec![NewWorkoutExercise {
-                training_plan_exercise_id: "32000000-0000-0000-0000-000000000004".to_owned(),
-                position: 3,
-                selected_variant_id: Some("20000000-0000-0000-0000-000000000016".to_owned()),
-                selected_station_id: None,
-                selected_training_plan_exercise_variant_id: Some(
-                    "33000000-0000-0000-0000-000000000004".to_owned(),
-                ),
-                load_input_mode: None,
-                set_tracking_mode: None,
-                skipped_at: None,
-                completed_at: None,
-                sets: vec![],
-            }],
-        })
-        .await
-        .expect("active workout create should succeed");
-
-    let nordic_curl = created
-        .exercises
-        .iter()
-        .find(|exercise| exercise.position == 3)
-        .expect("nordic curl exercise should exist");
-    assert_eq!(nordic_curl.suggested_set.repetition_value, Some(14));
-    assert_eq!(nordic_curl.suggested_set.load_value, 10.0);
-}
-
-// @verifies REQ-0283
-#[tokio::test]
-async fn stationless_history_uses_latest_reps_for_nordic_curl_suggestion() {
-    let _guard = test_lock().lock().await;
-    let db = TestDatabase::require().await;
-    let repository = DomainRepository::new(db.pool.clone());
-    clear_user_workout_history(&db.pool, DEV_USER_ID).await;
-
-    repository
-        .create_workout(&NewWorkout {
-            training_plan_id: "30000000-0000-0000-0000-000000000001".to_owned(),
-            gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-            started_at: Some("2026-03-01T09:00:00Z".to_owned()),
-            completed_at: Some("2026-03-01T09:20:00Z".to_owned()),
-            current_exercise_position: None,
-            exercises: vec![NewWorkoutExercise {
-                training_plan_exercise_id: "32000000-0000-0000-0000-000000000004".to_owned(),
-                position: 3,
-                selected_variant_id: Some("20000000-0000-0000-0000-000000000016".to_owned()),
-                selected_station_id: None,
-                selected_training_plan_exercise_variant_id: Some(
-                    "33000000-0000-0000-0000-000000000004".to_owned(),
-                ),
-                load_input_mode: None,
-                set_tracking_mode: None,
-                skipped_at: None,
-                completed_at: None,
-                sets: vec![NewWorkoutSet {
-                    set_index: 1,
-                    set_side: "BILATERAL".to_owned(),
-                    repetition_kind: None,
-                    repetition_value: Some(11),
-                    load_display_value: None,
-                    load_display_unit: "kg".to_owned(),
-                    load_canonical_kg: None,
-                    completed_at: Some("2026-03-01T09:10:00Z".to_owned()),
-                }],
-            }],
-        })
-        .await
-        .expect("stationless historical workout should create");
-
-    let created = repository
-        .create_active_workout(&NewWorkout {
-            training_plan_id: "30000000-0000-0000-0000-000000000001".to_owned(),
-            gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-            started_at: Some("2026-03-02T09:00:00Z".to_owned()),
-            completed_at: None,
-            current_exercise_position: Some(1),
-            exercises: vec![NewWorkoutExercise {
-                training_plan_exercise_id: "32000000-0000-0000-0000-000000000004".to_owned(),
-                position: 3,
-                selected_variant_id: Some("20000000-0000-0000-0000-000000000016".to_owned()),
-                selected_station_id: None,
-                selected_training_plan_exercise_variant_id: Some(
-                    "33000000-0000-0000-0000-000000000004".to_owned(),
-                ),
-                load_input_mode: None,
-                set_tracking_mode: None,
-                skipped_at: None,
-                completed_at: None,
-                sets: vec![],
-            }],
-        })
-        .await
-        .expect("stationless active workout create should succeed");
-
-    let nordic_curl = created
-        .exercises
-        .iter()
-        .find(|exercise| exercise.position == 3)
-        .expect("nordic curl exercise should exist");
-    assert_eq!(nordic_curl.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
-    assert_eq!(nordic_curl.suggested_set.repetition_value, Some(11));
-    assert_eq!(nordic_curl.suggested_set.load_value, 10.0);
-}
-
-#[tokio::test]
-async fn stationless_last_current_reuses_reps_when_next_set_is_suggested() {
-    let _guard = test_lock().lock().await;
-    let db = TestDatabase::require().await;
-    let repository = DomainRepository::new(db.pool.clone());
-    clear_user_workout_history(&db.pool, DEV_USER_ID).await;
-
-    let created = repository
-        .create_active_workout(&NewWorkout {
-            training_plan_id: "30000000-0000-0000-0000-000000000001".to_owned(),
-            gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-            started_at: Some("2026-03-03T09:00:00Z".to_owned()),
-            completed_at: None,
-            current_exercise_position: Some(1),
-            exercises: vec![NewWorkoutExercise {
-                training_plan_exercise_id: "32000000-0000-0000-0000-000000000004".to_owned(),
-                position: 3,
-                selected_variant_id: Some("20000000-0000-0000-0000-000000000016".to_owned()),
-                selected_station_id: None,
-                selected_training_plan_exercise_variant_id: Some(
-                    "33000000-0000-0000-0000-000000000004".to_owned(),
-                ),
-                load_input_mode: None,
-                set_tracking_mode: None,
-                skipped_at: None,
-                completed_at: None,
-                sets: vec![NewWorkoutSet {
-                    set_index: 1,
-                    set_side: "BILATERAL".to_owned(),
-                    repetition_kind: None,
-                    repetition_value: Some(9),
-                    load_display_value: None,
-                    load_display_unit: "kg".to_owned(),
-                    load_canonical_kg: None,
-                    completed_at: Some("2026-03-03T09:05:00Z".to_owned()),
-                }],
-            }],
-        })
-        .await
-        .expect("stationless active workout create should succeed");
-
-    let nordic_curl = created
-        .exercises
-        .iter()
-        .find(|exercise| exercise.position == 3)
-        .expect("nordic curl exercise should exist");
-    assert_eq!(nordic_curl.completed_sets.len(), 1);
-    assert_eq!(nordic_curl.suggested_set.repetition_value, Some(9));
-    assert_eq!(nordic_curl.suggested_set.load_value, 10.0);
-}
-
-// @verifies REQ-0283
-// @verifies REQ-0283
-#[tokio::test]
-async fn stationless_prior_set_lookup_ignores_other_plan_versions() {
-    let _guard = test_lock().lock().await;
-    let db = TestDatabase::require().await;
-    let repository = DomainRepository::new(db.pool.clone());
-    clear_user_workout_history(&db.pool, DEV_USER_ID).await;
-
-    let cross_version = repository
-        .create_workout(&NewWorkout {
-            training_plan_id: "30000000-0000-0000-0000-000000000001".to_owned(),
-            gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-            started_at: Some("2026-03-01T09:00:00Z".to_owned()),
-            completed_at: Some("2026-03-01T09:20:00Z".to_owned()),
-            current_exercise_position: None,
-            exercises: vec![NewWorkoutExercise {
-                training_plan_exercise_id: "32000000-0000-0000-0000-000000000004".to_owned(),
-                position: 3,
-                selected_variant_id: Some("20000000-0000-0000-0000-000000000016".to_owned()),
-                selected_station_id: None,
-                selected_training_plan_exercise_variant_id: Some(
-                    "33000000-0000-0000-0000-000000000004".to_owned(),
-                ),
-                load_input_mode: None,
-                set_tracking_mode: None,
-                skipped_at: None,
-                completed_at: None,
-                sets: vec![NewWorkoutSet {
-                    set_index: 1,
-                    set_side: "BILATERAL".to_owned(),
-                    repetition_kind: None,
-                    repetition_value: Some(30),
-                    load_display_value: None,
-                    load_display_unit: "kg".to_owned(),
-                    load_canonical_kg: None,
-                    completed_at: Some("2026-03-01T09:10:00Z".to_owned()),
-                }],
-            }],
-        })
-        .await
-        .expect("cross-version workout should create");
-
-    sqlx::query(
-        "UPDATE workouts
-         SET training_plan_version_id = $1::uuid
-         WHERE id = $2::uuid",
-    )
-    .bind("31000000-0000-0000-0000-000000000002")
-    .bind(&cross_version.id)
-    .execute(&db.pool)
-    .await
-    .expect("training_plan_version update should succeed");
-
-    repository
-        .create_workout(&NewWorkout {
-            training_plan_id: "30000000-0000-0000-0000-000000000001".to_owned(),
-            gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-            started_at: Some("2026-03-02T09:00:00Z".to_owned()),
-            completed_at: Some("2026-03-02T09:20:00Z".to_owned()),
-            current_exercise_position: None,
-            exercises: vec![NewWorkoutExercise {
-                training_plan_exercise_id: "32000000-0000-0000-0000-000000000004".to_owned(),
-                position: 3,
-                selected_variant_id: Some("20000000-0000-0000-0000-000000000016".to_owned()),
-                selected_station_id: None,
-                selected_training_plan_exercise_variant_id: Some(
-                    "33000000-0000-0000-0000-000000000004".to_owned(),
-                ),
-                load_input_mode: None,
-                set_tracking_mode: None,
-                skipped_at: None,
-                completed_at: None,
-                sets: vec![NewWorkoutSet {
-                    set_index: 1,
-                    set_side: "BILATERAL".to_owned(),
-                    repetition_kind: None,
-                    repetition_value: Some(11),
-                    load_display_value: None,
-                    load_display_unit: "kg".to_owned(),
-                    load_canonical_kg: None,
-                    completed_at: Some("2026-03-02T09:10:00Z".to_owned()),
-                }],
-            }],
-        })
-        .await
-        .expect("same-version workout should create");
-
-    let created = repository
-        .create_active_workout(&NewWorkout {
-            training_plan_id: "30000000-0000-0000-0000-000000000001".to_owned(),
-            gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-            started_at: Some("2026-03-03T09:00:00Z".to_owned()),
-            completed_at: None,
-            current_exercise_position: Some(1),
-            exercises: vec![NewWorkoutExercise {
-                training_plan_exercise_id: "32000000-0000-0000-0000-000000000004".to_owned(),
-                position: 3,
-                selected_variant_id: Some("20000000-0000-0000-0000-000000000016".to_owned()),
-                selected_station_id: None,
-                selected_training_plan_exercise_variant_id: Some(
-                    "33000000-0000-0000-0000-000000000004".to_owned(),
-                ),
-                load_input_mode: None,
-                set_tracking_mode: None,
-                skipped_at: None,
-                completed_at: None,
-                sets: vec![],
-            }],
-        })
-        .await
-        .expect("active workout create should succeed");
-
-    let nordic_curl = created
-        .exercises
-        .iter()
-        .find(|exercise| exercise.position == 3)
-        .expect("nordic curl exercise should exist");
-    assert_eq!(nordic_curl.suggested_set.repetition_value, Some(11));
-}
-
-// @verifies REQ-0283
-#[tokio::test]
-async fn stationless_secs_prior_set_uses_latest_matching_completed_value() {
-    let _guard = test_lock().lock().await;
-    let db = TestDatabase::require().await;
-    let repository = DomainRepository::new(db.pool.clone());
-    clear_user_workout_history(&db.pool, DEV_USER_ID).await;
-
-    repository
-        .create_workout(&NewWorkout {
-            training_plan_id: "30000000-0000-0000-0000-000000000001".to_owned(),
-            gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-            started_at: Some("2026-03-04T09:00:00Z".to_owned()),
-            completed_at: Some("2026-03-04T09:20:00Z".to_owned()),
-            current_exercise_position: None,
-            exercises: vec![NewWorkoutExercise {
-                training_plan_exercise_id: "32000000-0000-0000-0000-000000000005".to_owned(),
-                position: 6,
-                selected_variant_id: Some("20000000-0000-0000-0000-000000000004".to_owned()),
-                selected_station_id: None,
-                selected_training_plan_exercise_variant_id: Some(
-                    "33000000-0000-0000-0000-000000000005".to_owned(),
-                ),
-                load_input_mode: None,
-                set_tracking_mode: None,
-                skipped_at: None,
-                completed_at: None,
-                sets: vec![NewWorkoutSet {
-                    set_index: 1,
-                    set_side: "BILATERAL".to_owned(),
-                    repetition_kind: None,
-                    repetition_value: Some(75),
-                    load_display_value: None,
-                    load_display_unit: "kg".to_owned(),
-                    load_canonical_kg: None,
-                    completed_at: Some("2026-03-04T09:10:00Z".to_owned()),
-                }],
-            }],
-        })
-        .await
-        .expect("stationless secs history should create");
-
-    let created = repository
-        .create_active_workout(&NewWorkout {
-            training_plan_id: "30000000-0000-0000-0000-000000000001".to_owned(),
-            gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-            started_at: Some("2026-03-05T09:00:00Z".to_owned()),
-            completed_at: None,
-            current_exercise_position: Some(6),
-            exercises: vec![NewWorkoutExercise {
-                training_plan_exercise_id: "32000000-0000-0000-0000-000000000005".to_owned(),
-                position: 6,
-                selected_variant_id: Some("20000000-0000-0000-0000-000000000004".to_owned()),
-                selected_station_id: None,
-                selected_training_plan_exercise_variant_id: Some(
-                    "33000000-0000-0000-0000-000000000005".to_owned(),
-                ),
-                load_input_mode: None,
-                set_tracking_mode: None,
-                skipped_at: None,
-                completed_at: None,
-                sets: vec![],
-            }],
-        })
-        .await
-        .expect("active workout create should succeed");
-
-    let plank = created
-        .exercises
-        .iter()
-        .find(|exercise| exercise.position == 6)
-        .expect("plank exercise should exist");
-    assert_eq!(plank.suggested_set.repetition_value, Some(75));
-}
-
-// @verifies REQ-0283
-#[tokio::test]
-async fn stationless_secs_second_set_uses_latest_matching_completed_value() {
-    let _guard = test_lock().lock().await;
-    let db = TestDatabase::require().await;
-    let repository = DomainRepository::new(db.pool.clone());
-    clear_user_workout_history(&db.pool, DEV_USER_ID).await;
-
-    repository
-        .create_workout(&NewWorkout {
-            training_plan_id: "30000000-0000-0000-0000-000000000001".to_owned(),
-            gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-            started_at: Some("2026-03-04T09:00:00Z".to_owned()),
-            completed_at: Some("2026-03-04T09:20:00Z".to_owned()),
-            current_exercise_position: None,
-            exercises: vec![NewWorkoutExercise {
-                training_plan_exercise_id: "32000000-0000-0000-0000-000000000005".to_owned(),
-                position: 6,
-                selected_variant_id: Some("20000000-0000-0000-0000-000000000004".to_owned()),
-                selected_station_id: None,
-                selected_training_plan_exercise_variant_id: Some(
-                    "33000000-0000-0000-0000-000000000005".to_owned(),
-                ),
-                load_input_mode: None,
-                set_tracking_mode: None,
-                skipped_at: None,
-                completed_at: None,
-                sets: vec![
-                    NewWorkoutSet {
-                        set_index: 1,
-                        set_side: "BILATERAL".to_owned(),
-                        repetition_kind: None,
-                        repetition_value: Some(60),
-                        load_display_value: None,
-                        load_display_unit: "kg".to_owned(),
-                        load_canonical_kg: None,
-                        completed_at: Some("2026-03-04T09:10:00Z".to_owned()),
-                    },
-                    NewWorkoutSet {
-                        set_index: 2,
-                        set_side: "BILATERAL".to_owned(),
-                        repetition_kind: None,
-                        repetition_value: Some(50),
-                        load_display_value: None,
-                        load_display_unit: "kg".to_owned(),
-                        load_canonical_kg: None,
-                        completed_at: Some("2026-03-04T09:12:00Z".to_owned()),
-                    },
-                    NewWorkoutSet {
-                        set_index: 3,
-                        set_side: "BILATERAL".to_owned(),
-                        repetition_kind: None,
-                        repetition_value: Some(40),
-                        load_display_value: None,
-                        load_display_unit: "kg".to_owned(),
-                        load_canonical_kg: None,
-                        completed_at: Some("2026-03-04T09:14:00Z".to_owned()),
-                    },
-                ],
-            }],
-        })
-        .await
-        .expect("stationless secs history should create");
-
-    let created = repository
-        .create_active_workout(&NewWorkout {
-            training_plan_id: "30000000-0000-0000-0000-000000000001".to_owned(),
-            gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-            started_at: Some("2026-03-05T09:00:00Z".to_owned()),
-            completed_at: None,
-            current_exercise_position: Some(6),
-            exercises: vec![NewWorkoutExercise {
-                training_plan_exercise_id: "32000000-0000-0000-0000-000000000005".to_owned(),
-                position: 6,
-                selected_variant_id: Some("20000000-0000-0000-0000-000000000004".to_owned()),
-                selected_station_id: None,
-                selected_training_plan_exercise_variant_id: Some(
-                    "33000000-0000-0000-0000-000000000005".to_owned(),
-                ),
-                load_input_mode: None,
-                set_tracking_mode: None,
-                skipped_at: None,
-                completed_at: None,
-                sets: vec![NewWorkoutSet {
-                    set_index: 1,
-                    set_side: "BILATERAL".to_owned(),
-                    repetition_kind: None,
-                    repetition_value: Some(62),
-                    load_display_value: None,
-                    load_display_unit: "kg".to_owned(),
-                    load_canonical_kg: None,
-                    completed_at: Some("2026-03-05T09:10:00Z".to_owned()),
-                }],
-            }],
-        })
-        .await
-        .expect("active workout create should succeed");
-
-    let plank = created
-        .exercises
-        .iter()
-        .find(|exercise| exercise.position == 6)
-        .expect("plank exercise should exist");
-    assert_eq!(plank.suggested_set.set_index, 2);
-    assert_eq!(plank.suggested_set.repetition_value, Some(50));
-}
-
-#[tokio::test]
-async fn secs_variant_suggestion_omits_repetition_value() {
-    let _guard = test_lock().lock().await;
-    let db = TestDatabase::require().await;
-    let repository = DomainRepository::new(db.pool.clone());
-    clear_user_workout_history(&db.pool, DEV_USER_ID).await;
-
-    let created = repository
-        .create_active_workout(&NewWorkout {
-            training_plan_id: "30000000-0000-0000-0000-000000000001".to_owned(),
-            gym_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
-            started_at: Some("2026-03-04T09:00:00Z".to_owned()),
-            completed_at: None,
-            current_exercise_position: Some(6),
-            exercises: vec![NewWorkoutExercise {
-                training_plan_exercise_id: "32000000-0000-0000-0000-000000000005".to_owned(),
-                position: 6,
-                selected_variant_id: Some("20000000-0000-0000-0000-000000000004".to_owned()),
-                selected_station_id: None,
-                selected_training_plan_exercise_variant_id: Some(
-                    "33000000-0000-0000-0000-000000000005".to_owned(),
-                ),
-                load_input_mode: None,
-                set_tracking_mode: None,
-                skipped_at: None,
-                completed_at: None,
-                sets: vec![],
-            }],
-        })
-        .await
-        .expect("active workout create should succeed for secs variant");
-
-    let plank = created
-        .exercises
-        .iter()
-        .find(|exercise| exercise.position == 6)
-        .expect("plank exercise should exist");
-    assert_eq!(plank.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
-    assert_eq!(plank.suggested_set.repetition_value, None);
-    assert_eq!(plank.suggested_set.load_value, 10.0);
+    assert_eq!(suggestions, [(None, Some(75)), (None, Some(60))]);
 }

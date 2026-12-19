@@ -446,7 +446,7 @@ fn active_workout_response_uses_dual_suggested_load_fields_for_total_mode() {
             suggested_set: DomainActiveWorkoutSet {
                 set_index: 1,
                 set_side: "BILATERAL".to_owned(),
-                load_value: 42.5,
+                load_value: Some(42.5),
                 repetition_value: Some(8),
             },
             next_set: crate::domain::ActiveWorkoutNextSetHint {
@@ -506,7 +506,7 @@ fn active_workout_response_uses_per_side_input_and_total_canonical_values() {
             suggested_set: DomainActiveWorkoutSet {
                 set_index: 1,
                 set_side: "BILATERAL".to_owned(),
-                load_value: 30.0,
+                load_value: Some(30.0),
                 repetition_value: Some(12),
             },
             next_set: crate::domain::ActiveWorkoutNextSetHint {
@@ -798,7 +798,7 @@ fn active_workout_response_rejects_unknown_load_input_mode() {
             suggested_set: DomainActiveWorkoutSet {
                 set_index: 1,
                 set_side: "BILATERAL".to_owned(),
-                load_value: 30.0,
+                load_value: Some(30.0),
                 repetition_value: Some(12),
             },
             next_set: crate::domain::ActiveWorkoutNextSetHint {

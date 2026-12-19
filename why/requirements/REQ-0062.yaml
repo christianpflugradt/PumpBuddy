@@ -6,3 +6,4 @@ rationale: Progress at the same load can happen one repetition at a time.
 area: suggestions
 decisions:
 - DEC-0010
+obsolete: true

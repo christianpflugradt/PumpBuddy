@@ -6,3 +6,4 @@ rationale: Some history is a better starting point than none.
 area: suggestions
 decisions:
 - DEC-0204
+obsolete: true

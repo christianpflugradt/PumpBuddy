@@ -6,3 +6,4 @@ rationale: A small load increase pairs with a reachable repetition target.
 area: suggestions
 decisions:
 - DEC-0010
+obsolete: true

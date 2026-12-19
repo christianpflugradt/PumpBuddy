@@ -5,3 +5,4 @@ rationale: Load increases are driven by the repetition result.
 area: suggestions
 decisions:
 - DEC-0007
+obsolete: true

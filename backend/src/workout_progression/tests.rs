@@ -1,12 +1,6 @@
 use std::collections::HashMap;
 
-use super::{compute_workout_progress, enough_data_for_load_progression};
-
-// @verifies REQ-0014
-#[test]
-fn dedicated_load_progression_entrypoint_returns_false() {
-    assert!(!enough_data_for_load_progression());
-}
+use super::compute_workout_progress;
 
 // @verifies REQ-0007
 #[test]

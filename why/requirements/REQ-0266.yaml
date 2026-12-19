@@ -8,3 +8,4 @@ area: suggestions
 decisions:
 - DEC-0001
 - DEC-0204
+obsolete: true

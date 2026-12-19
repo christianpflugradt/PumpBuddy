@@ -187,65 +187,6 @@ pub struct OtherStationSession {
     pub session: ExerciseSession,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct HistoricalSuggestionQuery {
-    pub(crate) user_id: String,
-    pub(crate) current_workout_id: String,
-    pub(crate) exercise_id: String,
-    pub(crate) set_index: i32,
-    pub(crate) allow_null_load: bool,
-    pub(crate) repetition_kind: String,
-    pub(crate) scope: HistoricalSuggestionQueryScope,
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub(crate) struct HistoricalSuggestionQueryScope {
-    pub(crate) variant_eq: Option<String>,
-    pub(crate) variant_ne: Option<String>,
-    pub(crate) gym_eq: Option<String>,
-    pub(crate) gym_ne: Option<String>,
-    pub(crate) station_eq: Option<String>,
-    pub(crate) station_ne: Option<String>,
-    pub(crate) station_is_null_only: bool,
-    pub(crate) set_side_eq: Option<String>,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub(crate) struct HistoricalSuggestionCandidate {
-    pub(crate) set_index: i32,
-    pub(crate) set_side: String,
-    pub(crate) load_value: Option<f64>,
-    pub(crate) repetition_value: Option<i32>,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub(crate) struct RepsProgressionHistoryQuery {
-    pub(crate) user_id: String,
-    pub(crate) current_workout_id: String,
-    pub(crate) exercise_id: String,
-    pub(crate) selected_variant_id: Option<String>,
-    pub(crate) selected_station_id: Option<String>,
-    pub(crate) requested_set_side: String,
-    pub(crate) set_index: i32,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub(crate) struct RepsProgressionHistorySample {
-    pub(crate) reps: i32,
-    pub(crate) load_value: Option<f64>,
-    pub(crate) completed_at_unix_micros: i64,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct NoLoadPriorRepetitionQuery {
-    pub(crate) user_id: String,
-    pub(crate) current_workout_id: String,
-    pub(crate) exercise_id: String,
-    pub(crate) selected_variant_id: Option<String>,
-    pub(crate) set_index: i32,
-    pub(crate) repetition_kind: String,
-}
-
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct WorkoutProgressReadModel {
     pub(crate) id: String,
@@ -769,20 +710,10 @@ pub(crate) trait WorkoutRepository {
         user_id: &str,
     ) -> Result<Vec<f64>, PersistenceError>;
 
-    async fn fetch_latest_historical_suggestion_for_user(
+    async fn fetch_session_history(
         &self,
-        query: HistoricalSuggestionQuery,
-    ) -> Result<Option<HistoricalSuggestionCandidate>, PersistenceError>;
-
-    async fn fetch_reps_progression_history_for_user(
-        &self,
-        query: RepsProgressionHistoryQuery,
-    ) -> Result<Option<RepsProgressionHistorySample>, PersistenceError>;
-
-    async fn fetch_latest_no_load_prior_repetition_value_for_user(
-        &self,
-        query: NoLoadPriorRepetitionQuery,
-    ) -> Result<Option<i32>, PersistenceError>;
+        query: SessionHistoryQuery<'_>,
+    ) -> Result<Vec<ExerciseSession>, PersistenceError>;
 }
 
 pub(crate) trait StationLoadRepository {
@@ -1503,25 +1434,11 @@ impl WorkoutRepository for DomainRepository {
             .await
     }
 
-    async fn fetch_latest_historical_suggestion_for_user(
+    async fn fetch_session_history(
         &self,
-        query: HistoricalSuggestionQuery,
-    ) -> Result<Option<HistoricalSuggestionCandidate>, PersistenceError> {
-        DomainRepository::fetch_latest_historical_suggestion_for_user(self, query).await
-    }
-
-    async fn fetch_reps_progression_history_for_user(
-        &self,
-        query: RepsProgressionHistoryQuery,
-    ) -> Result<Option<RepsProgressionHistorySample>, PersistenceError> {
-        DomainRepository::fetch_reps_progression_history_for_user(self, query).await
-    }
-
-    async fn fetch_latest_no_load_prior_repetition_value_for_user(
-        &self,
-        query: NoLoadPriorRepetitionQuery,
-    ) -> Result<Option<i32>, PersistenceError> {
-        DomainRepository::fetch_latest_no_load_prior_repetition_value_for_user(self, query).await
+        query: SessionHistoryQuery<'_>,
+    ) -> Result<Vec<ExerciseSession>, PersistenceError> {
+        DomainRepository::fetch_session_history(self, query).await
     }
 }
 
@@ -2113,27 +2030,6 @@ impl DomainRepository {
                     session,
                 })
             }))
-    }
-
-    pub(crate) async fn fetch_latest_historical_suggestion_for_user(
-        &self,
-        query: HistoricalSuggestionQuery,
-    ) -> Result<Option<HistoricalSuggestionCandidate>, PersistenceError> {
-        suggestions::fetch_latest_historical_suggestion(self, query).await
-    }
-
-    pub(crate) async fn fetch_reps_progression_history_for_user(
-        &self,
-        query: RepsProgressionHistoryQuery,
-    ) -> Result<Option<RepsProgressionHistorySample>, PersistenceError> {
-        active_workouts::fetch_reps_progression_history(self, query).await
-    }
-
-    pub(crate) async fn fetch_latest_no_load_prior_repetition_value_for_user(
-        &self,
-        query: NoLoadPriorRepetitionQuery,
-    ) -> Result<Option<i32>, PersistenceError> {
-        active_workouts::fetch_latest_no_load_prior_set_repetition_value(self, query).await
     }
 
     pub async fn fetch_station_profile_loads_for_user(

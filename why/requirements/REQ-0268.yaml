@@ -6,3 +6,4 @@ rationale: The weaker side is suggested from its own history and otherwise follo
 area: suggestions
 decisions:
 - DEC-0204
+obsolete: true

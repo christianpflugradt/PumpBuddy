@@ -6,3 +6,4 @@ rationale: Within one session the previous set is the best predictor for the nex
 area: suggestions
 decisions:
 - DEC-0204
+obsolete: true

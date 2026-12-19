@@ -514,11 +514,8 @@ async fn active_workout_persistence_supports_resume_and_completion() {
     assert_eq!(created.total_exercise_count, 6);
     assert_eq!(created.exercises[0].completed_sets.len(), 1);
     assert_eq!(created.exercises[0].completed_sets[0].set_index, 1);
-    assert_eq!(created.exercises[0].suggested_set.load_value, 20.0);
-    assert_eq!(
-        created.exercises[0].suggested_set.repetition_value,
-        Some(10)
-    );
+    assert_eq!(created.exercises[0].suggested_set.load_value, Some(20.0));
+    assert_eq!(created.exercises[0].suggested_set.repetition_value, None);
     assert_eq!(created.exercises[1].completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
     let initial_exercise_one_id: String = sqlx::query(
         "SELECT id::text AS id
@@ -614,8 +611,11 @@ async fn active_workout_persistence_supports_resume_and_completion() {
     assert_eq!(updated.exercises.len(), 6);
     assert_eq!(updated.current_exercise_position, 2);
     assert_eq!(updated.exercises[1].completed_sets.len(), 1);
-    assert!((updated.exercises[1].suggested_set.load_value - 18.143_694_8).abs() < 1e-9);
-    assert_eq!(updated.exercises[1].suggested_set.repetition_value, Some(8));
+    assert!(
+        (updated.exercises[1].suggested_set.load_value.unwrap() - 100.0 * 0.453_592_37).abs()
+            < 1e-9
+    );
+    assert_eq!(updated.exercises[1].suggested_set.repetition_value, None);
     assert_station_snapshot(
         &updated,
         1,

@@ -6,3 +6,4 @@ rationale: The same movement predicts better than a different one.
 area: suggestions
 decisions:
 - DEC-0204
+obsolete: true

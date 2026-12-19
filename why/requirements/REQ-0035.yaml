@@ -4,3 +4,4 @@ description: A suggested set for a timed exercise must carry no repetition value
   a prior value exists.
 rationale: The timer, not the suggestion, determines the duration.
 area: suggestions
+obsolete: true

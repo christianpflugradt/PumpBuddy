@@ -1,0 +1,10 @@
+id: REQ-1179
+name: Progression with enough data
+description: >-
+  With at least two earlier sessions, both repetition bounds, a repetition-counted exercise and no gap of more than 28
+  days, the suggested load and repetition target of every set must be those of the progression plan, with a set drop
+  of 0.10.
+rationale: Two sessions show whether the user mastered the series, and the plan decides the next step.
+area: suggestions
+decisions:
+- DEC-1026

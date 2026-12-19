@@ -7,3 +7,7 @@ decision: Suggest one uniform load for the series, raise repetitions set by set 
   repetitions at the next load stay inside the range, and never use history of another station.
 rationale: The series as a whole shows whether the load is mastered, a relative tolerance accepts the natural drop between
   sets, and the estimate keeps a coarse profile from pushing the user below the range.
+supersedes:
+- DEC-0010
+- DEC-0007
+- DEC-0204

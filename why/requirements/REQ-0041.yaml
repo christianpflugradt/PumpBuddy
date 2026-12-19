@@ -3,3 +3,4 @@ name: Historical rules for repetition exercises only
 description: Historical suggestion rules must apply only to repetition-based exercises.
 rationale: Timed exercises have no history-based suggestion rules.
 area: suggestions
+obsolete: true

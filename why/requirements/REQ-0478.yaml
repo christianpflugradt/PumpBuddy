@@ -6,3 +6,4 @@ rationale: The last recorded set provides the baseline and its workout completio
 area: suggestions
 decisions:
 - DEC-0010
+obsolete: true

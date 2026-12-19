@@ -4,3 +4,4 @@ description: Historical lookup must support variant, gym and station equality an
   be queried in turn.
 rationale: Suggestions fall back step by step.
 area: suggestions
+obsolete: true

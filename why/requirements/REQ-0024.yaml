@@ -3,3 +3,4 @@ name: Default suggested timed set
 description: The default suggestion for a timed exercise must carry no repetition value.
 rationale: Seconds are measured by the timer and must not be invented.
 area: suggestions
+obsolete: true

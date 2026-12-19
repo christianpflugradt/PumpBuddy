@@ -5,3 +5,4 @@ rationale: A plan with a fixed repetition target progresses through load.
 area: suggestions
 decisions:
 - DEC-0010
+obsolete: true

@@ -3,3 +3,4 @@ name: Historical sets without load use the default load
 description: A historical set without load must be suggested with the default free-mode load.
 rationale: A suggestion always carries a usable load value.
 area: suggestions
+obsolete: true

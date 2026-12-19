@@ -1868,7 +1868,7 @@ async fn load_profile_routes_enforce_duplicate_names_and_historical_mutation_rul
     );
 }
 
-// @verifies REQ-0202, REQ-0241, REQ-0266
+// @verifies REQ-0202, REQ-0241
 #[tokio::test]
 async fn active_workout_routes_report_missing_state_and_conflicts() {
     let _guard = test_lock().lock().await;
@@ -3987,7 +3987,7 @@ async fn active_workout_secs_variant_serializes_repetition_kind_and_value() {
     );
     assert_eq!(
         secs_exercise["suggested_set"]["repetition_value"],
-        json!(86)
+        Value::Null
     );
 
     let (status, resumed_body) = json_response(
@@ -4013,7 +4013,7 @@ async fn active_workout_secs_variant_serializes_repetition_kind_and_value() {
     );
     assert_eq!(
         resumed_secs_exercise["suggested_set"]["repetition_value"],
-        json!(86)
+        Value::Null
     );
 }
 

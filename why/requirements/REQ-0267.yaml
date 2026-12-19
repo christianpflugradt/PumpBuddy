@@ -7,3 +7,4 @@ rationale: The closest comparable set predicts best what the user will do.
 area: suggestions
 decisions:
 - DEC-0204
+obsolete: true

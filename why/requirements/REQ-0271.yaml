@@ -6,3 +6,4 @@ rationale: The same equipment predicts the load better than different equipment.
 area: suggestions
 decisions:
 - DEC-0204
+obsolete: true

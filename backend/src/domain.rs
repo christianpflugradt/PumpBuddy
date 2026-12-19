@@ -723,7 +723,7 @@ pub struct CompletedActiveWorkoutSet {
 pub struct ActiveWorkoutSet {
     pub set_index: i32,
     pub set_side: String,
-    pub load_value: f64,
+    pub load_value: Option<f64>,
     pub repetition_value: Option<i32>,
 }
 

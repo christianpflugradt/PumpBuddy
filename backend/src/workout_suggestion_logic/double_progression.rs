@@ -311,7 +311,7 @@ fn estimate_repetitions(load: f64, reps: i32, target_load: f64) -> i32 {
     whole_number((estimate + FLOAT_TOLERANCE).floor())
 }
 
-fn extrapolate_target(previous_target: i32, set_number: i32, set_drop: f64) -> i32 {
+pub(crate) fn extrapolate_target(previous_target: i32, set_number: i32, set_drop: f64) -> i32 {
     let current_factor = 1.0 - set_drop * f64::from(set_number - 1);
     let previous_factor = 1.0 - set_drop * f64::from(set_number - 2);
     if previous_factor <= FLOAT_TOLERANCE {

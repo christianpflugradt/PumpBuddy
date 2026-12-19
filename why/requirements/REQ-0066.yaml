@@ -6,3 +6,4 @@ rationale: Older sessions or rounding between profile values must not lower a pr
 area: suggestions
 decisions:
 - DEC-0010
+obsolete: true

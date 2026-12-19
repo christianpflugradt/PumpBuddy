@@ -1,11 +1,9 @@
 use super::{
-    ActiveWorkoutExerciseReadModel, ActiveWorkoutReadModel, DomainRepository,
-    NoLoadPriorRepetitionQuery, PersistenceError, RepsProgressionHistoryQuery,
-    RepsProgressionHistorySample, logging, workouts,
+    ActiveWorkoutExerciseReadModel, ActiveWorkoutReadModel, DomainRepository, PersistenceError,
+    logging, workouts,
 };
 use crate::domain::{
-    ActiveWorkoutExercise, CompletedActiveWorkoutSet, NewWorkout, NewWorkoutExercise,
-    NewWorkoutSet, normalize_repetition_kind,
+    ActiveWorkoutExercise, CompletedActiveWorkoutSet, NewWorkout, NewWorkoutExercise, NewWorkoutSet,
 };
 use sqlx::Row;
 use std::collections::HashMap;
@@ -14,119 +12,6 @@ use workouts::{ExerciseWriteValues, insert_workout_exercise};
 const SWAP_PARKING_OFFSET: i32 = 1_000_000;
 const ACTIVE_WORKOUT_CONFLICT_MESSAGE: &str = "An active workout already exists";
 const ACTIVE_WORKOUT_UNIQUE_INDEX: &str = "workouts_single_active_per_user_unique";
-
-pub(super) async fn fetch_reps_progression_history(
-    repository: &DomainRepository,
-    query: RepsProgressionHistoryQuery,
-) -> Result<Option<RepsProgressionHistorySample>, PersistenceError> {
-    let Some(selected_variant_id) = query.selected_variant_id.as_deref() else {
-        return Ok(None);
-    };
-
-    if query.set_index <= 0 {
-        return Ok(None);
-    }
-
-    let row = sqlx::query(
-        "SELECT
-            ws.repetition_value,
-            ws.load_canonical_kg::double precision AS load_value,
-            (EXTRACT(EPOCH FROM w.completed_at) * 1000000)::bigint AS completed_at_unix_micros
-         FROM workouts w
-         JOIN workouts current_workout ON current_workout.id = $1::uuid
-             AND current_workout.user_id = $2::uuid
-         JOIN workout_exercises we ON we.workout_id = w.id
-         JOIN workout_sets ws ON ws.workout_exercise_id = we.id
-         JOIN training_plan_exercises tpe ON tpe.id = we.training_plan_exercise_id
-         LEFT JOIN exercise_variants ev ON ev.id = we.selected_variant_id
-         WHERE w.id <> $1::uuid
-           AND w.completed_at <= current_workout.started_at
-           AND w.user_id = $2::uuid
-           AND we.user_id = $2::uuid
-           AND ws.user_id = $2::uuid
-           AND tpe.user_id = $2::uuid
-           AND tpe.exercise_id = $3::uuid
-           AND we.selected_variant_id = $4::uuid
-           AND (
-             ($5::uuid IS NULL AND we.selected_station_id IS NULL)
-             OR we.selected_station_id = $5::uuid
-           )
-           AND ws.set_side = $6
-           AND ws.set_index = $7
-           AND ws.repetition_value IS NOT NULL
-           AND COALESCE(ev.repetition_kind, 'REPS') = 'REPS'
-         ORDER BY w.completed_at DESC, ws.completed_at DESC, w.updated_at DESC, w.id DESC, we.id DESC, ws.id DESC
-         LIMIT 1",
-    )
-    .bind(query.current_workout_id)
-    .bind(query.user_id)
-    .bind(query.exercise_id)
-    .bind(selected_variant_id)
-    .bind(query.selected_station_id)
-    .bind(query.requested_set_side)
-    .bind(query.set_index)
-    .fetch_optional(&repository.pool)
-    .await?;
-
-    Ok(row.map(|row| RepsProgressionHistorySample {
-        reps: row.get("repetition_value"),
-        load_value: row.get("load_value"),
-        completed_at_unix_micros: row.get("completed_at_unix_micros"),
-    }))
-}
-
-pub(super) async fn fetch_latest_no_load_prior_set_repetition_value(
-    repository: &DomainRepository,
-    query: NoLoadPriorRepetitionQuery,
-) -> Result<Option<i32>, PersistenceError> {
-    let Some(selected_variant_id) = query.selected_variant_id.as_deref() else {
-        return Ok(None);
-    };
-
-    if query.set_index <= 0 {
-        return Ok(None);
-    }
-
-    let row = sqlx::query(
-        "WITH current_workout AS (
-            SELECT training_plan_version_id
-            FROM workouts
-            WHERE id = $1::uuid
-              AND user_id = $2::uuid
-         )
-         SELECT ws.repetition_value
-         FROM current_workout cw
-         JOIN workouts w ON w.training_plan_version_id = cw.training_plan_version_id
-         JOIN workout_exercises we ON we.workout_id = w.id
-         JOIN workout_sets ws ON ws.workout_exercise_id = we.id
-         JOIN training_plan_exercises tpe ON tpe.id = we.training_plan_exercise_id
-         LEFT JOIN exercise_variants ev ON ev.id = we.selected_variant_id
-         WHERE w.id <> $1::uuid
-           AND w.completed_at IS NOT NULL
-           AND w.user_id = $2::uuid
-           AND we.user_id = $2::uuid
-           AND ws.user_id = $2::uuid
-           AND tpe.user_id = $2::uuid
-           AND tpe.exercise_id = $3::uuid
-           AND we.selected_variant_id = $4::uuid
-           AND we.selected_station_id IS NULL
-           AND ws.set_index = $5
-           AND ws.repetition_value IS NOT NULL
-           AND COALESCE(ev.repetition_kind, 'REPS') = $6
-         ORDER BY w.completed_at DESC, ws.completed_at DESC, w.updated_at DESC, w.id DESC, we.id DESC, ws.id DESC
-         LIMIT 1",
-    )
-    .bind(query.current_workout_id)
-    .bind(query.user_id)
-    .bind(query.exercise_id)
-    .bind(selected_variant_id)
-    .bind(query.set_index)
-    .bind(normalize_repetition_kind(Some(&query.repetition_kind)))
-    .fetch_optional(&repository.pool)
-    .await?;
-
-    Ok(row.and_then(|r| r.get::<Option<i32>, _>("repetition_value")))
-}
 
 fn has_non_skipped_sets(exercise: &NewWorkoutExercise) -> bool {
     exercise.skipped_at.is_none() && !exercise.sets.is_empty()

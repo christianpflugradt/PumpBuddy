@@ -7,3 +7,4 @@ area: suggestions
 decisions:
 - DEC-0005
 - DEC-0007
+obsolete: true

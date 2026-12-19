@@ -6,3 +6,4 @@ rationale: Missing history for one exercise must not change the suggestions for 
 area: suggestions
 decisions:
 - DEC-0010
+obsolete: true

@@ -9,11 +9,11 @@ use super::{
     delete_latest_active_workout_set, derived_configured_gym_id, fetch_active_workout,
     fetch_active_workout_by_id, fetch_configured_gym_variant_context,
     fetch_workout_exercises_performance, fetch_workout_history, fetch_workout_progress,
-    historical_candidate_to_set, new_workout_exercise_from_active,
-    select_active_workout_exercise_option, skip_active_workout_exercise, update_active_workout,
-    validate_active_workout, validate_active_workout_set_semantics,
-    validate_active_workout_set_sides, validate_active_workout_start, validate_backward_reopen,
-    validate_command_cursor, validate_completion_ready, validate_configured_gym_profile_loads,
+    new_workout_exercise_from_active, select_active_workout_exercise_option,
+    skip_active_workout_exercise, update_active_workout, validate_active_workout,
+    validate_active_workout_set_semantics, validate_active_workout_set_sides,
+    validate_active_workout_start, validate_backward_reopen, validate_command_cursor,
+    validate_completion_ready, validate_configured_gym_profile_loads,
     validate_confirmable_exercise, validate_current_exercise_position, validate_exercise_position,
     validate_exercises_match_training_plan, validate_fallback_selection_lock,
     validate_forward_navigation, validate_option_selectable_exercise, validate_postpone,
@@ -26,13 +26,12 @@ use crate::{
         WorkoutDetailHero,
     },
     persistence::{
-        HistoricalSuggestionCandidate, PersistenceError, StationLoadRepository,
-        TrainingPlanRepository, WorkoutDetailReadModel, WorkoutSummaryReadModel, new_repository,
+        PersistenceError, StationLoadRepository, TrainingPlanRepository, WorkoutDetailReadModel,
+        WorkoutSummaryReadModel, new_repository,
     },
     test_support::{
         connect_with_retry, reset_test_database, resolve_test_database_url, test_db_lock,
     },
-    workout_suggestion_logic,
 };
 use sqlx::PgPool;
 use std::collections::HashMap;
@@ -128,23 +127,6 @@ fn workout_detail_assembly_uses_summary_inputs_for_completion_progress() {
             < 1e-9
     );
     assert_eq!(detail.hero.training_plan_name, "Strength Plan");
-}
-
-// @verifies REQ-0278
-#[test]
-fn historical_candidate_assembly_uses_default_load_when_history_load_is_null() {
-    let set = historical_candidate_to_set(HistoricalSuggestionCandidate {
-        set_index: 1,
-        set_side: "BILATERAL".to_owned(),
-        load_value: None,
-        repetition_value: Some(9),
-    });
-
-    assert_eq!(
-        set.load_value,
-        workout_suggestion_logic::FREE_MODE_DEFAULT_LOAD_KG
-    );
-    assert_eq!(set.repetition_value, Some(9));
 }
 
 async fn insert_user_b_training_plan_option_fixture(pool: &PgPool) {
@@ -329,7 +311,7 @@ fn active_workout_exercise_with_sets(
         suggested_set: ActiveWorkoutSet {
             set_index: next_set_index,
             set_side: next_set_side.to_owned(),
-            load_value: 0.0,
+            load_value: Some(0.0),
             repetition_value: Some(0),
         },
         next_set: ActiveWorkoutNextSetHint {

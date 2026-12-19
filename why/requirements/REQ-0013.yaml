@@ -5,3 +5,4 @@ rationale: A user can progress even when sets were skipped in other workouts.
 area: suggestions
 decisions:
 - DEC-0010
+obsolete: true

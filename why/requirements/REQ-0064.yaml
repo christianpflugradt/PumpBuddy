@@ -6,3 +6,4 @@ rationale: After a long break the last completed set is a starting point.
 area: suggestions
 decisions:
 - DEC-0010
+obsolete: true

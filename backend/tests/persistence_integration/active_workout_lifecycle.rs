@@ -1233,7 +1233,7 @@ async fn completing_new_exercise_preserves_existing_completed_timestamps_for_oth
     );
 }
 
-// @verifies REQ-0242, REQ-0266
+// @verifies REQ-0242
 #[tokio::test]
 async fn active_workout_response_includes_completed_set_history_and_backend_suggestions() {
     let _guard = test_lock().lock().await;
@@ -1313,12 +1313,12 @@ async fn active_workout_response_includes_completed_set_history_and_backend_sugg
     assert_eq!(first_exercise.completed_sets[0].set_index, 1);
     assert_eq!(first_exercise.completed_sets[1].set_index, 2);
     assert_eq!(first_exercise.completed_sets[1].load_value, Some(22.5));
-    assert_eq!(first_exercise.suggested_set.load_value, 22.5);
-    assert_eq!(first_exercise.suggested_set.repetition_value, Some(8));
+    assert_eq!(first_exercise.suggested_set.load_value, Some(20.0));
+    assert_eq!(first_exercise.suggested_set.repetition_value, None);
 
     let historical_suggestion = &created.exercises[2];
     assert_eq!(historical_suggestion.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
-    assert_eq!(historical_suggestion.suggested_set.load_value, 10.0);
+    assert_eq!(historical_suggestion.suggested_set.load_value, Some(10.0));
     assert_eq!(
         historical_suggestion.suggested_set.repetition_value,
         Some(10)
@@ -1326,7 +1326,7 @@ async fn active_workout_response_includes_completed_set_history_and_backend_sugg
 
     let fallback_suggestion = &created.exercises[3];
     assert_eq!(fallback_suggestion.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
-    assert_eq!(fallback_suggestion.suggested_set.load_value, 10.0);
+    assert_eq!(fallback_suggestion.suggested_set.load_value, Some(10.0));
     assert_eq!(fallback_suggestion.suggested_set.repetition_value, Some(10));
 }
 

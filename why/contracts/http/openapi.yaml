@@ -3822,6 +3822,7 @@ components:
           description: |
             Suggested repetition value for the next set entry.
             Interpreted according to repetition_kind: REPS=count, SECS=total whole seconds.
+            Null when the user has no completed history of the selected variant at the selected station.
     ActiveWorkoutNextSetHint:
       type: object
       required:
@@ -4241,16 +4242,16 @@ components:
           minimum: 1
           nullable: true
           description: |
-            Variant-level lower repetition bound used by progression fallback suggestions.
-            Null disables fallback suggestions for this variant.
+            Variant-level lower repetition bound used by progression suggestions.
+            Without both bounds, suggestions repeat the last session.
         rep_max:
           type: integer
           format: int32
           minimum: 1
           nullable: true
           description: |
-            Variant-level upper repetition bound used by progression fallback suggestions.
-            Null disables fallback suggestions for this variant.
+            Variant-level upper repetition bound used by progression suggestions.
+            Without both bounds, suggestions repeat the last session.
         target_sets:
           type: integer
           format: int32

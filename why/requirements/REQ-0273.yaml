@@ -6,3 +6,4 @@ rationale: A left suggestion must not be based on right-side history.
 area: suggestions
 decisions:
 - DEC-0204
+obsolete: true

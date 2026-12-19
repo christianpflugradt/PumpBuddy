@@ -48,9 +48,5 @@ pub(crate) fn compute_workout_progress(
     Some(clamped_ratios.iter().sum::<f64>() / clamped_ratios.len().to_f64()?)
 }
 
-pub(crate) fn enough_data_for_load_progression() -> bool {
-    false
-}
-
 #[cfg(test)]
 mod tests;

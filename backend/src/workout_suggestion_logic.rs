@@ -2,17 +2,16 @@ use crate::domain::{
     ActiveWorkoutSet, CompletedActiveWorkoutSet, REPETITION_KIND_REPS, REPETITION_KIND_SECS,
     normalize_repetition_kind,
 };
-use time::Duration;
 
-// Test-only until the suggestions call the planner, because production code may not suppress dead_code.
-#[cfg(test)]
 mod double_progression;
+mod history_levels;
+
+pub(crate) use history_levels::{HistorySession, HistorySet, SuggestionInput, suggest_set};
 
 const DEFAULT_REPS: i32 = 10;
-pub(crate) const FREE_MODE_DEFAULT_LOAD_KG: f64 = 10.0;
+const FREE_MODE_DEFAULT_LOAD_KG: f64 = 10.0;
 const FORMULA_BASELINE_LOAD_KG: f64 = 20.0;
 const BOUNDED_DISCRETE_START_RATIO: f64 = 0.30;
-const PROGRESSION_GAP_DAYS: i64 = 28;
 const FLOAT_TOLERANCE: f64 = 1e-9;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -21,34 +20,10 @@ pub(crate) enum LoadStepDirection {
     Decrease,
 }
 
-#[derive(Debug, Clone)]
-pub(crate) struct HistoricalProgressionSample {
-    pub(crate) reps: i32,
-    pub(crate) load_value: Option<f64>,
-    pub(crate) completed_at_unix_micros: i64,
-}
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct NextSetPlan {
     pub(crate) set_index: i32,
     pub(crate) set_side: String,
-}
-
-pub(crate) struct SuggestedSetInput<'a> {
-    pub(crate) repetition_kind: &'a str,
-    pub(crate) selected_station_id: Option<&'a str>,
-    pub(crate) load_input_mode: Option<&'a str>,
-    pub(crate) profile_loads: &'a [f64],
-    pub(crate) from_rules: Option<ActiveWorkoutSet>,
-    pub(crate) no_load_option_selection: bool,
-    pub(crate) no_load_prior_repetition_value: Option<i32>,
-    pub(crate) enough_data_for_load_progression: bool,
-    pub(crate) rep_min: Option<i32>,
-    pub(crate) rep_max: Option<i32>,
-    pub(crate) previous_session: Option<HistoricalProgressionSample>,
-    pub(crate) started_at_unix_micros: i64,
-    pub(crate) set_index: i32,
-    pub(crate) set_side: &'a str,
 }
 
 fn approx_eq(left: f64, right: f64) -> bool {
@@ -193,66 +168,16 @@ fn is_formula_min_step_profile(profile_loads_kg: &[f64]) -> bool {
     deltas.all(|delta| (delta - first_delta).abs() <= FLOAT_TOLERANCE)
 }
 
-pub(crate) fn default_suggested_set(repetition_kind: &str) -> ActiveWorkoutSet {
-    let repetition_value =
-        if normalize_repetition_kind(Some(repetition_kind)) == REPETITION_KIND_SECS {
-            None
-        } else {
-            Some(DEFAULT_REPS)
-        };
-
-    ActiveWorkoutSet {
-        set_index: 1,
-        set_side: "BILATERAL".to_owned(),
-        load_value: FREE_MODE_DEFAULT_LOAD_KG,
-        repetition_value,
-    }
-}
-
-pub(crate) fn profile_start_suggested_set(
-    profile_loads_kg: &[f64],
-    repetition_kind: &str,
-) -> Option<ActiveWorkoutSet> {
-    let repetition_value =
-        if normalize_repetition_kind(Some(repetition_kind)) == REPETITION_KIND_SECS {
-            None
-        } else {
-            Some(DEFAULT_REPS)
-        };
-
-    suggest_profile_start_load(profile_loads_kg).map(|load_value| ActiveWorkoutSet {
-        set_index: 1,
-        set_side: "BILATERAL".to_owned(),
-        load_value,
-        repetition_value,
-    })
-}
-
-pub(crate) fn map_suggestion_to_station_profile(
-    suggestion: ActiveWorkoutSet,
+fn snap_canonical_load_to_profile(
+    load_value: f64,
     load_input_mode: Option<&str>,
     profile_loads: &[f64],
-    suggestion_uses_profile_units: bool,
-) -> ActiveWorkoutSet {
-    let profile_candidate = match (load_input_mode, suggestion_uses_profile_units) {
-        (Some("PER_SIDE"), false) => suggestion.load_value / 2.0,
-        _ => suggestion.load_value,
-    };
-    let Some(snapped_load) = snap_to_profile_load(profile_loads, profile_candidate) else {
-        return suggestion;
-    };
-
-    let canonical_snapped_load = match load_input_mode {
-        Some("PER_SIDE") => snapped_load * 2.0,
-        _ => snapped_load,
-    };
-
-    ActiveWorkoutSet {
-        set_index: suggestion.set_index,
-        set_side: suggestion.set_side,
-        load_value: canonical_snapped_load,
-        repetition_value: suggestion.repetition_value,
-    }
+) -> Option<f64> {
+    snap_to_profile_load(
+        profile_loads,
+        canonical_to_profile_units(load_value, load_input_mode),
+    )
+    .map(|snapped| profile_to_canonical_units(snapped, load_input_mode))
 }
 
 fn canonical_to_profile_units(load_value: f64, load_input_mode: Option<&str>) -> f64 {
@@ -294,50 +219,6 @@ pub(crate) fn clamp_profile_loads_to_max(
     allowed
 }
 
-fn suggest_last_session_progression(
-    session: &HistoricalProgressionSample,
-    (rep_min, rep_max): (i32, i32),
-    input: &SuggestedSetInput<'_>,
-) -> (f64, i32) {
-    let last_load = session.load_value.unwrap_or(FREE_MODE_DEFAULT_LOAD_KG);
-    let profile_load = canonical_to_profile_units(last_load, input.load_input_mode);
-    let next_load = step_profile_load(
-        input.profile_loads,
-        profile_load,
-        LoadStepDirection::Increase,
-    );
-    let snapped_load =
-        snap_to_profile_load(input.profile_loads, profile_load).unwrap_or(profile_load);
-    let baseline_load =
-        if session.load_value.is_some() && snapped_load + FLOAT_TOLERANCE < profile_load {
-            next_load.unwrap_or(snapped_load)
-        } else {
-            snapped_load
-        };
-
-    let gap =
-        i128::from(input.started_at_unix_micros) - i128::from(session.completed_at_unix_micros);
-    let (load, reps) = if gap > Duration::days(PROGRESSION_GAP_DAYS).whole_microseconds() {
-        (baseline_load, session.reps)
-    } else if session.reps >= rep_max {
-        match next_load {
-            Some(next) if session.load_value.is_some() && next > profile_load + FLOAT_TOLERANCE => {
-                (next, rep_min)
-            }
-            _ => (baseline_load, rep_max),
-        }
-    } else if rep_min == rep_max {
-        (baseline_load, session.reps)
-    } else {
-        (baseline_load, session.reps + 1)
-    };
-
-    (
-        profile_to_canonical_units(load, input.load_input_mode),
-        reps,
-    )
-}
-
 pub(crate) fn derive_next_set_plan(
     set_tracking_mode: Option<&str>,
     completed_sets: &[CompletedActiveWorkoutSet],
@@ -370,37 +251,32 @@ pub(crate) fn derive_next_set_plan(
     }
 }
 
-pub(crate) fn derive_last_current(
+pub(crate) fn free_mode_suggested_set(
     completed_sets: &[CompletedActiveWorkoutSet],
-    selected_station_id: Option<&str>,
     repetition_kind: &str,
-) -> Option<ActiveWorkoutSet> {
-    completed_sets.last().and_then(|set| {
-        if let Some(load_value) = set.load_value {
-            return Some(ActiveWorkoutSet {
-                set_index: set.set_index,
-                set_side: set.set_side.clone(),
-                load_value,
-                repetition_value: set.repetition_value,
-            });
-        }
-        if selected_station_id.is_none() {
-            return Some(ActiveWorkoutSet {
-                set_index: set.set_index,
-                set_side: set.set_side.clone(),
-                load_value: default_suggested_set(repetition_kind).load_value,
-                repetition_value: set.repetition_value,
-            });
-        }
-        None
-    })
+    next_set: NextSetPlan,
+) -> ActiveWorkoutSet {
+    let last_set = completed_sets.last();
+    let repetition_value =
+        if normalize_repetition_kind(Some(repetition_kind)) == REPETITION_KIND_SECS {
+            None
+        } else {
+            last_set.map_or(Some(DEFAULT_REPS), |set| set.repetition_value)
+        };
+
+    ActiveWorkoutSet {
+        set_index: next_set.set_index,
+        set_side: next_set.set_side,
+        load_value: Some(
+            last_set
+                .and_then(|set| set.load_value)
+                .unwrap_or(FREE_MODE_DEFAULT_LOAD_KG),
+        ),
+        repetition_value,
+    }
 }
 
-pub(crate) fn should_use_historical_suggestion_rules(repetition_kind: &str) -> bool {
-    normalize_repetition_kind(Some(repetition_kind)) != REPETITION_KIND_SECS
-}
-
-pub(crate) fn progression_rep_bounds(
+fn progression_rep_bounds(
     repetition_kind: &str,
     rep_min: Option<i32>,
     rep_max: Option<i32>,
@@ -414,59 +290,6 @@ pub(crate) fn progression_rep_bounds(
         }
         _ => None,
     }
-}
-
-pub(crate) fn build_suggested_set(input: SuggestedSetInput<'_>) -> ActiveWorkoutSet {
-    if let Some(session) = &input.previous_session
-        && let Some(bounds) =
-            progression_rep_bounds(input.repetition_kind, input.rep_min, input.rep_max)
-    {
-        let (load_value, reps) = suggest_last_session_progression(session, bounds, &input);
-        return ActiveWorkoutSet {
-            set_index: input.set_index,
-            set_side: input.set_side.to_owned(),
-            load_value,
-            repetition_value: Some(reps),
-        };
-    }
-
-    let mut suggested_set = match (input.from_rules, input.selected_station_id) {
-        (Some(suggestion), Some(_)) => map_suggestion_to_station_profile(
-            suggestion,
-            input.load_input_mode,
-            input.profile_loads,
-            false,
-        ),
-        (Some(suggestion), None) => suggestion,
-        (None, Some(_)) => {
-            let suggestion = if input.enough_data_for_load_progression {
-                default_suggested_set(input.repetition_kind)
-            } else {
-                profile_start_suggested_set(input.profile_loads, input.repetition_kind)
-                    .unwrap_or_else(|| default_suggested_set(input.repetition_kind))
-            };
-            map_suggestion_to_station_profile(
-                suggestion,
-                input.load_input_mode,
-                input.profile_loads,
-                true,
-            )
-        }
-        (None, None) => default_suggested_set(input.repetition_kind),
-    };
-
-    suggested_set.set_index = input.set_index;
-    input.set_side.clone_into(&mut suggested_set.set_side);
-
-    if let Some(repetition_value) = input.no_load_prior_repetition_value {
-        suggested_set.repetition_value = Some(repetition_value);
-    } else if normalize_repetition_kind(Some(input.repetition_kind)) == REPETITION_KIND_SECS
-        && !input.no_load_option_selection
-    {
-        suggested_set.repetition_value = None;
-    }
-
-    suggested_set
 }
 
 #[cfg(test)]

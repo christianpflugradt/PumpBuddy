@@ -6,3 +6,4 @@ rationale: The suggestion must be achievable on the station.
 area: suggestions
 decisions:
 - DEC-0010
+obsolete: true

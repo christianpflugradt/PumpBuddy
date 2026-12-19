@@ -771,7 +771,7 @@ fn active_workout_set_response(
     load_input_mode: Option<ActiveWorkoutExerciseLoadInputModeResponse>,
     repetition_kind: Option<&str>,
 ) -> Result<ActiveWorkoutSetResponse, EnumTranslationError> {
-    let suggested_load_total_kg = Some(set.load_value);
+    let suggested_load_total_kg = set.load_value;
     let suggested_load_input_kg = suggested_load_total_kg.map(|total| match load_input_mode {
         Some(ActiveWorkoutExerciseLoadInputModeResponse::PerSide) => total / 2.0,
         _ => total,

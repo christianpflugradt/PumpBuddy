@@ -3,3 +3,4 @@ name: Prior value for no-load options
 description: A prior repetition value recorded for a no-load option must replace the suggested repetition value.
 rationale: The user's last result for the same set is the best guide.
 area: suggestions
+obsolete: true

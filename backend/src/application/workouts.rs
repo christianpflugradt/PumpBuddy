@@ -8,15 +8,13 @@ use crate::{
         WorkoutSummary,
     },
     persistence::{
-        ActiveWorkoutExerciseReadModel, ActiveWorkoutReadModel, DomainRepository,
-        HistoricalSuggestionCandidate, HistoricalSuggestionQuery, HistoricalSuggestionQueryScope,
-        NoLoadPriorRepetitionQuery, PersistenceError, RepsProgressionHistoryQuery,
-        StationLoadRepository, TrainingPlanRepository, WorkoutDetailReadModel, WorkoutRepository,
-        WorkoutSummaryReadModel,
+        ActiveWorkoutExerciseReadModel, ActiveWorkoutReadModel, DomainRepository, PersistenceError,
+        SessionHistoryQuery, StationLoadRepository, TrainingPlanRepository, WorkoutDetailReadModel,
+        WorkoutRepository, WorkoutSummaryReadModel,
     },
     workout_metrics, workout_progression,
     workout_suggestion_logic::{
-        self, HistoricalProgressionSample, SuggestedSetInput, snap_to_profile_load,
+        self, HistorySession, HistorySet, SuggestionInput, snap_to_profile_load,
     },
 };
 use std::collections::{HashMap, HashSet};
@@ -749,113 +747,29 @@ async fn assemble_active_workout_exercise(
         exercise.set_tracking_mode.as_deref(),
         &exercise.completed_sets,
     );
-    let idx = next_set_plan.set_index;
-    let suggested_side = next_set_plan.set_side;
-    let last_current = workout_suggestion_logic::derive_last_current(
-        &exercise.completed_sets,
-        exercise.selected_station_id.as_deref(),
-        &exercise.repetition_kind,
-    );
-
-    let enough_data_for_load_progression = workout_progression::enough_data_for_load_progression();
-
-    let from_rules = if workout_suggestion_logic::should_use_historical_suggestion_rules(
-        &exercise.repetition_kind,
-    ) {
-        evaluate_historical_suggestion_rules(
-            repository,
-            HistoricalSuggestionRuleContext {
+    let next_set = ActiveWorkoutNextSetHint {
+        set_index: next_set_plan.set_index,
+        set_side: next_set_plan.set_side.clone(),
+    };
+    let suggested_set = match exercise.selected_variant_id.as_deref() {
+        Some(variant_id) => {
+            suggest_set_from_history(
+                repository,
+                workout,
+                exercise,
+                variant_id,
                 user_id,
-                current_workout_id: &workout.id,
-                exercise_id: &exercise.exercise_id,
-                selected_variant_id: exercise.selected_variant_id.as_deref(),
-                selected_station_id: exercise.selected_station_id.as_deref(),
-                requested_set_side: &suggested_side,
-                idx,
-                last_current: last_current.clone(),
-                repetition_kind: &exercise.repetition_kind,
-            },
-        )
-        .await?
-    } else {
-        last_current.clone()
+                max_load_kg,
+                &next_set,
+            )
+            .await?
+        }
+        None => workout_suggestion_logic::free_mode_suggested_set(
+            &exercise.completed_sets,
+            &exercise.repetition_kind,
+            next_set_plan,
+        ),
     };
-
-    let profile_loads = match exercise.selected_station_id.as_deref() {
-        Some(station_id) => repository
-            .fetch_station_profile_loads_for_user(station_id, user_id)
-            .await
-            .map_err(WorkoutValidationError::Persistence)?,
-        None => Vec::new(),
-    };
-    let clamped_profile_loads = workout_suggestion_logic::clamp_profile_loads_to_max(
-        &profile_loads,
-        max_load_kg,
-        exercise.load_input_mode.as_deref(),
-    );
-    let has_no_load_option_selection = exercise.selected_station_id.is_none()
-        && exercise
-            .selected_training_plan_exercise_variant_id
-            .as_ref()
-            .is_some();
-    let no_load_prior_repetition_value = if has_no_load_option_selection {
-        repository
-            .fetch_latest_no_load_prior_repetition_value_for_user(NoLoadPriorRepetitionQuery {
-                user_id: user_id.to_owned(),
-                current_workout_id: workout.id.clone(),
-                exercise_id: exercise.exercise_id.clone(),
-                selected_variant_id: exercise.selected_variant_id.clone(),
-                set_index: idx,
-                repetition_kind: exercise.repetition_kind.clone(),
-            })
-            .await
-            .map_err(WorkoutValidationError::Persistence)?
-    } else {
-        None
-    };
-    let previous_session = if workout_suggestion_logic::progression_rep_bounds(
-        &exercise.repetition_kind,
-        exercise.effective_guidance.rep_min,
-        exercise.effective_guidance.rep_max,
-    )
-    .is_some()
-    {
-        repository
-            .fetch_reps_progression_history_for_user(RepsProgressionHistoryQuery {
-                user_id: user_id.to_owned(),
-                current_workout_id: workout.id.clone(),
-                exercise_id: exercise.exercise_id.clone(),
-                selected_variant_id: exercise.selected_variant_id.clone(),
-                selected_station_id: exercise.selected_station_id.clone(),
-                requested_set_side: suggested_side.clone(),
-                set_index: idx,
-            })
-            .await
-            .map_err(WorkoutValidationError::Persistence)?
-            .map(|sample| HistoricalProgressionSample {
-                reps: sample.reps,
-                load_value: sample.load_value,
-                completed_at_unix_micros: sample.completed_at_unix_micros,
-            })
-    } else {
-        None
-    };
-    let suggested_set = workout_suggestion_logic::build_suggested_set(SuggestedSetInput {
-        repetition_kind: &exercise.repetition_kind,
-        selected_station_id: exercise.selected_station_id.as_deref(),
-        load_input_mode: exercise.load_input_mode.as_deref(),
-        profile_loads: &clamped_profile_loads,
-        from_rules,
-        no_load_option_selection: has_no_load_option_selection,
-        no_load_prior_repetition_value,
-        enough_data_for_load_progression,
-        rep_min: exercise.effective_guidance.rep_min,
-        rep_max: exercise.effective_guidance.rep_max,
-        previous_session,
-        started_at_unix_micros: workout.started_at_unix_micros,
-        set_index: idx,
-        set_side: &suggested_side,
-    });
 
     Ok(ActiveWorkoutExercise {
         training_plan_exercise_id: exercise.training_plan_exercise_id.clone(),
@@ -876,216 +790,71 @@ async fn assemble_active_workout_exercise(
         completed_at: exercise.completed_at.clone(),
         completed_sets: exercise.completed_sets.clone(),
         suggested_set,
-        next_set: ActiveWorkoutNextSetHint {
-            set_index: idx,
-            set_side: suggested_side,
-        },
+        next_set,
     })
 }
 
-struct HistoricalSuggestionRuleContext<'a> {
-    user_id: &'a str,
-    current_workout_id: &'a str,
-    exercise_id: &'a str,
-    selected_variant_id: Option<&'a str>,
-    selected_station_id: Option<&'a str>,
-    requested_set_side: &'a str,
-    idx: i32,
-    last_current: Option<ActiveWorkoutSet>,
-    repetition_kind: &'a str,
-}
-
-async fn evaluate_historical_suggestion_rules(
+async fn suggest_set_from_history(
     repository: &(impl WorkoutRepository + ?Sized),
-    context: HistoricalSuggestionRuleContext<'_>,
-) -> Result<Option<ActiveWorkoutSet>, WorkoutValidationError> {
-    let HistoricalSuggestionRuleContext {
-        selected_variant_id,
-        selected_station_id,
-        requested_set_side,
-        idx,
-        ref last_current,
-        ..
-    } = context;
-
-    if idx <= 0 {
-        return Ok(context.last_current);
-    }
-
-    if selected_variant_id.is_none() {
-        if requested_set_side == "RIGHT"
-            && last_current
-                .as_ref()
-                .is_some_and(|set| set.set_side == "LEFT" && set.set_index == idx)
-        {
-            return Ok(context.last_current);
-        }
-        return Ok(context.last_current);
-    }
-
-    if let (Some(variant_id), Some(station_id)) = (selected_variant_id, selected_station_id) {
-        let exact = fetch_latest_historical_suggestion(
-            repository,
-            &context,
-            idx,
-            HistoricalSuggestionQueryScope {
-                variant_eq: Some(variant_id.to_owned()),
-                station_eq: Some(station_id.to_owned()),
-                set_side_eq: Some(requested_set_side.to_owned()),
-                ..HistoricalSuggestionQueryScope::default()
-            },
-        )
-        .await?;
-        if exact.is_some() {
-            return Ok(exact);
-        }
-    } else if let Some(variant_id) = selected_variant_id {
-        let stationless_exact = fetch_latest_historical_suggestion(
-            repository,
-            &context,
-            idx,
-            HistoricalSuggestionQueryScope {
-                variant_eq: Some(variant_id.to_owned()),
-                station_is_null_only: true,
-                set_side_eq: Some(requested_set_side.to_owned()),
-                ..HistoricalSuggestionQueryScope::default()
-            },
-        )
-        .await?;
-        if stationless_exact.is_some() {
-            return Ok(stationless_exact);
-        }
-    }
-
-    if requested_set_side == "RIGHT"
-        && last_current
-            .as_ref()
-            .is_some_and(|set| set.set_side == "LEFT" && set.set_index == idx)
-    {
-        return Ok(context.last_current);
-    }
-    if last_current.is_some() {
-        return Ok(context.last_current);
-    }
-
-    if idx != 1 || requested_set_side == "RIGHT" {
-        return Ok(None);
-    }
-
-    if let (Some(variant_id), Some(station_id)) = (selected_variant_id, selected_station_id) {
-        let rule_2 = fetch_latest_historical_suggestion(
-            repository,
-            &context,
-            1,
-            HistoricalSuggestionQueryScope {
-                variant_eq: Some(variant_id.to_owned()),
-                station_ne: Some(station_id.to_owned()),
-                set_side_eq: Some(requested_set_side.to_owned()),
-                ..HistoricalSuggestionQueryScope::default()
-            },
-        )
-        .await?;
-        if rule_2.is_some() {
-            return Ok(rule_2);
-        }
-    }
-
-    if let Some(variant_id) = selected_variant_id {
-        let rule_3 = fetch_latest_historical_suggestion(
-            repository,
-            &context,
-            1,
-            HistoricalSuggestionQueryScope {
-                variant_eq: Some(variant_id.to_owned()),
-                set_side_eq: Some(requested_set_side.to_owned()),
-                ..HistoricalSuggestionQueryScope::default()
-            },
-        )
-        .await?;
-        if rule_3.is_some() {
-            return Ok(rule_3);
-        }
-    }
-
-    if let (Some(variant_id), Some(station_id)) = (selected_variant_id, selected_station_id) {
-        let rule_4 = fetch_latest_historical_suggestion(
-            repository,
-            &context,
-            1,
-            HistoricalSuggestionQueryScope {
-                variant_ne: Some(variant_id.to_owned()),
-                station_eq: Some(station_id.to_owned()),
-                set_side_eq: Some(requested_set_side.to_owned()),
-                ..HistoricalSuggestionQueryScope::default()
-            },
-        )
-        .await?;
-        if rule_4.is_some() {
-            return Ok(rule_4);
-        }
-    }
-
-    if let (Some(variant_id), Some(station_id)) = (selected_variant_id, selected_station_id) {
-        let rule_5 = fetch_latest_historical_suggestion(
-            repository,
-            &context,
-            1,
-            HistoricalSuggestionQueryScope {
-                variant_ne: Some(variant_id.to_owned()),
-                station_ne: Some(station_id.to_owned()),
-                set_side_eq: Some(requested_set_side.to_owned()),
-                ..HistoricalSuggestionQueryScope::default()
-            },
-        )
-        .await?;
-        if rule_5.is_some() {
-            return Ok(rule_5);
-        }
-    }
-
-    fetch_latest_historical_suggestion(
-        repository,
-        &context,
-        1,
-        HistoricalSuggestionQueryScope {
-            set_side_eq: Some(requested_set_side.to_owned()),
-            ..HistoricalSuggestionQueryScope::default()
-        },
-    )
-    .await
-}
-
-async fn fetch_latest_historical_suggestion(
-    repository: &(impl WorkoutRepository + ?Sized),
-    context: &HistoricalSuggestionRuleContext<'_>,
-    set_index: i32,
-    scope: HistoricalSuggestionQueryScope,
-) -> Result<Option<ActiveWorkoutSet>, WorkoutValidationError> {
-    let candidate = repository
-        .fetch_latest_historical_suggestion_for_user(HistoricalSuggestionQuery {
-            user_id: context.user_id.to_owned(),
-            current_workout_id: context.current_workout_id.to_owned(),
-            exercise_id: context.exercise_id.to_owned(),
-            set_index,
-            allow_null_load: context.selected_station_id.is_none(),
-            repetition_kind: context.repetition_kind.to_owned(),
-            scope,
+    workout: &ActiveWorkoutReadModel,
+    exercise: &ActiveWorkoutExerciseReadModel,
+    variant_id: &str,
+    user_id: &str,
+    max_load_kg: f64,
+    next_set: &ActiveWorkoutNextSetHint,
+) -> Result<ActiveWorkoutSet, WorkoutValidationError> {
+    let station_id = exercise.selected_station_id.as_deref();
+    let profile_loads = match station_id {
+        Some(station_id) => repository
+            .fetch_station_profile_loads_for_user(station_id, user_id)
+            .await
+            .map_err(WorkoutValidationError::Persistence)?,
+        None => Vec::new(),
+    };
+    let clamped_profile_loads = workout_suggestion_logic::clamp_profile_loads_to_max(
+        &profile_loads,
+        max_load_kg,
+        exercise.load_input_mode.as_deref(),
+    );
+    let sessions = repository
+        .fetch_session_history(SessionHistoryQuery {
+            user_id,
+            current_workout_id: &workout.id,
+            variant_id,
+            station_id,
         })
         .await
         .map_err(WorkoutValidationError::Persistence)?;
+    let history: Vec<HistorySession<'_>> = sessions
+        .iter()
+        .map(|session| HistorySession {
+            completed_at_unix_micros: session.completed_at_unix_micros,
+            sets: session
+                .sets
+                .iter()
+                .map(|set| HistorySet {
+                    set_index: set.set_index,
+                    set_side: &set.set_side,
+                    load_value: set.load_canonical_kg,
+                    repetition_value: set.repetition_value,
+                })
+                .collect(),
+        })
+        .collect();
 
-    Ok(candidate.map(historical_candidate_to_set))
-}
-
-fn historical_candidate_to_set(candidate: HistoricalSuggestionCandidate) -> ActiveWorkoutSet {
-    ActiveWorkoutSet {
-        set_index: candidate.set_index,
-        set_side: candidate.set_side,
-        load_value: candidate
-            .load_value
-            .unwrap_or(workout_suggestion_logic::FREE_MODE_DEFAULT_LOAD_KG),
-        repetition_value: candidate.repetition_value,
-    }
+    Ok(workout_suggestion_logic::suggest_set(
+        &SuggestionInput {
+            repetition_kind: &exercise.repetition_kind,
+            load_input_mode: exercise.load_input_mode.as_deref(),
+            has_station: station_id.is_some(),
+            profile_loads: &clamped_profile_loads,
+            guidance: &exercise.effective_guidance,
+            started_at_unix_micros: workout.started_at_unix_micros,
+            sessions: &history,
+        },
+        next_set.set_index,
+        &next_set.set_side,
+    ))
 }
 
 fn active_workout_exercise_at_position(

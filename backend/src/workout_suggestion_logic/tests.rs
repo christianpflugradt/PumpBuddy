@@ -1,9 +1,7 @@
 use super::{
-    FORMULA_BASELINE_LOAD_KG, FREE_MODE_DEFAULT_LOAD_KG, HistoricalProgressionSample,
-    LoadStepDirection, SuggestedSetInput, build_suggested_set, clamp_profile_loads_to_max,
-    default_suggested_set, derive_last_current, derive_next_set_plan,
-    map_suggestion_to_station_profile, profile_start_suggested_set, progression_rep_bounds,
-    should_use_historical_suggestion_rules, snap_to_profile_load, step_profile_load,
+    FORMULA_BASELINE_LOAD_KG, FREE_MODE_DEFAULT_LOAD_KG, LoadStepDirection, NextSetPlan,
+    clamp_profile_loads_to_max, derive_next_set_plan, free_mode_suggested_set,
+    snap_canonical_load_to_profile, snap_to_profile_load, step_profile_load,
     suggest_profile_start_load,
 };
 use crate::domain::{ActiveWorkoutSet, CompletedActiveWorkoutSet};
@@ -81,32 +79,20 @@ fn step_profile_load_honors_both_directions_at_exact_bounds() {
 #[test]
 fn profile_start_suggestion_for_bounded_discrete_uses_near_thirty_percent() {
     let bounded_discrete = [5.0, 12.5, 20.0, 27.5, 40.0];
-    let suggested = profile_start_suggested_set(&bounded_discrete, "REPS")
-        .expect("bounded discrete profile should produce suggestion");
-
-    assert_eq!(suggested.load_value, 12.5);
-    assert_eq!(suggested.repetition_value, Some(10));
+    assert_eq!(suggest_profile_start_load(&bounded_discrete), Some(12.5));
 }
 
 // @verifies REQ-0016
 #[test]
 fn profile_start_suggestion_for_formula_uses_twenty_or_next_above_twenty() {
     let with_20 = [10.0, 15.0, FORMULA_BASELINE_LOAD_KG, 25.0];
-    let suggested_with_20 = profile_start_suggested_set(&with_20, "REPS")
-        .expect("formula profile with 20 should produce suggestion");
-    assert_eq!(suggested_with_20.load_value, FORMULA_BASELINE_LOAD_KG);
+    assert_eq!(
+        suggest_profile_start_load(&with_20),
+        Some(FORMULA_BASELINE_LOAD_KG)
+    );
 
     let without_20 = [7.5, 12.5, 17.5, 22.5, 27.5];
-    let suggested_without_20 = profile_start_suggested_set(&without_20, "REPS")
-        .expect("formula profile without 20 should produce suggestion");
-    assert_eq!(suggested_without_20.load_value, 22.5);
-}
-
-// @verifies REQ-0024
-#[test]
-fn default_suggested_set_for_secs_omits_repetition_value() {
-    let suggested = default_suggested_set("SECS");
-    assert_eq!(suggested.repetition_value, None);
+    assert_eq!(suggest_profile_start_load(&without_20), Some(22.5));
 }
 
 // @verifies REQ-0020
@@ -143,70 +129,35 @@ fn snap_to_profile_load_is_stable_for_float_adjacent_inputs() {
 
 // @verifies REQ-0025
 #[test]
-fn map_suggestion_to_station_profile_keeps_total_mode_behavior() {
-    let suggestion = ActiveWorkoutSet {
-        set_index: 1,
-        set_side: "BILATERAL".to_owned(),
-        load_value: 31.2,
-        repetition_value: Some(8),
-    };
+fn total_load_station_snaps_without_unit_conversion() {
     let profile_loads = [10.0, 12.5, 15.0, 20.0, 30.0];
 
-    let mapped =
-        map_suggestion_to_station_profile(suggestion, Some("TOTAL"), &profile_loads, false);
-    assert_eq!(mapped.load_value, 30.0);
-    assert_eq!(mapped.repetition_value, Some(8));
+    assert_eq!(
+        snap_canonical_load_to_profile(31.2, Some("TOTAL"), &profile_loads),
+        Some(30.0)
+    );
 }
 
 // @verifies REQ-0026
 #[test]
-fn map_suggestion_to_station_profile_converts_per_side_and_returns_canonical_total() {
-    let suggestion = ActiveWorkoutSet {
-        set_index: 1,
-        set_side: "BILATERAL".to_owned(),
-        load_value: 31.2,
-        repetition_value: Some(8),
-    };
+fn per_side_station_halves_before_snapping_and_returns_the_canonical_total() {
     let profile_loads = [10.0, 12.5, 15.0, 20.0, 30.0];
 
-    let mapped =
-        map_suggestion_to_station_profile(suggestion, Some("PER_SIDE"), &profile_loads, false);
-    assert_eq!(mapped.load_value, 30.0);
-    assert_eq!(mapped.repetition_value, Some(8));
-}
-
-// @verifies REQ-0027
-#[test]
-fn map_suggestion_to_station_profile_preserves_per_side_profile_units_for_start_suggestions() {
-    let suggestion = ActiveWorkoutSet {
-        set_index: 1,
-        set_side: "BILATERAL".to_owned(),
-        load_value: 12.5,
-        repetition_value: Some(10),
-    };
-    let profile_loads = [2.5, 6.25, 12.5, 17.5];
-
-    let mapped =
-        map_suggestion_to_station_profile(suggestion, Some("PER_SIDE"), &profile_loads, true);
-    assert_eq!(mapped.load_value, 25.0);
-    assert_eq!(mapped.repetition_value, Some(10));
+    assert_eq!(
+        snap_canonical_load_to_profile(31.2, Some("PER_SIDE"), &profile_loads),
+        Some(30.0)
+    );
 }
 
 // @verifies REQ-0028
 #[test]
-fn map_suggestion_to_station_profile_falls_back_to_nearest_lower_clamped_load() {
-    let suggestion = ActiveWorkoutSet {
-        set_index: 1,
-        set_side: "BILATERAL".to_owned(),
-        load_value: 230.0,
-        repetition_value: Some(8),
-    };
+fn load_above_the_profile_maps_to_the_highest_profile_load() {
     let clamped_profile_loads = [185.0, 195.0];
 
-    let mapped =
-        map_suggestion_to_station_profile(suggestion, Some("TOTAL"), &clamped_profile_loads, false);
-    assert_eq!(mapped.load_value, 195.0);
-    assert_eq!(mapped.repetition_value, Some(8));
+    assert_eq!(
+        snap_canonical_load_to_profile(230.0, Some("TOTAL"), &clamped_profile_loads),
+        Some(195.0)
+    );
 }
 
 // @verifies REQ-0038
@@ -225,77 +176,6 @@ fn derive_next_set_plan_preserves_unilateral_side_sequence() {
     assert_eq!(plan.set_side, "RIGHT");
 }
 
-// @verifies REQ-0035
-#[test]
-fn build_suggested_set_preserves_timed_sets_without_repetition_value() {
-    let suggested = build_suggested_set(SuggestedSetInput {
-        repetition_kind: "SECS",
-        selected_station_id: None,
-        load_input_mode: None,
-        profile_loads: &[],
-        from_rules: Some(ActiveWorkoutSet {
-            set_index: 1,
-            set_side: "BILATERAL".to_owned(),
-            load_value: 10.0,
-            repetition_value: Some(30),
-        }),
-        no_load_option_selection: false,
-        no_load_prior_repetition_value: None,
-        enough_data_for_load_progression: false,
-        rep_min: None,
-        rep_max: None,
-        previous_session: None,
-        started_at_unix_micros: 0,
-        set_index: 1,
-        set_side: "BILATERAL",
-    });
-
-    assert_eq!(suggested.repetition_value, None);
-}
-
-// @verifies REQ-0036
-#[test]
-fn build_suggested_set_preserves_stationless_timed_current_fallback_without_prior_history() {
-    let suggested = build_suggested_set(SuggestedSetInput {
-        repetition_kind: "SECS",
-        selected_station_id: None,
-        load_input_mode: None,
-        profile_loads: &[],
-        from_rules: Some(ActiveWorkoutSet {
-            set_index: 1,
-            set_side: "BILATERAL".to_owned(),
-            load_value: 10.0,
-            repetition_value: Some(50),
-        }),
-        no_load_option_selection: true,
-        no_load_prior_repetition_value: None,
-        enough_data_for_load_progression: false,
-        rep_min: None,
-        rep_max: None,
-        previous_session: None,
-        started_at_unix_micros: 0,
-        set_index: 2,
-        set_side: "BILATERAL",
-    });
-
-    assert_eq!(suggested.set_index, 2);
-    assert_eq!(suggested.repetition_value, Some(50));
-}
-
-fn set(
-    set_index: i32,
-    set_side: &str,
-    load_value: f64,
-    repetition_value: Option<i32>,
-) -> ActiveWorkoutSet {
-    ActiveWorkoutSet {
-        set_index,
-        set_side: set_side.to_owned(),
-        load_value,
-        repetition_value,
-    }
-}
-
 fn completed(
     set_index: i32,
     set_side: &str,
@@ -310,34 +190,10 @@ fn completed(
     }
 }
 
-fn suggestion_input<'a>(
-    repetition_kind: &'a str,
-    selected_station_id: Option<&'a str>,
-    profile_loads: &'a [f64],
-) -> SuggestedSetInput<'a> {
-    SuggestedSetInput {
-        repetition_kind,
-        selected_station_id,
-        load_input_mode: Some("TOTAL"),
-        profile_loads,
-        from_rules: None,
-        no_load_option_selection: false,
-        no_load_prior_repetition_value: None,
-        enough_data_for_load_progression: false,
-        rep_min: None,
-        rep_max: None,
-        previous_session: None,
-        started_at_unix_micros: 0,
-        set_index: 1,
-        set_side: "BILATERAL",
-    }
-}
-
 // @verifies REQ-0017
 #[test]
 fn profile_start_suggestion_is_absent_without_profile_loads() {
     assert_eq!(suggest_profile_start_load(&[]), None);
-    assert_eq!(profile_start_suggested_set(&[], "REPS"), None);
 }
 
 // @verifies REQ-0022
@@ -355,171 +211,6 @@ fn snapping_and_stepping_reject_empty_profiles_and_non_finite_loads() {
         step_profile_load(&loads, f64::INFINITY, LoadStepDirection::Decrease),
         None
     );
-}
-
-// @verifies REQ-0023
-#[test]
-fn default_suggested_set_for_reps_is_one_bilateral_set_of_ten_reps_at_ten_kg() {
-    assert_eq!(
-        default_suggested_set("REPS"),
-        set(1, "BILATERAL", 10.0, Some(10))
-    );
-}
-
-// @verifies REQ-0029
-#[test]
-fn build_suggested_set_starts_from_the_profile_without_history() {
-    let profile_loads = [5.0, 12.5, 20.0, 40.0];
-
-    let from_profile =
-        build_suggested_set(suggestion_input("REPS", Some("station"), &profile_loads));
-    let without_profile = build_suggested_set(suggestion_input("REPS", Some("station"), &[]));
-
-    assert_eq!(from_profile.load_value, 12.5);
-    assert_eq!(from_profile.repetition_value, Some(10));
-    assert_eq!(without_profile.load_value, FREE_MODE_DEFAULT_LOAD_KG);
-}
-
-fn last_session_suggestion(
-    load: f64,
-    reps: i32,
-    days_ago: i64,
-    bounds: (i32, i32),
-) -> ActiveWorkoutSet {
-    let mut input = suggestion_input("REPS", Some("station"), &[10.0, 15.0, 20.0]);
-    input.rep_min = Some(bounds.0);
-    input.rep_max = Some(bounds.1);
-    input.previous_session = Some(HistoricalProgressionSample {
-        reps,
-        load_value: Some(load),
-        completed_at_unix_micros: 0,
-    });
-    input.started_at_unix_micros =
-        i64::try_from(time::Duration::days(days_ago).whole_microseconds()).unwrap();
-    build_suggested_set(input)
-}
-
-// @verifies REQ-0061
-#[test]
-fn upper_bound_at_lowest_load_promotes_and_resets_reps() {
-    assert_eq!(
-        last_session_suggestion(10.0, 12, 3, (8, 12)),
-        set(1, "BILATERAL", 15.0, Some(8))
-    );
-}
-
-// @verifies REQ-0062
-#[test]
-fn below_upper_bound_adds_one_rep_with_the_same_load() {
-    assert_eq!(
-        last_session_suggestion(15.0, 10, 7, (8, 12)),
-        set(1, "BILATERAL", 15.0, Some(11))
-    );
-    assert_eq!(
-        last_session_suggestion(15.0, 5, 7, (8, 12)),
-        set(1, "BILATERAL", 15.0, Some(6))
-    );
-}
-
-// @verifies REQ-0063
-#[test]
-fn highest_profile_load_keeps_the_load_and_caps_reps() {
-    assert_eq!(
-        last_session_suggestion(20.0, 12, 3, (8, 12)),
-        set(1, "BILATERAL", 20.0, Some(12))
-    );
-    assert_eq!(
-        last_session_suggestion(20.0, 14, 3, (8, 12)),
-        set(1, "BILATERAL", 20.0, Some(12))
-    );
-}
-
-// @verifies REQ-0064
-#[test]
-fn long_gap_preserves_the_last_load_and_reps() {
-    assert_eq!(
-        last_session_suggestion(15.0, 12, 45, (8, 12)),
-        set(1, "BILATERAL", 15.0, Some(12))
-    );
-    assert_eq!(
-        last_session_suggestion(15.0, 7, 45, (8, 12)),
-        set(1, "BILATERAL", 15.0, Some(7))
-    );
-}
-
-// @verifies REQ-0065
-#[test]
-fn fixed_rep_target_can_progress_by_load() {
-    assert_eq!(
-        last_session_suggestion(10.0, 5, 3, (5, 5)),
-        set(1, "BILATERAL", 15.0, Some(5))
-    );
-    assert_eq!(
-        last_session_suggestion(10.0, 4, 3, (5, 5)),
-        set(1, "BILATERAL", 10.0, Some(4))
-    );
-}
-
-// @verifies REQ-0066
-// @verifies REQ-0028
-#[test]
-fn progression_uses_a_profile_load_at_or_above_the_last_load_when_available() {
-    assert_eq!(
-        last_session_suggestion(11.0, 10, 3, (8, 12)),
-        set(1, "BILATERAL", 15.0, Some(11))
-    );
-    assert_eq!(
-        last_session_suggestion(21.0, 10, 3, (8, 12)),
-        set(1, "BILATERAL", 20.0, Some(11))
-    );
-}
-
-// @verifies REQ-0279
-// @verifies REQ-0066
-#[test]
-fn last_session_progression_stays_within_the_clamped_profile() {
-    let loads = clamp_profile_loads_to_max(&[10.0, 15.0, 20.0], 15.0, None);
-    let mut input = suggestion_input("REPS", Some("station"), &loads);
-    input.rep_min = Some(8);
-    input.rep_max = Some(12);
-    input.previous_session = Some(HistoricalProgressionSample {
-        reps: 12,
-        load_value: Some(20.0),
-        completed_at_unix_micros: 0,
-    });
-
-    assert_eq!(
-        build_suggested_set(input),
-        set(1, "BILATERAL", 15.0, Some(12))
-    );
-}
-
-// @verifies REQ-0282
-#[test]
-fn last_session_progression_applies_only_to_repetition_exercises_with_valid_bounds() {
-    assert_eq!(
-        progression_rep_bounds("REPS", Some(8), Some(12)),
-        Some((8, 12))
-    );
-    assert_eq!(progression_rep_bounds("SECS", Some(8), Some(12)), None);
-    assert_eq!(progression_rep_bounds("REPS", Some(12), Some(8)), None);
-    assert_eq!(progression_rep_bounds("REPS", None, Some(12)), None);
-}
-
-// @verifies REQ-0037
-#[test]
-fn build_suggested_set_uses_prior_repetition_value_for_no_load_options() {
-    let mut input = suggestion_input("SECS", None, &[]);
-    input.from_rules = Some(set(1, "BILATERAL", 10.0, Some(30)));
-    input.no_load_prior_repetition_value = Some(45);
-    input.set_index = 3;
-    input.set_side = "RIGHT";
-
-    let suggested = build_suggested_set(input);
-
-    assert_eq!(suggested.repetition_value, Some(45));
-    assert_eq!(suggested.set_index, 3);
-    assert_eq!(suggested.set_side, "RIGHT");
 }
 
 // @verifies REQ-0039
@@ -540,34 +231,6 @@ fn derive_next_set_plan_advances_sets_in_order() {
         (3, "BILATERAL".to_owned())
     );
     assert_eq!(plan(Some("BILATERAL"), &[]), (1, "BILATERAL".to_owned()));
-}
-
-// @verifies REQ-0040
-#[test]
-fn derive_last_current_repeats_the_last_set_with_a_default_load_only_without_station() {
-    let with_load = [completed(1, "BILATERAL", Some(30.0), Some(8))];
-    let without_load = [completed(2, "BILATERAL", None, Some(8))];
-
-    assert_eq!(
-        derive_last_current(&with_load, Some("station"), "REPS"),
-        Some(set(1, "BILATERAL", 30.0, Some(8)))
-    );
-    assert_eq!(
-        derive_last_current(&without_load, None, "REPS"),
-        Some(set(2, "BILATERAL", FREE_MODE_DEFAULT_LOAD_KG, Some(8)))
-    );
-    assert_eq!(
-        derive_last_current(&without_load, Some("station"), "REPS"),
-        None
-    );
-    assert_eq!(derive_last_current(&[], None, "REPS"), None);
-}
-
-// @verifies REQ-0041
-#[test]
-fn historical_suggestion_rules_apply_only_to_repetition_exercises() {
-    assert!(should_use_historical_suggestion_rules("REPS"));
-    assert!(!should_use_historical_suggestion_rules("SECS"));
 }
 
 // @verifies REQ-0279
@@ -596,4 +259,41 @@ fn per_side_profile_loads_are_compared_as_total_loads() {
         clamp_profile_loads_to_max(&[20.0, 40.0, 50.0, 80.0], 100.0, Some("PER_SIDE")),
         vec![20.0, 40.0, 50.0]
     );
+}
+
+fn next_set(set_index: i32, set_side: &str) -> NextSetPlan {
+    NextSetPlan {
+        set_index,
+        set_side: set_side.to_owned(),
+    }
+}
+
+// @verifies REQ-0277
+#[test]
+fn free_mode_repeats_the_last_set_of_the_current_workout() {
+    let completed_sets = [completed(1, "BILATERAL", Some(30.0), Some(8))];
+
+    assert_eq!(
+        free_mode_suggested_set(&completed_sets, "REPS", next_set(2, "BILATERAL")),
+        ActiveWorkoutSet {
+            set_index: 2,
+            set_side: "BILATERAL".to_owned(),
+            load_value: Some(30.0),
+            repetition_value: Some(8),
+        }
+    );
+}
+
+// @verifies REQ-0277
+#[test]
+fn free_mode_without_a_set_uses_the_default_load() {
+    let suggested = free_mode_suggested_set(&[], "REPS", next_set(1, "BILATERAL"));
+    let without_load = free_mode_suggested_set(
+        &[completed(1, "BILATERAL", None, Some(8))],
+        "REPS",
+        next_set(2, "BILATERAL"),
+    );
+
+    assert_eq!(suggested.load_value, Some(FREE_MODE_DEFAULT_LOAD_KG));
+    assert_eq!(without_load.load_value, Some(FREE_MODE_DEFAULT_LOAD_KG));
 }

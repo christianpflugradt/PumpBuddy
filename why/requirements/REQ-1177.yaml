@@ -1,0 +1,9 @@
+id: REQ-1177
+name: No basis without history
+description: >-
+  Without such history the suggested load must be the profile start load of the selected station, no load for a
+  stationless option, and the suggestion must carry no repetition value.
+rationale: Without history there is no basis for a repetition target, and the user chooses it.
+area: suggestions
+decisions:
+- DEC-1026

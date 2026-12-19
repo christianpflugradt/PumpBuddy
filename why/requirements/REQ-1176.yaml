@@ -1,0 +1,9 @@
+id: REQ-1176
+name: Suggestions use only the selected variant and station
+description: >-
+  A suggestion must use only completed workouts of the same user with the same exercise variant at the same station,
+  or without a station for a stationless option, and never history of another station or variant.
+rationale: Another station or variant has other loads and leverage, so its history does not predict the selected one.
+area: suggestions
+decisions:
+- DEC-1026
