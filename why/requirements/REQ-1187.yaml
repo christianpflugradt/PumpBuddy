@@ -1,0 +1,10 @@
+id: REQ-1187
+name: Hint from another station
+description: >-
+  Without history at the selected station, the suggested set must expose the latest session of the same variant at
+  another station as a hint with the station name, the load and repetition value of that session's first counted set
+  and its completion time, and must not take its values.
+rationale: Another station does not predict the selected one, but its numbers help the user choose a start.
+area: suggestions
+decisions:
+- DEC-1026

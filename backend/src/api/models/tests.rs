@@ -448,6 +448,10 @@ fn active_workout_response_uses_dual_suggested_load_fields_for_total_mode() {
                 set_side: "BILATERAL".to_owned(),
                 load_value: Some(42.5),
                 repetition_value: Some(8),
+                basis: crate::domain::SuggestionBasis::None,
+                explanation: None,
+                alternative: None,
+                other_station_hint: None,
             },
             next_set: crate::domain::ActiveWorkoutNextSetHint {
                 set_index: 1,
@@ -474,10 +478,10 @@ fn active_workout_response_uses_dual_suggested_load_fields_for_total_mode() {
     assert_eq!(exercise.suggested_set.repetition_value, Some(Some(8)));
 }
 
-// @verifies REQ-0142, REQ-0143
-#[test]
-fn active_workout_response_uses_per_side_input_and_total_canonical_values() {
-    let response = active_workout_response(DomainActiveWorkout {
+fn per_side_secs_workout_response(
+    suggested_set: DomainActiveWorkoutSet,
+) -> super::ActiveWorkoutResponse {
+    active_workout_response(DomainActiveWorkout {
         id: "workout-id".to_owned(),
         training_plan_id: "plan-id".to_owned(),
         training_plan_name: "Plan".to_owned(),
@@ -503,19 +507,29 @@ fn active_workout_response_uses_per_side_input_and_total_canonical_values() {
             skipped_at: None,
             completed_at: None,
             completed_sets: Vec::new(),
-            suggested_set: DomainActiveWorkoutSet {
-                set_index: 1,
-                set_side: "BILATERAL".to_owned(),
-                load_value: Some(30.0),
-                repetition_value: Some(12),
-            },
+            suggested_set,
             next_set: crate::domain::ActiveWorkoutNextSetHint {
                 set_index: 1,
                 set_side: "BILATERAL".to_owned(),
             },
         }],
     })
-    .expect("response mapping should succeed");
+    .expect("response mapping should succeed")
+}
+
+// @verifies REQ-0142, REQ-0143
+#[test]
+fn active_workout_response_uses_per_side_input_and_total_canonical_values() {
+    let response = per_side_secs_workout_response(DomainActiveWorkoutSet {
+        set_index: 1,
+        set_side: "BILATERAL".to_owned(),
+        load_value: Some(30.0),
+        repetition_value: Some(12),
+        basis: crate::domain::SuggestionBasis::None,
+        explanation: None,
+        alternative: None,
+        other_station_hint: None,
+    });
 
     let exercise = &response.workout.exercises[0];
     assert_eq!(
@@ -800,6 +814,10 @@ fn active_workout_response_rejects_unknown_load_input_mode() {
                 set_side: "BILATERAL".to_owned(),
                 load_value: Some(30.0),
                 repetition_value: Some(12),
+                basis: crate::domain::SuggestionBasis::None,
+                explanation: None,
+                alternative: None,
+                other_station_hint: None,
             },
             next_set: crate::domain::ActiveWorkoutNextSetHint {
                 set_index: 1,
@@ -1194,4 +1212,55 @@ fn utc_offset_defaults_to_utc_and_stays_within_real_time_zones() {
             Err(ApiError::Validation(_))
         ));
     }
+}
+
+// @verifies REQ-1188
+#[test]
+fn active_workout_response_carries_basis_explanation_alternative_and_hint() {
+    let response = per_side_secs_workout_response(DomainActiveWorkoutSet {
+        set_index: 1,
+        set_side: "BILATERAL".to_owned(),
+        load_value: Some(30.0),
+        repetition_value: None,
+        basis: crate::domain::SuggestionBasis::None,
+        explanation: Some("No history at this station.".to_owned()),
+        alternative: Some(crate::domain::SuggestionAlternative {
+            load_value: Some(26.0),
+            repetition_value: Some(8),
+            explanation: "Lighter.".to_owned(),
+        }),
+        other_station_hint: Some(crate::domain::OtherStationHint {
+            station_name: "Dumbbell Rack".to_owned(),
+            load_value: Some(20.0),
+            repetition_value: Some(9),
+            completed_at: "2026-03-10T09:30:00Z".to_owned(),
+        }),
+    });
+
+    let suggested_set = serde_json::to_value(&response.workout.exercises[0].suggested_set)
+        .expect("suggested set should serialize");
+    assert_eq!(suggested_set["basis"], serde_json::json!("NONE"));
+    assert_eq!(
+        suggested_set["explanation"],
+        serde_json::json!("No history at this station.")
+    );
+    assert_eq!(
+        suggested_set["alternative"],
+        serde_json::json!({
+            "suggested_load_input_kg": 13.0,
+            "suggested_load_total_kg": 26.0,
+            "repetition_value": 8,
+            "explanation": "Lighter."
+        })
+    );
+    assert_eq!(
+        suggested_set["other_station_hint"],
+        serde_json::json!({
+            "station_name": "Dumbbell Rack",
+            "load_input_kg": 10.0,
+            "load_total_kg": 20.0,
+            "repetition_value": 9,
+            "completed_at": "2026-03-10T09:30:00Z"
+        })
+    );
 }

@@ -47,12 +47,22 @@ pub(crate) struct StepDownAlternative {
     pub(crate) targets: Vec<SetTarget>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct ThresholdCheck {
+    pub(crate) set_index: i32,
+    pub(crate) set_side: String,
+    pub(crate) reps: Option<i32>,
+    pub(crate) threshold: i32,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct ProgressionPlan {
     pub(crate) load_value: Option<f64>,
     pub(crate) targets: Vec<SetTarget>,
     pub(crate) outcome: ProgressionOutcome,
     pub(crate) step_down: Option<StepDownAlternative>,
+    pub(crate) last_load: Option<f64>,
+    pub(crate) checks: Vec<ThresholdCheck>,
 }
 
 struct SideSeries<'a> {
@@ -117,6 +127,8 @@ pub(crate) fn plan_double_progression(input: &ProgressionInput<'_>) -> Option<Pr
         targets,
         outcome,
         step_down: planner.step_down(&last),
+        last_load: last.load_value,
+        checks: planner.checks(&last),
     })
 }
 
@@ -227,6 +239,23 @@ impl Planner<'_, '_> {
             }
         }
         targets
+    }
+
+    fn checks(&self, series: &CountedSeries<'_>) -> Vec<ThresholdCheck> {
+        series
+            .sides
+            .iter()
+            .flat_map(|side| {
+                (1..=self.required_sets(side)).map(|k| ThresholdCheck {
+                    set_index: k,
+                    set_side: side.side.to_owned(),
+                    reps: usize::try_from(k - 1)
+                        .ok()
+                        .and_then(|position| side.reps.get(position).copied()),
+                    threshold: self.threshold(k),
+                })
+            })
+            .collect()
     }
 
     fn step_down(&self, last: &CountedSeries<'_>) -> Option<StepDownAlternative> {

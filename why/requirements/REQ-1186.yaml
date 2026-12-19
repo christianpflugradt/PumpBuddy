@@ -1,0 +1,9 @@
+id: REQ-1186
+name: Step-down is offered, never applied
+description: >-
+  When the progression plan carries a step-down alternative, the suggested set must keep the plan's load and expose
+  the alternative with its load, its repetition target for the suggested set index and side, and its own explanation.
+rationale: Two weak sessions may have other causes, so the user decides whether to lower the load.
+area: suggestions
+decisions:
+- DEC-1026

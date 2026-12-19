@@ -177,6 +177,7 @@ async fn suggest_bench_sets(
 }
 
 // @verifies REQ-1176
+// @verifies REQ-1187
 #[tokio::test]
 async fn history_at_another_station_of_the_same_variant_is_ignored() {
     let _guard = test_lock().lock().await;
@@ -192,9 +193,29 @@ async fn history_at_another_station_of_the_same_variant_is_ignored() {
     )
     .await;
 
-    let suggestions = suggest_bench_sets(&repository, "2026-03-12T09:00:00Z", 0).await;
+    let suggestion = suggest_after_sets(
+        &repository,
+        BENCH,
+        Some(BARBELL_RACK_ID),
+        "2026-03-12T09:00:00Z",
+        Vec::new(),
+    )
+    .await;
 
-    assert_eq!(suggestions, [(Some(20.0), None)]);
+    assert_eq!(
+        (suggestion.load_value, suggestion.repetition_value),
+        (Some(20.0), None)
+    );
+    assert_eq!(suggestion.basis, pumpbuddy_backend::domain::SuggestionBasis::None);
+    assert_eq!(
+        suggestion.other_station_hint,
+        Some(pumpbuddy_backend::domain::OtherStationHint {
+            station_name: "Dumbbell Rack".to_owned(),
+            load_value: Some(30.0),
+            repetition_value: Some(9),
+            completed_at: "2026-03-10T09:30:00Z".to_owned(),
+        })
+    );
 }
 
 // @verifies REQ-1177

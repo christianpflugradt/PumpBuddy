@@ -1,0 +1,9 @@
+id: REQ-1184
+name: Every suggestion states its basis
+description: >-
+  A suggested set must state whether it has no basis, repeats the last session, follows the progression plan or was
+  adapted to the running workout.
+rationale: The user can only trust a suggestion when they know what it rests on.
+area: suggestions
+decisions:
+- DEC-1026

@@ -1,9 +1,10 @@
 use crate::domain::{
     ActiveWorkoutSet, CompletedActiveWorkoutSet, REPETITION_KIND_REPS, REPETITION_KIND_SECS,
-    normalize_repetition_kind,
+    SuggestionBasis, normalize_repetition_kind,
 };
 
 mod double_progression;
+mod explanations;
 mod history_levels;
 
 pub(crate) use history_levels::{HistorySession, HistorySet, SuggestionInput, suggest_set};
@@ -273,6 +274,10 @@ pub(crate) fn free_mode_suggested_set(
                 .unwrap_or(FREE_MODE_DEFAULT_LOAD_KG),
         ),
         repetition_value,
+        basis: SuggestionBasis::None,
+        explanation: None,
+        alternative: None,
+        other_station_hint: None,
     }
 }
 

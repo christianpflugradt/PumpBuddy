@@ -714,6 +714,11 @@ pub(crate) trait WorkoutRepository {
         &self,
         query: SessionHistoryQuery<'_>,
     ) -> Result<Vec<ExerciseSession>, PersistenceError>;
+
+    async fn fetch_latest_session_at_other_station(
+        &self,
+        query: SessionHistoryQuery<'_>,
+    ) -> Result<Option<OtherStationSession>, PersistenceError>;
 }
 
 pub(crate) trait StationLoadRepository {
@@ -1439,6 +1444,13 @@ impl WorkoutRepository for DomainRepository {
         query: SessionHistoryQuery<'_>,
     ) -> Result<Vec<ExerciseSession>, PersistenceError> {
         DomainRepository::fetch_session_history(self, query).await
+    }
+
+    async fn fetch_latest_session_at_other_station(
+        &self,
+        query: SessionHistoryQuery<'_>,
+    ) -> Result<Option<OtherStationSession>, PersistenceError> {
+        DomainRepository::fetch_latest_session_at_other_station(self, query).await
     }
 }
 

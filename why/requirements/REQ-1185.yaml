@@ -1,0 +1,9 @@
+id: REQ-1185
+name: Every suggestion explains itself
+description: >-
+  A suggested set with a basis must carry one short English sentence that names the repetitions and thresholds, or
+  the reason the load was kept, raised or repeated, with loads in the entry unit of the variant.
+rationale: Numbers the user can check make the rule behind the suggestion visible.
+area: suggestions
+decisions:
+- DEC-1026

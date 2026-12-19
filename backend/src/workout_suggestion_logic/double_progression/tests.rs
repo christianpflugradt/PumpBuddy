@@ -44,6 +44,8 @@ fn plan(input: &ProgressionInput<'_>) -> ProgressionPlan {
         targets: Vec::new(),
         outcome: ProgressionOutcome::RaiseRepetitions,
         step_down: None,
+        last_load: None,
+        checks: Vec::new(),
     })
 }
 

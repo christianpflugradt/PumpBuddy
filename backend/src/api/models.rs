@@ -9,8 +9,8 @@ use crate::domain::{
     CompletedActiveWorkoutSet as DomainCompletedActiveWorkoutSet, ConfiguratorStationUpdate,
     ExerciseUpdate, ExerciseVariantUpdate, GymUpdate, LoadProfileDefinitionInput,
     LoadProfileUpdate, NewConfiguratorStation, NewExercise, NewExerciseVariant, NewGym,
-    NewLoadProfile, NewWorkout, NewWorkoutExercise, NewWorkoutSet, TrainingPlanDefinition,
-    TrainingPlanExerciseDefinition, TrainingPlanExerciseGuidance,
+    NewLoadProfile, NewWorkout, NewWorkoutExercise, NewWorkoutSet, SuggestionBasis,
+    TrainingPlanDefinition, TrainingPlanExerciseDefinition, TrainingPlanExerciseGuidance,
     TrainingPlanExerciseVariantGuidanceOverride, TrainingPlanGuidance, TrainingPlanGuidanceValues,
     TrainingPlanSaveRequest, WorkoutDetail as DomainWorkoutDetail,
     WorkoutDetailExercise as DomainWorkoutDetailExercise,
@@ -35,10 +35,13 @@ use crate::models::active_workout_exercise::LoadInputMode as ActiveWorkoutExerci
 use crate::models::active_workout_exercise::SetTrackingMode as ActiveWorkoutExerciseSetTrackingModeResponse;
 pub use crate::models::active_workout_next_set_hint::ActiveWorkoutNextSetHint as ActiveWorkoutNextSetHintResponse;
 use crate::models::active_workout_next_set_hint::SetSide as ActiveWorkoutNextSetSideResponse;
+pub use crate::models::active_workout_other_station_hint::ActiveWorkoutOtherStationHint as ActiveWorkoutOtherStationHintResponse;
 pub use crate::models::active_workout_response::ActiveWorkoutResponse;
 pub use crate::models::active_workout_set::ActiveWorkoutSet as ActiveWorkoutSetResponse;
+use crate::models::active_workout_set::Basis as ActiveWorkoutSetBasisResponse;
 use crate::models::active_workout_set::RepetitionKind as ActiveWorkoutSetRepetitionKindResponse;
 use crate::models::active_workout_set::SetSide as ActiveWorkoutSetSideResponse;
+pub use crate::models::active_workout_set_alternative::ActiveWorkoutSetAlternative as ActiveWorkoutSetAlternativeResponse;
 pub use crate::models::active_workout_set_draft_input::ActiveWorkoutSetDraftInput;
 pub use crate::models::auth_increment_side_menu_middle_click_request::AuthIncrementSideMenuMiddleClickRequest;
 pub use crate::models::auth_login_request::AuthLoginRequest;
@@ -771,20 +774,49 @@ fn active_workout_set_response(
     load_input_mode: Option<ActiveWorkoutExerciseLoadInputModeResponse>,
     repetition_kind: Option<&str>,
 ) -> Result<ActiveWorkoutSetResponse, EnumTranslationError> {
-    let suggested_load_total_kg = set.load_value;
-    let suggested_load_input_kg = suggested_load_total_kg.map(|total| match load_input_mode {
-        Some(ActiveWorkoutExerciseLoadInputModeResponse::PerSide) => total / 2.0,
-        _ => total,
-    });
+    let input_load = |total: Option<f64>| {
+        total.map(|total| match load_input_mode {
+            Some(ActiveWorkoutExerciseLoadInputModeResponse::PerSide) => total / 2.0,
+            _ => total,
+        })
+    };
 
     Ok(ActiveWorkoutSetResponse {
         set_index: set.set_index,
         set_side: format_active_set_side_response(&set.set_side),
-        suggested_load_input_kg,
-        suggested_load_total_kg,
+        suggested_load_input_kg: input_load(set.load_value),
+        suggested_load_total_kg: set.load_value,
         repetition_kind: Some(active_set_repetition_kind_response(repetition_kind)?),
         repetition_value: Some(set.repetition_value),
+        basis: suggestion_basis_response(set.basis),
+        explanation: set.explanation.clone(),
+        alternative: set.alternative.as_ref().map(|alternative| {
+            Box::new(ActiveWorkoutSetAlternativeResponse {
+                suggested_load_input_kg: input_load(alternative.load_value),
+                suggested_load_total_kg: alternative.load_value,
+                repetition_value: alternative.repetition_value,
+                explanation: alternative.explanation.clone(),
+            })
+        }),
+        other_station_hint: set.other_station_hint.as_ref().map(|hint| {
+            Box::new(ActiveWorkoutOtherStationHintResponse {
+                station_name: hint.station_name.clone(),
+                load_input_kg: input_load(hint.load_value),
+                load_total_kg: hint.load_value,
+                repetition_value: hint.repetition_value,
+                completed_at: hint.completed_at.clone(),
+            })
+        }),
     })
+}
+
+fn suggestion_basis_response(basis: SuggestionBasis) -> ActiveWorkoutSetBasisResponse {
+    match basis {
+        SuggestionBasis::None => ActiveWorkoutSetBasisResponse::None,
+        SuggestionBasis::Repeat => ActiveWorkoutSetBasisResponse::Repeat,
+        SuggestionBasis::Progression => ActiveWorkoutSetBasisResponse::Progression,
+        SuggestionBasis::Adapted => ActiveWorkoutSetBasisResponse::Adapted,
+    }
 }
 
 fn active_workout_load_input_mode_response(

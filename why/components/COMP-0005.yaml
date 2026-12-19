@@ -17,6 +17,7 @@ files:
 - backend/src/workout_progression.rs
 - backend/src/workout_suggestion_logic.rs
 - backend/src/workout_suggestion_logic/double_progression.rs
+- backend/src/workout_suggestion_logic/explanations.rs
 - backend/src/workout_suggestion_logic/history_levels.rs
 depends_on:
 - COMP-0004
@@ -80,3 +81,7 @@ requirements:
 - REQ-1181
 - REQ-1182
 - REQ-1183
+- REQ-1184
+- REQ-1185
+- REQ-1186
+- REQ-1187
