@@ -1,0 +1,11 @@
+id: REQ-1174
+name: Session history of a variant and station
+description: >-
+  The query must return the latest two completed workouts of the same user, exercise variant and station as of the
+  active workout's start, excluding the active workout itself. Each workout must contain at least one matching set and
+  include its completion time and all matching sets in recording order. A stationless option matches only sets recorded
+  without a station.
+rationale: Double progression uses the full series at the selected station and compares the two latest sessions.
+area: suggestions
+decisions:
+- DEC-1026

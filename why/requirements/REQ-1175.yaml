@@ -1,0 +1,8 @@
+id: REQ-1175
+name: Latest session at another station
+description: >-
+  The query must return the latest completed session of the same user and exercise variant at a different named station
+  as of the active workout's start, excluding the active workout itself. It must include the station name or return
+  nothing when no such session exists.
+rationale: A later suggestion hint can show where the user last performed the variant at a different station.
+area: suggestions

@@ -1,3 +1,5 @@
+#[path = "persistence_integration/session_history.rs"]
+mod session_history;
 mod support;
 
 use self::support::{TestDatabase, test_lock};

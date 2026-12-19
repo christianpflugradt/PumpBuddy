@@ -1,5 +1,6 @@
 use super::{
-    DomainRepository, HistoricalSuggestionCandidate, HistoricalSuggestionQuery, PersistenceError,
+    DomainRepository, ExerciseSession, HistoricalSuggestionCandidate, HistoricalSuggestionQuery,
+    PersistenceError, SessionHistoryQuery, SessionHistorySet,
 };
 use crate::domain::normalize_repetition_kind;
 use sqlx::Row;
@@ -103,4 +104,82 @@ pub(super) async fn fetch_station_profile_loads_for_user_and_gym(
     let weight_unit: String = row.get("station_profile_weight_unit");
 
     DomainRepository::load_profile_definition_to_kg(&definition, &weight_unit)
+}
+
+pub(super) async fn fetch_sessions(
+    repository: &DomainRepository,
+    query: SessionHistoryQuery<'_>,
+    other_station: bool,
+    limit: i64,
+) -> Result<Vec<(Option<String>, ExerciseSession)>, PersistenceError> {
+    let rows = sqlx::query(
+        "WITH latest_sessions AS (
+            SELECT w.id, w.completed_at, we.selected_station_id,
+                   MAX(ws.completed_at) AS last_set_at
+            FROM workouts w
+            JOIN workouts current_workout
+              ON current_workout.id = $1::uuid AND current_workout.user_id = w.user_id
+            JOIN workout_exercises we ON we.workout_id = w.id AND we.user_id = w.user_id
+            JOIN workout_sets ws ON ws.workout_exercise_id = we.id AND ws.user_id = w.user_id
+            WHERE w.user_id = $2::uuid
+              AND w.id <> current_workout.id
+              AND w.completed_at <= current_workout.started_at
+              AND we.selected_variant_id = $3::uuid
+              AND CASE WHEN $5::boolean THEN
+                    we.selected_station_id IS NOT NULL AND we.selected_station_id IS DISTINCT FROM $4::uuid
+                  ELSE we.selected_station_id IS NOT DISTINCT FROM $4::uuid END
+            GROUP BY w.id, w.completed_at, we.selected_station_id
+            ORDER BY w.completed_at DESC, w.id DESC, last_set_at DESC, we.selected_station_id
+            LIMIT $6
+         )
+         SELECT s.id AS workout_id,
+                (EXTRACT(EPOCH FROM s.completed_at) * 1000000)::bigint AS completed_at_unix_micros,
+                station.name AS station_name,
+                ws.set_index, ws.set_side, ws.repetition_value,
+                ws.load_canonical_kg::double precision AS load_canonical_kg
+         FROM latest_sessions s
+         JOIN workout_exercises we ON we.workout_id = s.id AND we.user_id = $2::uuid
+             AND we.selected_variant_id = $3::uuid
+             AND we.selected_station_id IS NOT DISTINCT FROM s.selected_station_id
+         JOIN workout_sets ws ON ws.workout_exercise_id = we.id AND ws.user_id = $2::uuid
+         LEFT JOIN equipment_stations station
+             ON station.id = s.selected_station_id AND station.user_id = $2::uuid
+         ORDER BY s.completed_at DESC, s.id DESC, ws.completed_at, ws.created_at,
+                  we.position, ws.set_index, ws.set_side",
+    )
+    .bind(query.current_workout_id)
+    .bind(query.user_id)
+    .bind(query.variant_id)
+    .bind(query.station_id)
+    .bind(other_station)
+    .bind(limit)
+    .fetch_all(&repository.pool)
+    .await?;
+
+    let mut sessions: Vec<(Option<String>, ExerciseSession)> = Vec::new();
+    let mut current_workout_id = None;
+    for row in rows {
+        let workout_id: sqlx::types::Uuid = row.get("workout_id");
+        let set = SessionHistorySet {
+            set_index: row.get("set_index"),
+            set_side: row.get("set_side"),
+            repetition_value: row.get("repetition_value"),
+            load_canonical_kg: row.get("load_canonical_kg"),
+        };
+        if let Some((_, session)) = sessions.last_mut()
+            && current_workout_id == Some(workout_id)
+        {
+            session.sets.push(set);
+        } else {
+            current_workout_id = Some(workout_id);
+            sessions.push((
+                row.get("station_name"),
+                ExerciseSession {
+                    completed_at_unix_micros: row.get("completed_at_unix_micros"),
+                    sets: vec![set],
+                },
+            ));
+        }
+    }
+    Ok(sessions)
 }

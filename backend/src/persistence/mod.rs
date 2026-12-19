@@ -159,6 +159,34 @@ pub(crate) struct ActiveWorkoutExerciseReadModel {
     pub(crate) completed_sets: Vec<CompletedActiveWorkoutSet>,
 }
 
+#[derive(Clone, Copy, Debug)]
+pub struct SessionHistoryQuery<'a> {
+    pub user_id: &'a str,
+    pub current_workout_id: &'a str,
+    pub variant_id: &'a str,
+    pub station_id: Option<&'a str>,
+}
+
+#[derive(Debug, PartialEq)]
+pub struct SessionHistorySet {
+    pub set_index: i32,
+    pub set_side: String,
+    pub repetition_value: Option<i32>,
+    pub load_canonical_kg: Option<f64>,
+}
+
+#[derive(Debug, PartialEq)]
+pub struct ExerciseSession {
+    pub completed_at_unix_micros: i64,
+    pub sets: Vec<SessionHistorySet>,
+}
+
+#[derive(Debug, PartialEq)]
+pub struct OtherStationSession {
+    pub station_name: String,
+    pub session: ExerciseSession,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct HistoricalSuggestionQuery {
     pub(crate) user_id: String,
@@ -2058,6 +2086,33 @@ impl DomainRepository {
         user_id: &str,
     ) -> Result<Option<ActiveWorkoutReadModel>, PersistenceError> {
         active_workouts::fetch_active_workout(self, workout_id, user_id).await
+    }
+
+    pub async fn fetch_session_history(
+        &self,
+        query: SessionHistoryQuery<'_>,
+    ) -> Result<Vec<ExerciseSession>, PersistenceError> {
+        Ok(suggestions::fetch_sessions(self, query, false, 2)
+            .await?
+            .into_iter()
+            .map(|(_, session)| session)
+            .collect())
+    }
+
+    pub async fn fetch_latest_session_at_other_station(
+        &self,
+        query: SessionHistoryQuery<'_>,
+    ) -> Result<Option<OtherStationSession>, PersistenceError> {
+        Ok(suggestions::fetch_sessions(self, query, true, 1)
+            .await?
+            .into_iter()
+            .next()
+            .and_then(|(station_name, session)| {
+                station_name.map(|station_name| OtherStationSession {
+                    station_name,
+                    session,
+                })
+            }))
     }
 
     pub(crate) async fn fetch_latest_historical_suggestion_for_user(
