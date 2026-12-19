@@ -1,7 +1,6 @@
 use super::{
-    DEFAULT_SET_DROP, ProgressionInput, ProgressionOutcome, ProgressionPlan, RecordedSet,
-    SetTarget, StepDownAlternative, extrapolate_target, plan_double_progression,
-    repetition_threshold,
+    ProgressionInput, ProgressionOutcome, ProgressionPlan, RecordedSet, SetTarget,
+    StepDownAlternative, extrapolate_target, plan_double_progression, repetition_threshold,
 };
 
 fn set(set_index: i32, load_value: f64, reps: i32) -> RecordedSet<'static> {
@@ -31,7 +30,7 @@ fn input<'a>(
         rep_min,
         rep_max,
         target_sets: None,
-        set_drop: DEFAULT_SET_DROP,
+        set_drop: crate::domain::SuggestionPreferences::default().set_drop(),
         profile_loads,
         last_session,
         previous_session: None,
@@ -117,7 +116,14 @@ fn counted_sets_are_renumbered_per_side() {
 fn thresholds_drop_relative_to_the_range_maximum() {
     let thresholds = |rep_min, rep_max, sets| {
         (1..=sets)
-            .map(|k| repetition_threshold(rep_min, rep_max, DEFAULT_SET_DROP, k))
+            .map(|k| {
+                repetition_threshold(
+                    rep_min,
+                    rep_max,
+                    crate::domain::SuggestionPreferences::default().set_drop(),
+                    k,
+                )
+            })
             .collect::<Vec<_>>()
     };
 
@@ -378,7 +384,14 @@ fn sets_beyond_the_last_session_follow_the_set_drop() {
 // @verifies REQ-1173
 #[test]
 fn extrapolated_targets_are_at_least_one() {
-    assert_eq!(extrapolate_target(18, 3, DEFAULT_SET_DROP), 16);
+    assert_eq!(
+        extrapolate_target(
+            18,
+            3,
+            crate::domain::SuggestionPreferences::default().set_drop()
+        ),
+        16
+    );
     assert_eq!(extrapolate_target(1, 3, 0.5), 1);
     assert_eq!(extrapolate_target(5, 4, 0.5), 1);
 }

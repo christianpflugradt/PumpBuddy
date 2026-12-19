@@ -10,7 +10,8 @@ use crate::{
     persistence::{
         ActiveWorkoutExerciseReadModel, ActiveWorkoutReadModel, DomainRepository,
         OtherStationSession, PersistenceError, SessionHistoryQuery, StationLoadRepository,
-        TrainingPlanRepository, WorkoutDetailReadModel, WorkoutRepository, WorkoutSummaryReadModel,
+        TrainingPlanRepository, WorkoutDetailReadModel, WorkoutPreferences, WorkoutRepository,
+        WorkoutSummaryReadModel,
     },
     workout_metrics, workout_progression,
     workout_suggestion_logic::{
@@ -704,8 +705,8 @@ async fn assemble_active_workout(
     read_model: ActiveWorkoutReadModel,
     user_id: &str,
 ) -> Result<ActiveWorkout, WorkoutValidationError> {
-    let max_load_kg = repository
-        .fetch_max_load_kg_preference_for_user(user_id)
+    let preferences = repository
+        .fetch_workout_preferences(user_id)
         .await
         .map_err(WorkoutValidationError::Persistence)?;
 
@@ -717,7 +718,7 @@ async fn assemble_active_workout(
                 &read_model,
                 exercise,
                 user_id,
-                max_load_kg,
+                preferences,
             )
             .await?,
         );
@@ -742,7 +743,7 @@ async fn assemble_active_workout_exercise(
     workout: &ActiveWorkoutReadModel,
     exercise: &ActiveWorkoutExerciseReadModel,
     user_id: &str,
-    max_load_kg: f64,
+    preferences: WorkoutPreferences,
 ) -> Result<ActiveWorkoutExercise, WorkoutValidationError> {
     let next_set_plan = workout_suggestion_logic::derive_next_set_plan(
         exercise.set_tracking_mode.as_deref(),
@@ -760,7 +761,7 @@ async fn assemble_active_workout_exercise(
                 exercise,
                 variant_id,
                 user_id,
-                max_load_kg,
+                preferences,
                 &next_set,
             )
             .await?
@@ -801,7 +802,7 @@ async fn suggest_set_from_history(
     exercise: &ActiveWorkoutExerciseReadModel,
     variant_id: &str,
     user_id: &str,
-    max_load_kg: f64,
+    preferences: WorkoutPreferences,
     next_set: &ActiveWorkoutNextSetHint,
 ) -> Result<ActiveWorkoutSet, WorkoutValidationError> {
     let station_id = exercise.selected_station_id.as_deref();
@@ -814,7 +815,7 @@ async fn suggest_set_from_history(
     };
     let clamped_profile_loads = workout_suggestion_logic::clamp_profile_loads_to_max(
         &profile_loads,
-        max_load_kg,
+        preferences.max_load_kg,
         exercise.load_input_mode.as_deref(),
     );
     let query = SessionHistoryQuery {
@@ -855,6 +856,7 @@ async fn suggest_set_from_history(
 
     Ok(workout_suggestion_logic::suggest_set(
         &SuggestionInput {
+            preferences: preferences.suggestion,
             repetition_kind: &exercise.repetition_kind,
             load_input_mode: exercise.load_input_mode.as_deref(),
             has_station: station_id.is_some(),

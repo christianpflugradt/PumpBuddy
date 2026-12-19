@@ -1340,8 +1340,9 @@ async fn auth_session_side_menu_increment_persists_per_user_counts() {
 }
 
 // @verifies REQ-0330, REQ-0329
+// @verifies REQ-1195, REQ-1196
 #[tokio::test]
-async fn auth_session_patch_persists_max_load_kg_update() {
+async fn auth_session_patch_validates_and_persists_workout_preferences() {
     let _guard = test_lock().lock().await;
     let db = TestDatabase::require().await;
     let pool = db.pool.clone();
@@ -1376,28 +1377,94 @@ async fn auth_session_patch_persists_max_load_kg_update() {
         .and_then(|value| value.to_str().ok())
         .expect("login should return session cookie");
 
-    let (patch_status, patch_body) = response(
-        app,
-        Request::builder()
-            .method("PATCH")
-            .uri("/auth/session")
-            .header("content-type", "application/json")
-            .header("cookie", session_cookie)
-            .body(Body::from(
-                json!({
-                    "display_name": "Integration Renamed",
-                    "max_load_kg": 250
-                })
-                .to_string(),
-            ))
-            .expect("request should build"),
-    )
+    let get_session = || {
+        response(
+            app.clone(),
+            Request::builder()
+                .uri("/auth/session")
+                .header("cookie", session_cookie)
+                .body(Body::empty())
+                .expect("request should build"),
+        )
+    };
+    let patch = |payload: Value| {
+        response(
+            app.clone(),
+            Request::builder()
+                .method("PATCH")
+                .uri("/auth/session")
+                .header("content-type", "application/json")
+                .header("cookie", session_cookie)
+                .body(Body::from(payload.to_string()))
+                .expect("request should build"),
+        )
+    };
+
+    let (status, body) = get_session().await;
+    assert_eq!(status, StatusCode::OK);
+    let defaults: Value = serde_json::from_slice(&body).expect("session should be JSON");
+    assert_eq!(defaults["user"]["set_drop_percent"], json!(10));
+    assert_eq!(defaults["user"]["progression_gap_days"], json!(28));
+
+    for (set_drop, gap, message) in [
+        (
+            json!(-1),
+            json!(7),
+            "set_drop_percent must be between 0 and 30",
+        ),
+        (
+            json!(31),
+            json!(7),
+            "set_drop_percent must be between 0 and 30",
+        ),
+        (
+            json!(0),
+            json!(0),
+            "progression_gap_days must be between 1 and 365",
+        ),
+        (
+            json!(0),
+            json!(366),
+            "progression_gap_days must be between 1 and 365",
+        ),
+        (json!(1.5), json!(7), "Invalid profile update payload"),
+        (json!(0), json!(1.5), "Invalid profile update payload"),
+    ] {
+        let (status, body) = patch(json!({
+            "display_name": "Rejected",
+            "max_load_kg": 250,
+            "set_drop_percent": set_drop,
+            "progression_gap_days": gap
+        }))
+        .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        let rejection: Value = serde_json::from_slice(&body).expect("error should be JSON");
+        assert_eq!(rejection["message"], json!(message));
+    }
+
+    let (status, body) = get_session().await;
+    assert_eq!(status, StatusCode::OK);
+    let unchanged: Value = serde_json::from_slice(&body).expect("session should be JSON");
+    assert_eq!(unchanged["user"], defaults["user"]);
+
+    let (patch_status, patch_body) = patch(json!({
+        "display_name": "Integration Renamed",
+        "max_load_kg": 250,
+        "set_drop_percent": 0,
+        "progression_gap_days": 7
+    }))
     .await;
     assert_eq!(patch_status, StatusCode::OK);
-
     let payload: Value = serde_json::from_slice(&patch_body).expect("body should be json");
     assert_eq!(payload["authenticated"], json!(true));
     assert_eq!(payload["user"]["max_load_kg"], json!(250.0));
+    assert_eq!(payload["user"]["set_drop_percent"], json!(0));
+    assert_eq!(payload["user"]["progression_gap_days"], json!(7));
+
+    let (status, body) = get_session().await;
+    assert_eq!(status, StatusCode::OK);
+    let persisted: Value = serde_json::from_slice(&body).expect("session should be JSON");
+    assert_eq!(persisted["user"], payload["user"]);
 
     let persisted_max_load: String = sqlx::query(
         "SELECT preference_value

@@ -277,8 +277,10 @@ async fn one_earlier_session_is_repeated_set_by_set() {
 
 // @verifies REQ-1178
 // @verifies REQ-1179
+// @verifies REQ-1193
+// @verifies REQ-1194
 #[tokio::test]
-async fn two_sessions_at_the_thresholds_step_the_load_up_unless_the_gap_exceeds_28_days() {
+async fn progression_uses_default_and_stored_suggestion_preferences() {
     let _guard = test_lock().lock().await;
     let db = TestDatabase::require().await;
     let repository = DomainRepository::new(db.pool.clone());
@@ -306,6 +308,35 @@ async fn two_sessions_at_the_thresholds_step_the_load_up_unless_the_gap_exceeds_
 
     assert_eq!(progression, [(Some(42.5), Some(9))]);
     assert_eq!(after_gap, [(Some(40.0), Some(12))]);
+
+    for (gap, expected_basis) in [
+        ("28", pumpbuddy_backend::domain::SuggestionBasis::Progression),
+        ("27", pumpbuddy_backend::domain::SuggestionBasis::Repeat),
+    ] {
+        sqlx::query(
+            "INSERT INTO user_preferences (user_id, preference_key, preference_value)
+             VALUES ($1::uuid, 'set_drop_percent', '0'), ($1::uuid, 'progression_gap_days', $2)
+             ON CONFLICT (user_id, preference_key)
+             DO UPDATE SET preference_value = EXCLUDED.preference_value",
+        )
+        .bind(DEV_USER_ID)
+        .bind(gap)
+        .execute(&db.pool)
+        .await
+        .expect("suggestion preferences should persist");
+
+        let suggestion = suggest_after_sets(
+            &repository,
+            BENCH,
+            Some(BARBELL_RACK_ID),
+            "2026-04-07T09:30:00Z",
+            Vec::new(),
+        )
+        .await;
+        assert_eq!(suggestion.basis, expected_basis);
+        assert_eq!(suggestion.load_value, Some(40.0));
+        assert_eq!(suggestion.repetition_value, Some(12));
+    }
 }
 
 // @verifies REQ-1179

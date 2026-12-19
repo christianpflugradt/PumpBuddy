@@ -300,6 +300,13 @@ pub trait AuthRepository {
         max_load_kg: f64,
     ) -> impl std::future::Future<Output = Result<f64, PersistenceError>> + Send;
 
+    fn update_suggestion_preferences_for_user(
+        &self,
+        user_id: &str,
+        set_drop_percent: Option<i32>,
+        progression_gap_days: Option<i32>,
+    ) -> impl std::future::Future<Output = Result<(), PersistenceError>> + Send;
+
     fn increment_side_menu_middle_click_count_for_user(
         &self,
         user_id: &str,
@@ -608,6 +615,12 @@ pub(crate) trait LoadProfileRepository {
     ) -> Result<(), PersistenceError>;
 }
 
+#[derive(Clone, Copy)]
+pub(crate) struct WorkoutPreferences {
+    pub(crate) max_load_kg: f64,
+    pub(crate) suggestion: crate::domain::SuggestionPreferences,
+}
+
 pub(crate) trait WorkoutRepository {
     async fn fetch_workout_history_for_user(
         &self,
@@ -699,10 +712,10 @@ pub(crate) trait WorkoutRepository {
         user_id: &str,
     ) -> Result<(), PersistenceError>;
 
-    async fn fetch_max_load_kg_preference_for_user(
+    async fn fetch_workout_preferences(
         &self,
         user_id: &str,
-    ) -> Result<f64, PersistenceError>;
+    ) -> Result<WorkoutPreferences, PersistenceError>;
 
     async fn fetch_station_profile_loads_for_user(
         &self,
@@ -857,6 +870,16 @@ impl AuthRepository for DomainRepository {
         max_load_kg: f64,
     ) -> Result<f64, PersistenceError> {
         DomainRepository::update_max_load_kg_preference_for_user(self, user_id, max_load_kg).await
+    }
+
+    async fn update_suggestion_preferences_for_user(
+        &self,
+        user_id: &str,
+        set_drop_percent: Option<i32>,
+        progression_gap_days: Option<i32>,
+    ) -> Result<(), PersistenceError> {
+        auth::update_suggestion_preferences(self, user_id, set_drop_percent, progression_gap_days)
+            .await
     }
 
     async fn increment_side_menu_middle_click_count_for_user(
@@ -1423,11 +1446,11 @@ impl WorkoutRepository for DomainRepository {
         DomainRepository::cancel_active_workout_for_user(self, workout_id, user_id).await
     }
 
-    async fn fetch_max_load_kg_preference_for_user(
+    async fn fetch_workout_preferences(
         &self,
         user_id: &str,
-    ) -> Result<f64, PersistenceError> {
-        DomainRepository::fetch_max_load_kg_preference_for_user(self, user_id).await
+    ) -> Result<WorkoutPreferences, PersistenceError> {
+        auth::fetch_workout_preferences(self, user_id).await
     }
 
     async fn fetch_station_profile_loads_for_user(

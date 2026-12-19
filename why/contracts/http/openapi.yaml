@@ -2269,6 +2269,8 @@ components:
         - id
         - display_name
         - max_load_kg
+        - set_drop_percent
+        - progression_gap_days
         - side_menu_middle_click_counts
       properties:
         id:
@@ -2279,6 +2281,16 @@ components:
         max_load_kg:
           type: number
           format: double
+        set_drop_percent:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 30
+        progression_gap_days:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 365
         login:
           type: string
         registration_date:
@@ -2344,6 +2356,16 @@ components:
           format: double
           minimum: 100
           maximum: 999
+        set_drop_percent:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 30
+        progression_gap_days:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 365
         favorite_gym_id:
           type: string
           format: uuid

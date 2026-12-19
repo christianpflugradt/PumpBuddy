@@ -1,7 +1,7 @@
 use super::{HistorySession, HistorySet, SuggestionInput, suggest_set};
 use crate::domain::{
     ActiveWorkoutSet, CompletedActiveWorkoutSet, OtherStationHint, SuggestionAlternative,
-    SuggestionBasis, TrainingPlanGuidanceValues,
+    SuggestionBasis, SuggestionPreferences, TrainingPlanGuidanceValues,
 };
 use time::Duration;
 
@@ -49,6 +49,7 @@ fn input<'a>(
     sessions: &'a [HistorySession<'a>],
 ) -> SuggestionInput<'a> {
     SuggestionInput {
+        preferences: SuggestionPreferences::default(),
         repetition_kind: "REPS",
         load_input_mode: Some("TOTAL"),
         has_station: true,
@@ -166,8 +167,9 @@ fn repeated_sets_keep_their_side() {
 }
 
 // @verifies REQ-1178
+// @verifies REQ-1194
 #[test]
-fn a_gap_of_more_than_28_days_repeats_the_last_session() {
+fn the_gap_preference_controls_when_to_repeat_the_last_session() {
     let range = guidance(Some(8), Some(15));
     let sessions = [
         session(0, bilateral(Some(50.0), &[15, 14, 12])),
@@ -186,6 +188,16 @@ fn a_gap_of_more_than_28_days_repeats_the_last_session() {
     assert_eq!(
         load_and_reps(&suggest_set(&after_gap, 1, "BILATERAL")),
         suggested(Some(50.0), Some(15))
+    );
+    after_gap.preferences.progression_gap_days = 29;
+    assert_eq!(
+        suggest_set(&after_gap, 1, "BILATERAL").basis,
+        SuggestionBasis::Progression
+    );
+    within_gap.preferences.progression_gap_days = 27;
+    assert_eq!(
+        suggest_set(&within_gap, 1, "BILATERAL").basis,
+        SuggestionBasis::Repeat
     );
 }
 
@@ -381,8 +393,9 @@ fn a_fourth_set_after_a_three_set_session_uses_the_default_ratio() {
 
 // @verifies REQ-1180
 // @verifies REQ-1182
+// @verifies REQ-1193
 #[test]
-fn without_history_later_sets_rescale_the_previous_set_by_the_default_ratio() {
+fn without_history_later_sets_rescale_the_previous_set_by_the_configured_ratio() {
     let range = guidance(Some(8), Some(12));
     let done = [completed(1, "BILATERAL", 47.5, 10)];
     let mut running = input(&range, &[]);
@@ -391,6 +404,11 @@ fn without_history_later_sets_rescale_the_previous_set_by_the_default_ratio() {
     assert_eq!(
         load_and_reps(&suggest_set(&running, 2, "BILATERAL")),
         suggested(Some(47.5), Some(9))
+    );
+    running.preferences.set_drop_percent = 30;
+    assert_eq!(
+        load_and_reps(&suggest_set(&running, 2, "BILATERAL")),
+        suggested(Some(47.5), Some(7))
     );
 }
 
@@ -542,4 +560,20 @@ fn the_other_station_hint_never_changes_the_suggested_values() {
         suggest_set(&with_history, 1, "BILATERAL").other_station_hint,
         None
     );
+}
+
+// @verifies REQ-1193
+#[test]
+fn zero_set_drop_sets_every_threshold_to_rep_max() {
+    let range = guidance(Some(8), Some(15));
+    let sessions = progression_sessions();
+    let mut configured = input(&range, &sessions);
+
+    for (percent, expected) in [(10, [15, 14, 12]), (0, [15, 15, 15])] {
+        configured.preferences.set_drop_percent = percent;
+        let plan = super::progression_plan(&configured, &sessions[0], Some(&sessions[1]))
+            .expect("history should support progression");
+        let thresholds: Vec<_> = plan.checks.iter().map(|check| check.threshold).collect();
+        assert_eq!(thresholds, expected);
+    }
 }

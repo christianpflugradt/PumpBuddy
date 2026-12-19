@@ -2,7 +2,6 @@ use super::{FLOAT_TOLERANCE, LoadStepDirection, approx_eq, step_profile_load};
 use num_traits::AsPrimitive;
 use std::cmp::Ordering;
 
-pub(crate) const DEFAULT_SET_DROP: f64 = 0.10;
 const ESTIMATE_REPETITION_OFFSET: f64 = 30.0;
 const MIN_REQUIRED_SETS: i32 = 2;
 const SIDE_LEFT: &str = "LEFT";

@@ -1,3 +1,24 @@
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SuggestionPreferences {
+    pub set_drop_percent: i32,
+    pub progression_gap_days: i32,
+}
+
+impl Default for SuggestionPreferences {
+    fn default() -> Self {
+        Self {
+            set_drop_percent: 10,
+            progression_gap_days: 28,
+        }
+    }
+}
+
+impl SuggestionPreferences {
+    pub(crate) fn set_drop(self) -> f64 {
+        f64::from(self.set_drop_percent) / 100.0
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct TrainingPlanDetail {
     pub id: String,

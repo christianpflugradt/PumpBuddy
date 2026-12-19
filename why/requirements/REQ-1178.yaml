@@ -1,8 +1,8 @@
 id: REQ-1178
 name: Repeating the last session
 description: >-
-  With exactly one earlier session, without both repetition bounds, for a timed exercise, or when more than 28 days
-  lie between the last session's completion and the active workout's start, every suggested set must repeat the load
+  With exactly one earlier session, without both repetition bounds, for a timed exercise, or when more days than the gap in
+  REQ-1194 lie between the last session's completion and the active workout's start, every suggested set must repeat the load
   and repetition value of the last session's set with the same index and side, and a set index the last session did
   not have must repeat its last set. Sets after the first adapt to the running workout as REQ-1180 to REQ-1183
   define.

@@ -1,6 +1,6 @@
 use super::double_progression::{
-    DEFAULT_SET_DROP, ProgressionInput, ProgressionPlan, RecordedSet, SetTarget,
-    extrapolate_target, plan_double_progression,
+    ProgressionInput, ProgressionPlan, RecordedSet, SetTarget, extrapolate_target,
+    plan_double_progression,
 };
 use super::explanations::{self, PreviousSet};
 use super::{
@@ -9,11 +9,10 @@ use super::{
 };
 use crate::domain::{
     ActiveWorkoutSet, CompletedActiveWorkoutSet, OtherStationHint, SuggestionAlternative,
-    SuggestionBasis, TrainingPlanGuidanceValues,
+    SuggestionBasis, SuggestionPreferences, TrainingPlanGuidanceValues,
 };
 use time::Duration;
 
-const PROGRESSION_GAP_DAYS: i64 = 28;
 const SIDE_LEFT: &str = "LEFT";
 const SIDE_RIGHT: &str = "RIGHT";
 
@@ -32,6 +31,7 @@ pub(crate) struct HistorySession<'a> {
 }
 
 pub(crate) struct SuggestionInput<'a> {
+    pub(crate) preferences: SuggestionPreferences,
     pub(crate) repetition_kind: &'a str,
     pub(crate) load_input_mode: Option<&'a str>,
     pub(crate) has_station: bool,
@@ -143,7 +143,12 @@ fn step_down_alternative(
     let step_down = plan.step_down.as_ref()?;
     Some(SuggestionAlternative {
         load_value: profile_load_to_canonical(input, Some(step_down.load_value)),
-        repetition_value: planned_target(&step_down.targets, set_index, set_side),
+        repetition_value: planned_target(
+            &step_down.targets,
+            set_index,
+            set_side,
+            input.preferences.set_drop(),
+        ),
         explanation: explanations::step_down(
             plan.last_load,
             step_down.load_value,
@@ -180,7 +185,11 @@ fn adapted_target(
     let last_session_drop = last_session_drop(input, set_index, set_side);
     let target = match last_session_drop {
         Some((current, before)) => rounded_ratio(previous_repetitions, current, before).max(1),
-        None => extrapolate_target(previous_repetitions, set_index, DEFAULT_SET_DROP),
+        None => extrapolate_target(
+            previous_repetitions,
+            set_index,
+            input.preferences.set_drop(),
+        ),
     };
     let explanation = explanations::adapted(
         &PreviousSet {
@@ -263,7 +272,7 @@ fn station_load(input: &SuggestionInput<'_>, recorded_load: Option<f64>) -> Opti
 
 fn exceeds_gap(input: &SuggestionInput<'_>, last: &HistorySession<'_>) -> bool {
     let gap = i128::from(input.started_at_unix_micros) - i128::from(last.completed_at_unix_micros);
-    gap > Duration::days(PROGRESSION_GAP_DAYS).whole_microseconds()
+    gap > Duration::days(i64::from(input.preferences.progression_gap_days)).whole_microseconds()
 }
 
 fn progression_plan(
@@ -287,7 +296,7 @@ fn progression_plan(
         rep_min,
         rep_max,
         target_sets: input.guidance.target_sets,
-        set_drop: DEFAULT_SET_DROP,
+        set_drop: input.preferences.set_drop(),
         profile_loads: input.profile_loads,
         last_session: &last_session,
         previous_session: Some(&previous_session),
@@ -321,14 +330,24 @@ fn planned(
     set_index: i32,
     set_side: &str,
 ) -> Option<LoadAndRepetitions> {
-    let repetitions = planned_target(&plan.targets, set_index, set_side)?;
+    let repetitions = planned_target(
+        &plan.targets,
+        set_index,
+        set_side,
+        input.preferences.set_drop(),
+    )?;
     Some((
         profile_load_to_canonical(input, plan.load_value),
         Some(repetitions),
     ))
 }
 
-fn planned_target(targets: &[SetTarget], set_index: i32, set_side: &str) -> Option<i32> {
+fn planned_target(
+    targets: &[SetTarget],
+    set_index: i32,
+    set_side: &str,
+    set_drop: f64,
+) -> Option<i32> {
     let side_targets: Vec<&SetTarget> = targets
         .iter()
         .filter(|target| target.set_side == set_side)
@@ -342,7 +361,7 @@ fn planned_target(targets: &[SetTarget], set_index: i32, set_side: &str) -> Opti
     let last_target = side_targets.last()?;
     Some(
         (last_target.set_index + 1..=set_index).fold(last_target.reps, |reps, set_number| {
-            extrapolate_target(reps, set_number, DEFAULT_SET_DROP)
+            extrapolate_target(reps, set_number, set_drop)
         }),
     )
 }

@@ -1,10 +1,13 @@
 use super::{DomainRepository, PersistenceError, logging};
+use crate::domain::SuggestionPreferences;
 use serde_json::Value;
 use sqlx::{Row, postgres::PgRow};
 
 const FAVORITE_GYM_PREFERENCE_KEY: &str = "favorite_gym_id";
 const MAX_LOAD_KG_PREFERENCE_KEY: &str = "max_load_kg";
 const SIDE_MENU_MIDDLE_CLICK_COUNTS_PREFERENCE_KEY: &str = "side_menu_middle_click_counts";
+const SET_DROP_PERCENT_KEY: &str = "set_drop_percent";
+const PROGRESSION_GAP_DAYS_KEY: &str = "progression_gap_days";
 const DEFAULT_MAX_LOAD_KG: f64 = 200.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -62,6 +65,7 @@ pub struct AuthenticatedSession {
     pub registration_date: Option<String>,
     pub favorite_gym_id: Option<String>,
     pub max_load_kg: f64,
+    pub suggestion_preferences: SuggestionPreferences,
     pub side_menu_middle_click_counts: SideMenuMiddleClickCounts,
 }
 
@@ -382,6 +386,8 @@ pub(super) async fn touch_session(
             u.created_at::text AS registration_date,
             up.preference_value AS favorite_gym_id,
             ump.preference_value AS max_load_kg,
+            sdp.preference_value AS set_drop_percent,
+            pgp.preference_value AS progression_gap_days,
             smp.preference_value AS side_menu_middle_click_counts
          FROM updated
          JOIN users u ON u.id = updated.user_id
@@ -393,12 +399,18 @@ pub(super) async fn touch_session(
           AND ump.preference_key = $3
          LEFT JOIN user_preferences smp
            ON smp.user_id = u.id
-          AND smp.preference_key = $4",
+          AND smp.preference_key = $4
+          LEFT JOIN user_preferences sdp
+            ON sdp.user_id = u.id AND sdp.preference_key = $5
+          LEFT JOIN user_preferences pgp
+            ON pgp.user_id = u.id AND pgp.preference_key = $6",
     )
     .bind(session_token_hash)
     .bind(FAVORITE_GYM_PREFERENCE_KEY)
     .bind(MAX_LOAD_KG_PREFERENCE_KEY)
     .bind(SIDE_MENU_MIDDLE_CLICK_COUNTS_PREFERENCE_KEY)
+    .bind(SET_DROP_PERCENT_KEY)
+    .bind(PROGRESSION_GAP_DAYS_KEY)
     .fetch_optional(&repository.pool)
     .await?;
 
@@ -413,6 +425,7 @@ fn authenticated_session_from_row(row: &PgRow) -> AuthenticatedSession {
         registration_date: row.get("registration_date"),
         favorite_gym_id: row.get("favorite_gym_id"),
         max_load_kg: parse_max_load_kg_preference(row.get("max_load_kg")),
+        suggestion_preferences: suggestion_preferences_from_row(row),
         side_menu_middle_click_counts: parse_side_menu_middle_click_counts(
             row.get("side_menu_middle_click_counts"),
         ),
@@ -463,6 +476,8 @@ pub(super) async fn update_session_display_name(
             uu.created_at::text AS registration_date,
             up.preference_value AS favorite_gym_id,
             ump.preference_value AS max_load_kg,
+            sdp.preference_value AS set_drop_percent,
+            pgp.preference_value AS progression_gap_days,
             smp.preference_value AS side_menu_middle_click_counts
           FROM updated_user uu
           LEFT JOIN user_preferences up
@@ -473,13 +488,19 @@ pub(super) async fn update_session_display_name(
            AND ump.preference_key = $4
           LEFT JOIN user_preferences smp
             ON smp.user_id = uu.id
-           AND smp.preference_key = $5",
+           AND smp.preference_key = $5
+          LEFT JOIN user_preferences sdp
+            ON sdp.user_id = uu.id AND sdp.preference_key = $6
+          LEFT JOIN user_preferences pgp
+            ON pgp.user_id = uu.id AND pgp.preference_key = $7",
     )
     .bind(user_id)
     .bind(display_name)
     .bind(FAVORITE_GYM_PREFERENCE_KEY)
     .bind(MAX_LOAD_KG_PREFERENCE_KEY)
     .bind(SIDE_MENU_MIDDLE_CLICK_COUNTS_PREFERENCE_KEY)
+    .bind(SET_DROP_PERCENT_KEY)
+    .bind(PROGRESSION_GAP_DAYS_KEY)
     .fetch_optional(&repository.pool)
     .await?;
 
@@ -499,6 +520,67 @@ pub(super) async fn fetch_max_load_kg_preference(
 ) -> Result<f64, PersistenceError> {
     let raw = fetch_user_preference(repository, user_id, MAX_LOAD_KG_PREFERENCE_KEY).await?;
     Ok(parse_max_load_kg_preference(raw))
+}
+
+pub(super) async fn fetch_workout_preferences(
+    repository: &DomainRepository,
+    user_id: &str,
+) -> Result<super::WorkoutPreferences, PersistenceError> {
+    let row = sqlx::query(
+        "SELECT
+             MAX(preference_value) FILTER (WHERE preference_key = $2) AS max_load_kg,
+             MAX(preference_value) FILTER (WHERE preference_key = $3) AS set_drop_percent,
+             MAX(preference_value) FILTER (WHERE preference_key = $4) AS progression_gap_days
+         FROM user_preferences
+         WHERE user_id = $1::uuid AND preference_key IN ($2, $3, $4)",
+    )
+    .bind(user_id)
+    .bind(MAX_LOAD_KG_PREFERENCE_KEY)
+    .bind(SET_DROP_PERCENT_KEY)
+    .bind(PROGRESSION_GAP_DAYS_KEY)
+    .fetch_one(&repository.pool)
+    .await?;
+    Ok(super::WorkoutPreferences {
+        max_load_kg: parse_max_load_kg_preference(row.get("max_load_kg")),
+        suggestion: suggestion_preferences_from_row(&row),
+    })
+}
+
+pub(super) async fn update_suggestion_preferences(
+    repository: &DomainRepository,
+    user_id: &str,
+    set_drop_percent: Option<i32>,
+    progression_gap_days: Option<i32>,
+) -> Result<(), PersistenceError> {
+    sqlx::query(
+        "INSERT INTO user_preferences (user_id, preference_key, preference_value)
+         SELECT $1::uuid, preference_key, preference_value
+         FROM (VALUES ($2::text, $3::text), ($4::text, $5::text)) AS updates(preference_key, preference_value)
+         WHERE preference_value IS NOT NULL
+         ON CONFLICT (user_id, preference_key)
+         DO UPDATE SET preference_value = EXCLUDED.preference_value",
+    )
+    .bind(user_id)
+    .bind(SET_DROP_PERCENT_KEY)
+    .bind(set_drop_percent.map(|value| value.to_string()))
+    .bind(PROGRESSION_GAP_DAYS_KEY)
+    .bind(progression_gap_days.map(|value| value.to_string()))
+    .execute(&repository.pool)
+    .await?;
+    Ok(())
+}
+
+fn suggestion_preferences_from_row(row: &PgRow) -> SuggestionPreferences {
+    let parse = |key| {
+        row.get::<Option<String>, _>(key)
+            .and_then(|value| value.parse().ok())
+    };
+    let defaults = SuggestionPreferences::default();
+    SuggestionPreferences {
+        set_drop_percent: parse(SET_DROP_PERCENT_KEY).unwrap_or(defaults.set_drop_percent),
+        progression_gap_days: parse(PROGRESSION_GAP_DAYS_KEY)
+            .unwrap_or(defaults.progression_gap_days),
+    }
 }
 
 pub(super) async fn update_favorite_gym_preference(

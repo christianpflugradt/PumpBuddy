@@ -1,3 +1,4 @@
+use crate::domain::SuggestionPreferences;
 use crate::persistence::{
     ActiveUserSecret, AuthRepository, AuthenticatedSession as PersistedSession, LoginAttemptState,
     PersistenceError, SideMenuMiddleClickCounts, SideMenuMiddleScreen,
@@ -43,6 +44,7 @@ pub struct AuthenticatedSession {
     pub registration_date: Option<String>,
     pub favorite_gym_id: Option<String>,
     pub max_load_kg: f64,
+    pub suggestion_preferences: SuggestionPreferences,
     pub side_menu_middle_click_counts: SideMenuMiddleClickCounts,
 }
 
@@ -55,6 +57,7 @@ impl From<PersistedSession> for AuthenticatedSession {
             registration_date: session.registration_date,
             favorite_gym_id: session.favorite_gym_id,
             max_load_kg: session.max_load_kg,
+            suggestion_preferences: session.suggestion_preferences,
             side_menu_middle_click_counts: session.side_menu_middle_click_counts,
         }
     }
@@ -237,6 +240,8 @@ pub(crate) async fn update_session_display_name(
     display_name: &str,
     favorite_gym: FavoriteGymUpdate<'_>,
     max_load_kg: Option<f64>,
+    set_drop_percent: Option<i32>,
+    progression_gap_days: Option<i32>,
 ) -> Result<Option<AuthenticatedSession>, AuthError> {
     let normalized = display_name.trim();
     if normalized.is_empty() {
@@ -247,6 +252,20 @@ pub(crate) async fn update_session_display_name(
         return Err(AuthError::Validation(
             "display_name must be 120 characters or fewer".to_owned(),
         ));
+    }
+
+    if set_drop_percent.is_some_and(|value| !(0..=30).contains(&value)) {
+        return Err(AuthError::Validation(
+            "set_drop_percent must be between 0 and 30".to_owned(),
+        ));
+    }
+    if progression_gap_days.is_some_and(|value| !(1..=365).contains(&value)) {
+        return Err(AuthError::Validation(
+            "progression_gap_days must be between 1 and 365".to_owned(),
+        ));
+    }
+    if let Some(max_load_kg) = max_load_kg {
+        validate_max_load_kg(max_load_kg)?;
     }
 
     let favorite_gym_id = match favorite_gym {
@@ -274,9 +293,15 @@ pub(crate) async fn update_session_display_name(
     }
 
     if let Some(max_load_kg) = max_load_kg {
-        validate_max_load_kg(max_load_kg)?;
         repository
             .update_max_load_kg_preference_for_user(user_id, max_load_kg)
+            .await
+            .map_err(AuthError::Persistence)?;
+    }
+
+    if set_drop_percent.is_some() || progression_gap_days.is_some() {
+        repository
+            .update_suggestion_preferences_for_user(user_id, set_drop_percent, progression_gap_days)
             .await
             .map_err(AuthError::Persistence)?;
     }

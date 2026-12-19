@@ -1,0 +1,7 @@
+id: REQ-1195
+name: Validation of suggestion preferences
+description: >-
+  A session profile update must reject a set drop percent outside 0 to 30 or a progression gap outside 1 to
+  365, and must write nothing if either supplied value is invalid. Both preferences must be whole numbers.
+rationale: Invalid settings must leave the existing profile and preferences intact.
+area: access

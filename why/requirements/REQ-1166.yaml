@@ -1,8 +1,8 @@
 id: REQ-1166
 name: Per-set repetition threshold
 description: >-
-  The threshold of counted set k must be max(rep_min, ceil(rep_max * (1 - drop * (k - 1)))). Range 10-20 with drop
-  0.10 gives 20 and 18; range 6-10 gives 10, 9 and 8.
+  The threshold of counted set k must be max(rep_min, ceil(rep_max * (1 - drop * (k - 1)))). With the default drop in
+  REQ-1193, range 10-20 gives 20 and 18; range 6-10 gives 10, 9 and 8.
 rationale: A relative tolerance accepts the natural drop in repetitions from set to set.
 area: suggestions
 decisions:

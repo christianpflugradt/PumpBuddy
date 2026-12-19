@@ -1,0 +1,10 @@
+id: REQ-1196
+name: Suggestion preference fields
+description: >-
+  The contract must return set_drop_percent and progression_gap_days as required integers on the session user
+  and accept them as optional integers in the session profile update. Invalid values must use the profile
+  validation error response.
+rationale: The backend and renderer share the session profile contract.
+area: contract
+decisions:
+- DEC-0703

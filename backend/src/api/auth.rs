@@ -1,6 +1,6 @@
 use axum::{
     Json,
-    extract::State,
+    extract::{State, rejection::JsonRejection},
     http::{
         HeaderMap, HeaderValue, StatusCode,
         header::{COOKIE, SET_COOKIE},
@@ -87,8 +87,10 @@ pub async fn session(
 pub async fn update_session(
     State(state): State<AppState>,
     headers: HeaderMap,
-    Json(payload): Json<AuthUpdateDisplayNameRequest>,
+    payload: Result<Json<AuthUpdateDisplayNameRequest>, JsonRejection>,
 ) -> Result<impl IntoResponse, ApiError> {
+    let Json(payload) =
+        payload.map_err(|_| ApiError::Validation("Invalid profile update payload".to_owned()))?;
     let session_token = read_session_cookie(&headers).ok_or(ApiError::Unauthorized)?;
     let session = resolve_session(&state.repository, &session_token)
         .await
@@ -107,6 +109,8 @@ pub async fn update_session(
             Some(Some(id)) => FavoriteGymUpdate::Set(id),
         },
         payload.max_load_kg,
+        payload.set_drop_percent,
+        payload.progression_gap_days,
     )
     .await
     .map_err(map_auth_error)?;
@@ -222,6 +226,8 @@ fn session_response(session: ApplicationAuthenticatedSession) -> AuthSessionResp
             registration_date: session.registration_date,
             favorite_gym_id: Some(session.favorite_gym_id),
             max_load_kg: session.max_load_kg,
+            set_drop_percent: session.suggestion_preferences.set_drop_percent,
+            progression_gap_days: session.suggestion_preferences.progression_gap_days,
             side_menu_middle_click_counts: Box::new(side_menu_counts_response(
                 session.side_menu_middle_click_counts,
             )),

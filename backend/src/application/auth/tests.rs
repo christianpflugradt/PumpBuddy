@@ -610,6 +610,7 @@ mod without_database {
                 registration_date: None,
                 favorite_gym_id: None,
                 max_load_kg: 200.0,
+                suggestion_preferences: crate::domain::SuggestionPreferences::default(),
                 side_menu_middle_click_counts: SideMenuMiddleClickCounts::default(),
             })))
         }
@@ -640,6 +641,18 @@ mod without_database {
         ) -> impl std::future::Future<Output = Result<f64, PersistenceError>> + Send {
             self.record(format!("max_load:{max_load_kg}"));
             std::future::ready(Ok(max_load_kg))
+        }
+
+        fn update_suggestion_preferences_for_user(
+            &self,
+            _user_id: &str,
+            set_drop_percent: Option<i32>,
+            progression_gap_days: Option<i32>,
+        ) -> impl std::future::Future<Output = Result<(), PersistenceError>> + Send {
+            self.record(format!(
+                "suggestion_preferences:{set_drop_percent:?}:{progression_gap_days:?}"
+            ));
+            std::future::ready(Ok(()))
         }
 
         fn increment_side_menu_middle_click_count_for_user(
@@ -817,7 +830,7 @@ mod without_database {
         let repository = FakeAuthRepository::default();
 
         assert!(matches!(
-            update_session_display_name(&repository, "user-id", "   ", FavoriteGymUpdate::Unchanged, None).await,
+            update_session_display_name(&repository, "user-id", "   ", FavoriteGymUpdate::Unchanged, None, None, None).await,
             Err(AuthError::Validation(message)) if message == "display_name is required"
         ));
         assert_eq!(repository.calls(), Vec::<String>::new());
@@ -827,6 +840,8 @@ mod without_database {
             "user-id",
             "  Pat  ",
             FavoriteGymUpdate::Unchanged,
+            None,
+            None,
             None,
         )
         .await
@@ -843,7 +858,7 @@ mod without_database {
         let repository = FakeAuthRepository::default();
 
         assert!(matches!(
-            update_session_display_name(&repository, "user-id", &"a".repeat(121), FavoriteGymUpdate::Unchanged, None).await,
+            update_session_display_name(&repository, "user-id", &"a".repeat(121), FavoriteGymUpdate::Unchanged, None, None, None).await,
             Err(AuthError::Validation(message)) if message == "display_name must be 120 characters or fewer"
         ));
         assert!(
@@ -852,7 +867,9 @@ mod without_database {
                 "user-id",
                 &"a".repeat(120),
                 FavoriteGymUpdate::Unchanged,
-                None
+                None,
+                None,
+                None,
             )
             .await
             .is_ok()
@@ -866,7 +883,7 @@ mod without_database {
 
         for invalid in ["not-a-uuid", "   "] {
             assert!(matches!(
-                update_session_display_name(&repository, "user-id", "Pat", FavoriteGymUpdate::Set(invalid), None).await,
+                update_session_display_name(&repository, "user-id", "Pat", FavoriteGymUpdate::Set(invalid), None, None, None).await,
                 Err(AuthError::Validation(message)) if message == "favorite_gym_id must be a valid uuid"
             ));
         }
@@ -880,7 +897,7 @@ mod without_database {
         let gym_id = "50000000-0000-0000-0000-000000000001";
 
         assert!(matches!(
-            update_session_display_name(&repository, "user-id", "Pat", FavoriteGymUpdate::Set(gym_id), None).await,
+            update_session_display_name(&repository, "user-id", "Pat", FavoriteGymUpdate::Set(gym_id), None, None, None).await,
             Err(AuthError::Validation(message)) if message == "favorite_gym_id is invalid"
         ));
         assert!(!repository.called("favorite:"));
@@ -897,6 +914,8 @@ mod without_database {
             "Pat",
             FavoriteGymUpdate::Clear,
             None,
+            None,
+            None,
         )
         .await
         .expect("clearing should succeed");
@@ -908,6 +927,8 @@ mod without_database {
             "user-id",
             "Pat",
             FavoriteGymUpdate::Unchanged,
+            None,
+            None,
             None,
         )
         .await
@@ -921,7 +942,7 @@ mod without_database {
         for invalid in [99.9, 1000.0, f64::NAN, f64::INFINITY] {
             let repository = FakeAuthRepository::default();
             assert!(matches!(
-                update_session_display_name(&repository, "user-id", "Pat", FavoriteGymUpdate::Unchanged, Some(invalid)).await,
+                update_session_display_name(&repository, "user-id", "Pat", FavoriteGymUpdate::Unchanged, Some(invalid), None, None).await,
                 Err(AuthError::Validation(message)) if message == "max_load_kg must be between 100 and 999"
             ));
             assert!(!repository.called("max_load:"));
@@ -934,6 +955,8 @@ mod without_database {
                 "Pat",
                 FavoriteGymUpdate::Unchanged,
                 Some(valid),
+                None,
+                None,
             )
             .await
             .expect("boundary value should be accepted");
