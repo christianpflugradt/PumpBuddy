@@ -19,7 +19,7 @@
     "preview:fixtures": "node ./scripts/serve-fixture-preview.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
     "jsdom": "31.3.0",
