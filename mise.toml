@@ -42,6 +42,7 @@ run = [
 description = "Format, then lint and type-check Rust, TypeScript, Python and shell sources"
 run = [
   "mise run format",
+  "tools/generate-api-clients.sh --if-outdated",
   "cargo clippy --manifest-path backend/Cargo.toml --workspace --all-targets --locked -- -D warnings",
   "cargo-machete",
   "git ls-files -z --cached --others --exclude-standard '*.ts' '*.tsx' '*.mts' '*.cts' '*.js' '*.jsx' '*.mjs' '*.cjs' | xargs -0 -r biome lint --config-path=biome.jsonc --vcs-enabled=false --max-diagnostics=none --error-on-warnings",

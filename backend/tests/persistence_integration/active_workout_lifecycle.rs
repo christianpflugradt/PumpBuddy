@@ -1,3 +1,5 @@
+use super::*;
+
 // @verifies REQ-0422
 #[tokio::test]
 async fn active_workout_update_and_completion_remain_immutable_when_newer_plan_version_exists() {
@@ -31,19 +33,27 @@ async fn active_workout_update_and_completion_remain_immutable_when_newer_plan_v
                 exercises: vec![
                     pumpbuddy_backend::domain::TrainingPlanExerciseDefinition {
                         exercise_id: "10000000-0000-0000-0000-00000000000c".to_owned(),
-                        allowed_variant_ids: vec!["20000000-0000-0000-0000-00000000000e".to_owned()],
+                        allowed_variant_ids: vec![
+                            "20000000-0000-0000-0000-00000000000e".to_owned(),
+                        ],
                     },
                     pumpbuddy_backend::domain::TrainingPlanExerciseDefinition {
                         exercise_id: "10000000-0000-0000-0000-00000000000d".to_owned(),
-                        allowed_variant_ids: vec!["20000000-0000-0000-0000-00000000000f".to_owned()],
+                        allowed_variant_ids: vec![
+                            "20000000-0000-0000-0000-00000000000f".to_owned(),
+                        ],
                     },
                     pumpbuddy_backend::domain::TrainingPlanExerciseDefinition {
                         exercise_id: "10000000-0000-0000-0000-00000000000e".to_owned(),
-                        allowed_variant_ids: vec!["20000000-0000-0000-0000-000000000010".to_owned()],
+                        allowed_variant_ids: vec![
+                            "20000000-0000-0000-0000-000000000010".to_owned(),
+                        ],
                     },
                     pumpbuddy_backend::domain::TrainingPlanExerciseDefinition {
                         exercise_id: "10000000-0000-0000-0000-00000000000f".to_owned(),
-                        allowed_variant_ids: vec!["20000000-0000-0000-0000-000000000012".to_owned()],
+                        allowed_variant_ids: vec![
+                            "20000000-0000-0000-0000-000000000012".to_owned(),
+                        ],
                     },
                 ],
             },
@@ -512,9 +522,11 @@ async fn active_workout_completion_writes_deterministic_performance_scores_only_
     .await
     .expect("pre-completion score query should succeed");
     assert_eq!(pre_completion_rows.len(), 4);
-    assert!(pre_completion_rows
-        .iter()
-        .all(|row| row.get::<Option<i32>, _>("performance_score").is_none()));
+    assert!(
+        pre_completion_rows
+            .iter()
+            .all(|row| row.get::<Option<i32>, _>("performance_score").is_none())
+    );
 
     let completed = repository
         .complete_active_workout(
@@ -817,6 +829,7 @@ async fn historical_baseline_lookup_falls_back_to_180_days_when_30_day_history_i
 async fn workout_summary_progress_uses_clamped_average_and_strict_majority_coverage() {
     let _guard = test_lock().lock().await;
     let db = TestDatabase::require().await;
+    clear_user_workout_history(&db.pool, DEV_USER_ID).await;
     let repository = DomainRepository::new(db.pool.clone());
 
     repository
@@ -878,14 +891,13 @@ async fn workout_summary_progress_uses_clamped_average_and_strict_majority_cover
         .await
         .expect("not-enough-data current workout should create");
 
-    let not_enough_data_summary =
-        fetch_workout_summary_from_repository(
-            &repository,
-            &not_enough_data_current.id,
-            DEV_USER_ID,
-        )
-        .await
-        .expect("not-enough-data summary lookup should succeed");
+    let not_enough_data_summary = fetch_workout_summary_from_repository(
+        &repository,
+        &not_enough_data_current.id,
+        DEV_USER_ID,
+    )
+    .await
+    .expect("not-enough-data summary lookup should succeed");
     assert!(
         not_enough_data_summary.workout_progress.is_none(),
         "2/4 baseline coverage must fail strict-majority gate"
@@ -1317,7 +1329,10 @@ async fn active_workout_response_includes_completed_set_history_and_backend_sugg
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(7));
 
     let historical_suggestion = &created.exercises[2];
-    assert_eq!(historical_suggestion.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
+    assert_eq!(
+        historical_suggestion.completed_sets,
+        [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]
+    );
     assert_eq!(historical_suggestion.suggested_set.load_value, Some(10.0));
     assert_eq!(
         historical_suggestion.suggested_set.repetition_value,
@@ -1325,7 +1340,10 @@ async fn active_workout_response_includes_completed_set_history_and_backend_sugg
     );
 
     let fallback_suggestion = &created.exercises[3];
-    assert_eq!(fallback_suggestion.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
+    assert_eq!(
+        fallback_suggestion.completed_sets,
+        [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]
+    );
     assert_eq!(fallback_suggestion.suggested_set.load_value, Some(10.0));
     assert_eq!(fallback_suggestion.suggested_set.repetition_value, Some(10));
 }
@@ -1468,12 +1486,7 @@ async fn swapping_active_workout_exercise_positions_persists_and_rejects_unknown
     let second = created.exercises[1].clone();
 
     repository
-        .swap_active_workout_exercise_positions_for_user(
-            &created.id,
-            &first,
-            &second,
-            DEV_USER_ID,
-        )
+        .swap_active_workout_exercise_positions_for_user(&created.id, &first, &second, DEV_USER_ID)
         .await
         .expect("swap should succeed");
 
@@ -1504,7 +1517,8 @@ async fn swapping_active_workout_exercise_positions_persists_and_rejects_unknown
         .await;
     assert!(matches!(
         unknown,
-        Err(pumpbuddy_backend::persistence::PersistenceError::NotFound(_))
+        Err(pumpbuddy_backend::persistence::PersistenceError::NotFound(
+            _
+        ))
     ));
 }
-

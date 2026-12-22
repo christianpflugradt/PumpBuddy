@@ -1,3 +1,5 @@
+use super::*;
+
 fn assert_foreign_key_violation(error: sqlx::Error, constraint: &str) {
     match error {
         sqlx::Error::Database(db_error) => {
@@ -368,13 +370,8 @@ async fn composite_user_ownership_constraints_reject_representative_cross_user_r
     .bind("33000000-0000-0000-0000-000000000008")
     .execute(pool)
     .await
-    .expect_err(
-        "database should reject a workout exercise linked to another user's plan option",
-    );
-    assert_foreign_key_violation(
-        error,
-        "workout_exercises_selected_tpev_user_fk",
-    );
+    .expect_err("database should reject a workout exercise linked to another user's plan option");
+    assert_foreign_key_violation(error, "workout_exercises_selected_tpev_user_fk");
 
     sqlx::query(
         "INSERT INTO load_profiles (id, user_id, name, weight_unit, definition)

@@ -258,7 +258,11 @@ WITH leg_day_seed_workouts AS (
             substr(md5('pb-leg-day-seed-workout-' || schedule.workout_index::text), 17, 4) || '-' ||
             substr(md5('pb-leg-day-seed-workout-' || schedule.workout_index::text), 21, 12)
         )::uuid AS workout_id,
-        date_trunc('minute', NOW() - make_interval(days => schedule.days_ago, hours => schedule.hours_ago)) AS completed_at,
+        date_trunc(
+            'minute',
+            COALESCE(current_setting('pumpbuddy.seed_reference_time', TRUE)::timestamptz, NOW())
+                - make_interval(days => schedule.days_ago, hours => schedule.hours_ago)
+        ) AS completed_at,
         schedule.duration_minutes
     FROM (VALUES
         (1, 29, 2, 44),

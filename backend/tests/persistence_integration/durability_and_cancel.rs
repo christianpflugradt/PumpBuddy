@@ -1,3 +1,5 @@
+use super::*;
+
 // @verifies REQ-0202, REQ-0420
 #[tokio::test]
 async fn active_workout_create_update_complete_and_cancel_surface_durable_errors() {

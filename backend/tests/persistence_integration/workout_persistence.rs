@@ -1,3 +1,5 @@
+use super::*;
+
 #[tokio::test]
 async fn workout_write_and_read_paths_round_trip() {
     let _guard = test_lock().lock().await;
@@ -193,21 +195,29 @@ async fn create_workout_persists_one_set_per_exercise_with_placeholder_nulls() {
         Some("50000000-0000-0000-0000-000000000001")
     );
     assert_eq!(created.exercises.len(), 2);
-    assert!(created
-        .exercises
-        .iter()
-        .all(|exercise| exercise.sets.len() == 1));
-    assert!(created
-        .exercises
-        .iter()
-        .all(|exercise| exercise.selected_variant_id.is_none()));
-    assert!(created
-        .exercises
-        .iter()
-        .all(|exercise| exercise.selected_station_id.is_none()));
-    assert!(created.exercises.iter().all(|exercise| exercise
-        .selected_training_plan_exercise_variant_id
-        .is_none()));
+    assert!(
+        created
+            .exercises
+            .iter()
+            .all(|exercise| exercise.sets.len() == 1)
+    );
+    assert!(
+        created
+            .exercises
+            .iter()
+            .all(|exercise| exercise.selected_variant_id.is_none())
+    );
+    assert!(
+        created
+            .exercises
+            .iter()
+            .all(|exercise| exercise.selected_station_id.is_none())
+    );
+    assert!(created.exercises.iter().all(|exercise| {
+        exercise
+            .selected_training_plan_exercise_variant_id
+            .is_none()
+    }));
 
     let persisted_counts = sqlx::query(
         "SELECT
@@ -310,9 +320,11 @@ async fn free_mode_workout_persists_null_gym_and_remains_readable() {
     assert_eq!(created.gym_id, None);
     assert!(created.exercises[0].selected_variant_id.is_none());
     assert!(created.exercises[0].selected_station_id.is_none());
-    assert!(created.exercises[0]
-        .selected_training_plan_exercise_variant_id
-        .is_none());
+    assert!(
+        created.exercises[0]
+            .selected_training_plan_exercise_variant_id
+            .is_none()
+    );
 
     let persisted_gym_id =
         sqlx::query("SELECT gym_id::text AS gym_id FROM workouts WHERE id = $1::uuid")
@@ -393,9 +405,11 @@ async fn create_workout_tolerates_malformed_optional_selection_uuids() {
     assert_eq!(created.exercises.len(), 1);
     assert!(created.exercises[0].selected_variant_id.is_none());
     assert!(created.exercises[0].selected_station_id.is_none());
-    assert!(created.exercises[0]
-        .selected_training_plan_exercise_variant_id
-        .is_none());
+    assert!(
+        created.exercises[0]
+            .selected_training_plan_exercise_variant_id
+            .is_none()
+    );
 }
 
 #[tokio::test]
@@ -515,8 +529,14 @@ async fn active_workout_persistence_supports_resume_and_completion() {
     assert_eq!(created.exercises[0].completed_sets.len(), 1);
     assert_eq!(created.exercises[0].completed_sets[0].set_index, 1);
     assert_eq!(created.exercises[0].suggested_set.load_value, Some(20.0));
-    assert_eq!(created.exercises[0].suggested_set.repetition_value, Some(10));
-    assert_eq!(created.exercises[1].completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
+    assert_eq!(
+        created.exercises[0].suggested_set.repetition_value,
+        Some(10)
+    );
+    assert_eq!(
+        created.exercises[1].completed_sets,
+        [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]
+    );
     let initial_exercise_one_id: String = sqlx::query(
         "SELECT id::text AS id
          FROM workout_exercises
@@ -612,8 +632,7 @@ async fn active_workout_persistence_supports_resume_and_completion() {
     assert_eq!(updated.current_exercise_position, 2);
     assert_eq!(updated.exercises[1].completed_sets.len(), 1);
     assert!(
-        (updated.exercises[1].suggested_set.load_value.unwrap() - 40.0 * 0.453_592_37).abs()
-            < 1e-9
+        (updated.exercises[1].suggested_set.load_value.unwrap() - 40.0 * 0.453_592_37).abs() < 1e-9
     );
     assert_eq!(updated.exercises[1].suggested_set.repetition_value, Some(7));
     assert_station_snapshot(
@@ -783,99 +802,84 @@ fn completed_resumed_workout(
     initial: &NewWorkout,
     second_confirmed_exercise: NewWorkoutExercise,
 ) -> NewWorkout {
-NewWorkout {
-    training_plan_id: initial.training_plan_id.clone(),
-    gym_id: initial.gym_id.clone(),
-    started_at: initial.started_at.clone(),
-    completed_at: Some("2026-02-01T09:30:00Z".to_owned()),
-    current_exercise_position: Some(3),
-    exercises: vec![
-        initial.exercises[0].clone(),
-        second_confirmed_exercise,
-        NewWorkoutExercise {
-            training_plan_exercise_id: "32000000-0000-0000-0000-000000000009"
-                .to_owned(),
-            position: 3,
-            selected_variant_id: Some(
-                "20000000-0000-0000-0000-000000000010".to_owned(),
-            ),
-            selected_station_id: Some(
-                "50000000-0000-0000-0000-000000000009".to_owned(),
-            ),
-            selected_training_plan_exercise_variant_id: Some(
-                "33000000-0000-0000-0000-00000000000a".to_owned(),
-            ),
-            load_input_mode: None,
-            set_tracking_mode: None,
-            skipped_at: None,
-            completed_at: None,
-            sets: vec![NewWorkoutSet {
-                set_index: 1,
-                set_side: "BILATERAL".to_owned(),
-                repetition_kind: None,
-                repetition_value: Some(12),
-                load_display_value: Some(25.0),
-                load_display_unit: "kg".to_owned(),
-                load_canonical_kg: Some(25.0),
-                completed_at: Some("2026-02-01T09:20:00Z".to_owned()),
-            }],
-        },
-        NewWorkoutExercise {
-            training_plan_exercise_id: "32000000-0000-0000-0000-00000000000a"
-                .to_owned(),
-            position: 4,
-            selected_variant_id: Some(
-                "20000000-0000-0000-0000-000000000012".to_owned(),
-            ),
-            selected_station_id: Some(
-                "50000000-0000-0000-0000-000000000001".to_owned(),
-            ),
-            selected_training_plan_exercise_variant_id: Some(
-                "33000000-0000-0000-0000-00000000000c".to_owned(),
-            ),
-            load_input_mode: None,
-            set_tracking_mode: None,
-            skipped_at: None,
-            completed_at: None,
-            sets: vec![NewWorkoutSet {
-                set_index: 1,
-                set_side: "BILATERAL".to_owned(),
-                repetition_kind: None,
-                repetition_value: Some(8),
-                load_display_value: Some(30.0),
-                load_display_unit: "kg".to_owned(),
-                load_canonical_kg: Some(30.0),
-                completed_at: Some("2026-02-01T09:24:00Z".to_owned()),
-            }],
-        },
-        NewWorkoutExercise {
-            training_plan_exercise_id: "32000000-0000-0000-0000-00000000000b"
-                .to_owned(),
-            position: 5,
-            selected_variant_id: Some(
-                "20000000-0000-0000-0000-000000000014".to_owned(),
-            ),
-            selected_station_id: Some(
-                "50000000-0000-0000-0000-000000000009".to_owned(),
-            ),
-            selected_training_plan_exercise_variant_id: Some(
-                "33000000-0000-0000-0000-00000000000e".to_owned(),
-            ),
-            load_input_mode: None,
-            set_tracking_mode: None,
-            skipped_at: None,
-            completed_at: None,
-            sets: vec![NewWorkoutSet {
-                set_index: 1,
-                set_side: "BILATERAL".to_owned(),
-                repetition_kind: None,
-                repetition_value: Some(12),
-                load_display_value: Some(35.0),
-                load_display_unit: "kg".to_owned(),
-                load_canonical_kg: Some(35.0),
-                completed_at: Some("2026-02-01T09:28:00Z".to_owned()),
-            }],
-        },
-    ],
-}
+    NewWorkout {
+        training_plan_id: initial.training_plan_id.clone(),
+        gym_id: initial.gym_id.clone(),
+        started_at: initial.started_at.clone(),
+        completed_at: Some("2026-02-01T09:30:00Z".to_owned()),
+        current_exercise_position: Some(3),
+        exercises: vec![
+            initial.exercises[0].clone(),
+            second_confirmed_exercise,
+            NewWorkoutExercise {
+                training_plan_exercise_id: "32000000-0000-0000-0000-000000000009".to_owned(),
+                position: 3,
+                selected_variant_id: Some("20000000-0000-0000-0000-000000000010".to_owned()),
+                selected_station_id: Some("50000000-0000-0000-0000-000000000009".to_owned()),
+                selected_training_plan_exercise_variant_id: Some(
+                    "33000000-0000-0000-0000-00000000000a".to_owned(),
+                ),
+                load_input_mode: None,
+                set_tracking_mode: None,
+                skipped_at: None,
+                completed_at: None,
+                sets: vec![NewWorkoutSet {
+                    set_index: 1,
+                    set_side: "BILATERAL".to_owned(),
+                    repetition_kind: None,
+                    repetition_value: Some(12),
+                    load_display_value: Some(25.0),
+                    load_display_unit: "kg".to_owned(),
+                    load_canonical_kg: Some(25.0),
+                    completed_at: Some("2026-02-01T09:20:00Z".to_owned()),
+                }],
+            },
+            NewWorkoutExercise {
+                training_plan_exercise_id: "32000000-0000-0000-0000-00000000000a".to_owned(),
+                position: 4,
+                selected_variant_id: Some("20000000-0000-0000-0000-000000000012".to_owned()),
+                selected_station_id: Some("50000000-0000-0000-0000-000000000001".to_owned()),
+                selected_training_plan_exercise_variant_id: Some(
+                    "33000000-0000-0000-0000-00000000000c".to_owned(),
+                ),
+                load_input_mode: None,
+                set_tracking_mode: None,
+                skipped_at: None,
+                completed_at: None,
+                sets: vec![NewWorkoutSet {
+                    set_index: 1,
+                    set_side: "BILATERAL".to_owned(),
+                    repetition_kind: None,
+                    repetition_value: Some(8),
+                    load_display_value: Some(30.0),
+                    load_display_unit: "kg".to_owned(),
+                    load_canonical_kg: Some(30.0),
+                    completed_at: Some("2026-02-01T09:24:00Z".to_owned()),
+                }],
+            },
+            NewWorkoutExercise {
+                training_plan_exercise_id: "32000000-0000-0000-0000-00000000000b".to_owned(),
+                position: 5,
+                selected_variant_id: Some("20000000-0000-0000-0000-000000000014".to_owned()),
+                selected_station_id: Some("50000000-0000-0000-0000-000000000009".to_owned()),
+                selected_training_plan_exercise_variant_id: Some(
+                    "33000000-0000-0000-0000-00000000000e".to_owned(),
+                ),
+                load_input_mode: None,
+                set_tracking_mode: None,
+                skipped_at: None,
+                completed_at: None,
+                sets: vec![NewWorkoutSet {
+                    set_index: 1,
+                    set_side: "BILATERAL".to_owned(),
+                    repetition_kind: None,
+                    repetition_value: Some(12),
+                    load_display_value: Some(35.0),
+                    load_display_unit: "kg".to_owned(),
+                    load_canonical_kg: Some(35.0),
+                    completed_at: Some("2026-02-01T09:28:00Z".to_owned()),
+                }],
+            },
+        ],
+    }
 }

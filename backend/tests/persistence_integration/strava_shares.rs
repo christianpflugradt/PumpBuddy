@@ -1,3 +1,5 @@
+use super::*;
+
 const SHARE_WORKOUT_ID: &str = "41000000-0000-0000-0000-000000009930";
 
 async fn insert_share_workout(pool: &sqlx::PgPool, started_at: Option<&str>, completed: bool) {
@@ -273,10 +275,7 @@ async fn strava_share_source_reports_whether_the_load_is_entered_per_side() {
         .collect();
     assert_eq!(
         per_side,
-        vec![
-            ("Deadlift", false),
-            ("Bulgarian Split Squat", true),
-        ]
+        vec![("Deadlift", false), ("Bulgarian Split Squat", true),]
     );
 }
 
@@ -326,7 +325,10 @@ async fn strava_share_keeps_its_upload_until_a_retry_claims_it_again() {
         .await
         .expect("fetch")
         .expect("row");
-    assert_eq!(reclaimed.upload_id, None, "a new attempt starts without an upload");
+    assert_eq!(
+        reclaimed.upload_id, None,
+        "a new attempt starts without an upload"
+    );
 }
 
 // @verifies REQ-1154
@@ -372,11 +374,20 @@ async fn strava_share_source_carries_the_inputs_of_the_upload() {
         .expect("source")
         .expect("workout");
 
-    assert_eq!(source.start_time_utc.as_deref(), Some("2026-02-02T09:00:00Z"));
+    assert_eq!(
+        source.start_time_utc.as_deref(),
+        Some("2026-02-02T09:00:00Z")
+    );
     let exercise = &source.exercises[0];
     assert_eq!(exercise.exercise_manual_type, None);
-    assert_eq!(exercise.variant_name.as_deref(), Some("Conventional Barbell Deadlift"));
-    assert_eq!(exercise.variant_manual_type.as_deref(), Some("BARBELL_DEADLIFT"));
+    assert_eq!(
+        exercise.variant_name.as_deref(),
+        Some("Conventional Barbell Deadlift")
+    );
+    assert_eq!(
+        exercise.variant_manual_type.as_deref(),
+        Some("BARBELL_DEADLIFT")
+    );
     assert_eq!(exercise.sets[0].load_canonical_kg, Some(100.0));
     assert_eq!(exercise.sets[0].completed_at_micros, 1_770_023_400_000_000);
 }

@@ -1,3 +1,5 @@
+use super::*;
+
 async fn insert_load_profile_definition_fixture(
     pool: &sqlx::PgPool,
     id: &str,
@@ -64,9 +66,21 @@ async fn equipment_station_lifecycle_status_is_constrained_and_defaults_to_activ
     let load_profile_id = "40000000-0000-0000-0000-000000000001";
 
     for (id, name, status) in [
-        ("5f000000-0000-0000-0000-0000000000e1", "New Lifecycle Station", "new"),
-        ("5f000000-0000-0000-0000-0000000000e2", "Active Lifecycle Station", "active"),
-        ("5f000000-0000-0000-0000-0000000000e3", "Inactive Lifecycle Station", "inactive"),
+        (
+            "5f000000-0000-0000-0000-0000000000e1",
+            "New Lifecycle Station",
+            "new",
+        ),
+        (
+            "5f000000-0000-0000-0000-0000000000e2",
+            "Active Lifecycle Station",
+            "active",
+        ),
+        (
+            "5f000000-0000-0000-0000-0000000000e3",
+            "Inactive Lifecycle Station",
+            "inactive",
+        ),
     ] {
         sqlx::query(
             "INSERT INTO equipment_stations (id, user_id, gym_id, name, load_profile_id, status)
@@ -113,10 +127,7 @@ async fn equipment_station_lifecycle_status_is_constrained_and_defaults_to_activ
     match invalid_status_error {
         sqlx::Error::Database(error) => {
             assert_eq!(error.code().as_deref(), Some("23514"));
-            assert_eq!(
-                error.constraint(),
-                Some("equipment_stations_status_check")
-            );
+            assert_eq!(error.constraint(), Some("equipment_stations_status_check"));
         }
         other => panic!("unexpected invalid station lifecycle insert error: {other:?}"),
     }
@@ -146,7 +157,12 @@ async fn gym_lifecycle_writes_preserve_status_and_user_scope() {
     let foreign_id = "5f000000-0000-0000-0000-0000000000d3";
     for (id, user_id, name, status) in [
         (active_id, DEV_USER_ID, "Lifecycle Active Gym", "active"),
-        (inactive_id, DEV_USER_ID, "Lifecycle Inactive Gym", "inactive"),
+        (
+            inactive_id,
+            DEV_USER_ID,
+            "Lifecycle Inactive Gym",
+            "inactive",
+        ),
         (foreign_id, USER_B_ID, "Lifecycle Foreign Gym", "new"),
     ] {
         sqlx::query(
@@ -166,15 +182,21 @@ async fn gym_lifecycle_writes_preserve_status_and_user_scope() {
         .fetch_gym_summaries_for_user(DEV_USER_ID)
         .await
         .expect("lifecycle summaries should load");
-    assert!(summaries
-        .iter()
-        .any(|gym| gym.id == draft.id && gym.status == "new"));
-    assert!(summaries
-        .iter()
-        .any(|gym| gym.id == active_id && gym.status == "active"));
-    assert!(summaries
-        .iter()
-        .any(|gym| gym.id == inactive_id && gym.status == "inactive"));
+    assert!(
+        summaries
+            .iter()
+            .any(|gym| gym.id == draft.id && gym.status == "new")
+    );
+    assert!(
+        summaries
+            .iter()
+            .any(|gym| gym.id == active_id && gym.status == "active")
+    );
+    assert!(
+        summaries
+            .iter()
+            .any(|gym| gym.id == inactive_id && gym.status == "inactive")
+    );
     assert_eq!(
         repository
             .fetch_gym_detail_for_user(active_id, DEV_USER_ID)
@@ -203,14 +225,18 @@ async fn gym_lifecycle_writes_preserve_status_and_user_scope() {
         assert_eq!(updated.status, expected_status);
     }
 
-    assert!(repository
-        .gym_name_exists_for_user(DEV_USER_ID, "  renamed active gym  ", None)
-        .await
-        .expect("normalized name lookup should succeed"));
-    assert!(!repository
-        .gym_name_exists_for_user(USER_B_ID, "renamed active gym", None)
-        .await
-        .expect("other users should not conflict on names"));
+    assert!(
+        repository
+            .gym_name_exists_for_user(DEV_USER_ID, "  renamed active gym  ", None)
+            .await
+            .expect("normalized name lookup should succeed")
+    );
+    assert!(
+        !repository
+            .gym_name_exists_for_user(USER_B_ID, "renamed active gym", None)
+            .await
+            .expect("other users should not conflict on names")
+    );
 
     let duplicate_error = sqlx::query(
         "INSERT INTO gyms (id, user_id, name, status)
@@ -225,10 +251,7 @@ async fn gym_lifecycle_writes_preserve_status_and_user_scope() {
     match duplicate_error {
         sqlx::Error::Database(error) => {
             assert_eq!(error.code().as_deref(), Some("23505"));
-            assert_eq!(
-                error.constraint(),
-                Some("gyms_user_normalized_name_unique")
-            );
+            assert_eq!(error.constraint(), Some("gyms_user_normalized_name_unique"));
         }
         other => panic!("unexpected gym name duplicate error: {other:?}"),
     }
@@ -248,11 +271,13 @@ async fn gym_lifecycle_writes_preserve_status_and_user_scope() {
         .delete_gym_for_user(&draft.id, DEV_USER_ID)
         .await
         .expect("draft gyms should be deletable");
-    assert!(repository
-        .fetch_gym_detail_for_user(&draft.id, DEV_USER_ID)
-        .await
-        .expect("deleted gym lookup should succeed")
-        .is_none());
+    assert!(
+        repository
+            .fetch_gym_detail_for_user(&draft.id, DEV_USER_ID)
+            .await
+            .expect("deleted gym lookup should succeed")
+            .is_none()
+    );
 
     for gym_id in [active_id, inactive_id] {
         assert!(matches!(
@@ -296,9 +321,11 @@ async fn option_read_path_uses_enabled_variant_station_compatibility_for_realiza
         .fetch_training_plan_exercise_variant_summaries(training_plan_id, gym_id)
         .await
         .expect("baseline option query should succeed");
-    assert!(before
-        .iter()
-        .any(|option| option.variant_id == station_required_variant_id));
+    assert!(
+        before
+            .iter()
+            .any(|option| option.variant_id == station_required_variant_id)
+    );
 
     sqlx::query(
         "INSERT INTO load_profiles (id, user_id, name, weight_unit, definition)
@@ -349,15 +376,17 @@ async fn option_read_path_uses_enabled_variant_station_compatibility_for_realiza
         .await
         .expect("option query with disabled compatibility should succeed");
 
-    assert!(after
-        .iter()
-        .all(|option| { option.station_id.as_deref() != Some(disabled_station_id) }));
+    assert!(
+        after
+            .iter()
+            .all(|option| { option.station_id.as_deref() != Some(disabled_station_id) })
+    );
 }
 
 // @verifies REQ-0449
 #[tokio::test]
-async fn load_profile_definition_shape_checks_reject_fixed_list_values_empty_and_formula_step_non_positive(
-) {
+async fn load_profile_definition_shape_checks_reject_fixed_list_values_empty_and_formula_step_non_positive()
+ {
     let _guard = test_lock().lock().await;
     let db = TestDatabase::require().await;
 
@@ -437,7 +466,10 @@ async fn training_plan_option_summaries_are_definition_derived_and_deterministic
         .await
         .expect("repeat push-day option summary query should succeed");
 
-    assert_ne!(first_fetch, [] as [pumpbuddy_backend::domain::ConfiguredGymTrainingPlanExerciseVariantOption; 0]);
+    assert_ne!(
+        first_fetch,
+        [] as [pumpbuddy_backend::domain::ConfiguredGymTrainingPlanExerciseVariantOption; 0]
+    );
     assert_eq!(first_fetch, second_fetch);
 
     let mut previous_position = i32::MIN;
@@ -451,14 +483,18 @@ async fn training_plan_option_summaries_are_definition_derived_and_deterministic
             assert_ne!(option.station_profile_loads_kg, [] as [f64; 0]);
             assert!(option.suggested_start_load_kg.is_some());
         }
-        assert!(option
-            .station_profile_loads_kg
-            .iter()
-            .all(|load| load.is_finite()));
-        assert!(option
-            .station_profile_loads_kg
-            .windows(2)
-            .all(|pair| pair[0] <= pair[1]));
+        assert!(
+            option
+                .station_profile_loads_kg
+                .iter()
+                .all(|load| load.is_finite())
+        );
+        assert!(
+            option
+                .station_profile_loads_kg
+                .windows(2)
+                .all(|pair| pair[0] <= pair[1])
+        );
     }
 }
 
@@ -514,7 +550,10 @@ async fn training_plan_option_summaries_for_user_match_seeded_defaults() {
         .await
         .expect("user-scoped option summary query should succeed");
 
-    assert_ne!(actual, [] as [pumpbuddy_backend::domain::ConfiguredGymTrainingPlanExerciseVariantOption; 0]);
+    assert_ne!(
+        actual,
+        [] as [pumpbuddy_backend::domain::ConfiguredGymTrainingPlanExerciseVariantOption; 0]
+    );
     assert_eq!(actual, expected);
 }
 
@@ -550,11 +589,16 @@ async fn training_plan_option_summaries_for_user_clamp_profile_loads_to_configur
         .find(|option| option.station_id.as_deref() == Some("50000000-0000-0000-0000-000000000001"))
         .expect("barbell formula station option should be present");
 
-    assert_ne!(barbell_formula_option.station_profile_loads_kg, [] as [f64; 0]);
-    assert!(barbell_formula_option
-        .station_profile_loads_kg
-        .iter()
-        .all(|load| *load <= 200.0 + 1e-9));
+    assert_ne!(
+        barbell_formula_option.station_profile_loads_kg,
+        [] as [f64; 0]
+    );
+    assert!(
+        barbell_formula_option
+            .station_profile_loads_kg
+            .iter()
+            .all(|load| *load <= 200.0 + 1e-9)
+    );
     assert_eq!(
         barbell_formula_option
             .station_profile_loads_kg
@@ -566,8 +610,8 @@ async fn training_plan_option_summaries_for_user_clamp_profile_loads_to_configur
 }
 
 #[tokio::test]
-async fn formula_profile_option_loads_are_deterministic_finite_sorted_and_capped_at_200kg_by_default(
-) {
+async fn formula_profile_option_loads_are_deterministic_finite_sorted_and_capped_at_200kg_by_default()
+ {
     let _guard = test_lock().lock().await;
     let db = TestDatabase::require().await;
     let repository = DomainRepository::new(db.pool);
@@ -659,7 +703,10 @@ async fn seeded_variant_option_parity_and_ordering() {
         .await
         .expect("seeded option query should succeed");
 
-    assert_ne!(options_for_user, [] as [pumpbuddy_backend::domain::ConfiguredGymTrainingPlanExerciseVariantOption; 0]);
+    assert_ne!(
+        options_for_user,
+        [] as [pumpbuddy_backend::domain::ConfiguredGymTrainingPlanExerciseVariantOption; 0]
+    );
 
     let mut variants_by_position: BTreeMap<i32, Vec<String>> = BTreeMap::new();
     let mut option_ids_by_position: BTreeMap<i32, Vec<String>> = BTreeMap::new();
@@ -671,14 +718,18 @@ async fn seeded_variant_option_parity_and_ordering() {
             assert_ne!(option.station_profile_loads_kg, [] as [f64; 0]);
             assert!(option.suggested_start_load_kg.is_some());
         }
-        assert!(option
-            .station_profile_loads_kg
-            .iter()
-            .all(|load| load.is_finite()));
-        assert!(option
-            .station_profile_loads_kg
-            .windows(2)
-            .all(|pair| pair[0] <= pair[1]));
+        assert!(
+            option
+                .station_profile_loads_kg
+                .iter()
+                .all(|load| load.is_finite())
+        );
+        assert!(
+            option
+                .station_profile_loads_kg
+                .windows(2)
+                .all(|pair| pair[0] <= pair[1])
+        );
 
         variants_by_position
             .entry(option.exercise_position)
@@ -869,9 +920,10 @@ async fn gyms_read_path_for_user_excludes_foreign_user_rows() {
         .expect("user-scoped gym summaries query should succeed");
 
     assert_eq!(gyms.len(), 2);
-    assert!(gyms
-        .iter()
-        .all(|gym| gym.id != "5f000000-0000-0000-0000-000000000001"));
+    assert!(
+        gyms.iter()
+            .all(|gym| gym.id != "5f000000-0000-0000-0000-000000000001")
+    );
 }
 
 // @verifies REQ-0434
@@ -919,7 +971,10 @@ async fn gym_detail_projection_groups_sorted_station_suitability() {
         nordic_curl.station_availability,
         GymStationAvailability::Stationless
     );
-    assert_eq!(nordic_curl.station_options, [] as [pumpbuddy_backend::domain::GymStationOption; 0]);
+    assert_eq!(
+        nordic_curl.station_options,
+        [] as [pumpbuddy_backend::domain::GymStationOption; 0]
+    );
 
     let bench_press = detail
         .exercise_groups
@@ -1029,10 +1084,12 @@ async fn gym_detail_projection_excludes_disabled_compatibility() {
         .find(|group| group.exercise_name == "Pallof Press")
         .and_then(|group| group.variants.first())
         .expect("Pallof Press row should be present");
-    assert!(pallof_press
-        .station_options
-        .iter()
-        .all(|station| station.station_id != disabled_station_id));
+    assert!(
+        pallof_press
+            .station_options
+            .iter()
+            .all(|station| station.station_id != disabled_station_id)
+    );
 }
 
 #[tokio::test]
@@ -1056,23 +1113,35 @@ async fn station_detail_projection_expands_load_profiles_and_groups_sorted_varia
     assert_eq!(formula_detail.load_profile.weight_unit, "KG");
     assert_eq!(formula_detail.load_profile.definition_kind, "formula");
     assert_eq!(
-        formula_detail.load_profile.possible_loads_kg.first().copied(),
+        formula_detail
+            .load_profile
+            .possible_loads_kg
+            .first()
+            .copied(),
         Some(20.0)
     );
     assert_eq!(
-        formula_detail.load_profile.possible_loads_kg.last().copied(),
+        formula_detail
+            .load_profile
+            .possible_loads_kg
+            .last()
+            .copied(),
         Some(200.0)
     );
-    assert!(formula_detail
-        .load_profile
-        .possible_loads_kg
-        .windows(2)
-        .all(|pair| pair[0] <= pair[1]));
-    assert!(formula_detail
-        .load_profile
-        .possible_loads_kg
-        .iter()
-        .all(|load| *load <= 200.0 + 1e-9));
+    assert!(
+        formula_detail
+            .load_profile
+            .possible_loads_kg
+            .windows(2)
+            .all(|pair| pair[0] <= pair[1])
+    );
+    assert!(
+        formula_detail
+            .load_profile
+            .possible_loads_kg
+            .iter()
+            .all(|load| *load <= 200.0 + 1e-9)
+    );
 
     let exercise_names: Vec<&str> = formula_detail
         .suitable_variant_groups
@@ -1084,10 +1153,12 @@ async fn station_detail_projection_expands_load_profiles_and_groups_sorted_varia
         formula_detail.suitable_variant_groups[0].variants[0].variant_name,
         "Incline Barbell Bench Press"
     );
-    assert!(formula_detail
-        .suitable_variant_groups
-        .iter()
-        .all(|group| group.exercise_name != "Nordic Curl"));
+    assert!(
+        formula_detail
+            .suitable_variant_groups
+            .iter()
+            .all(|group| group.exercise_name != "Nordic Curl")
+    );
 
     let fixed_list_detail = repository
         .fetch_gym_station_detail_for_user(
@@ -1195,10 +1266,12 @@ async fn station_detail_projection_excludes_disabled_compatibility_and_scopes_ac
         .await
         .expect("station detail query should succeed")
         .expect("seeded station should be visible");
-    assert!(detail
-        .suitable_variant_groups
-        .iter()
-        .all(|group| group.exercise_name != "Pallof Press"));
+    assert!(
+        detail
+            .suitable_variant_groups
+            .iter()
+            .all(|group| group.exercise_name != "Pallof Press")
+    );
 
     let wrong_gym = repository
         .fetch_gym_station_detail_for_user(
@@ -1381,14 +1454,18 @@ async fn configurator_station_compatibilities_reconcile_complete_selection_atomi
         .await
         .expect("compatibilities should load")
         .expect("owned station should load");
-    assert!(before
-        .eligible_variants
-        .iter()
-        .all(|variant| variant.variant_id != stationless_id.to_string()));
-    assert!(before
-        .enabled_variants
-        .iter()
-        .all(|variant| variant.variant_id != pallof_id.to_string()));
+    assert!(
+        before
+            .eligible_variants
+            .iter()
+            .all(|variant| variant.variant_id != stationless_id.to_string())
+    );
+    assert!(
+        before
+            .enabled_variants
+            .iter()
+            .all(|variant| variant.variant_id != pallof_id.to_string())
+    );
 
     repository
         .reconcile_configurator_station_compatibilities_for_user(
@@ -1409,7 +1486,10 @@ async fn configurator_station_compatibilities_reconcile_complete_selection_atomi
         .iter()
         .map(|variant| variant.variant_id.clone())
         .collect();
-    assert_eq!(enabled_ids, vec![deadlift_id.to_string(), pallof_id.to_string()]);
+    assert_eq!(
+        enabled_ids,
+        vec![deadlift_id.to_string(), pallof_id.to_string()]
+    );
 
     repository
         .reconcile_configurator_station_compatibilities_for_user(
@@ -1460,7 +1540,10 @@ async fn configurator_station_compatibilities_reconcile_complete_selection_atomi
             &[deadlift_id, foreign_variant_id],
         )
         .await;
-    assert!(matches!(foreign_variant_rejected, Err(PersistenceError::Conflict(_))));
+    assert!(matches!(
+        foreign_variant_rejected,
+        Err(PersistenceError::Conflict(_))
+    ));
     let foreign_station_rejected = repository
         .reconcile_configurator_station_compatibilities_for_user(
             gym_id,
@@ -1469,7 +1552,10 @@ async fn configurator_station_compatibilities_reconcile_complete_selection_atomi
             &[foreign_variant_id],
         )
         .await;
-    assert!(matches!(foreign_station_rejected, Err(PersistenceError::NotFound(_))));
+    assert!(matches!(
+        foreign_station_rejected,
+        Err(PersistenceError::NotFound(_))
+    ));
     let unchanged = repository
         .fetch_configurator_station_compatibilities_for_user(gym_id, station_id, DEV_USER_ID)
         .await
@@ -1481,11 +1567,13 @@ async fn configurator_station_compatibilities_reconcile_complete_selection_atomi
         .map(|variant| variant.variant_id.clone())
         .collect();
     assert_eq!(unchanged_ids, vec![deadlift_id.to_string()]);
-    assert!(repository
-        .fetch_configurator_station_compatibilities_for_user(gym_id, station_id, USER_B_ID)
-        .await
-        .expect("foreign lookup should succeed")
-        .is_none());
+    assert!(
+        repository
+            .fetch_configurator_station_compatibilities_for_user(gym_id, station_id, USER_B_ID)
+            .await
+            .expect("foreign lookup should succeed")
+            .is_none()
+    );
 }
 
 // @verifies REQ-0353

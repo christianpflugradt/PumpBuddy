@@ -16,6 +16,8 @@ use tokio::time::{Duration, sleep, timeout};
 const TEST_DB_CONNECT_ATTEMPT_TIMEOUT: Duration = Duration::from_secs(5);
 const TEST_DB_CONNECT_TOTAL_TIMEOUT: Duration = Duration::from_secs(30);
 const TEST_DB_CONNECT_RETRY_DELAY: Duration = Duration::from_millis(250);
+// Before every fixed workout date in the tests and outside every window that ends now.
+const TEST_SEED_REFERENCE_TIME: &str = "2025-12-01T00:00:00Z";
 
 struct ManagedTestContainer {
     _container: ContainerAsync<GenericImage>,
@@ -282,8 +284,17 @@ pub async fn initialize_test_schema(pool: &PgPool) {
 }
 
 pub async fn initialize_test_seed(pool: &PgPool) {
+    let mut connection = pool
+        .acquire()
+        .await
+        .expect("seed connection should be available");
+    sqlx::query("SELECT set_config('pumpbuddy.seed_reference_time', $1, FALSE)")
+        .bind(TEST_SEED_REFERENCE_TIME)
+        .execute(&mut *connection)
+        .await
+        .expect("seed reference time should be set");
     sqlx::raw_sql(include_str!("../../../runtime/database/10-seed-dev.sql"))
-        .execute(pool)
+        .execute(&mut *connection)
         .await
         .expect("10-seed-dev.sql should apply cleanly");
 }

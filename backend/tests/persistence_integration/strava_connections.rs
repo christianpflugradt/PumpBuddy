@@ -1,3 +1,5 @@
+use super::*;
+
 fn strava_record(user_id: &str) -> pumpbuddy_backend::persistence::StravaConnectionRecord {
     pumpbuddy_backend::persistence::StravaConnectionRecord {
         user_id: user_id.to_owned(),
@@ -31,7 +33,10 @@ async fn strava_connection_is_one_row_per_user_with_defaults_and_cascades_with_t
     let user_id = user_id.as_str();
 
     assert_eq!(
-        repository.fetch_strava_connection(user_id).await.expect("fetch"),
+        repository
+            .fetch_strava_connection(user_id)
+            .await
+            .expect("fetch"),
         None
     );
 
@@ -42,7 +47,10 @@ async fn strava_connection_is_one_row_per_user_with_defaults_and_cascades_with_t
     let mut changed = strava_record(user_id);
     changed.client_id = "67890".to_owned();
     changed.auto_share = true;
-    repository.save_strava_connection(&changed).await.expect("upsert");
+    repository
+        .save_strava_connection(&changed)
+        .await
+        .expect("upsert");
 
     let rows: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM strava_connections")
         .fetch_one(&db.pool)
@@ -50,7 +58,10 @@ async fn strava_connection_is_one_row_per_user_with_defaults_and_cascades_with_t
         .expect("count");
     assert_eq!(rows, 1);
     assert_eq!(
-        repository.fetch_strava_connection(user_id).await.expect("fetch"),
+        repository
+            .fetch_strava_connection(user_id)
+            .await
+            .expect("fetch"),
         Some(changed)
     );
 
@@ -99,7 +110,10 @@ async fn strava_authorization_state_is_single_use_and_expires() {
         .expect("valid state");
     assert_eq!(consumed.user_id, DEV_USER_ID);
     assert_eq!(
-        repository.consume_strava_authorization_state("hash-1").await.expect("reuse"),
+        repository
+            .consume_strava_authorization_state("hash-1")
+            .await
+            .expect("reuse"),
         None
     );
 
@@ -108,7 +122,10 @@ async fn strava_authorization_state_is_single_use_and_expires() {
         .await
         .expect("store expired");
     assert_eq!(
-        repository.consume_strava_authorization_state("hash-2").await.expect("expired"),
+        repository
+            .consume_strava_authorization_state("hash-2")
+            .await
+            .expect("expired"),
         None
     );
 
@@ -121,7 +138,10 @@ async fn strava_authorization_state_is_single_use_and_expires() {
         .await
         .expect("a credentials save drops the pending state");
     assert_eq!(
-        repository.consume_strava_authorization_state("hash-3").await.expect("dropped"),
+        repository
+            .consume_strava_authorization_state("hash-3")
+            .await
+            .expect("dropped"),
         None
     );
 }
@@ -175,7 +195,10 @@ async fn strava_tokens_are_stored_refreshed_with_the_athlete_kept_and_cleared() 
     assert_eq!(record.athlete_id, Some(42));
     assert_eq!(record.athlete_name.as_deref(), Some("Ada Lovelace"));
 
-    repository.clear_strava_tokens(DEV_USER_ID).await.expect("clear");
+    repository
+        .clear_strava_tokens(DEV_USER_ID)
+        .await
+        .expect("clear");
     let record = repository
         .fetch_strava_connection(DEV_USER_ID)
         .await
@@ -185,9 +208,15 @@ async fn strava_tokens_are_stored_refreshed_with_the_athlete_kept_and_cleared() 
     assert_eq!(record.athlete_name, None);
     assert_eq!(record.client_id, "12345");
 
-    repository.delete_strava_connection(DEV_USER_ID).await.expect("delete");
+    repository
+        .delete_strava_connection(DEV_USER_ID)
+        .await
+        .expect("delete");
     assert_eq!(
-        repository.fetch_strava_connection(DEV_USER_ID).await.expect("fetch"),
+        repository
+            .fetch_strava_connection(DEV_USER_ID)
+            .await
+            .expect("fetch"),
         None
     );
 }

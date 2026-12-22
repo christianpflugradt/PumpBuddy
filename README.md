@@ -112,8 +112,8 @@ Canonical API contract:
 - `why/contracts/http/openapi.yaml`
 
 Prepare the locked renderer dependencies and generator image with `mise run
-setup`, which also generates the models. Regenerate them after editing the
-contract:
+setup`, which also generates the models. `mise run lint` regenerates them when
+the contract or the generator changed. To regenerate them directly:
 
 ```bash
 tools/generate-api-clients.sh

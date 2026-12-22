@@ -1,6 +1,26 @@
+#[path = "persistence_integration/active_workout_lifecycle.rs"]
+mod active_workout_lifecycle;
+#[path = "persistence_integration/durability_and_cancel.rs"]
+mod durability_and_cancel;
+#[path = "persistence_integration/options_and_gyms.rs"]
+mod options_and_gyms;
+#[path = "persistence_integration/progression_and_stationless.rs"]
+mod progression_and_stationless;
 #[path = "persistence_integration/session_history.rs"]
 mod session_history;
+#[path = "persistence_integration/strava_connections.rs"]
+mod strava_connections;
+#[path = "persistence_integration/strava_shares.rs"]
+mod strava_shares;
+#[path = "persistence_integration/suggestion_engine.rs"]
+mod suggestion_engine;
 mod support;
+#[path = "persistence_integration/training_plan_writes.rs"]
+mod training_plan_writes;
+#[path = "persistence_integration/user_scope_and_seed.rs"]
+mod user_scope_and_seed;
+#[path = "persistence_integration/workout_persistence.rs"]
+mod workout_persistence;
 
 use self::support::{TestDatabase, test_lock};
 use pumpbuddy_backend::application::workouts::{
@@ -388,16 +408,6 @@ fn completed_four_exercise_workout_for_progress(
     }
 }
 
-include!("persistence_integration/user_scope_and_seed.rs");
-include!("persistence_integration/options_and_gyms.rs");
-include!("persistence_integration/workout_persistence.rs");
-include!("persistence_integration/active_workout_lifecycle.rs");
-include!("persistence_integration/suggestion_engine.rs");
-include!("persistence_integration/progression_and_stationless.rs");
-include!("persistence_integration/durability_and_cancel.rs");
-include!("persistence_integration/training_plan_writes.rs");
-include!("persistence_integration/strava_connections.rs");
-
 fn active_workout_fixture() -> NewWorkout {
     NewWorkout {
         training_plan_id: "30000000-0000-0000-0000-000000000002".to_owned(),
@@ -430,4 +440,3 @@ fn active_workout_fixture() -> NewWorkout {
         }],
     }
 }
-include!("persistence_integration/strava_shares.rs");

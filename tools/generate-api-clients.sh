@@ -1,5 +1,6 @@
 #!/bin/sh
 # Generates the backend and renderer API models from the OpenAPI contract.
+# With --if-outdated, only when an input changed since the last generation.
 set -eu
 cd "$(git rev-parse --show-toplevel)"
 
@@ -8,6 +9,13 @@ contract="why/contracts/http/openapi.yaml"
 backend_output="backend/target/generated/openapi/rust"
 renderer_output="renderer/generated/openapi/typescript"
 renderer_legacy_output="renderer/dist/generated/openapi/typescript"
+inputs_stamp="$backend_output/.inputs"
+inputs="$(find "$contract" tools/openapi tools/generate-api-clients.sh -type f | LC_ALL=C sort | git hash-object --stdin-paths)"
+
+if [ "${1:-}" = --if-outdated ] && [ -d "$renderer_output" ] &&
+  [ -f "$inputs_stamp" ] && [ "$(cat "$inputs_stamp")" = "$inputs" ]; then
+  exit 0
+fi
 
 if [ ! -x renderer/node_modules/.bin/tsc ]; then
   echo "Renderer TypeScript missing; run mise run setup." >&2
@@ -44,3 +52,4 @@ renderer/node_modules/.bin/tsc --target ES2022 --module ESNext --moduleResolutio
 printf '%s\n' '{"type":"module"}' >"$stage/client/package.json"
 rm -rf "$renderer_legacy_output" "$renderer_output"
 mv "$stage/client" "$renderer_output"
+printf '%s\n' "$inputs" >"$inputs_stamp"

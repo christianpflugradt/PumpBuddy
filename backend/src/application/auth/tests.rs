@@ -1,6 +1,7 @@
 use super::{AuthError, hash_session_token, login_with_credentials};
 use crate::test_support::{
-    connect_with_retry, reset_test_database, resolve_test_database_url, test_db_lock,
+    connect_with_retry, initialize_test_seed, reset_test_database, resolve_test_database_url,
+    test_db_lock,
 };
 use argon2::{Argon2, PasswordHasher};
 use sqlx::{PgPool, Row};
@@ -19,7 +20,7 @@ async fn require_pool() -> PgPool {
 
     reset_test_database(&pool).await;
     reset_auth_state(&pool).await;
-    initialize_seed_data(&pool).await;
+    initialize_test_seed(&pool).await;
     pool
 }
 
@@ -28,13 +29,6 @@ async fn reset_auth_state(pool: &PgPool) {
         .execute(pool)
         .await
         .expect("auth tables should truncate cleanly");
-}
-
-async fn initialize_seed_data(pool: &PgPool) {
-    sqlx::raw_sql(include_str!("../../../../runtime/database/10-seed-dev.sql"))
-        .execute(pool)
-        .await
-        .expect("10-seed-dev.sql should apply cleanly");
 }
 
 async fn seed_user_secret(pool: &PgPool, login: &str, password: &str) -> (String, String) {

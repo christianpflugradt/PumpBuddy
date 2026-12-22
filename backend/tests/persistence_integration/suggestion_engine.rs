@@ -1,3 +1,6 @@
+use super::progression_and_stationless::{BARBELL_RACK_ID, BENCH, record_level_session};
+use super::*;
+
 #[derive(Clone, Copy)]
 struct OwnedSuggestionReferences {
     exercise: &'static str,
@@ -248,7 +251,10 @@ async fn suggestions_history_scope_ignores_different_exercise_even_when_newer() 
         .expect("active workout create should succeed");
 
     let first_exercise = &created.exercises[0];
-    assert_eq!(first_exercise.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
+    assert_eq!(
+        first_exercise.completed_sets,
+        [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]
+    );
     assert_eq!(first_exercise.suggested_set.load_value, Some(37.5));
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(7));
 }
@@ -260,13 +266,8 @@ async fn suggestions_history_scope_ignores_other_user_history() {
     let db = TestDatabase::require().await;
     let repository = DomainRepository::new(db.pool.clone());
 
-    insert_owned_suggestion_reference_fixture(
-        &db.pool,
-        USER_A_ID,
-        USER_A_SUGGESTION_IDS,
-        "User A",
-    )
-    .await;
+    insert_owned_suggestion_reference_fixture(&db.pool, USER_A_ID, USER_A_SUGGESTION_IDS, "User A")
+        .await;
 
     repository
         .create_workout_for_user(
@@ -327,7 +328,10 @@ async fn suggestions_history_scope_ignores_other_user_history() {
         .expect("active workout create should succeed");
 
     let first_exercise = &created.exercises[0];
-    assert_eq!(first_exercise.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
+    assert_eq!(
+        first_exercise.completed_sets,
+        [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]
+    );
     assert_eq!(first_exercise.suggested_set.load_value, Some(20.0));
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(10));
 }
@@ -437,13 +441,8 @@ async fn suggestions_history_scope_ignores_other_users_candidates() {
         .await
         .expect("same-user historical workout should create");
 
-    insert_owned_suggestion_reference_fixture(
-        &db.pool,
-        USER_B_ID,
-        USER_B_SUGGESTION_IDS,
-        "User B",
-    )
-    .await;
+    insert_owned_suggestion_reference_fixture(&db.pool, USER_B_ID, USER_B_SUGGESTION_IDS, "User B")
+        .await;
 
     repository
         .create_workout_for_user(
@@ -504,7 +503,10 @@ async fn suggestions_history_scope_ignores_other_users_candidates() {
         .expect("active workout create should succeed");
 
     let first_exercise = &created.exercises[0];
-    assert_eq!(first_exercise.completed_sets, [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]);
+    assert_eq!(
+        first_exercise.completed_sets,
+        [] as [pumpbuddy_backend::domain::CompletedActiveWorkoutSet; 0]
+    );
     assert_eq!(first_exercise.suggested_set.load_value, Some(30.0));
     assert_eq!(first_exercise.suggested_set.repetition_value, Some(8));
 }

@@ -1,4 +1,8 @@
-fn plan_definition(exercises: Vec<(&str, Vec<&str>)>) -> pumpbuddy_backend::domain::TrainingPlanDefinition {
+use super::*;
+
+fn plan_definition(
+    exercises: Vec<(&str, Vec<&str>)>,
+) -> pumpbuddy_backend::domain::TrainingPlanDefinition {
     pumpbuddy_backend::domain::TrainingPlanDefinition {
         name: "Mutable Plan".to_owned(),
         exercises: exercises
@@ -112,7 +116,10 @@ async fn training_plan_guidance_is_live_sparse_and_excluded_from_versions() {
         .await
         .expect("guidance read should succeed")
         .expect("plan should exist");
-    assert_eq!(stored.exercises[0].variant_overrides, [] as [pumpbuddy_backend::domain::TrainingPlanExerciseVariantGuidanceOverride; 0]);
+    assert_eq!(
+        stored.exercises[0].variant_overrides,
+        [] as [pumpbuddy_backend::domain::TrainingPlanExerciseVariantGuidanceOverride; 0]
+    );
     assert_eq!(stored.exercises[0].set_drop_percent, Some(Some(30)));
     let override_count: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM training_plan_exercise_variant_guidance_overrides

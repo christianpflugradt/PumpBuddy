@@ -1,10 +1,12 @@
+use super::*;
+
 const LEVEL_PLAN_ID: &str = "30000000-0000-0000-0000-000000000001";
 const LEVEL_GYM_ID: &str = "50000000-0000-0000-0000-000000000001";
-const BARBELL_RACK_ID: &str = "50000000-0000-0000-0000-000000000001";
+pub(super) const BARBELL_RACK_ID: &str = "50000000-0000-0000-0000-000000000001";
 const DUMBBELL_RACK_ID: &str = "50000000-0000-0000-0000-000000000002";
 
 #[derive(Clone, Copy)]
-struct LevelExercise {
+pub(super) struct LevelExercise {
     training_plan_id: &'static str,
     training_plan_exercise_id: &'static str,
     option_id: &'static str,
@@ -12,7 +14,7 @@ struct LevelExercise {
     position: i32,
 }
 
-const BENCH: LevelExercise = LevelExercise {
+pub(super) const BENCH: LevelExercise = LevelExercise {
     training_plan_id: "30000000-0000-0000-0000-000000000002",
     training_plan_exercise_id: "32000000-0000-0000-0000-000000000007",
     option_id: "33000000-0000-0000-0000-000000000008",
@@ -75,7 +77,7 @@ fn level_workout(
     }
 }
 
-async fn record_level_session(
+pub(super) async fn record_level_session(
     repository: &DomainRepository,
     exercise: LevelExercise,
     station_id: Option<&str>,
@@ -173,7 +175,14 @@ async fn suggest_bench_sets(
     started_at: &str,
     completed_sets: usize,
 ) -> Vec<(Option<f64>, Option<i32>)> {
-    suggest_level_sets(repository, BENCH, Some(BARBELL_RACK_ID), started_at, completed_sets).await
+    suggest_level_sets(
+        repository,
+        BENCH,
+        Some(BARBELL_RACK_ID),
+        started_at,
+        completed_sets,
+    )
+    .await
 }
 
 // @verifies REQ-1176
@@ -205,7 +214,10 @@ async fn history_at_another_station_of_the_same_variant_is_ignored() {
         (suggestion.load_value, suggestion.repetition_value),
         (Some(20.0), Some(10))
     );
-    assert_eq!(suggestion.basis, pumpbuddy_backend::domain::SuggestionBasis::None);
+    assert_eq!(
+        suggestion.basis,
+        pumpbuddy_backend::domain::SuggestionBasis::None
+    );
 }
 
 // @verifies REQ-1177
@@ -219,7 +231,10 @@ async fn first_use_suggests_the_profile_start_load_with_ten_repetitions() {
 
     let suggestions = suggest_bench_sets(&repository, "2026-03-12T09:00:00Z", 1).await;
 
-    assert_eq!(suggestions, [(Some(20.0), Some(10)), (Some(20.0), Some(10))]);
+    assert_eq!(
+        suggestions,
+        [(Some(20.0), Some(10)), (Some(20.0), Some(10))]
+    );
 }
 
 // @verifies REQ-1177
@@ -301,7 +316,10 @@ async fn progression_uses_default_and_stored_suggestion_preferences() {
     assert_eq!(after_gap, [(Some(40.0), Some(12))]);
 
     for (gap, expected_basis) in [
-        ("28", pumpbuddy_backend::domain::SuggestionBasis::Progression),
+        (
+            "28",
+            pumpbuddy_backend::domain::SuggestionBasis::Progression,
+        ),
         ("27", pumpbuddy_backend::domain::SuggestionBasis::Repeat),
     ] {
         sqlx::query(
@@ -370,8 +388,22 @@ async fn a_timed_exercise_progresses_by_five_seconds() {
     let repository = DomainRepository::new(db.pool.clone());
     clear_user_workout_history(&db.pool, DEV_USER_ID).await;
     set_level_rep_range(&db.pool, PLANK.option_id, 30, 90).await;
-    record_level_session(&repository, PLANK, None, "2026-03-07", &[(None, 60), (None, 50)]).await;
-    record_level_session(&repository, PLANK, None, "2026-03-10", &[(None, 75), (None, 60)]).await;
+    record_level_session(
+        &repository,
+        PLANK,
+        None,
+        "2026-03-07",
+        &[(None, 60), (None, 50)],
+    )
+    .await;
+    record_level_session(
+        &repository,
+        PLANK,
+        None,
+        "2026-03-10",
+        &[(None, 75), (None, 60)],
+    )
+    .await;
 
     let suggestions = suggest_level_sets(&repository, PLANK, None, "2026-03-12T09:00:00Z", 1).await;
 

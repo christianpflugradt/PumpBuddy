@@ -3988,7 +3988,7 @@ async fn active_workout_secs_variant_serializes_repetition_kind_and_value() {
     );
     assert_eq!(
         secs_exercise["suggested_set"]["repetition_value"],
-        json!(41)
+        json!(40)
     );
 
     let (status, resumed_body) = json_response(
@@ -4014,7 +4014,7 @@ async fn active_workout_secs_variant_serializes_repetition_kind_and_value() {
     );
     assert_eq!(
         resumed_secs_exercise["suggested_set"]["repetition_value"],
-        json!(41)
+        json!(40)
     );
 }
 
