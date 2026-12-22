@@ -2,13 +2,13 @@ kind = "please-behave/rule"
 format = 2
 
 id = "backend-tests"
-version = "1.3"
+version = "1.4"
 name = "Backend tests"
 description = "All backend tests pass"
 run_at = ["pre-push", "check"]
 
 [check]
-command = "env TESTCONTAINERS_COMMAND=remove cargo test --offline --locked --manifest-path backend/Cargo.toml"
+command = "env TESTCONTAINERS_COMMAND=remove cargo test --offline --locked --no-fail-fast --manifest-path backend/Cargo.toml"
 timeout_seconds = 1800
 resource = "build"
 
