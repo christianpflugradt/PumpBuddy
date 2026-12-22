@@ -17,7 +17,7 @@ jobs:
           persist-credentials: false
 
       - name: Install pinned Rust toolchain and coverage tool
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           install_args: rust uv cargo:cargo-llvm-cov aqua:boyter/scc
           experimental: true
@@ -85,7 +85,7 @@ jobs:
         with:
           python-version: '3.15.3'
       - name: Install pinned Rust toolchain
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           install_args: rust uv aqua:boyter/scc
           experimental: true
