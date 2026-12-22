@@ -3903,6 +3903,7 @@ async fn unilateral_left_progress_update_can_advance_while_preserving_missing_ri
 }
 
 // @verifies REQ-0242
+// @verifies REQ-1182
 #[tokio::test]
 async fn active_workout_secs_variant_serializes_repetition_kind_and_value() {
     let _guard = test_lock().lock().await;
