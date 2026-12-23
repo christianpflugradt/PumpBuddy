@@ -830,6 +830,7 @@ async fn suggest_set_from_history(
         .iter()
         .map(|session| HistorySession {
             completed_at_unix_micros: session.completed_at_unix_micros,
+            longest_break_since_micros: session.longest_break_since_micros,
             sets: session
                 .sets
                 .iter()

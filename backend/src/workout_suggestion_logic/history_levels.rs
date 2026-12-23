@@ -3,9 +3,9 @@ use super::double_progression::{
     plan_double_progression,
 };
 use super::{
-    DEFAULT_REPS, approx_eq, canonical_to_profile_units, profile_to_canonical_units,
-    progression_rep_bounds, snap_canonical_load_to_profile, snap_to_profile_load,
-    suggest_profile_start_load,
+    DEFAULT_REPS, LoadStepDirection, approx_eq, canonical_to_profile_units,
+    profile_to_canonical_units, progression_rep_bounds, snap_canonical_load_to_profile,
+    snap_to_profile_load, step_profile_load, suggest_profile_start_load,
 };
 use crate::domain::{
     ActiveWorkoutSet, CompletedActiveWorkoutSet, REPETITION_KIND_SECS, SuggestionBasis,
@@ -27,6 +27,7 @@ pub(crate) struct HistorySet<'a> {
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct HistorySession<'a> {
     pub(crate) completed_at_unix_micros: i64,
+    pub(crate) longest_break_since_micros: i64,
     pub(crate) sets: Vec<HistorySet<'a>>,
 }
 
@@ -227,7 +228,26 @@ fn station_load(input: &SuggestionInput<'_>, recorded_load: Option<f64>) -> Opti
 
 fn exceeds_gap(input: &SuggestionInput<'_>, last: &HistorySession<'_>) -> bool {
     let gap = i128::from(input.started_at_unix_micros) - i128::from(last.completed_at_unix_micros);
-    gap > Duration::days(i64::from(input.preferences.progression_gap_days)).whole_microseconds()
+    gap > gap_limit_micros(input)
+}
+
+fn followed_by_training_break(input: &SuggestionInput<'_>, last: &HistorySession<'_>) -> bool {
+    i128::from(last.longest_break_since_micros) > gap_limit_micros(input)
+}
+
+fn gap_limit_micros(input: &SuggestionInput<'_>) -> i128 {
+    Duration::days(i64::from(input.preferences.progression_gap_days)).whole_microseconds()
+}
+
+fn lower_profile_load(input: &SuggestionInput<'_>, load: f64) -> f64 {
+    step_profile_load(
+        input.profile_loads,
+        canonical_to_profile_units(load, input.load_input_mode),
+        LoadStepDirection::Decrease,
+    )
+    .map_or(load, |lower| {
+        profile_to_canonical_units(lower, input.load_input_mode)
+    })
 }
 
 fn progression_plan(
@@ -331,10 +351,16 @@ fn repeated(
         .or_else(|| same_side().max_by_key(|set| set.set_index))
         .or_else(|| last.sets.last());
 
-    match repeated_set {
+    let (load, repetitions) = match repeated_set {
         Some(set) => (station_load(input, set.load_value), set.repetition_value),
         None => (start_load(input), start_repetitions(input)),
-    }
+    };
+    let load = if followed_by_training_break(input, last) {
+        load.map(|load| lower_profile_load(input, load))
+    } else {
+        load
+    };
+    (load, repetitions)
 }
 
 #[cfg(test)]

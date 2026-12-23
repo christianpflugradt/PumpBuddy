@@ -25,7 +25,19 @@ fn history_set(
 fn session(days_before_start: i64, sets: Vec<HistorySet<'_>>) -> HistorySession<'_> {
     HistorySession {
         completed_at_unix_micros: -days_before_start * DAY_MICROS,
+        longest_break_since_micros: 0,
         sets,
+    }
+}
+
+fn session_before_break(
+    days_before_start: i64,
+    break_days: i64,
+    sets: Vec<HistorySet<'_>>,
+) -> HistorySession<'_> {
+    HistorySession {
+        longest_break_since_micros: break_days * DAY_MICROS,
+        ..session(days_before_start, sets)
     }
 }
 
@@ -278,6 +290,103 @@ fn missing_bounds_repeat_the_last_session() {
         load_and_reps(&suggest_set(&input(&open_range, &sessions), 2, "BILATERAL")),
         suggested(Some(50.0), Some(14))
     );
+}
+
+// @verifies REQ-1208
+// @verifies REQ-1207
+#[test]
+fn after_a_training_break_the_last_session_is_repeated_one_load_step_lower() {
+    let range = guidance(Some(8), Some(12));
+    let sessions = [
+        session_before_break(40, 29, bilateral(Some(50.0), &[15, 11])),
+        session(47, bilateral(Some(50.0), &[14, 11])),
+    ];
+
+    let first = suggest_set(&input(&range, &sessions), 1, "BILATERAL");
+    let second = suggest_set(&input(&range, &sessions), 2, "BILATERAL");
+
+    assert_eq!(first.basis, SuggestionBasis::Repeat);
+    assert_eq!(load_and_reps(&first), suggested(Some(47.5), Some(12)));
+    assert_eq!(load_and_reps(&second), suggested(Some(47.5), Some(11)));
+}
+
+// @verifies REQ-1208
+#[test]
+fn a_training_break_lowers_the_load_with_one_session_and_without_a_range() {
+    let open_range = guidance(None, None);
+    let sessions = [session_before_break(29, 29, bilateral(Some(50.0), &[10]))];
+    let per_side_profile = [20.0, 22.5, 25.0];
+    let mut per_side = input(&open_range, &sessions);
+    per_side.load_input_mode = Some("PER_SIDE");
+    per_side.profile_loads = &per_side_profile;
+
+    assert_eq!(
+        load_and_reps(&suggest_set(&input(&open_range, &sessions), 1, "BILATERAL")),
+        suggested(Some(47.5), Some(10))
+    );
+    assert_eq!(
+        load_and_reps(&suggest_set(&per_side, 1, "BILATERAL")),
+        suggested(Some(45.0), Some(10))
+    );
+}
+
+// @verifies REQ-1208
+// @verifies REQ-1178
+#[test]
+fn only_a_break_longer_than_the_gap_lowers_the_load() {
+    let range = guidance(Some(8), Some(12));
+    let sessions = [session_before_break(60, 28, bilateral(Some(50.0), &[10]))];
+    let mut shorter_gap = input(&range, &sessions);
+    shorter_gap.preferences.progression_gap_days = 27;
+
+    assert_eq!(
+        load_and_reps(&suggest_set(&input(&range, &sessions), 1, "BILATERAL")),
+        suggested(Some(50.0), Some(10))
+    );
+    assert_eq!(
+        load_and_reps(&suggest_set(&shorter_gap, 1, "BILATERAL")),
+        suggested(Some(47.5), Some(10))
+    );
+}
+
+// @verifies REQ-1208
+#[test]
+fn after_a_training_break_the_lowest_load_and_a_stationless_option_are_repeated() {
+    let range = guidance(Some(8), Some(12));
+    let lowest = [session_before_break(40, 40, bilateral(Some(45.0), &[10]))];
+    let without_load = [session_before_break(40, 40, bilateral(None, &[9]))];
+    let mut stationless = input(&range, &without_load);
+    stationless.has_station = false;
+    stationless.profile_loads = &[];
+
+    assert_eq!(
+        load_and_reps(&suggest_set(&input(&range, &lowest), 1, "BILATERAL")),
+        suggested(Some(45.0), Some(10))
+    );
+    assert_eq!(
+        load_and_reps(&suggest_set(&stationless, 1, "BILATERAL")),
+        suggested(None, Some(9))
+    );
+}
+
+// @verifies REQ-1208
+// @verifies REQ-1181
+#[test]
+fn following_the_lowered_load_keeps_the_plan() {
+    let range = guidance(Some(8), Some(12));
+    let sessions = [session_before_break(
+        40,
+        40,
+        bilateral(Some(50.0), &[12, 10]),
+    )];
+    let done = [completed(1, "BILATERAL", 47.5, 12)];
+    let mut running = input(&range, &sessions);
+    running.completed_sets = &done;
+
+    let second = suggest_set(&running, 2, "BILATERAL");
+
+    assert_eq!(second.basis, SuggestionBasis::Repeat);
+    assert_eq!(load_and_reps(&second), suggested(Some(47.5), Some(10)));
 }
 
 // @verifies REQ-1179

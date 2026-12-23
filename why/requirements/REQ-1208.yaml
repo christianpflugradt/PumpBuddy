@@ -1,0 +1,14 @@
+id: REQ-1208
+name: Lower load after a training break
+description: >-
+  When a stretch of more days than the gap in REQ-1194 without a completed workout lies between the last session's
+  completion and the active workout's start, the suggestion must repeat the last session with every load one profile
+  step lower and the repetition values unchanged within REQ-1207, also with exactly one earlier session and without
+  repetition bounds. A stretch runs from the completion of a completed workout of the user, of any plan and gym and
+  including free mode, to the start of the next one, and from the latest completion to the active workout's start.
+  Without a lower profile load, or without a station, the suggestion must repeat the last session. Sets after the first
+  adapt to the running workout as REQ-1180 to REQ-1183 define.
+rationale: After a real break the previous load is often too heavy, also for an exercise that comes up only later.
+area: suggestions
+decisions:
+- DEC-1027

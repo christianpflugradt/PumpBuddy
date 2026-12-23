@@ -179,6 +179,7 @@ pub struct SessionHistorySet {
 #[derive(Debug, PartialEq)]
 pub struct ExerciseSession {
     pub completed_at_unix_micros: i64,
+    pub longest_break_since_micros: i64,
     pub sets: Vec<SessionHistorySet>,
 }
 

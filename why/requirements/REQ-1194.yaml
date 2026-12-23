@@ -2,9 +2,10 @@ id: REQ-1194
 name: Progression gap preference
 description: >-
   When more days than the user's progression gap preference separate the last session's completion from the
-  active workout's start, the suggestion must repeat the last session. Without a stored preference, the gap
-  must be 28 days.
+  active workout's start, the suggestion must not follow the progression plan but repeat the last session, with the
+  lower load of REQ-1208 after a training break. Without a stored preference, the gap must be 28 days.
 rationale: Users can configure when a training break interrupts progression.
 area: suggestions
 decisions:
 - DEC-1026
+- DEC-1027

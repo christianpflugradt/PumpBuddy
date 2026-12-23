@@ -250,6 +250,95 @@ async fn first_use_of_a_timed_stationless_option_suggests_neither_load_nor_secon
     assert_eq!(suggestions, [(None, None)]);
 }
 
+async fn record_free_mode_workout(repository: &DomainRepository, day: &str) {
+    let mut workout = level_workout(
+        NORDIC_CURL,
+        None,
+        &format!("{day}T09:00:00Z"),
+        Some(&format!("{day}T09:30:00Z")),
+        Vec::new(),
+    );
+    workout.gym_id = None;
+    repository
+        .create_workout(&workout)
+        .await
+        .expect("free mode workout should create");
+}
+
+async fn suggest_first_set(
+    repository: &DomainRepository,
+    station_id: &str,
+    started_at: &str,
+) -> (Option<f64>, Option<i32>) {
+    suggest_level_sets(repository, BENCH, Some(station_id), started_at, 0).await[0]
+}
+
+// @verifies REQ-1208
+// @verifies REQ-1178
+// @verifies REQ-1174
+#[tokio::test]
+async fn workouts_without_the_exercise_keep_its_load_from_turning_into_a_break() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let repository = DomainRepository::new(db.pool.clone());
+    clear_user_workout_history(&db.pool, DEV_USER_ID).await;
+    record_level_session(
+        &repository,
+        BENCH,
+        Some(BARBELL_RACK_ID),
+        "2026-01-05",
+        &[(Some(40.0), 9)],
+    )
+    .await;
+    record_free_mode_workout(&repository, "2026-01-25").await;
+    record_free_mode_workout(&repository, "2026-02-15").await;
+
+    assert_eq!(
+        suggest_first_set(&repository, BARBELL_RACK_ID, "2026-03-12T09:00:00Z").await,
+        (Some(40.0), Some(9))
+    );
+}
+
+// @verifies REQ-1208
+// @verifies REQ-1174
+#[tokio::test]
+async fn a_training_break_lowers_every_exercise_until_it_is_done_again() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let repository = DomainRepository::new(db.pool.clone());
+    clear_user_workout_history(&db.pool, DEV_USER_ID).await;
+    set_level_rep_range(&db.pool, BENCH.option_id, 6, 12).await;
+    for (station, day, load, reps) in [
+        (BARBELL_RACK_ID, "2026-01-05", 40.0, 9),
+        (DUMBBELL_RACK_ID, "2026-01-06", 30.0, 8),
+    ] {
+        let sets = [(Some(load), reps)];
+        record_level_session(&repository, BENCH, Some(station), day, &sets).await;
+    }
+
+    assert_eq!(
+        suggest_first_set(&repository, BARBELL_RACK_ID, "2026-03-12T09:00:00Z").await,
+        (Some(37.5), Some(9))
+    );
+    record_level_session(
+        &repository,
+        BENCH,
+        Some(BARBELL_RACK_ID),
+        "2026-03-12",
+        &[(Some(37.5), 9)],
+    )
+    .await;
+
+    assert_eq!(
+        suggest_first_set(&repository, DUMBBELL_RACK_ID, "2026-03-14T09:00:00Z").await,
+        (Some(27.5), Some(8))
+    );
+    assert_eq!(
+        suggest_first_set(&repository, BARBELL_RACK_ID, "2026-03-14T09:00:00Z").await,
+        (Some(37.5), Some(10))
+    );
+}
+
 // @verifies REQ-1178
 #[tokio::test]
 async fn one_earlier_session_is_repeated_set_by_set() {
@@ -285,6 +374,7 @@ async fn one_earlier_session_is_repeated_set_by_set() {
 // @verifies REQ-1193
 // @verifies REQ-1194
 // @verifies REQ-1200
+// @verifies REQ-1208
 #[tokio::test]
 async fn progression_uses_default_and_stored_suggestion_preferences() {
     let _guard = test_lock().lock().await;
@@ -313,14 +403,19 @@ async fn progression_uses_default_and_stored_suggestion_preferences() {
     let after_gap = suggest_bench_sets(&repository, "2026-04-07T09:30:01Z", 0).await;
 
     assert_eq!(progression, [(Some(42.5), Some(9))]);
-    assert_eq!(after_gap, [(Some(40.0), Some(12))]);
+    assert_eq!(after_gap, [(Some(37.5), Some(12))]);
 
-    for (gap, expected_basis) in [
+    for (gap, expected_basis, expected_load) in [
         (
             "28",
             pumpbuddy_backend::domain::SuggestionBasis::Progression,
+            40.0,
         ),
-        ("27", pumpbuddy_backend::domain::SuggestionBasis::Repeat),
+        (
+            "27",
+            pumpbuddy_backend::domain::SuggestionBasis::Repeat,
+            37.5,
+        ),
     ] {
         sqlx::query(
             "INSERT INTO user_preferences (user_id, preference_key, preference_value)
@@ -343,7 +438,7 @@ async fn progression_uses_default_and_stored_suggestion_preferences() {
         )
         .await;
         assert_eq!(suggestion.basis, expected_basis);
-        assert_eq!(suggestion.load_value, Some(40.0));
+        assert_eq!(suggestion.load_value, Some(expected_load));
         assert_eq!(suggestion.repetition_value, Some(12));
     }
 

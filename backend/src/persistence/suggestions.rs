@@ -51,7 +51,18 @@ pub(super) async fn fetch_sessions(
     limit: i64,
 ) -> Result<Vec<ExerciseSession>, PersistenceError> {
     let rows = sqlx::query(
-        "WITH latest_sessions AS (
+        "WITH training_breaks AS (
+            SELECT w.id, w.completed_at,
+                   LEAD(COALESCE(w.started_at, w.completed_at), 1, current_workout.started_at)
+                       OVER (ORDER BY w.completed_at, w.id) - w.completed_at AS break_after
+            FROM workouts w
+            JOIN workouts current_workout
+              ON current_workout.id = $1::uuid AND current_workout.user_id = w.user_id
+            WHERE w.user_id = $2::uuid
+              AND w.id <> current_workout.id
+              AND w.completed_at <= current_workout.started_at
+         ),
+         latest_sessions AS (
             SELECT w.id, w.completed_at, we.selected_station_id,
                    MAX(ws.completed_at) AS last_set_at
             FROM workouts w
@@ -70,6 +81,10 @@ pub(super) async fn fetch_sessions(
          )
          SELECT s.id AS workout_id,
                 (EXTRACT(EPOCH FROM s.completed_at) * 1000000)::bigint AS completed_at_unix_micros,
+                (SELECT (EXTRACT(EPOCH FROM MAX(b.break_after)) * 1000000)::bigint
+                 FROM training_breaks b
+                 WHERE (b.completed_at, b.id) >= (s.completed_at, s.id)
+                ) AS longest_break_since_micros,
                 ws.set_index, ws.set_side, ws.repetition_value,
                 ws.load_canonical_kg::double precision AS load_canonical_kg
          FROM latest_sessions s
@@ -106,6 +121,7 @@ pub(super) async fn fetch_sessions(
             current_workout_id = Some(workout_id);
             sessions.push(ExerciseSession {
                 completed_at_unix_micros: row.get("completed_at_unix_micros"),
+                longest_break_since_micros: row.get("longest_break_since_micros"),
                 sets: vec![set],
             });
         }

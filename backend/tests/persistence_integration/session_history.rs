@@ -75,6 +75,17 @@ async fn session_history_returns_the_two_latest_matching_workouts_and_all_their_
             .await
             .unwrap();
     assert_eq!(history[0].completed_at_unix_micros, expected_completion);
+    let day_micros = 86_400_000_000;
+    let start_to_completion = 20 * 60 * 1_000_000;
+    let between_daily_workouts = day_micros - start_to_completion;
+    assert_eq!(
+        history[0].longest_break_since_micros,
+        between_daily_workouts
+    );
+    assert_eq!(
+        history[1].longest_break_since_micros,
+        between_daily_workouts
+    );
     assert_eq!(
         history[0].sets,
         [

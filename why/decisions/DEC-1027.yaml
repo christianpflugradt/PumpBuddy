@@ -1,0 +1,10 @@
+id: DEC-1027
+name: Step down after a training break, not after an exercise pause
+context: Repeating the last session once it is older than the progression gap treats an exercise that was not up for a
+  while like a break from training, after which the previous load is often too heavy.
+decision: Judge a break by the completed workouts of the user, not by the sessions of the exercise. Repeat the last
+  session unchanged while training went on, and one profile step lower when a stretch without any workout exceeds the
+  progression gap since that session.
+rationale: A fixed rule that only slows progression down needs no statistics, and it holds until the exercise is done
+  again, also when other workouts came first. A new setting was rejected because the progression gap already says when
+  a pause interrupts progression.
