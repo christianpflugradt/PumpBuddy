@@ -2254,6 +2254,7 @@ async fn workout_option_and_active_workout_guidance_use_identical_precedence() {
 }
 
 // @verifies REQ-0228, REQ-0265, REQ-0227
+// @verifies REQ-1209
 #[tokio::test]
 async fn active_workout_set_command_routes_confirm_and_delete_canonical_state() {
     let _guard = test_lock().lock().await;
@@ -2322,6 +2323,18 @@ async fn active_workout_set_command_routes_confirm_and_delete_canonical_state() 
         confirmed_exercise["next_set"]["set_side"],
         json!("BILATERAL")
     );
+    assert_eq!(confirmed_exercise["selected_variant_id"], Value::Null);
+    assert_eq!(
+        recorded_sets(&pool, workout_id).await,
+        [RecordedSet {
+            load: Some(20.0),
+            repetitions: Some(10),
+            suggested_load: None,
+            suggested_repetitions: None,
+            basis: None,
+            action: None,
+        }]
+    );
 
     let (status, deleted_body) = json_response(
         app,
@@ -2341,6 +2354,116 @@ async fn active_workout_set_command_routes_confirm_and_delete_canonical_state() 
     assert_eq!(deleted_exercise["completed_sets"], json!([]));
     assert_eq!(deleted_exercise["next_set"]["set_index"], json!(1));
     assert_eq!(deleted_exercise["next_set"]["set_side"], json!("BILATERAL"));
+}
+
+#[derive(Debug, PartialEq, sqlx::FromRow)]
+struct RecordedSet {
+    load: Option<f64>,
+    repetitions: Option<i32>,
+    suggested_load: Option<f64>,
+    suggested_repetitions: Option<i32>,
+    basis: Option<String>,
+    action: Option<String>,
+}
+
+async fn recorded_sets(pool: &PgPool, workout_id: &str) -> Vec<RecordedSet> {
+    sqlx::query_as(
+        "SELECT
+             ws.load_canonical_kg::double precision AS load,
+             ws.repetition_value AS repetitions,
+             ws.suggested_load_canonical_kg::double precision AS suggested_load,
+             ws.suggested_repetition_value AS suggested_repetitions,
+             ws.suggestion_basis AS basis,
+             ws.suggestion_progression_action AS action
+         FROM workout_sets ws
+         JOIN workout_exercises we ON we.id = ws.workout_exercise_id
+         WHERE we.workout_id = $1::uuid
+         ORDER BY ws.set_index",
+    )
+    .bind(workout_id)
+    .fetch_all(pool)
+    .await
+    .expect("recorded sets should be readable")
+}
+
+fn recorded_as_shown(
+    body: &Value,
+    load: Option<f64>,
+    repetitions: Option<i32>,
+    action: &str,
+) -> RecordedSet {
+    let suggested = suggested_set_for_position(body, 1);
+    RecordedSet {
+        load,
+        repetitions,
+        suggested_load: suggested["suggested_load_total_kg"].as_f64(),
+        suggested_repetitions: suggested["repetition_value"]
+            .as_i64()
+            .and_then(|value| i32::try_from(value).ok()),
+        basis: suggested["basis"].as_str().map(str::to_owned),
+        action: Some(action.to_owned()),
+    }
+}
+
+// @verifies REQ-1209
+#[tokio::test]
+async fn recorded_sets_keep_the_suggestion_the_active_workout_showed() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let pool = db.pool.clone();
+    let app = app_router(AppState {
+        repository: DomainRepository::new(pool.clone()),
+    });
+    let cookie = make_auth_cookie(&pool).await;
+    clear_user_workout_history(&pool, DEV_USER_ID).await;
+    for day in ["15", "20"] {
+        let mut history = create_workout_payload();
+        history["started_at"] = json!(format!("2026-01-{day}T09:00:00Z"));
+        history["completed_at"] = json!(format!("2026-01-{day}T09:20:00Z"));
+        let (status, _) =
+            authorized_json(&app, &cookie, "POST", "/api/workouts", Some(history)).await;
+        assert_eq!(status, StatusCode::CREATED);
+    }
+    let (status, started) = authorized_json(
+        &app,
+        &cookie,
+        "POST",
+        "/api/active-workout",
+        Some(create_configured_gym_active_workout_payload()),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CREATED);
+    let workout_id = started["workout"]["id"]
+        .as_str()
+        .expect("workout id should be present")
+        .to_owned();
+    let sets_uri = format!("/api/active-workout/{workout_id}/exercises/1/sets");
+
+    let deviating = json!({ "set": { "load_value": 20.0, "repetition_value": 7 } });
+    let (status, after_first) =
+        authorized_json(&app, &cookie, "POST", &sets_uri, Some(deviating)).await;
+    assert_eq!(status, StatusCode::OK, "{after_first}");
+    let second_shown = suggested_set_for_position(&after_first, 1);
+    let following = json!({ "set": {
+        "load_value": second_shown["suggested_load_input_kg"],
+        "repetition_value": second_shown["repetition_value"]
+    } });
+    let (status, after_second) =
+        authorized_json(&app, &cookie, "POST", &sets_uri, Some(following)).await;
+    assert_eq!(status, StatusCode::OK, "{after_second}");
+
+    let first = recorded_as_shown(&started, Some(20.0), Some(7), "RAISE_REPETITIONS");
+    let second = recorded_as_shown(
+        &after_first,
+        second_shown["suggested_load_total_kg"].as_f64(),
+        second_shown["repetition_value"]
+            .as_i64()
+            .and_then(|value| i32::try_from(value).ok()),
+        "RAISE_REPETITIONS",
+    );
+    assert_eq!(first.basis.as_deref(), Some("PROGRESSION"));
+    assert_eq!(second.basis.as_deref(), Some("ADAPTED"));
+    assert_eq!(recorded_sets(&pool, &workout_id).await, [first, second]);
 }
 
 // @verifies REQ-0220, REQ-0233

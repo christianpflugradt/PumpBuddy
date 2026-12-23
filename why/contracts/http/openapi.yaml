@@ -1867,6 +1867,8 @@ paths:
         The backend resolves canonical set index, set side, load normalization,
         deletion/skip clearing, and next-set progression, then returns the canonical
         active-workout state for renderer hydration.
+        For an exercise with a selected variant, the backend records the set together
+        with the suggestion it returned for it.
       operationId: confirmActiveWorkoutSet
       parameters:
         - name: workoutId

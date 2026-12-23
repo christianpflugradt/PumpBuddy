@@ -1,9 +1,9 @@
 use super::{DomainRepository, PersistenceError, logging};
 use super::{WorkoutDetailReadModel, WorkoutProgressReadModel, WorkoutSummaryReadModel};
 use crate::domain::{
-    NewWorkout, NewWorkoutExercise, Workout, WorkoutDetailExercise, WorkoutDetailHero,
-    WorkoutDetailSetLine, WorkoutExercise, WorkoutHistorySummary, WorkoutSet,
-    normalize_repetition_kind,
+    NewWorkout, NewWorkoutExercise, NewWorkoutSet, ProgressionOutcome, SuggestionBasis, Workout,
+    WorkoutDetailExercise, WorkoutDetailHero, WorkoutDetailSetLine, WorkoutExercise,
+    WorkoutHistorySummary, WorkoutSet, normalize_repetition_kind,
 };
 use crate::workout_metrics;
 use sqlx::Row;
@@ -780,46 +780,91 @@ pub(super) async fn insert_workout_progress(
         )
         .await?;
         for set in &exercise.sets {
-            let repetition_value = set.repetition_value;
-            sqlx::query(
-                "INSERT INTO workout_sets (
-                    workout_exercise_id,
-                    set_index,
-                    set_side,
-                    repetition_value,
-                    load_display_value,
-                    load_display_unit,
-                    load_canonical_kg,
-                    completed_at,
-                    user_id
-                 )
-                 VALUES (
-                    $1::uuid,
-                    $2,
-                    $3,
-                    $4,
-                    $5,
-                    $6,
-                    $7,
-                    COALESCE($8::timestamptz, NOW()),
-                    $9::uuid
-                 )",
-            )
-            .bind(&workout_exercise_id)
-            .bind(set.set_index)
-            .bind(&set.set_side)
-            .bind(repetition_value)
-            .bind(set.load_display_value)
-            .bind(&set.load_display_unit)
-            .bind(set.load_canonical_kg)
-            .bind(set.completed_at.as_deref())
-            .bind(user_id)
-            .execute(&mut **tx)
-            .await?;
+            insert_workout_set(tx, &workout_exercise_id, user_id, set).await?;
         }
     }
 
     Ok(())
+}
+
+pub(super) async fn insert_workout_set(
+    connection: &mut sqlx::PgConnection,
+    workout_exercise_id: &str,
+    user_id: &str,
+    set: &NewWorkoutSet,
+) -> Result<(), PersistenceError> {
+    let suggestion = set.suggestion.as_ref();
+    sqlx::query(
+        "INSERT INTO workout_sets (
+            workout_exercise_id,
+            set_index,
+            set_side,
+            repetition_value,
+            load_display_value,
+            load_display_unit,
+            load_canonical_kg,
+            completed_at,
+            user_id,
+            suggested_load_canonical_kg,
+            suggested_repetition_value,
+            suggestion_basis,
+            suggestion_progression_action
+         )
+         VALUES (
+            $1::uuid,
+            $2,
+            $3,
+            $4,
+            $5,
+            $6,
+            $7,
+            COALESCE($8::timestamptz, NOW()),
+            $9::uuid,
+            $10,
+            $11,
+            $12,
+            $13
+         )",
+    )
+    .bind(workout_exercise_id)
+    .bind(set.set_index)
+    .bind(&set.set_side)
+    .bind(set.repetition_value)
+    .bind(set.load_display_value)
+    .bind(&set.load_display_unit)
+    .bind(set.load_canonical_kg)
+    .bind(set.completed_at.as_deref())
+    .bind(user_id)
+    .bind(suggestion.and_then(|suggested| suggested.load_value))
+    .bind(suggestion.and_then(|suggested| suggested.repetition_value))
+    .bind(suggestion.map(|suggested| suggestion_basis_code(suggested.basis)))
+    .bind(
+        suggestion
+            .and_then(|suggested| suggested.progression_outcome)
+            .map(progression_action_code),
+    )
+    .execute(connection)
+    .await?;
+    Ok(())
+}
+
+fn suggestion_basis_code(basis: SuggestionBasis) -> &'static str {
+    match basis {
+        SuggestionBasis::None => "NONE",
+        SuggestionBasis::Repeat => "REPEAT",
+        SuggestionBasis::Progression => "PROGRESSION",
+        SuggestionBasis::Adapted => "ADAPTED",
+    }
+}
+
+fn progression_action_code(outcome: ProgressionOutcome) -> &'static str {
+    match outcome {
+        ProgressionOutcome::RaiseRepetitions => "RAISE_REPETITIONS",
+        ProgressionOutcome::RaiseLoad => "RAISE_LOAD",
+        ProgressionOutcome::HoldOnCoarseProfile => "HOLD_ON_COARSE_PROFILE",
+        ProgressionOutcome::TopOfProfile => "TOP_OF_PROFILE",
+        ProgressionOutcome::LowerLoad => "LOWER_LOAD",
+    }
 }
 
 pub(super) async fn fetch_workout(

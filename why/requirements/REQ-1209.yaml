@@ -1,0 +1,11 @@
+id: REQ-1209
+name: A recorded set keeps the suggestion made for it
+description: >-
+  When a set of an exercise with a selected variant is first recorded in the active workout, the backend must store with
+  it the load, repetition value and basis of the suggested set of its index and side and, when a progression plan was
+  behind that suggestion, also an adapted one, the action of the plan. A later change of the recorded set must keep
+  these values. Sets of an exercise without a selected variant and sets recorded before hold none.
+rationale: Judging and improving suggestions needs what was suggested next to what the user then did.
+area: suggestions
+decisions:
+- DEC-1028

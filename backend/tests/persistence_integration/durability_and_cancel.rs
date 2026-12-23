@@ -234,6 +234,7 @@ async fn active_workout_cancellation_deletes_persisted_records_and_rejects_compl
                     load_display_unit: "kg".to_owned(),
                     load_canonical_kg: Some(20.0),
                     completed_at: Some("2026-02-03T10:05:00Z".to_owned()),
+                    suggestion: None,
                 }],
             }],
         })

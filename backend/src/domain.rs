@@ -757,6 +757,7 @@ pub struct ActiveWorkoutSet {
     pub load_value: Option<f64>,
     pub repetition_value: Option<i32>,
     pub basis: SuggestionBasis,
+    pub progression_outcome: Option<ProgressionOutcome>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -765,6 +766,15 @@ pub enum SuggestionBasis {
     Repeat,
     Progression,
     Adapted,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ProgressionOutcome {
+    RaiseRepetitions,
+    RaiseLoad,
+    HoldOnCoarseProfile,
+    TopOfProfile,
+    LowerLoad,
 }
 
 #[derive(Debug, Clone)]
@@ -851,6 +861,7 @@ pub struct NewWorkoutSet {
     pub load_display_unit: String,
     pub load_canonical_kg: Option<f64>,
     pub completed_at: Option<String>,
+    pub suggestion: Option<ActiveWorkoutSet>,
 }
 
 pub const REPETITION_KIND_REPS: &str = "REPS";

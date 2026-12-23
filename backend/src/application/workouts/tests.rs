@@ -256,6 +256,7 @@ fn sample_workout() -> NewWorkout {
                 load_display_unit: "kg".to_owned(),
                 load_canonical_kg: Some(20.0),
                 completed_at: None,
+                suggestion: None,
             }],
         }],
     }
@@ -314,6 +315,7 @@ fn active_workout_exercise_with_sets(
             load_value: Some(0.0),
             repetition_value: Some(0),
             basis: crate::domain::SuggestionBasis::None,
+            progression_outcome: None,
         },
         next_set: ActiveWorkoutNextSetHint {
             set_index: next_set_index,
@@ -1223,6 +1225,7 @@ async fn configured_gym_profile_load_validation_surfaces_malformed_profile_defin
                 load_display_unit: "kg".to_owned(),
                 load_canonical_kg: Some(20.0),
                 completed_at: None,
+                suggestion: None,
             }],
         }],
     };
@@ -1349,6 +1352,7 @@ async fn active_workout_selection_consistency_rejects_fallback_change_after_firs
         load_display_unit: "kg".to_owned(),
         load_canonical_kg: Some(20.0),
         completed_at: None,
+        suggestion: None,
     });
 
     repository
@@ -2285,6 +2289,7 @@ async fn finished_workout_creation_validates_the_plan_before_storing() {
                     load_display_unit: "kg".to_owned(),
                     load_canonical_kg: Some(20.0),
                     completed_at: Some("2026-01-15T09:05:00Z".to_owned()),
+                    suggestion: None,
                 })
                 .collect(),
         }],

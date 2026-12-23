@@ -1,0 +1,7 @@
+id: DEC-1028
+name: Store the suggestion that was made
+context: Judging a suggestion needs to know what was suggested, but recorded sets hold only what the user performed.
+decision: The backend stores the suggestion with a set when the set is first recorded, taken from the active workout it
+  computes itself. It is never recomputed later.
+rationale: Recomputing from history would apply later rules, preferences and station profiles and return a suggestion
+  the user never saw. The client does not send it, because the backend owns the suggestion.

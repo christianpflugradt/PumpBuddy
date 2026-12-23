@@ -35,6 +35,7 @@ async fn workout_write_and_read_paths_round_trip() {
                         load_display_unit: "kg".to_owned(),
                         load_canonical_kg: Some(20.0),
                         completed_at: Some("2026-01-15T09:05:00Z".to_owned()),
+                        suggestion: None,
                     },
                     NewWorkoutSet {
                         set_index: 1,
@@ -45,6 +46,7 @@ async fn workout_write_and_read_paths_round_trip() {
                         load_display_unit: "kg".to_owned(),
                         load_canonical_kg: Some(22.5),
                         completed_at: Some("2026-01-15T09:10:00Z".to_owned()),
+                        suggestion: None,
                     },
                 ],
             }],
@@ -87,6 +89,7 @@ async fn completed_set_count_counts_a_unilateral_index_only_with_both_sides() {
         load_display_unit: "kg".to_owned(),
         load_canonical_kg: Some(20.0),
         completed_at: Some("2026-01-15T09:05:00Z".to_owned()),
+        suggestion: None,
     };
     let created = repository
         .create_workout(&NewWorkout {
@@ -158,6 +161,7 @@ async fn create_workout_persists_one_set_per_exercise_with_placeholder_nulls() {
                         load_display_unit: "kg".to_owned(),
                         load_canonical_kg: Some(20.0),
                         completed_at: Some("2026-01-16T09:05:00Z".to_owned()),
+                        suggestion: None,
                     }],
                 },
                 NewWorkoutExercise {
@@ -179,6 +183,7 @@ async fn create_workout_persists_one_set_per_exercise_with_placeholder_nulls() {
                         load_display_unit: "kg".to_owned(),
                         load_canonical_kg: Some(22.5),
                         completed_at: Some("2026-01-16T09:10:00Z".to_owned()),
+                        suggestion: None,
                     }],
                 },
             ],
@@ -300,6 +305,7 @@ async fn free_mode_workout_persists_null_gym_and_remains_readable() {
                         load_display_unit: "kg".to_owned(),
                         load_canonical_kg: Some(20.0),
                         completed_at: Some("2026-01-17T09:05:00Z".to_owned()),
+                        suggestion: None,
                     },
                     NewWorkoutSet {
                         set_index: 1,
@@ -310,6 +316,7 @@ async fn free_mode_workout_persists_null_gym_and_remains_readable() {
                         load_display_unit: "kg".to_owned(),
                         load_canonical_kg: Some(20.0),
                         completed_at: Some("2026-01-17T09:06:00Z".to_owned()),
+                        suggestion: None,
                     },
                 ],
             }],
@@ -385,6 +392,7 @@ async fn create_workout_tolerates_malformed_optional_selection_uuids() {
                         load_display_unit: "kg".to_owned(),
                         load_canonical_kg: Some(20.0),
                         completed_at: Some("2026-01-18T09:05:00Z".to_owned()),
+                        suggestion: None,
                     },
                     NewWorkoutSet {
                         set_index: 1,
@@ -395,6 +403,7 @@ async fn create_workout_tolerates_malformed_optional_selection_uuids() {
                         load_display_unit: "kg".to_owned(),
                         load_canonical_kg: Some(20.0),
                         completed_at: Some("2026-01-18T09:06:00Z".to_owned()),
+                        suggestion: None,
                     },
                 ],
             }],
@@ -445,6 +454,7 @@ async fn free_mode_active_workout_persists_null_gym_and_can_resume() {
                         load_display_unit: "kg".to_owned(),
                         load_canonical_kg: Some(20.0),
                         completed_at: Some("2026-02-04T09:05:00Z".to_owned()),
+                        suggestion: None,
                     },
                     NewWorkoutSet {
                         set_index: 1,
@@ -455,6 +465,7 @@ async fn free_mode_active_workout_persists_null_gym_and_can_resume() {
                         load_display_unit: "kg".to_owned(),
                         load_canonical_kg: Some(20.0),
                         completed_at: Some("2026-02-04T09:06:00Z".to_owned()),
+                        suggestion: None,
                     },
                 ],
             }],
@@ -620,6 +631,7 @@ async fn active_workout_persistence_supports_resume_and_completion() {
                             load_display_unit: "kg".to_owned(),
                             load_canonical_kg: Some(22.5),
                             completed_at: Some("2026-02-01T09:10:00Z".to_owned()),
+                            suggestion: None,
                         }],
                     },
                 ],
@@ -696,6 +708,7 @@ async fn active_workout_persistence_supports_resume_and_completion() {
             load_display_unit: "kg".to_owned(),
             load_canonical_kg: Some(22.5),
             completed_at: Some("2026-02-01T09:10:00Z".to_owned()),
+            suggestion: None,
         }],
     };
 
@@ -773,6 +786,7 @@ async fn active_workout_persistence_supports_resume_and_completion() {
                         load_display_unit: "kg".to_owned(),
                         load_canonical_kg: Some(10.0),
                         completed_at: Some("2026-02-02T09:01:00Z".to_owned()),
+                        suggestion: None,
                     },
                     NewWorkoutSet {
                         set_index: 1,
@@ -783,6 +797,7 @@ async fn active_workout_persistence_supports_resume_and_completion() {
                         load_display_unit: "kg".to_owned(),
                         load_canonical_kg: Some(10.0),
                         completed_at: Some("2026-02-02T09:02:00Z".to_owned()),
+                        suggestion: None,
                     },
                 ],
             }],
@@ -832,6 +847,7 @@ fn completed_resumed_workout(
                     load_display_unit: "kg".to_owned(),
                     load_canonical_kg: Some(25.0),
                     completed_at: Some("2026-02-01T09:20:00Z".to_owned()),
+                    suggestion: None,
                 }],
             },
             NewWorkoutExercise {
@@ -855,6 +871,7 @@ fn completed_resumed_workout(
                     load_display_unit: "kg".to_owned(),
                     load_canonical_kg: Some(30.0),
                     completed_at: Some("2026-02-01T09:24:00Z".to_owned()),
+                    suggestion: None,
                 }],
             },
             NewWorkoutExercise {
@@ -878,6 +895,7 @@ fn completed_resumed_workout(
                     load_display_unit: "kg".to_owned(),
                     load_canonical_kg: Some(35.0),
                     completed_at: Some("2026-02-01T09:28:00Z".to_owned()),
+                    suggestion: None,
                 }],
             },
         ],

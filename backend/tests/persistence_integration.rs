@@ -28,7 +28,8 @@ use pumpbuddy_backend::application::workouts::{
     fetch_active_workout_from_repository, fetch_workout_summary_from_repository,
 };
 use pumpbuddy_backend::domain::{
-    GymStationAvailability, GymUpdate, NewGym, NewWorkout, NewWorkoutExercise, NewWorkoutSet,
+    ActiveWorkoutSet, GymStationAvailability, GymUpdate, NewGym, NewWorkout, NewWorkoutExercise,
+    NewWorkoutSet, ProgressionOutcome, SuggestionBasis,
 };
 use pumpbuddy_backend::persistence::{DomainRepository, PersistenceError};
 use sqlx::Row;
@@ -326,6 +327,7 @@ fn completed_single_exercise_workout(
                 load_display_unit: "kg".to_owned(),
                 load_canonical_kg: Some(load_kg),
                 completed_at: Some(completed_at.to_owned()),
+                suggestion: None,
             }],
         }],
     }
@@ -360,6 +362,7 @@ fn completed_four_exercise_workout_for_progress(
                 load_display_unit: "kg".to_owned(),
                 load_canonical_kg: Some(load_kg),
                 completed_at: Some(completed_at.to_owned()),
+                suggestion: None,
             }],
         };
 
@@ -385,6 +388,7 @@ fn completed_four_exercise_workout_for_progress(
                 load_display_unit: "kg".to_owned(),
                 load_canonical_kg: Some(load_kg),
                 completed_at: Some(completed_at.to_owned()),
+                suggestion: None,
             }],
         };
 
@@ -436,6 +440,7 @@ fn active_workout_fixture() -> NewWorkout {
                 load_display_unit: "kg".to_owned(),
                 load_canonical_kg: Some(20.0),
                 completed_at: Some("2026-02-01T09:05:00Z".to_owned()),
+                suggestion: None,
             }],
         }],
     }

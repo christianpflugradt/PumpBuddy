@@ -434,6 +434,7 @@ impl CreateWorkoutRequest {
                     load_display_unit: "kg".to_owned(),
                     load_canonical_kg: exercise.set.load_value,
                     completed_at: completed_at.clone(),
+                    suggestion: None,
                 }],
             });
         }

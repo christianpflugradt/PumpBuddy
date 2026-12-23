@@ -46,6 +46,7 @@ fn level_set(set_index: i32, load: Option<f64>, reps: i32, completed_at: &str) -
         load_display_unit: "kg".to_owned(),
         load_canonical_kg: load,
         completed_at: Some(completed_at.to_owned()),
+        suggestion: None,
     }
 }
 
@@ -336,6 +337,69 @@ async fn a_training_break_lowers_every_exercise_until_it_is_done_again() {
     assert_eq!(
         suggest_first_set(&repository, BARBELL_RACK_ID, "2026-03-14T09:00:00Z").await,
         (Some(37.5), Some(10))
+    );
+}
+
+async fn stored_suggestion(
+    pool: &sqlx::PgPool,
+    workout_id: &str,
+) -> (Option<f64>, Option<i32>, Option<String>, Option<String>) {
+    sqlx::query_as(
+        "SELECT ws.suggested_load_canonical_kg::double precision, ws.suggested_repetition_value,
+                ws.suggestion_basis, ws.suggestion_progression_action
+         FROM workout_sets ws
+         JOIN workout_exercises we ON we.id = ws.workout_exercise_id
+         WHERE we.workout_id = $1::uuid",
+    )
+    .bind(workout_id)
+    .fetch_one(pool)
+    .await
+    .expect("recorded set should be readable")
+}
+
+// @verifies REQ-1209
+#[tokio::test]
+async fn a_later_change_of_a_recorded_set_keeps_its_suggestion() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let repository = DomainRepository::new(db.pool.clone());
+    clear_user_workout_history(&db.pool, DEV_USER_ID).await;
+    let started_at = "2026-03-12T09:00:00Z";
+    let mut recorded = level_set(1, Some(40.0), 9, started_at);
+    recorded.suggestion = Some(ActiveWorkoutSet {
+        set_index: 1,
+        set_side: "BILATERAL".to_owned(),
+        load_value: Some(42.5),
+        repetition_value: Some(8),
+        basis: SuggestionBasis::Adapted,
+        progression_outcome: Some(ProgressionOutcome::RaiseLoad),
+    });
+    let mut workout = level_workout(
+        BENCH,
+        Some(BARBELL_RACK_ID),
+        started_at,
+        None,
+        vec![recorded],
+    );
+    let created = repository
+        .create_active_workout(&workout)
+        .await
+        .expect("active workout should create");
+
+    workout.exercises[0].sets = vec![level_set(1, Some(37.5), 12, started_at)];
+    repository
+        .update_active_workout(&created.id, &workout)
+        .await
+        .expect("active workout should update");
+
+    assert_eq!(
+        stored_suggestion(&db.pool, &created.id).await,
+        (
+            Some(42.5),
+            Some(8),
+            Some("ADAPTED".to_owned()),
+            Some("RAISE_LOAD".to_owned())
+        )
     );
 }
 

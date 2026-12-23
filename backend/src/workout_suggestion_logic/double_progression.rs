@@ -1,4 +1,5 @@
 use super::{FLOAT_TOLERANCE, LoadStepDirection, approx_eq, step_profile_load};
+use crate::domain::ProgressionOutcome;
 use num_traits::AsPrimitive;
 use std::cmp::Ordering;
 
@@ -25,15 +26,6 @@ pub(crate) struct ProgressionInput<'a> {
     pub(crate) profile_loads: &'a [f64],
     pub(crate) last_session: &'a [RecordedSet<'a>],
     pub(crate) previous_session: Option<&'a [RecordedSet<'a>]>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum ProgressionOutcome {
-    RaiseRepetitions,
-    RaiseLoad,
-    HoldOnCoarseProfile,
-    TopOfProfile,
-    LowerLoad,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

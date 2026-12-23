@@ -18,6 +18,7 @@ fn set(load_canonical_kg: Option<f64>, repetition_value: Option<i32>) -> NewWork
         load_display_unit: "kg".to_owned(),
         load_canonical_kg,
         completed_at: None,
+        suggestion: None,
     }
 }
 

@@ -734,41 +734,7 @@ async fn merge_workout_sets(
             .execute(&mut *connection)
             .await?;
         } else {
-            sqlx::query(
-                "INSERT INTO workout_sets (
-                    workout_exercise_id,
-                    set_index,
-                    set_side,
-                    repetition_value,
-                    load_display_value,
-                    load_display_unit,
-                    load_canonical_kg,
-                    completed_at,
-                    user_id
-                 )
-                 VALUES (
-                    $1::uuid,
-                    $2,
-                    $3,
-                    $4,
-                    $5,
-                    $6,
-                    $7,
-                    COALESCE($8::timestamptz, NOW()),
-                    $9::uuid
-                 )",
-            )
-            .bind(workout_exercise_id)
-            .bind(set.set_index)
-            .bind(&set.set_side)
-            .bind(set.repetition_value)
-            .bind(set.load_display_value)
-            .bind(&set.load_display_unit)
-            .bind(set.load_canonical_kg)
-            .bind(set.completed_at.as_deref())
-            .bind(user_id)
-            .execute(&mut *connection)
-            .await?;
+            workouts::insert_workout_set(connection, workout_exercise_id, user_id, set).await?;
         }
     }
 

@@ -311,6 +311,7 @@ async fn create_workout_round_trip_hydrates_sets() {
                             load_display_unit: "kg".to_owned(),
                             load_canonical_kg: Some(20.0),
                             completed_at: Some("2026-01-01T08:05:00Z".to_owned()),
+                            suggestion: None,
                         },
                         NewWorkoutSet {
                             set_index: 2,
@@ -321,6 +322,7 @@ async fn create_workout_round_trip_hydrates_sets() {
                             load_display_unit: "kg".to_owned(),
                             load_canonical_kg: Some(22.5),
                             completed_at: Some("2026-01-01T08:10:00Z".to_owned()),
+                            suggestion: None,
                         },
                     ],
                 }],

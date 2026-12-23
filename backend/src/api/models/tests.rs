@@ -449,6 +449,7 @@ fn active_workout_response_uses_dual_suggested_load_fields_for_total_mode() {
                 load_value: Some(42.5),
                 repetition_value: Some(8),
                 basis: crate::domain::SuggestionBasis::None,
+                progression_outcome: None,
             },
             next_set: crate::domain::ActiveWorkoutNextSetHint {
                 set_index: 1,
@@ -523,6 +524,7 @@ fn active_workout_response_uses_per_side_input_and_total_canonical_values() {
         load_value: Some(30.0),
         repetition_value: Some(12),
         basis: crate::domain::SuggestionBasis::None,
+        progression_outcome: None,
     });
 
     let exercise = &response.workout.exercises[0];
@@ -809,6 +811,7 @@ fn active_workout_response_rejects_unknown_load_input_mode() {
                 load_value: Some(30.0),
                 repetition_value: Some(12),
                 basis: crate::domain::SuggestionBasis::None,
+                progression_outcome: None,
             },
             next_set: crate::domain::ActiveWorkoutNextSetHint {
                 set_index: 1,
@@ -1215,6 +1218,7 @@ fn active_workout_response_carries_the_suggestion_basis() {
         load_value: Some(30.0),
         repetition_value: None,
         basis: crate::domain::SuggestionBasis::Progression,
+        progression_outcome: None,
     });
 
     let suggested_set = serde_json::to_value(&response.workout.exercises[0].suggested_set)

@@ -191,6 +191,7 @@ async fn suggestions_history_scope_ignores_different_exercise_even_when_newer() 
                     load_display_unit: "kg".to_owned(),
                     load_canonical_kg: Some(37.5),
                     completed_at: Some("2026-01-04T09:08:00Z".to_owned()),
+                    suggestion: None,
                 }],
             }],
         })
@@ -223,6 +224,7 @@ async fn suggestions_history_scope_ignores_different_exercise_even_when_newer() 
                     load_display_unit: "kg".to_owned(),
                     load_canonical_kg: Some(60.0),
                     completed_at: Some("2026-01-29T09:08:00Z".to_owned()),
+                    suggestion: None,
                 }],
             }],
         })
@@ -298,6 +300,7 @@ async fn suggestions_history_scope_ignores_other_user_history() {
                         load_display_unit: "kg".to_owned(),
                         load_canonical_kg: Some(60.0),
                         completed_at: Some("2026-01-30T09:08:00Z".to_owned()),
+                        suggestion: None,
                     }],
                 }],
             },
@@ -369,6 +372,7 @@ async fn free_mode_start_ignores_historical_variant_loads_and_uses_default_load(
                     load_display_unit: "kg".to_owned(),
                     load_canonical_kg: Some(10.19),
                     completed_at: Some("2026-02-04T09:05:00Z".to_owned()),
+                    suggestion: None,
                 }],
             }],
             ..active_workout_fixture()
@@ -435,6 +439,7 @@ async fn suggestions_history_scope_ignores_other_users_candidates() {
                     load_display_unit: "kg".to_owned(),
                     load_canonical_kg: Some(30.0),
                     completed_at: Some("2026-01-18T09:08:00Z".to_owned()),
+                    suggestion: None,
                 }],
             }],
         })
@@ -473,6 +478,7 @@ async fn suggestions_history_scope_ignores_other_users_candidates() {
                         load_display_unit: "kg".to_owned(),
                         load_canonical_kg: Some(70.0),
                         completed_at: Some("2026-01-21T09:08:00Z".to_owned()),
+                        suggestion: None,
                     }],
                 }],
             },
@@ -566,6 +572,7 @@ async fn active_workout_suggestions_clamp_to_configured_max_while_preserving_sav
                     load_display_unit: "kg".to_owned(),
                     load_canonical_kg: Some(230.0),
                     completed_at: Some("2026-02-02T09:05:00Z".to_owned()),
+                    suggestion: None,
                 }],
             }],
         })

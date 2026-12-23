@@ -8,8 +8,8 @@ use super::{
     snap_to_profile_load, step_profile_load, suggest_profile_start_load,
 };
 use crate::domain::{
-    ActiveWorkoutSet, CompletedActiveWorkoutSet, REPETITION_KIND_SECS, SuggestionBasis,
-    SuggestionPreferences, TrainingPlanGuidanceValues, normalize_repetition_kind,
+    ActiveWorkoutSet, CompletedActiveWorkoutSet, ProgressionOutcome, REPETITION_KIND_SECS,
+    SuggestionBasis, SuggestionPreferences, TrainingPlanGuidanceValues, normalize_repetition_kind,
 };
 use time::Duration;
 
@@ -47,6 +47,7 @@ type LoadAndRepetitions = (Option<f64>, Option<i32>);
 
 struct LevelSuggestion {
     basis: SuggestionBasis,
+    progression_outcome: Option<ProgressionOutcome>,
     load_value: Option<f64>,
     repetition_value: Option<i32>,
 }
@@ -74,6 +75,7 @@ pub(crate) fn suggest_set(
         load_value,
         repetition_value,
         basis,
+        progression_outcome: level.progression_outcome,
     }
 }
 
@@ -90,6 +92,7 @@ fn level_suggestion(
     let [last, rest @ ..] = input.sessions else {
         return LevelSuggestion {
             basis: SuggestionBasis::None,
+            progression_outcome: None,
             load_value: start_load(input),
             repetition_value: start_repetitions(input),
         };
@@ -99,6 +102,7 @@ fn level_suggestion(
     {
         return LevelSuggestion {
             basis: SuggestionBasis::Progression,
+            progression_outcome: Some(plan.outcome),
             load_value,
             repetition_value,
         };
@@ -106,6 +110,7 @@ fn level_suggestion(
     let (load_value, repetition_value) = repeated(input, last, set_index, set_side);
     LevelSuggestion {
         basis: SuggestionBasis::Repeat,
+        progression_outcome: None,
         load_value,
         repetition_value: repetition_value.map(|reps| within_range(input, reps)),
     }

@@ -1,7 +1,7 @@
 use super::{HistorySession, HistorySet, SuggestionInput, suggest_set};
 use crate::domain::{
-    ActiveWorkoutSet, CompletedActiveWorkoutSet, SuggestionBasis, SuggestionPreferences,
-    TrainingPlanGuidanceValues,
+    ActiveWorkoutSet, CompletedActiveWorkoutSet, ProgressionOutcome, SuggestionBasis,
+    SuggestionPreferences, TrainingPlanGuidanceValues,
 };
 use time::Duration;
 
@@ -661,6 +661,29 @@ fn following_the_plan_keeps_the_level_basis() {
     );
 }
 
+// @verifies REQ-1209
+#[test]
+fn the_progression_action_stays_with_an_adapted_suggestion() {
+    let range = guidance(Some(8), Some(15));
+    let sessions = progression_sessions();
+    let one_session = [session(3, bilateral(Some(50.0), &[12, 11, 10]))];
+    let deviation = [completed(1, "BILATERAL", 50.0, 12)];
+    let mut adapted = input(&range, &sessions);
+    adapted.completed_sets = &deviation;
+
+    let planned = suggest_set(&input(&range, &sessions), 1, "BILATERAL");
+    let rescaled = suggest_set(&adapted, 2, "BILATERAL");
+    let repeated = suggest_set(&input(&range, &one_session), 1, "BILATERAL");
+
+    assert_eq!(
+        planned.progression_outcome,
+        Some(ProgressionOutcome::RaiseLoad)
+    );
+    assert_eq!(rescaled.basis, SuggestionBasis::Adapted);
+    assert_eq!(rescaled.progression_outcome, planned.progression_outcome);
+    assert_eq!(repeated.progression_outcome, None);
+}
+
 // @verifies REQ-1172
 #[test]
 fn two_sessions_below_the_minimum_suggest_the_lower_load() {
@@ -679,8 +702,6 @@ fn two_sessions_below_the_minimum_suggest_the_lower_load() {
 // @verifies REQ-1193
 #[test]
 fn zero_set_drop_sets_every_threshold_to_rep_max() {
-    use crate::workout_suggestion_logic::double_progression::ProgressionOutcome;
-
     let range = guidance(Some(8), Some(15));
     let sessions = progression_sessions();
     let mut configured = input(&range, &sessions);

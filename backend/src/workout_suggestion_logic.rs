@@ -274,6 +274,7 @@ pub(crate) fn free_mode_suggested_set(
         ),
         repetition_value,
         basis: SuggestionBasis::None,
+        progression_outcome: None,
     }
 }
 

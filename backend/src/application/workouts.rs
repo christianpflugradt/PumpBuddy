@@ -348,8 +348,9 @@ pub(crate) async fn confirm_active_workout_set(
     )
     .await?;
     let completed_sets = completed_sets_after_confirm(exercise, canonical_load, draft);
-    let command_workout =
+    let mut command_workout =
         active_workout_command_snapshot(&active_workout, exercise_position, completed_sets)?;
+    record_suggestion(&mut command_workout, exercise);
     validate_active_workout_command_snapshot(
         repository,
         &active_workout,
@@ -1284,6 +1285,20 @@ fn completed_sets_after_confirm(
     completed_sets
 }
 
+fn record_suggestion(command_workout: &mut NewWorkout, exercise: &ActiveWorkoutExercise) {
+    if exercise.selected_variant_id.is_none() {
+        return;
+    }
+    let suggested = &exercise.suggested_set;
+    command_workout
+        .exercises
+        .iter_mut()
+        .filter(|candidate| candidate.position == exercise.position)
+        .flat_map(|candidate| candidate.sets.iter_mut())
+        .filter(|set| set.set_index == suggested.set_index && set.set_side == suggested.set_side)
+        .for_each(|set| set.suggestion = Some(suggested.clone()));
+}
+
 fn completed_sets_after_latest_delete(
     exercise: &ActiveWorkoutExercise,
 ) -> Vec<CompletedActiveWorkoutSet> {
@@ -1416,6 +1431,7 @@ fn new_workout_set_from_completed(set: CompletedActiveWorkoutSet) -> NewWorkoutS
         load_display_unit: "kg".to_owned(),
         load_canonical_kg: set.load_value,
         completed_at: None,
+        suggestion: None,
     }
 }
 
