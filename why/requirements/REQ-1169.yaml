@@ -3,9 +3,11 @@ name: Load step-up
 description: >-
   When the criterion is met and a higher profile load exists, the repetitions of the weakest required set must be
   estimated at the next profile load with load * (1 + reps / 30) = next_load * (1 + estimate / 30), rounded down. With
-  an estimate of at least rep_min + 1 the plan must use the next profile load, and the target of set k must be the
-  estimate for that set's repetitions, rounded down and limited to rep_min through its threshold.
-rationale: The estimate keeps a step up from dropping the user below the repetition range.
+  an estimate of at least rep_min + 1, or once every required set reached rep_max, the plan must use the next profile
+  load, and the target of set k must be the estimate for that set's repetitions, rounded down and limited to rep_min
+  through its threshold.
+rationale: The estimate keeps a step up from dropping the user below the repetition range, and a series that filled the
+  range must not stay at its load forever on a coarse profile.
 area: suggestions
 decisions:
 - DEC-1026

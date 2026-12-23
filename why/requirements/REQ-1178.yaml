@@ -4,8 +4,8 @@ description: >-
   With exactly one earlier session, without both repetition bounds, or when more days than the gap in
   REQ-1194 lie between the last session's completion and the active workout's start, every suggested set must repeat the load
   and repetition value of the last session's set with the same index and side, and a set index the last session did
-  not have must repeat its last set. Sets after the first adapt to the running workout as REQ-1180 to REQ-1183
-  define.
+  not have must repeat its last set. REQ-1207 limits the repetition value. Sets after the first
+  adapt to the running workout as REQ-1180 to REQ-1183 define.
 rationale: One session is too little to compare, and after a long break the last session is a safe starting point.
 area: suggestions
 decisions:

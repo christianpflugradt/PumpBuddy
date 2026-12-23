@@ -267,18 +267,30 @@ fn met_criterion_holds_the_load_when_the_next_load_is_too_far() {
 
     assert_eq!(result.outcome, ProgressionOutcome::HoldOnCoarseProfile);
     assert_eq!(result.load_value, Some(20.0));
-    assert_eq!(result.targets, bilateral(&[13, 12]));
+    assert_eq!(result.targets, bilateral(&[12, 12]));
 }
 
 // @verifies REQ-1170
 #[test]
-fn equal_bounds_hold_the_load_above_the_bound_on_a_coarse_profile() {
-    let session = [set(1, 20.0, 8), set(2, 20.0, 8)];
+fn a_held_load_moves_the_remaining_repetitions_into_the_later_sets() {
+    let session = [set(1, 40.0, 10), set(2, 40.0, 9), set(3, 40.0, 8)];
 
-    let result = plan(&input((8, 8), &[20.0, 22.5], &session));
+    let result = plan(&input((6, 10), &[40.0, 45.0], &session));
 
     assert_eq!(result.outcome, ProgressionOutcome::HoldOnCoarseProfile);
-    assert_eq!(result.targets, bilateral(&[9, 9]));
+    assert_eq!(result.targets, bilateral(&[10, 10, 9]));
+}
+
+// @verifies REQ-1169
+#[test]
+fn a_series_at_the_range_maximum_steps_up_despite_a_coarse_profile() {
+    let session = [set(1, 40.0, 10), set(2, 40.0, 10), set(3, 40.0, 10)];
+
+    let result = plan(&input((6, 10), &[40.0, 45.0], &session));
+
+    assert_eq!(result.outcome, ProgressionOutcome::RaiseLoad);
+    assert_eq!(result.load_value, Some(45.0));
+    assert_eq!(result.targets, bilateral(&[6, 6, 6]));
 }
 
 // @verifies REQ-1171

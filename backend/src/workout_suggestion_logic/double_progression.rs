@@ -100,7 +100,7 @@ pub(crate) fn plan_double_progression(input: &ProgressionInput<'_>) -> Option<Pr
         ProgressionOutcome::HoldOnCoarseProfile => (
             last.load_value,
             planner.targets(&last, |_, reps| {
-                reps.map(|reps| reps + planner.target_step())
+                reps.map(|reps| (reps + planner.target_step()).min(input.rep_max))
             }),
         ),
         ProgressionOutcome::TopOfProfile => (
@@ -199,7 +199,10 @@ impl Planner<'_, '_> {
             })
             .min();
         match weakest_required {
-            Some(reps) if self.estimate(current, reps, next) > self.input.rep_min => {
+            Some(reps)
+                if reps >= self.input.rep_max
+                    || self.estimate(current, reps, next) > self.input.rep_min =>
+            {
                 ProgressionOutcome::RaiseLoad
             }
             _ => ProgressionOutcome::HoldOnCoarseProfile,

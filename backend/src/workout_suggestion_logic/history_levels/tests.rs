@@ -195,6 +195,23 @@ fn one_earlier_session_is_repeated_set_by_set() {
     );
 }
 
+// @verifies REQ-1207
+#[test]
+fn repeated_and_adapted_targets_stay_within_the_range_maximum() {
+    let range = guidance(Some(8), Some(12));
+    let sessions = [session(3, bilateral(Some(50.0), &[10, 14]))];
+    let done = [completed(1, "BILATERAL", 47.5, 11)];
+    let mut running = input(&range, &sessions);
+    running.completed_sets = &done;
+
+    let repeated = suggest_set(&input(&range, &sessions), 2, "BILATERAL");
+    let adapted = suggest_set(&running, 2, "BILATERAL");
+
+    assert_eq!(repeated.repetition_value, Some(12));
+    assert_eq!(adapted.basis, SuggestionBasis::Adapted);
+    assert_eq!(adapted.repetition_value, Some(12));
+}
+
 // @verifies REQ-1178
 #[test]
 fn repeated_sets_keep_their_side() {

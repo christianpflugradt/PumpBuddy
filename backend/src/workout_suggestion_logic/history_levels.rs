@@ -106,7 +106,7 @@ fn level_suggestion(
     LevelSuggestion {
         basis: SuggestionBasis::Repeat,
         load_value,
-        repetition_value,
+        repetition_value: repetition_value.map(|reps| within_range(input, reps)),
     }
 }
 
@@ -139,7 +139,14 @@ fn adapted_target(input: &SuggestionInput<'_>, set_index: i32, set_side: &str) -
             input.preferences.set_drop(),
         ),
     };
-    Some(target)
+    Some(within_range(input, target))
+}
+
+fn within_range(input: &SuggestionInput<'_>, repetitions: i32) -> i32 {
+    input
+        .guidance
+        .rep_max
+        .map_or(repetitions, |rep_max| repetitions.min(rep_max))
 }
 
 fn follows_plan(input: &SuggestionInput<'_>, set: &CompletedActiveWorkoutSet) -> bool {

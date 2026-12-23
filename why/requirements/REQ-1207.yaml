@@ -1,0 +1,10 @@
+id: REQ-1207
+name: Repetition targets stay within the range maximum
+description: >-
+  With a repetition maximum in the plan guidance, the suggested repetition value of a selected variant must not exceed
+  it, also when the suggestion repeats the last session or adapts to the running workout. For a timed exercise the
+  maximum applies to the seconds.
+rationale: The range is what the user wants to train, so surplus capacity belongs in the later sets or in a heavier load.
+area: suggestions
+decisions:
+- DEC-1026
