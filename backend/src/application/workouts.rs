@@ -840,6 +840,7 @@ async fn suggest_set_from_history(
                     set_side: &set.set_side,
                     load_value: set.load_canonical_kg,
                     repetition_value: set.repetition_value,
+                    raise_suggested_to: set.raise_suggested_to_canonical_kg,
                 })
                 .collect(),
         })

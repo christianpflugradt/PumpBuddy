@@ -403,6 +403,72 @@ async fn a_later_change_of_a_recorded_set_keeps_its_suggestion() {
     );
 }
 
+async fn record_declined_raise(repository: &DomainRepository, day: &str) {
+    let completed_at = format!("{day}T09:30:00Z");
+    let sets = (1..=3)
+        .map(|set_index| level_set(set_index, Some(40.0), 12, &completed_at))
+        .collect();
+    let mut workout = level_workout(
+        BENCH,
+        Some(BARBELL_RACK_ID),
+        &format!("{day}T09:00:00Z"),
+        Some(&completed_at),
+        sets,
+    );
+    workout.exercises[0].sets[0].suggestion = Some(ActiveWorkoutSet {
+        set_index: 1,
+        set_side: "BILATERAL".to_owned(),
+        load_value: Some(42.5),
+        repetition_value: Some(9),
+        basis: SuggestionBasis::Progression,
+        progression_outcome: Some(ProgressionOutcome::RaiseLoad),
+    });
+    repository
+        .create_workout(&workout)
+        .await
+        .expect("declined workout should create");
+}
+
+// @verifies REQ-1210
+// @verifies REQ-1174
+#[tokio::test]
+async fn a_declined_raise_is_suggested_again_after_two_sessions_at_the_criterion() {
+    let _guard = test_lock().lock().await;
+    let db = TestDatabase::require().await;
+    let repository = DomainRepository::new(db.pool.clone());
+    clear_user_workout_history(&db.pool, DEV_USER_ID).await;
+    set_level_rep_range(&db.pool, BENCH.option_id, 8, 12).await;
+    let sets = [(Some(40.0), 12), (Some(40.0), 12), (Some(40.0), 12)];
+    record_level_session(
+        &repository,
+        BENCH,
+        Some(BARBELL_RACK_ID),
+        "2026-03-03",
+        &sets,
+    )
+    .await;
+    record_declined_raise(&repository, "2026-03-07").await;
+
+    assert_eq!(
+        suggest_first_set(&repository, BARBELL_RACK_ID, "2026-03-09T09:00:00Z").await,
+        (Some(40.0), Some(12))
+    );
+    record_level_session(
+        &repository,
+        BENCH,
+        Some(BARBELL_RACK_ID),
+        "2026-03-10",
+        &sets,
+    )
+    .await;
+    assert_eq!(
+        suggest_first_set(&repository, BARBELL_RACK_ID, "2026-03-12T09:00:00Z")
+            .await
+            .0,
+        Some(42.5)
+    );
+}
+
 // @verifies REQ-1178
 #[tokio::test]
 async fn one_earlier_session_is_repeated_set_by_set() {

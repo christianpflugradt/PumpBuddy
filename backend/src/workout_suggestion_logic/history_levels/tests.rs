@@ -19,6 +19,7 @@ fn history_set(
         set_side,
         load_value,
         repetition_value: Some(repetition_value),
+        raise_suggested_to: None,
     }
 }
 
@@ -711,8 +712,149 @@ fn zero_set_drop_sets_every_threshold_to_rep_max() {
         (0, ProgressionOutcome::RaiseRepetitions),
     ] {
         configured.preferences.set_drop_percent = percent;
-        let plan = super::progression_plan(&configured, &sessions[0], Some(&sessions[1]))
-            .expect("history should support progression");
+        let plan =
+            super::progression_plan(&configured).expect("history should support progression");
         assert_eq!(plan.outcome, expected);
     }
+}
+
+fn met(load_value: f64) -> HistorySession<'static> {
+    session(3, bilateral(Some(load_value), &[12, 11, 11]))
+}
+
+fn declined(load_value: f64, raised_to: f64) -> HistorySession<'static> {
+    let mut declined = met(load_value);
+    declined.sets[0].raise_suggested_to = Some(raised_to);
+    declined
+}
+
+fn first_set_of(sessions: &[HistorySession<'_>]) -> (Option<f64>, Option<i32>) {
+    let range = guidance(Some(8), Some(12));
+    load_and_reps(&suggest_set(&input(&range, sessions), 1, "BILATERAL"))
+}
+
+// @verifies REQ-1210
+#[test]
+fn after_a_declined_raise_the_next_one_needs_two_sessions_in_a_row() {
+    let range = guidance(Some(8), Some(12));
+    let once = [declined(50.0, 52.5), met(50.0)];
+    let twice = [met(50.0), declined(50.0, 52.5), met(50.0)];
+
+    let waiting = suggest_set(&input(&range, &once), 2, "BILATERAL");
+
+    assert_eq!(load_and_reps(&waiting), suggested(Some(50.0), Some(12)));
+    assert_eq!(waiting.basis, SuggestionBasis::Progression);
+    assert_eq!(
+        waiting.progression_outcome,
+        Some(ProgressionOutcome::RaiseRepetitions)
+    );
+    assert_eq!(first_set_of(&twice).0, Some(52.5));
+}
+
+// @verifies REQ-1210
+#[test]
+fn each_further_decline_asks_for_one_more_session_up_to_four() {
+    let history = |met_since: usize, declines: usize| -> Vec<HistorySession<'static>> {
+        std::iter::repeat_with(|| met(50.0))
+            .take(met_since)
+            .chain(std::iter::repeat_with(|| declined(50.0, 52.5)).take(declines))
+            .collect()
+    };
+
+    for (met_since, declines, load) in [
+        (1, 2, 50.0),
+        (2, 2, 52.5),
+        (2, 3, 50.0),
+        (3, 3, 52.5),
+        (2, 6, 50.0),
+        (3, 6, 52.5),
+    ] {
+        assert_eq!(
+            first_set_of(&history(met_since, declines)).0,
+            Some(load),
+            "{met_since} sessions since {declines} declines"
+        );
+    }
+}
+
+// @verifies REQ-1210
+#[test]
+fn every_required_session_must_meet_the_condition_at_the_same_load() {
+    let weak = session(3, bilateral(Some(50.0), &[10, 9, 9]));
+    let weak_between = [met(50.0), weak, declined(50.0, 52.5)];
+    let lighter_now = [met(47.5), declined(50.0, 52.5)];
+
+    assert_eq!(first_set_of(&weak_between).0, Some(50.0));
+    assert_eq!(first_set_of(&lighter_now).0, Some(47.5));
+}
+
+// @verifies REQ-1210
+#[test]
+fn going_up_ends_the_waiting() {
+    let went_up = [met(52.5), declined(50.0, 52.5), declined(50.0, 52.5)];
+    let went_up_but_short_of_the_raise = [declined(50.0, 55.0), met(47.5)];
+
+    assert_eq!(first_set_of(&went_up).0, Some(55.0));
+    assert_eq!(first_set_of(&went_up_but_short_of_the_raise).0, Some(52.5));
+}
+
+// @verifies REQ-1210
+#[test]
+fn only_the_first_suggestion_of_a_session_can_be_declined() {
+    let mut later_set_at_the_raise = declined(50.0, 52.5);
+    later_set_at_the_raise.sets[2].load_value = Some(52.5);
+    let mut raise_on_a_later_set = met(50.0);
+    raise_on_a_later_set.sets[1].raise_suggested_to = Some(52.5);
+
+    assert_eq!(
+        first_set_of(&[later_set_at_the_raise, met(50.0)]).0,
+        Some(52.5)
+    );
+    assert_eq!(
+        first_set_of(&[raise_on_a_later_set, met(50.0)]).0,
+        Some(52.5)
+    );
+}
+
+// @verifies REQ-1210
+// @verifies REQ-1205
+#[test]
+fn a_timed_exercise_waits_with_five_more_seconds() {
+    let range = guidance(Some(30), Some(60));
+    let held = || session(3, bilateral(Some(50.0), &[60, 55, 50]));
+    let mut first = held();
+    first.sets[0].raise_suggested_to = Some(52.5);
+    let sessions = [first, held()];
+    let mut timed = input(&range, &sessions);
+    timed.repetition_kind = "SECS";
+
+    assert_eq!(
+        load_and_reps(&suggest_set(&timed, 2, "BILATERAL")),
+        suggested(Some(50.0), Some(60))
+    );
+    assert_eq!(
+        load_and_reps(&suggest_set(&timed, 3, "BILATERAL")),
+        suggested(Some(50.0), Some(55))
+    );
+}
+
+// @verifies REQ-1210
+// @verifies REQ-1172
+// @verifies REQ-1171
+#[test]
+fn a_declined_raise_changes_neither_the_lower_load_nor_the_top_of_the_profile() {
+    let range = guidance(Some(8), Some(12));
+    let weak = || session(3, bilateral(Some(50.0), &[7, 6]));
+    let mut declined_and_weak = weak();
+    declined_and_weak.sets[0].raise_suggested_to = Some(52.5);
+    let weak_twice = [declined_and_weak, weak()];
+    let at_the_top = [declined(55.0, 57.5), met(55.0)];
+
+    let top = suggest_set(&input(&range, &at_the_top), 1, "BILATERAL");
+
+    assert_eq!(first_set_of(&weak_twice).0, Some(47.5));
+    assert_eq!(
+        top.progression_outcome,
+        Some(ProgressionOutcome::TopOfProfile)
+    );
 }

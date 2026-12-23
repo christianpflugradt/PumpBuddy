@@ -1,5 +1,5 @@
 use super::{
-    ProgressionInput, ProgressionOutcome, ProgressionPlan, RecordedSet, SetTarget,
+    PastSession, ProgressionInput, ProgressionOutcome, ProgressionPlan, RecordedSet, SetTarget,
     extrapolate_target, plan_double_progression, repetition_threshold,
 };
 
@@ -33,8 +33,14 @@ fn input<'a>(
         set_drop: crate::domain::SuggestionPreferences::default().set_drop(),
         timed: false,
         profile_loads,
-        last_session,
-        previous_session: None,
+        sessions: vec![past(last_session)],
+    }
+}
+
+fn past<'a>(sets: &[RecordedSet<'a>]) -> PastSession<'a> {
+    PastSession {
+        sets: sets.to_vec(),
+        declined_raise: false,
     }
 }
 
@@ -336,7 +342,7 @@ fn weakest_set_below_the_minimum_twice_lowers_the_load() {
     let last = [set(1, 25.0, 9), set(2, 25.0, 7)];
     let previous = [set(1, 25.0, 8), set(2, 25.0, 6)];
     let mut planned = input((8, 12), &[20.0, 25.0, 30.0], &last);
-    planned.previous_session = Some(&previous);
+    planned.sessions.push(past(&previous));
 
     let result = plan(&planned);
 
@@ -352,7 +358,7 @@ fn lowering_needs_both_sessions_below_the_minimum_at_the_same_load() {
     let profile = [20.0, 25.0, 30.0];
     let outcome = |previous: &[RecordedSet<'_>], profile: &[f64]| {
         let mut planned = input((8, 12), profile, &last);
-        planned.previous_session = Some(previous);
+        planned.sessions.push(past(previous));
         plan(&planned).outcome
     };
 

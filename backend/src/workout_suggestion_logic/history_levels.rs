@@ -1,9 +1,9 @@
 use super::double_progression::{
-    ProgressionInput, ProgressionPlan, RecordedSet, SetTarget, extrapolate_target,
+    PastSession, ProgressionInput, ProgressionPlan, RecordedSet, SetTarget, extrapolate_target,
     plan_double_progression,
 };
 use super::{
-    DEFAULT_REPS, LoadStepDirection, approx_eq, canonical_to_profile_units,
+    DEFAULT_REPS, FLOAT_TOLERANCE, LoadStepDirection, approx_eq, canonical_to_profile_units,
     profile_to_canonical_units, progression_rep_bounds, snap_canonical_load_to_profile,
     snap_to_profile_load, step_profile_load, suggest_profile_start_load,
 };
@@ -22,6 +22,7 @@ pub(crate) struct HistorySet<'a> {
     pub(crate) set_side: &'a str,
     pub(crate) load_value: Option<f64>,
     pub(crate) repetition_value: Option<i32>,
+    pub(crate) raise_suggested_to: Option<f64>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -89,7 +90,7 @@ fn level_suggestion(
     set_index: i32,
     set_side: &str,
 ) -> LevelSuggestion {
-    let [last, rest @ ..] = input.sessions else {
+    let Some(last) = input.sessions.first() else {
         return LevelSuggestion {
             basis: SuggestionBasis::None,
             progression_outcome: None,
@@ -97,7 +98,7 @@ fn level_suggestion(
             repetition_value: start_repetitions(input),
         };
     };
-    if let Some(plan) = progression_plan(input, last, rest.first())
+    if let Some(plan) = progression_plan(input)
         && let Some((load_value, repetition_value)) = planned(input, &plan, set_index, set_side)
     {
         return LevelSuggestion {
@@ -255,20 +256,16 @@ fn lower_profile_load(input: &SuggestionInput<'_>, load: f64) -> f64 {
     })
 }
 
-fn progression_plan(
-    input: &SuggestionInput<'_>,
-    last: &HistorySession<'_>,
-    previous: Option<&HistorySession<'_>>,
-) -> Option<ProgressionPlan> {
-    let previous = previous?;
+fn progression_plan(input: &SuggestionInput<'_>) -> Option<ProgressionPlan> {
+    let [last, _, ..] = input.sessions else {
+        return None;
+    };
     let (rep_min, rep_max) =
         progression_rep_bounds(input.guidance.rep_min, input.guidance.rep_max)?;
     if exceeds_gap(input, last) {
         return None;
     }
 
-    let last_session = recorded_sets(input, last);
-    let previous_session = recorded_sets(input, previous);
     plan_double_progression(&ProgressionInput {
         rep_min,
         rep_max,
@@ -276,8 +273,24 @@ fn progression_plan(
         set_drop: input.preferences.set_drop(),
         timed: is_timed(input),
         profile_loads: input.profile_loads,
-        last_session: &last_session,
-        previous_session: Some(&previous_session),
+        sessions: input
+            .sessions
+            .iter()
+            .map(|session| PastSession {
+                sets: recorded_sets(input, session),
+                declined_raise: declined_raise(session),
+            })
+            .collect(),
+    })
+}
+
+fn declined_raise(session: &HistorySession<'_>) -> bool {
+    let Some(raised_to) = session.sets.first().and_then(|set| set.raise_suggested_to) else {
+        return false;
+    };
+    session.sets.iter().all(|set| {
+        set.load_value
+            .is_none_or(|load| load + FLOAT_TOLERANCE < raised_to)
     })
 }
 

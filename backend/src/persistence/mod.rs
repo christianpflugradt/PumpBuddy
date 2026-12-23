@@ -174,6 +174,7 @@ pub struct SessionHistorySet {
     pub set_side: String,
     pub repetition_value: Option<i32>,
     pub load_canonical_kg: Option<f64>,
+    pub raise_suggested_to_canonical_kg: Option<f64>,
 }
 
 #[derive(Debug, PartialEq)]
@@ -2028,7 +2029,7 @@ impl DomainRepository {
         &self,
         query: SessionHistoryQuery<'_>,
     ) -> Result<Vec<ExerciseSession>, PersistenceError> {
-        suggestions::fetch_sessions(self, query, 2).await
+        suggestions::fetch_sessions(self, query).await
     }
 
     pub async fn fetch_station_profile_loads_for_user(

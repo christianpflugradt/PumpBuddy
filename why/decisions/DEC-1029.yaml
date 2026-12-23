@@ -1,0 +1,7 @@
+id: DEC-1029
+name: Wait longer after a declined load raise
+context: A load raise the user declines returns in every session in which the step-up condition is met.
+decision: Count the declined raises since the working load last went up and ask for one more session in a row meeting
+  the condition per decline, at most four in total.
+rationale: A fixed rule only slows progression down, needs no statistics or setting and ends as soon as the user goes
+  up.

@@ -1,0 +1,15 @@
+id: REQ-1210
+name: Waiting after a declined load raise
+description: >-
+  A session has declined a raise when the suggestion stored with its first recorded set (REQ-1209) had the action of
+  raising the load and none of its sets was performed at the suggested load or above; a session without a stored
+  suggestion declined nothing. With k the number of declining sessions of the variant at the station since its working
+  load (REQ-1165) last went up from one session to the next, and k at least 1, the plan must raise the load as in
+  REQ-1169 only when the latest min(k + 1, 4) sessions have the same working load, each meets REQ-1167 and the
+  condition of REQ-1169, and none of them is older than the most recent declining session. While it holds a raise back,
+  the plan must keep the load with the targets of REQ-1170, and its action is raising repetitions. REQ-1171 and REQ-1172
+  are unaffected.
+rationale: A raise the user keeps declining is a bad suggestion, so it has to be earned again before it returns.
+area: suggestions
+decisions:
+- DEC-1029

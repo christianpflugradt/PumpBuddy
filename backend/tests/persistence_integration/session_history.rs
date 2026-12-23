@@ -19,9 +19,20 @@ fn session_workout(day: u8, variant: &str, station: Option<&str>) -> NewWorkout 
     workout
 }
 
+fn suggested(outcome: ProgressionOutcome) -> ActiveWorkoutSet {
+    ActiveWorkoutSet {
+        set_index: 1,
+        set_side: "BILATERAL".into(),
+        load_value: Some(22.5),
+        repetition_value: Some(8),
+        basis: SuggestionBasis::Progression,
+        progression_outcome: Some(outcome),
+    }
+}
+
 // @verifies REQ-1174
 #[tokio::test]
-async fn session_history_returns_the_two_latest_matching_workouts_and_all_their_sets() {
+async fn session_history_returns_every_matching_workout_and_all_their_sets() {
     let _guard = test_lock().lock().await;
     let db = TestDatabase::require().await;
     let repository = DomainRepository::new(db.pool.clone());
@@ -35,8 +46,14 @@ async fn session_history_returns_the_two_latest_matching_workouts_and_all_their_
         (6, OTHER_VARIANT, Some(STATION)),
         (9, VARIANT, Some(STATION)),
     ] {
+        let mut workout = session_workout(day, variant, station);
+        workout.exercises[0].sets[0].suggestion = match day {
+            1 => Some(suggested(ProgressionOutcome::RaiseRepetitions)),
+            2 => Some(suggested(ProgressionOutcome::RaiseLoad)),
+            _ => None,
+        };
         repository
-            .create_workout(&session_workout(day, variant, station))
+            .create_workout(&workout)
             .await
             .expect("history fixture should persist");
     }
@@ -67,7 +84,7 @@ async fn session_history_returns_the_two_latest_matching_workouts_and_all_their_
         station_id: Some(STATION),
     };
     let history = repository.fetch_session_history(query).await.unwrap();
-    assert_eq!(history.len(), 2);
+    assert_eq!(history.len(), 3);
     let expected_completion: i64 =
         sqlx::query_scalar("SELECT (EXTRACT(EPOCH FROM $1::timestamptz) * 1000000)::bigint")
             .bind(latest.completed_at.as_deref())
@@ -94,17 +111,25 @@ async fn session_history_returns_the_two_latest_matching_workouts_and_all_their_
                 set_side: "LEFT".into(),
                 repetition_value: None,
                 load_canonical_kg: None,
+                raise_suggested_to_canonical_kg: None,
             },
             SessionHistorySet {
                 set_index: 1,
                 set_side: "RIGHT".into(),
                 repetition_value: Some(3),
                 load_canonical_kg: Some(20.0),
+                raise_suggested_to_canonical_kg: None,
             },
         ]
     );
     assert_eq!(history[1].sets.len(), 1);
     assert_eq!(history[1].sets[0].repetition_value, Some(2));
+    assert_eq!(
+        history[1].sets[0].raise_suggested_to_canonical_kg,
+        Some(22.5)
+    );
+    assert_eq!(history[2].sets[0].repetition_value, Some(1));
+    assert_eq!(history[2].sets[0].raise_suggested_to_canonical_kg, None);
 
     let stationless = repository
         .fetch_session_history(SessionHistoryQuery {
