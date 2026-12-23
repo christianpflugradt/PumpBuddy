@@ -31,6 +31,7 @@ files:
 - backend/migrations/20261209120000_create_strava_shares.sql
 - backend/migrations/20261212184813_strava_exercise_mapping.sql
 - backend/migrations/20261219130157_add_guidance_set_drop_percent.sql
+- backend/migrations/20261223151258_add_workout_set_suggestion.sql
 - backend/src/persistence/migrations.rs
 - backend/src/persistence/mod.rs
 - backend/src/persistence/suggestions.rs
