@@ -20,7 +20,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     permissions:
       contents: write
-    uses: christianpflugradt/repository-catalog/.github/workflows/release-plan.yml@ee93111df59dc97295db2b74eb36cb79f12dcfd8 # updates/workflows/release
+    uses: christianpflugradt/repository-catalog/.github/workflows/release-plan.yml@85b7c2270c07bd0c58c24a9566bfc600f57a5caa # updates/workflows/release
     with:
       force: ${{ inputs.force }}
 
@@ -31,7 +31,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: christianpflugradt/repository-catalog/.github/workflows/release-readiness.yml@ee93111df59dc97295db2b74eb36cb79f12dcfd8 # updates/workflows/release
+    uses: christianpflugradt/repository-catalog/.github/workflows/release-readiness.yml@85b7c2270c07bd0c58c24a9566bfc600f57a5caa # updates/workflows/release
     with:
       source-sha: ${{ needs.plan.outputs.source_sha }}
       required-jobs: check / Check
@@ -73,12 +73,12 @@ jobs:
       - name: Set up Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Verify the candidate at the release point
-        uses: christianpflugradt/repository-catalog/actions/release/governance@3af641a7f1e9381339bd64b97b78356f6273513a # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/governance@8498f49df052eae2e34c9fecdb155ba89b70c987 # updates/actions/release
         with:
           context: ${{ matrix.target }}
           gateway-url: ${{ secrets.GATEWAY_URL }}
       - name: Check the image candidates of the platform
-        uses: christianpflugradt/repository-catalog/actions/release/check-image@3af641a7f1e9381339bd64b97b78356f6273513a # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/check-image@8498f49df052eae2e34c9fecdb155ba89b70c987 # updates/actions/release
         with:
           target: ${{ matrix.target }}
           version: ${{ needs.plan.outputs.version }}
@@ -86,7 +86,7 @@ jobs:
             pumpbuddy-backend
             pumpbuddy-renderer
       - name: Record release candidate evidence
-        uses: christianpflugradt/repository-catalog/actions/release/evidence@3af641a7f1e9381339bd64b97b78356f6273513a # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/evidence@8498f49df052eae2e34c9fecdb155ba89b70c987 # updates/actions/release
         with:
           operation: record
           version: ${{ needs.plan.outputs.version }}
@@ -121,12 +121,12 @@ jobs:
           experimental: true
           version: 2026.12.11
       - name: Verify complete release candidate evidence
-        uses: christianpflugradt/repository-catalog/actions/release/evidence@3af641a7f1e9381339bd64b97b78356f6273513a # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/evidence@8498f49df052eae2e34c9fecdb155ba89b70c987 # updates/actions/release
         with:
           operation: verify
           version: ${{ needs.plan.outputs.version }}
       - name: Publish the verified images, version tag and release notes
-        uses: christianpflugradt/repository-catalog/actions/release/publish-image@3af641a7f1e9381339bd64b97b78356f6273513a # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/publish-image@8498f49df052eae2e34c9fecdb155ba89b70c987 # updates/actions/release
         with:
           version: ${{ needs.plan.outputs.version }}
           source-sha: ${{ needs.plan.outputs.source_sha }}
