@@ -18,6 +18,7 @@ export type OpenConfirmDialog = (
   confirmActionLabel: string,
   onConfirm: () => void | Promise<void>,
   dismissActionLabel?: string,
+  title?: string,
 ) => void
 
 export type AppContext = AppStore & {
@@ -123,13 +124,14 @@ export const closeConfirmDialog = (store: AppStore): void => {
 
 export const createOpenConfirmDialog =
   (store: AppStore): OpenConfirmDialog =>
-  (message, confirmActionLabel, onConfirm, dismissActionLabel) => {
+  (message, confirmActionLabel, onConfirm, dismissActionLabel, title) => {
     store.setState({
       ...store.getState(),
       confirmDialog: {
         message,
         confirmActionLabel,
         ...(dismissActionLabel === undefined ? {} : { dismissActionLabel }),
+        ...(title === undefined ? {} : { title }),
         onConfirm,
       },
     })

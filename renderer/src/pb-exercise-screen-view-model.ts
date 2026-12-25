@@ -8,6 +8,8 @@ import {
   canPostponeExercise,
   canReopenFallbackOptionSelection,
   hasPendingUnilateralRightSide,
+  resolveSelectedFallbackOption,
+  resolveTargetSets,
 } from './workout-state'
 import type { ExerciseScreenState } from './pb-exercise-screen'
 import {
@@ -50,20 +52,6 @@ export type ExerciseStepViewModel = {
   loadLabel: string
   elapsedSeconds: number | null
 }
-
-const resolveSelectedFallbackOption = (
-  exerciseStep: ExerciseStep,
-): FallbackOption | null =>
-  exerciseStep.fallbackOptions.find(
-    (option) =>
-      option.id === exerciseStep.selectedTrainingPlanExerciseVariantId &&
-      option.station_id === exerciseStep.selectedStationId,
-  ) ??
-  exerciseStep.fallbackOptions.find(
-    (option) =>
-      option.id === exerciseStep.selectedTrainingPlanExerciseVariantId,
-  ) ??
-  null
 
 const resolvePlanAndPositionLine = (
   state: ExerciseScreenState,
@@ -126,13 +114,8 @@ const resolveFieldGuidance = (
 const resolveCompleteSetButtonClass = (
   exerciseStep: ExerciseStep,
   currentSetPhase: CurrentSetPhase,
-  effectiveGuidance: Guidance,
 ): string => {
-  const targetSets =
-    typeof effectiveGuidance.target_sets === 'number' &&
-    effectiveGuidance.target_sets >= 1
-      ? effectiveGuidance.target_sets
-      : null
+  const targetSets = resolveTargetSets(exerciseStep)
   const isSetCompletionAction =
     currentSetPhase.actionLabel === 'Complete Set' ||
     currentSetPhase.actionLabel === 'Complete Left Side'
@@ -249,7 +232,6 @@ export const buildExerciseStepViewModel = (
     completeSetButtonClass: resolveCompleteSetButtonClass(
       exerciseStep,
       currentSetPhase,
-      effectiveGuidance,
     ),
     loadLabel:
       exerciseStep.loadInputMode === 'PER_SIDE' ? 'Load per Side' : 'Load',

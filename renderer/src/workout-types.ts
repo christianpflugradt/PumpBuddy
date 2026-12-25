@@ -372,6 +372,7 @@ export type AppState = {
     message: string | null
     confirmActionLabel: string | null
     dismissActionLabel?: string
+    title?: string
     onConfirm: (() => void | Promise<void>) | null
   }
   configuratorDraft: {

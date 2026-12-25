@@ -77,16 +77,16 @@ export const renderStepActions = (
         }
 `
 
-const postponeDialogState = (
+const titledDialogState = (
   confirmDialog: AppState['confirmDialog'],
   controlsDisabled: boolean,
 ): ConfirmDialogState | null =>
-  confirmDialog.message && confirmDialog.dismissActionLabel
+  confirmDialog.message && confirmDialog.title
     ? {
-        accessibleName: 'Postpone exercise',
+        accessibleName: confirmDialog.title,
         message: confirmDialog.message,
         dismissAction: 'confirm-dialog-dismiss',
-        dismissLabel: confirmDialog.dismissActionLabel,
+        dismissLabel: confirmDialog.dismissActionLabel ?? 'Cancel',
         confirmAction: 'confirm-dialog-confirm',
         confirmLabel: confirmDialog.confirmActionLabel ?? 'Confirm',
         controlsDisabled,
@@ -98,10 +98,10 @@ export const renderConfirmDialogs = (
   controlsDisabled: boolean,
 ): TemplateResult => html`
         <pb-confirm-dialog
-          .state=${postponeDialogState(confirmDialog, controlsDisabled)}
+          .state=${titledDialogState(confirmDialog, controlsDisabled)}
         ></pb-confirm-dialog>
         ${
-          confirmDialog.message && !confirmDialog.dismissActionLabel
+          confirmDialog.message && !confirmDialog.title
             ? html`
               <div class="confirm-dialog-layer" role="presentation">
                 <div class="confirm-dialog-backdrop" role="presentation"></div>
@@ -119,7 +119,7 @@ export const renderConfirmDialogs = (
                       data-ui-action="confirm-dialog-dismiss"
                       ?disabled=${controlsDisabled}
                     >
-                      Keep Editing
+                      ${confirmDialog.dismissActionLabel ?? 'Keep Editing'}
                     </button>
                     <button
                       type="button"

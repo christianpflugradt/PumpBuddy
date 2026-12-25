@@ -4,6 +4,7 @@ import type {
   ViewState,
   WorkoutPlan,
 } from './workout-types'
+import { countCompletedExerciseLogicalSets } from './logical-set-count'
 import {
   DEFAULT_SUGGESTED_LOAD_KG,
   FLOAT_TOLERANCE,
@@ -365,6 +366,47 @@ export const hasPendingUnilateralRightSide = (
   )
 
   return hasLeft && !hasRight
+}
+
+export const resolveSelectedFallbackOption = (
+  exerciseStep: ExerciseStep,
+): ExerciseStep['fallbackOptions'][number] | null =>
+  exerciseStep.fallbackOptions.find(
+    (option) =>
+      option.id === exerciseStep.selectedTrainingPlanExerciseVariantId &&
+      option.station_id === exerciseStep.selectedStationId,
+  ) ??
+  exerciseStep.fallbackOptions.find(
+    (option) =>
+      option.id === exerciseStep.selectedTrainingPlanExerciseVariantId,
+  ) ??
+  null
+
+export const resolveTargetSets = (
+  exerciseStep: ExerciseStep,
+): number | null => {
+  const targetSets = exerciseStep.effectiveGuidance
+    ? exerciseStep.effectiveGuidance.target_sets
+    : resolveSelectedFallbackOption(exerciseStep)?.target_sets
+  return typeof targetSets === 'number' && targetSets >= 1 ? targetSets : null
+}
+
+export const findTargetSetsShortfall = (
+  exerciseStep: ExerciseStep,
+): { completedSets: number; targetSets: number } | null => {
+  const targetSets = resolveTargetSets(exerciseStep)
+  if (
+    exerciseStep.isReadOnly ||
+    targetSets === null ||
+    !hasCompletedSets(exerciseStep)
+  ) {
+    return null
+  }
+  const completedSets = countCompletedExerciseLogicalSets(
+    exerciseStep.completedSets,
+    exerciseStep.setTrackingMode,
+  )
+  return completedSets < targetSets ? { completedSets, targetSets } : null
 }
 
 export const shouldConfirmForwardNavigation = (

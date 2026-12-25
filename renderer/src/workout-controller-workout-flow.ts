@@ -4,6 +4,7 @@ import {
   canPostponeExercise,
   canReopenFallbackOptionSelection,
   canReopenPreviousExercise,
+  findTargetSetsShortfall,
   hasPendingUnilateralRightSide,
   setExerciseReadOnly,
   shouldConfirmForwardNavigation,
@@ -22,6 +23,12 @@ const forwardNavigationConfirmationMessage =
   'Move to the next exercise? This draft set will not be saved.'
 const finishWorkoutConfirmationMessage =
   'Finish this workout? This draft set will not be saved.'
+
+const targetSetsShortfallMessage = (
+  { completedSets, targetSets }: { completedSets: number; targetSets: number },
+  question: string,
+): string =>
+  `You've completed ${completedSets} of ${targetSets} target sets. ${question}`
 
 const isIdleExerciseScreen = (state: AppState): state is ExerciseScreenState =>
   state.viewState.screen === 'exercise' &&
@@ -119,6 +126,22 @@ const requestNextExerciseNavigation = (context: AppContext): void => {
     return
   }
 
+  const shortfall = findTargetSetsShortfall(exerciseStep)
+  if (shortfall) {
+    context.openConfirmDialog(
+      targetSetsShortfallMessage(
+        shortfall,
+        'Move to the next exercise anyway?',
+      ),
+      'Next Exercise',
+      async () => {
+        await orchestrator.persistNextExerciseTransition()
+      },
+      'Continue Exercise',
+    )
+    return
+  }
+
   context.closeConfirmDialog()
   void orchestrator.persistNextExerciseTransition()
 }
@@ -140,6 +163,19 @@ const requestFinishWorkout = (context: AppContext): void => {
           await orchestrator.finishWorkout()
         }
       },
+    )
+    return
+  }
+
+  const shortfall = findTargetSetsShortfall(exerciseStep)
+  if (shortfall) {
+    context.openConfirmDialog(
+      targetSetsShortfallMessage(shortfall, 'Finish the workout anyway?'),
+      'Finish Workout',
+      async () => {
+        await orchestrator.finishWorkout()
+      },
+      'Continue Exercise',
     )
     return
   }
@@ -216,6 +252,7 @@ const postponeExerciseAction: UiActionHandler = (context) => {
     'Move',
     context.orchestrator.persistPostponeExercise,
     'Cancel',
+    'Postpone exercise',
   )
 }
 

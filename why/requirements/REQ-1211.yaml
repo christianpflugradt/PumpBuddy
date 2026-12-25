@@ -1,0 +1,8 @@
+id: REQ-1211
+name: Leaving below the target sets
+description: >-
+  While the current exercise has recorded sets but fewer logical sets than its target set count, a left and right side
+  counting as one set, Next and Finish Workout must first ask for confirmation, naming the completed and the target
+  count, with Continue Exercise to stay and Next Exercise or Finish Workout to go on.
+rationale: Planned sets are not left out by a stray tap, and leaving early stays one confirmation away.
+area: interface

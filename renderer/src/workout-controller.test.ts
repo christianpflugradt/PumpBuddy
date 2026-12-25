@@ -3951,6 +3951,83 @@ describe('workout-controller (createApp)', () => {
     })
   })
 
+  // @verifies REQ-1211
+  it.each([
+    {
+      action: 'next-exercise',
+      exerciseCount: 2,
+      message: 'Move to the next exercise anyway?',
+      confirmLabel: 'Next Exercise',
+      transition: 'persistNextExerciseTransition',
+    },
+    {
+      action: 'finish-workout',
+      exerciseCount: 1,
+      message: 'Finish the workout anyway?',
+      confirmLabel: 'Finish Workout',
+      transition: 'finishWorkout',
+    },
+  ] as const)(
+    'asks before $action below the target sets',
+    async ({ action, exerciseCount, message, confirmLabel, transition }) => {
+      const app = document.createElement('pb-app-root') as HTMLElement & {
+        state?: AppState
+      }
+      document.body.append(app)
+      const fetchJson = vi.fn(
+        async () => secsTrainingPlanOptions,
+      ) as unknown as FetchJson
+      loadActiveWorkoutMock.mockResolvedValue(createSecsModeActiveWorkout(1))
+
+      createApp(app, fetchJson, createActiveWorkoutApiFixture(), () => 'now')
+
+      await flush()
+
+      const exercise = getFixtureExercise(app)
+      exercise.completedSets.push({
+        setIndex: 1,
+        setSide: 'RIGHT',
+        loadValue: 30,
+        reps: 20,
+      })
+      exercise.currentSetIndex = 2
+      exercise.currentSetSide = 'LEFT'
+      exercise.effectiveGuidance = {
+        rep_min: null,
+        rep_max: null,
+        target_sets: 3,
+      }
+      requireFixtureValue(app.state?.workoutPlan).exercises.splice(
+        exerciseCount,
+      )
+      const button = (name: string) =>
+        requireFixtureValue(
+          app.querySelector<HTMLButtonElement>(`[data-ui-action="${name}"]`),
+        )
+
+      dispatchAction(app, action)
+
+      expect(app.state?.confirmDialog.message).toBe(
+        `You've completed 1 of 3 target sets. ${message}`,
+      )
+      expect(button('confirm-dialog-confirm').textContent?.trim()).toBe(
+        confirmLabel,
+      )
+      expect(button('confirm-dialog-dismiss').textContent?.trim()).toBe(
+        'Continue Exercise',
+      )
+
+      button('confirm-dialog-dismiss').click()
+      expect(app.state?.confirmDialog.message).toBe(null)
+      expect(orchestratorSpies[transition]).not.toHaveBeenCalled()
+
+      dispatchAction(app, action)
+      button('confirm-dialog-confirm').click()
+      expect(orchestratorSpies[transition]).toHaveBeenCalledTimes(1)
+      app.remove()
+    },
+  )
+
   it('blocks generic next and finish actions while unilateral right side is pending', async () => {
     const app = document.createElement('pb-app-root') as HTMLElement & {
       state?: AppState
