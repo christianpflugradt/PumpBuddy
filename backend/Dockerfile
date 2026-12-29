@@ -1,5 +1,5 @@
 # Pin a stable compiler image for reproducible builds, independently of host Rust.
-FROM rust:1.97.1-bookworm@sha256:0e2bcaef56d041a486784e54104a81aebe0da44bd03019bd70bc0401e42e4a97 AS base
+FROM rust:1.100.1-bookworm@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d AS base
 
 WORKDIR /app
 
