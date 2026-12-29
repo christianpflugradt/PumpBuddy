@@ -6,5 +6,5 @@ rationale: Floating bases change behavior without a commit.
 area: delivery
 decisions:
 - DEC-1008
-test_exemption: Verified by review of backend/Dockerfile (RUST_TOOLCHAIN and the rust and debian digests), renderer/Dockerfile (the node and caddy digests)
+test_exemption: Verified by review of backend/Dockerfile (the rust version and the rust and debian digests), renderer/Dockerfile (the node and caddy digests)
   and the postgres digests in runtime/compose/compose.dev.yaml and compose.prod.yaml.
