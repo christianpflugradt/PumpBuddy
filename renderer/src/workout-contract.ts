@@ -168,7 +168,7 @@ export type ConfiguratorStationCompatibilityResponse = {
 }
 
 export type ConfiguratorStationCompatibilitySelectionRequest = {
-  exercise_variant_ids: string[]
+  exercise_variant_ids: Set<string>
 }
 
 type ConfiguratorExerciseVariantCompatibilityStation = {

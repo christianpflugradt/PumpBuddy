@@ -251,7 +251,7 @@ const saveStationCompatibilitiesAction: UiActionHandler = (
     failureMessage: 'Unable to save compatible Exercise Variants right now.',
     request: () =>
       reconcileConfiguratorStationCompatibilities(gymId, stationId, {
-        exercise_variant_ids: exerciseVariantIds,
+        exercise_variant_ids: new Set(exerciseVariantIds),
       }),
     onSuccess: (compatibility) => {
       context.setState({

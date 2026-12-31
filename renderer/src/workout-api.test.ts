@@ -191,7 +191,7 @@ describe('workout-api credentials', () => {
     await reconcileConfiguratorStationCompatibilities(
       'gym-1',
       'station-1',
-      { exercise_variant_ids: ['variant-1', 'variant-2'] },
+      { exercise_variant_ids: new Set(['variant-1', 'variant-2']) },
       fetchMock as unknown as typeof fetch,
     )
 
